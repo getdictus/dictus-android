@@ -132,6 +132,17 @@ class VocabularyStore(
             return entries.any { it.id != excluding && it.term.lowercase() == needle }
         }
 
+        /**
+         * The stored entry whose term is [term], by the same rule as [containsTerm], iOS
+         * `entry(matchingTerm:)`. What the sheet opened from History merges into rather than
+         * refusing the duplicate (#210).
+         */
+        fun entryMatchingTerm(entries: List<VocabularyEntry>, term: String): VocabularyEntry? {
+            val needle = term.trim().lowercase()
+            if (needle.isEmpty()) return null
+            return entries.firstOrNull { it.term.lowercase() == needle }
+        }
+
         internal fun encode(entries: List<VocabularyEntry>): String {
             val array = JSONArray()
             for (entry in entries) {
