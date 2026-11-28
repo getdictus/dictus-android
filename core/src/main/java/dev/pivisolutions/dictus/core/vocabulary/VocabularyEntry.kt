@@ -51,6 +51,13 @@ data class VocabularyEntry internal constructor(
     fun withEnabled(newValue: Boolean): VocabularyEntry =
         create(term, variants, newValue, id, dateAdded) ?: this
 
+    /**
+     * The same entry with [newVariants] appended, cleaned as [create] cleans them, iOS
+     * `addingVariants`: what a sheet opened from a suggestion stores when its term is already here.
+     */
+    fun addingVariants(newVariants: List<String>): VocabularyEntry =
+        create(term, variants + newVariants, isEnabled, id, dateAdded) ?: this
+
     /** The variants as the editor's single field shows them, iOS `variantsLine`. */
     val variantsLine: String
         get() = variants.joinToString(", ")

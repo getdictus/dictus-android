@@ -67,4 +67,34 @@ class VocabularyEditorRulesTest {
         assertFalse(rules("Claude", entries = full).canSave)
         assertTrue(rules("term1", "terme un", original = full.first(), entries = full).canSave)
     }
+
+    private fun suggested(term: String, line: String, entries: List<VocabularyEntry> = listOf(kubernetes)) =
+        VocabularyEditorRules(null, entries, term, line, newId, now = 42L, mergesWithStoredTerm = true)
+
+    @Test
+    fun `a sheet opened from a suggestion adds its variants to a term already stored`() {
+        val merge = suggested("kubernetes", "kuber netes")
+        assertEquals(kubernetes, merge.mergeTarget)
+        assertFalse(merge.isNew)
+        assertTrue(merge.canSave)
+        val stored = requireNotNull(merge.entryToSave)
+        assertEquals(kubernetes.id, stored.id)
+        assertEquals(listOf("cubernetes", "kuber netes"), stored.variants)
+    }
+
+    @Test
+    fun `a merge needs a variant, and still fits at the limit`() {
+        assertFalse(suggested("Kubernetes", "").canSave)
+        val full = listOf(kubernetes) + (2..VocabularyStore.MAX_ENTRIES).map { requireNotNull(VocabularyEntry.create("term$it")) }
+        assertTrue(suggested("Kubernetes", "k8s", entries = full).canSave)
+        assertFalse(suggested("Claude", "clode", entries = full).canSave)
+    }
+
+    @Test
+    fun `a suggestion for a new term is stored as a new entry`() {
+        val fresh = suggested("Hermes", "airmes")
+        assertNull(fresh.mergeTarget)
+        assertTrue(fresh.isNew)
+        assertEquals(newId, fresh.entryToSave?.id)
+    }
 }

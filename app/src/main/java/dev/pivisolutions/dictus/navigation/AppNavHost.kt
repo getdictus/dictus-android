@@ -67,6 +67,7 @@ import dev.pivisolutions.dictus.ui.settings.SoundPickerScreen
 import dev.pivisolutions.dictus.ui.settings.SoundSettingsScreen
 import dev.pivisolutions.dictus.ui.settings.TranscriptionDebugScreen
 import dev.pivisolutions.dictus.vocabulary.VocabularyRoute
+import dev.pivisolutions.dictus.vocabulary.VocabularySuggestionsRoute
 import kotlinx.coroutines.flow.map
 
 /**
@@ -342,6 +343,7 @@ private fun MainTabsScreen(
         currentRoute != AppDestination.TranscriptionDebug.route &&
         currentRoute != AppDestination.SoundSettings.route &&
         currentRoute != AppDestination.Vocabulary.route &&
+        currentRoute != AppDestination.VocabularySuggestions.route &&
         !currentRoute.startsWith("sound_picker")
 
     Scaffold(
@@ -533,7 +535,15 @@ private fun MainTabsScreen(
                 )
             }
             composable(AppDestination.Vocabulary.route) {
-                VocabularyRoute(onBack = { navController.popBackStack() })
+                VocabularyRoute(
+                    onBack = { navController.popBackStack() },
+                    onAnalyze = {
+                        navController.navigate(AppDestination.VocabularySuggestions.route) { launchSingleTop = true }
+                    },
+                )
+            }
+            composable(AppDestination.VocabularySuggestions.route) {
+                VocabularySuggestionsRoute(onBack = { navController.popBackStack() })
             }
             composable(AppDestination.Recording.route) {
                 RecordingScreen(

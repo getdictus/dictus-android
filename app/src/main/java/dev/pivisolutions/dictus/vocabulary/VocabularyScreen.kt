@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.automirrored.filled.ManageSearch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -66,6 +67,7 @@ private const val DIMMED_ALPHA = 0.45f
 @Composable
 fun VocabularyRoute(
     onBack: () -> Unit,
+    onAnalyze: () -> Unit,
     viewModel: VocabularyViewModel = hiltViewModel(),
 ) {
     val entries by viewModel.entries.collectAsState()
@@ -82,6 +84,7 @@ fun VocabularyRoute(
         onBack = onBack,
         onSwitch = viewModel::setSwitch,
         onAdd = { editing = VocabularyEditorSubject.New },
+        onAnalyze = onAnalyze,
         onEdit = { editing = VocabularyEditorSubject.Existing(it) },
         onEntryEnabled = viewModel::setEntryEnabled,
         onDelete = viewModel::delete,
@@ -101,7 +104,8 @@ fun VocabularyRoute(
 /**
  * The user's terms: what they are called, what the engine writes instead. Port of iOS
  * `VocabularyListView` (#208): the feature's switch first, then the terms (tap to edit, the
- * trailing switch per term, swipe left to delete), « Ajouter un terme » and the reset.
+ * trailing switch per term, swipe left to delete), « Ajouter un terme », « Analyser mes
+ * transcriptions » (#211) and the reset.
  *
  * While [isAvailable] is false (no Pro, or the switch off) everything under the switch stays
  * visible, dimmed and inert, as iOS `proFeatureContent`: those terms replace nothing.
@@ -115,6 +119,7 @@ fun VocabularyScreen(
     onBack: () -> Unit,
     onSwitch: (Boolean) -> Unit,
     onAdd: () -> Unit,
+    onAnalyze: () -> Unit,
     onEdit: (VocabularyEntry) -> Unit,
     onEntryEnabled: (VocabularyEntry, Boolean) -> Unit,
     onDelete: (VocabularyEntry) -> Unit,
@@ -220,6 +225,25 @@ fun VocabularyScreen(
             if (isFull) {
                 Footer(stringResource(R.string.vocabulary_limit_reached, VocabularyStore.MAX_ENTRIES))
             }
+
+            // The suggestions from History, below « Ajouter un terme » because they are another
+            // way of adding one (iOS #512).
+            Spacer(modifier = Modifier.height(24.dp))
+            VocabularyCard {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = isAvailable, onClick = onAnalyze)
+                        .padding(horizontal = 16.dp, vertical = 14.dp)
+                        .testTag("vocabulary_analyze"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(imageVector = Icons.AutoMirrored.Filled.ManageSearch, contentDescription = null, tint = DictusColors.Accent)
+                    Spacer(modifier = Modifier.width(12.dp))
+                    RowLabel(stringResource(R.string.vocabulary_analyze), color = DictusColors.Accent)
+                }
+            }
+            Footer(stringResource(R.string.vocabulary_analyze_footer))
 
             if (entries.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(24.dp))
@@ -340,7 +364,7 @@ private fun EntryRow(
 }
 
 @Composable
-private fun SectionHeader(text: String) {
+internal fun SectionHeader(text: String) {
     Text(
         text = text,
         color = LocalDictusColors.current.textSecondary,
@@ -353,7 +377,7 @@ private fun SectionHeader(text: String) {
 }
 
 @Composable
-private fun VocabularyCard(content: @Composable ColumnScope.() -> Unit) {
+internal fun VocabularyCard(content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -365,7 +389,7 @@ private fun VocabularyCard(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun RowLabel(
+internal fun RowLabel(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.onBackground,
@@ -374,7 +398,7 @@ private fun RowLabel(
 }
 
 @Composable
-private fun Footer(text: String, color: Color = LocalDictusColors.current.textSecondary) {
+internal fun Footer(text: String, color: Color = LocalDictusColors.current.textSecondary) {
     Text(
         text = text,
         color = color,
@@ -384,7 +408,7 @@ private fun Footer(text: String, color: Color = LocalDictusColors.current.textSe
 }
 
 @Composable
-private fun Divider() {
+internal fun Divider() {
     HorizontalDivider(
         color = LocalDictusColors.current.borderSubtle,
         thickness = 1.dp,

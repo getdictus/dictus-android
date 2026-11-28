@@ -251,6 +251,25 @@
     <string name="vocabulary_editor_variants_placeholder">Comment Dictus l’écrit-il à la place ?</string>
     <string name="vocabulary_editor_variants_optional">Facultatif. Sans erreur à corriger, ce terme ne change rien pour l’instant. Ajoutez-en une dès que vous la repérez.</string>
     <string name="vocabulary_editor_variants_footer">Séparées par des virgules. Dictus remplace chacune par votre orthographe.</string>
+    <string name="vocabulary_editor_merge">Déjà dans votre vocabulaire. Cette variante y sera ajoutée.</string>
+    <string name="vocabulary_editor_merge_off">Déjà dans votre vocabulaire, désactivé. La variante est ajoutée, mais ne s’applique qu’une fois le terme réactivé.</string>
+    <string name="vocabulary_analyze">Analyser mes transcriptions</string>
+    <string name="vocabulary_analyze_footer">Des mots de votre historique que Dictus écrit peut-être mal.</string>
+    <string name="vocabulary_suggestions_title">Suggestions depuis l’historique</string>
+    <string name="vocabulary_suggestions_empty">Aucune suggestion pour l’instant. Une suggestion apparaît ici quand Dictus écrit autrement un mot que vous avez tapé au clavier, ou quand un mot inconnu revient dans au moins deux dictées.</string>
+    <string name="vocabulary_suggestions_learned_header">Des mots que vous tapez et que Dictus écrit autrement</string>
+    <string name="vocabulary_suggestions_learned_footer">Ajouter ouvre un nouveau terme avec votre orthographe et ce que Dictus a écrit à la place, déjà remplis. Ignorer masque la suggestion définitivement.</string>
+    <string name="vocabulary_suggestions_unknown_header">Absents du dictionnaire, vus dans plusieurs dictées</string>
+    <string name="vocabulary_suggestions_unknown_footer">Ajouter ouvre un nouveau terme avec ce mot comme ce que Dictus écrit à la place : vous tapez la bonne orthographe. Ignorer masque le mot définitivement.</string>
+    <string name="vocabulary_suggestions_written_as">Écrit : %1$s</string>
+    <string name="vocabulary_suggestions_also_written">Aussi écrit : %1$s</string>
+    <string name="vocabulary_suggestions_add">Ajouter</string>
+    <string name="vocabulary_suggestions_ignore">Ignorer</string>
+    <plurals name="vocabulary_suggestions_dictations">
+        <item quantity="one">Dans %1$d dictée</item>
+        <item quantity="many">Dans %1$d dictées</item>
+        <item quantity="other">Dans %1$d dictées</item>
+    </plurals>
     <plurals name="vocabulary_reset_confirm">
         <item quantity="one">Oublier %1$d terme</item>
         <item quantity="other">Oublier %1$d termes</item>

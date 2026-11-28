@@ -100,6 +100,12 @@ object PreferenceKeys {
     /** The user's vocabulary entries as one JSON array, written whole by `VocabularyStore`. */
     val VOCABULARY_ENTRIES = stringPreferencesKey("vocabulary_entries")
 
+    /**
+     * The suggestions the user dismissed with « Ignorer » (#211): folded spellings and paired ids,
+     * written by `VocabularySuggestionIgnoreList`.
+     */
+    val VOCABULARY_SUGGESTIONS_IGNORED = stringSetPreferencesKey("vocabulary_suggestions_ignored")
+
     // --- Debug switches ---
     /**
      * Spatial autocorrect (#385): the space bar also reads where each letter was tapped. Read in

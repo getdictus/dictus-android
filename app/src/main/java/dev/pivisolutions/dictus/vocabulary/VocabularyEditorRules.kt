@@ -11,11 +11,11 @@ import java.util.UUID
  * the Save button and the store must never disagree. The candidate is built with
  * [VocabularyEntry.create] itself rather than validated by a copy of its rules.
  *
- * iOS's merge with a stored term (a sheet opened from History, #723) is not here: Android has no
- * History entry into this sheet yet.
- *
  * @param original the entry being edited, null for a new term.
  * @param entries what the store holds now, for the duplicate and limit checks.
+ * @param mergesWithStoredTerm a sheet opened from a suggestion (#211), iOS `observedVariant != nil`:
+ *   the user came to say "Dictus wrote this", so a term already stored takes the variants instead
+ *   of being refused as a duplicate.
  */
 internal class VocabularyEditorRules(
     private val original: VocabularyEntry?,
@@ -24,6 +24,7 @@ internal class VocabularyEditorRules(
     private val variantsLine: String,
     private val newId: UUID,
     private val now: Long,
+    private val mergesWithStoredTerm: Boolean = false,
 ) {
 
     /** What Save would store, or null when the term is empty or too long. */
@@ -38,11 +39,27 @@ internal class VocabularyEditorRules(
     val duplicatesAnotherTerm: Boolean =
         term.isNotBlank() && VocabularyStore.containsTerm(entries, term, excluding = original?.id)
 
+    /** The stored entry the variants join instead of a new one, iOS `mergeTarget` (#723). */
+    val mergeTarget: VocabularyEntry? = if (mergesWithStoredTerm && original == null) {
+        val needle = term.trim().lowercase()
+        entries.firstOrNull { needle.isNotEmpty() && it.term.lowercase() == needle }
+    } else {
+        null
+    }
+
+    /** What Save stores: the stored entry with the new variants on a merge, the candidate otherwise. */
+    val entryToSave: VocabularyEntry? = candidate?.let { mergeTarget?.addingVariants(it.variants) ?: it }
+
+    /** Whether Save adds an entry rather than updating one. */
+    val isNew: Boolean = original == null && mergeTarget == null
+
     /** A new term the store has no room for. The list's add button is disabled at the cap too. */
-    val exceedsLimit: Boolean = original == null && entries.size >= VocabularyStore.MAX_ENTRIES
+    val exceedsLimit: Boolean = isNew && entries.size >= VocabularyStore.MAX_ENTRIES
 
     /** A term with no variant yet: saved, to watch, and the sheet says it changes nothing (#819). */
     val variantsMissing: Boolean = candidate?.hasEffect == false
 
-    val canSave: Boolean = candidate != null && !exceedsLimit && !duplicatesAnotherTerm
+    /** A merge still needs a variant: without one Save would store nothing and close as if it had. */
+    val canSave: Boolean = candidate != null && !exceedsLimit &&
+        if (mergeTarget != null) candidate.hasEffect else !duplicatesAnotherTerm
 }
