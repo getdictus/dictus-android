@@ -1032,6 +1032,94 @@ class NativeTrieSuggestionEngineTest {
             }
     }
 
+    // #435 (iOS #1078): everyday French words, behind their debug switch.
+
+    /** `kiffe` as the trie reads it on develop: `livre`, three keys away, at 1.26. */
+    private fun kiffeHandle() = FakeHandle(
+        corrections = listOf(correction("livre", 1.26, 50_000), correction("kif", 1.60, 20_000)),
+    )
+
+    @Test
+    fun `kiffe becomes livre with everyday French words off`() = runTest(dispatcher) {
+        val engine = createEngine(FakeOpener(mutableListOf(Result.success(kiffeHandle()))))
+        advanceUntilIdle()
+
+        listOf("kiffe" to "livre", "Kiffe" to "Livre").forEach { (typed, written) ->
+            engine.requestSuggestions(typed)
+            advanceUntilIdle()
+            assertEquals(typed, written, engine.suggestionResults.value.primaryCorrection)
+        }
+    }
+
+    @Test
+    fun `slang is kept as typed with everyday French words on`() = runTest(dispatcher) {
+        val engine = createEngine(FakeOpener(mutableListOf(Result.success(kiffeHandle()))))
+        engine.frenchEverydayWords = true
+        advanceUntilIdle()
+
+        listOf("kiffe", "Kiffe", "j'kiffe", "chelou").forEach { typed ->
+            engine.requestSuggestions(typed)
+            advanceUntilIdle()
+            val result = engine.suggestionResults.value
+            assertEquals(typed, null, result.primaryCorrection)
+            // A rule's answer: the spatial decoder leaves it alone, as an app name.
+            assertTrue(typed, result.ruleCorrection)
+        }
+    }
+
+    @Test
+    fun `a dear correction of a long unknown word is only offered`() = runTest(dispatcher) {
+        val engine = createEngine(FakeOpener(mutableListOf(Result.success(kiffeHandle()))))
+        engine.frenchEverydayWords = true
+        advanceUntilIdle()
+
+        // `kiffw` is no slang word: the trie still reads `livre`, offered and not written.
+        engine.requestSuggestions("kiffw")
+        advanceUntilIdle()
+
+        val result = engine.suggestionResults.value
+        assertEquals(null, result.primaryCorrection)
+        assertEquals(listOf("livre", "kif"), result.suggestions)
+        assertTrue(result.keepsTypedWord)
+    }
+
+    @Test
+    fun `cheap corrections and short words are corrected as before`() = runTest(dispatcher) {
+        val handle = FakeHandle(
+            corrections = listOf(correction("table", 0.40, 50_000)),
+        )
+        val short = FakeHandle(
+            corrections = listOf(correction("truc", 1.50, 50_000)),
+        )
+        val cheap = createEngine(FakeOpener(mutableListOf(Result.success(handle))))
+        val dear = createEngine(FakeOpener(mutableListOf(Result.success(short))))
+        cheap.frenchEverydayWords = true
+        dear.frenchEverydayWords = true
+        advanceUntilIdle()
+
+        cheap.requestSuggestions("tzble")
+        dear.requestSuggestions("teuh")
+        advanceUntilIdle()
+
+        assertEquals("table", cheap.suggestionResults.value.primaryCorrection)
+        assertEquals("truc", dear.suggestionResults.value.primaryCorrection)
+    }
+
+    @Test
+    fun `everyday French words change nothing on an English keyboard`() = runTest(dispatcher) {
+        dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "en" }
+        val engine = createEngine(FakeOpener(mutableListOf(Result.success(kiffeHandle()))))
+        engine.frenchEverydayWords = true
+        advanceUntilIdle()
+        assertEquals(SupportedLanguage.ENGLISH, engine.activation.value?.language)
+
+        listOf("kiffe", "kiffw").forEach { typed ->
+            engine.requestSuggestions(typed)
+            advanceUntilIdle()
+            assertEquals(typed, "livre", engine.suggestionResults.value.primaryCorrection)
+        }
+    }
+
     @Test
     fun `an implausible pick is kept as typed`() = runTest(dispatcher) {
         // `la reùion`: `réunion` would be picked at 0.10, against `région`.
