@@ -6,8 +6,6 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -374,6 +372,11 @@ private fun MainTabsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
+            // Chosen per pair of routes (tab, pushed screen, sheet): see ScreenMotion.
+            enterTransition = { screenEnter() },
+            exitTransition = { screenExit() },
+            popEnterTransition = { screenPopEnter() },
+            popExitTransition = { screenPopExit() },
         ) {
             composable(AppDestination.Home.route) {
                 val context = LocalContext.current
@@ -412,13 +415,7 @@ private fun MainTabsScreen(
             // for a user entitled to it, and from the Pro hub's card, reachable only with Pro
             // (#207). The route is always registered: a graph rebuilt on an entitlement change
             // would reset the back stack under the user.
-            composable(
-                route = AppDestination.History.route,
-                enterTransition = { slideInVertically(initialOffsetY = { it }) },
-                exitTransition = { slideOutVertically(targetOffsetY = { it }) },
-                popEnterTransition = { slideInVertically(initialOffsetY = { -it }) },
-                popExitTransition = { slideOutVertically(targetOffsetY = { it }) },
-            ) {
+            composable(AppDestination.History.route) {
                 // Opened from the hub, the screen carries the History switch at its top (iOS
                 // `HistoryView(isPushed: true)`); from Home it does not.
                 val fromHub = navController.previousBackStackEntry?.destination?.route == AppDestination.ProHub.route
@@ -428,13 +425,7 @@ private fun MainTabsScreen(
                     onHistorySwitchChange = { proViewModel.setSwitch(ProFeature.HISTORY, it) },
                 )
             }
-            composable(
-                route = AppDestination.ProHub.route,
-                enterTransition = { slideInVertically(initialOffsetY = { it }) },
-                exitTransition = { slideOutVertically(targetOffsetY = { it }) },
-                popEnterTransition = { slideInVertically(initialOffsetY = { -it }) },
-                popExitTransition = { slideOutVertically(targetOffsetY = { it }) },
-            ) {
+            composable(AppDestination.ProHub.route) {
                 ProHubRoute(
                     onClose = { navController.popBackStack() },
                     onOpenFeature = { feature ->
