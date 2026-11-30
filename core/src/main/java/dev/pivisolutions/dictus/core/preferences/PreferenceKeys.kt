@@ -92,6 +92,12 @@ object PreferenceKeys {
      */
     val TEXT_REPLACEMENTS_ENABLED = booleanPreferencesKey("text_replacements_enabled")
 
+    /**
+     * Whether autocorrect and suggestions stay on when the host app turns its field's suggestions
+     * off mid-field, after a paste or a mention (#441, iOS #1127). Off when unset.
+     */
+    val KEEP_AUTOCORRECT_MID_FIELD_ENABLED = booleanPreferencesKey("keep_autocorrect_mid_field_enabled")
+
     // --- Personal dictionary (Phase 8) ---
     /** Set of words the user has typed at least twice, persisted across restarts. */
     val PERSONAL_DICTIONARY = stringSetPreferencesKey("personal_dictionary")
