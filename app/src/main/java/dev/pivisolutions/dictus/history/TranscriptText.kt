@@ -148,8 +148,10 @@ private class VocabularyTextToolbar(
         }
 
         override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
-            items.getOrNull(item.itemId)?.second?.invoke()
+            val action = items.getOrNull(item.itemId)?.second
+            // Hidden first: Select all shows the toolbar again from inside its action.
             hide()
+            action?.invoke()
             return true
         }
 
