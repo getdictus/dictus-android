@@ -515,6 +515,117 @@ class NativeTrieSuggestionEngineTest {
         assertEquals("it's", engine.correctionOnSpace("it'z"))
     }
 
+    /** #436: the switch on, a correct elision or a word with an apostrophe is still kept. */
+    @Test
+    fun `the elision-letter switch keeps every correct elision`() = runTest(dispatcher) {
+        val engine = frenchElisionEngine().apply { elisionLetterEnabled = true }
+
+        listOf("j'ai", "J'ai", "c'est", "l'homme", "qu'il", "l’homme", "d'abord", "aujourd'hui", "jusqu'à")
+            .forEach { typed -> assertEquals(typed, null, engine.correctionOnSpace(typed)) }
+        mapOf("l'hmome" to "l'homme", "j'ao" to "j'ai", "qu'ik" to "qu'il").forEach { (typed, expected) ->
+            assertEquals(typed, expected, engine.correctionOnSpace(typed))
+        }
+    }
+
+    /** #436, iOS #1079 and #1108: what Space writes, switch off (as before) and on. */
+    @Test
+    fun `the elision-letter switch corrects the letter before the apostrophe`() = runTest(dispatcher) {
+        val engine = elisionLetterEngine()
+        // Switch off, as the French trie answers on the host probe of #436: the whole word goes
+        // to the corrector, which drops the prefix or finds nothing.
+        val cases = listOf(
+            Triple("k'experiece", null, "l'expérience"),
+            Triple("K'experiece", null, "L'expérience"),
+            Triple("k'ai", "ai", "l'ai"),
+            Triple("f'accord", "accord", "d'accord"),
+        )
+
+        cases.forEach { (typed, off, on) ->
+            engine.elisionLetterEnabled = false
+            assertEquals(typed, off, engine.correctionOnSpace(typed))
+            engine.elisionLetterEnabled = true
+            assertEquals(typed, on, engine.correctionOnSpace(typed))
+            assertEquals(typed, true, engine.suggestionResults.value.ruleCorrection)
+        }
+    }
+
+    /** The words before choose the elision; without them, the more frequent one (l' before j'). */
+    @Test
+    fun `the previous word picks the letter before the apostrophe, never j after je`() = runTest(dispatcher) {
+        val engine = elisionLetterEngine().apply { elisionLetterEnabled = true }
+
+        assertEquals("l'ai", engine.correctionOnSpace("k'ai"))
+        assertEquals("j'ai", engine.correctionOnSpace("k'ai", previousText = "et "))
+        assertEquals("l'ai", engine.correctionOnSpace("k'ai", previousText = "je "))
+    }
+
+    @Test
+    fun `the elision-letter switch undoes a doubled elision`() = runTest(dispatcher) {
+        val engine = elisionLetterEngine()
+
+        mapOf("c'c'est" to "c'est", "C'c'est" to "C'est", "c'c'etait" to "c'était").forEach { (typed, on) ->
+            engine.elisionLetterEnabled = false
+            assertEquals(typed, null, engine.correctionOnSpace(typed))
+            engine.elisionLetterEnabled = true
+            assertEquals(typed, on, engine.correctionOnSpace(typed))
+        }
+    }
+
+    @Test
+    fun `the elision-letter switch keeps an acronym after an elision`() = runTest(dispatcher) {
+        val engine = elisionLetterEngine()
+
+        mapOf("L'IA" to "L'AI", "d'UX" to "d'un").forEach { (typed, off) ->
+            engine.elisionLetterEnabled = false
+            assertEquals(typed, off, engine.correctionOnSpace(typed))
+            engine.elisionLetterEnabled = true
+            assertEquals(typed, null, engine.correctionOnSpace(typed))
+            assertEquals(typed, true, engine.suggestionResults.value.ruleCorrection)
+        }
+        // Not an acronym: still corrected.
+        assertEquals("L'ai", engine.correctionOnSpace("L'ia"))
+    }
+
+    /** English has no elision: the switch changes nothing there (`I'D` is not French). */
+    @Test
+    fun `the elision-letter switch leaves English alone`() = runTest(dispatcher) {
+        dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "en" }
+        val handle = FakeHandle(
+            knownWords = setOf("don't"),
+            fuzzyByWord = mapOf("din't" to listOf("don't"), "k'ai" to listOf("kai")),
+        )
+        val engine = createEngine(FakeOpener(mutableListOf(Result.success(handle))))
+        advanceUntilIdle()
+
+        listOf(false, true).forEach { on ->
+            engine.elisionLetterEnabled = on
+            assertEquals("don't", engine.correctionOnSpace("din't"))
+            assertEquals("kai", engine.correctionOnSpace("k'ai"))
+        }
+    }
+
+    private suspend fun TestScope.elisionLetterEngine(): NativeTrieSuggestionEngine {
+        dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "fr" }
+        val handle = FakeHandle(
+            knownWords = setOf("ai", "est", "était", "accord", "expérience", "d'accord"),
+            hasNgram = true,
+            fuzzyByWord = mapOf(
+                "experiece" to listOf("expérience"),
+                "Experiece" to listOf("expérience"),
+                "etait" to listOf("était"),
+                "IA" to listOf("ai"),
+                "ia" to listOf("ai"),
+                "UX" to listOf("un"),
+                "k'ai" to listOf("ai"),
+                "f'accord" to listOf("accord"),
+            ),
+            scores = mapOf("et" to mapOf("j'ai" to 5)),
+        )
+        val engine = createEngine(FakeOpener(mutableListOf(Result.success(handle))))
+        advanceUntilIdle()
+        return engine
+    }
+
     private suspend fun TestScope.frenchElisionEngine(): NativeTrieSuggestionEngine {
         dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "fr" }
         val handle = FakeHandle(
@@ -544,8 +655,9 @@ class NativeTrieSuggestionEngineTest {
     }
 
     /** What Space writes, as AutocorrectInputCoordinator decides it: nothing for a known word. */
-    private fun NativeTrieSuggestionEngine.correctionOnSpace(typed: String): String? {
-        requireNotNull(requestSuggestions(typed))
+    private fun NativeTrieSuggestionEngine.correctionOnSpace(typed: String, previousText: String = ""): String? {
+        val context = previousText.takeIf(String::isNotEmpty)?.let { correctionContext(it + typed, typed) }
+        requireNotNull(requestSuggestions(typed, context = context, textBeforeCursor = previousText.ifEmpty { null }))
         dispatcher.scheduler.advanceUntilIdle()
         val result = suggestionResults.value
         return result.primaryCorrection.takeUnless { result.isKnownWord && !result.knownInputDominance }

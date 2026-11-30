@@ -108,6 +108,13 @@ object PreferenceKeys {
      */
     val DEBUG_SPATIAL_AUTOCORRECT = booleanPreferencesKey("debug_spatial_autocorrect")
 
+    /**
+     * The letter before an apostrophe (#436, iOS « Lettre avant l'apostrophe »): `c'c'est` gives
+     * `c'est`, `k'experiéce` gives `l'expérience`, `L'IA` stays `L'IA`. Read in debuggable builds
+     * only, shown in no settings screen, like [DEBUG_SPATIAL_AUTOCORRECT]. Off when unset.
+     */
+    val DEBUG_ELISION_LETTER = booleanPreferencesKey("debug_elision_letter")
+
     // --- Dictus Pro (#3) ---
     /**
      * A purchase exists: the paid half of the Pro entitlement, iOS `SharedKeys.proActive`.
