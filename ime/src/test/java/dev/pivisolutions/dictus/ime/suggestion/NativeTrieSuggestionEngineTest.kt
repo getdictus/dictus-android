@@ -557,6 +557,12 @@ class NativeTrieSuggestionEngineTest {
         assertEquals("l'ai", engine.correctionOnSpace("k'ai"))
         assertEquals("j'ai", engine.correctionOnSpace("k'ai", previousText = "et "))
         assertEquals("l'ai", engine.correctionOnSpace("k'ai", previousText = "je "))
+        // The words before chose the reading: their identity goes with it, so a changed text is caught.
+        engine.correctionOnSpace("k'ai", previousText = "et ")
+        assertEquals(
+            correctionContext("et k'ai", "k'ai").identity,
+            engine.suggestionResults.value.contextIdentity,
+        )
     }
 
     @Test
@@ -569,6 +575,9 @@ class NativeTrieSuggestionEngineTest {
             engine.elisionLetterEnabled = true
             assertEquals(typed, on, engine.correctionOnSpace(typed))
         }
+        // Undoing the doubled elision never writes one before a consonant.
+        engine.elisionLetterEnabled = true
+        assertEquals(null, engine.correctionOnSpace("d'd'vptre"))
     }
 
     @Test

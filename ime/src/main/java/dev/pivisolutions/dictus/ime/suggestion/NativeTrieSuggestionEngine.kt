@@ -556,7 +556,13 @@ class NativeTrieSuggestionEngine(
     ): QueryResult? {
         val live = synchronized(lock) { if (closed) null else _activation.value } ?: return null
         val proximity by lazy { KeyboardProximity.costTable(live.layout.toNativeTrieLayout()) }
-        var contextIdentity: CorrectionContextIdentity? = null
+        // The words before choose between readings, so the result is only as current as they
+        // are: their identity is published even when every reading is a known word.
+        val usableContext = context?.takeIf {
+            it.currentWord == input &&
+                it.identity.language == CorrectionLanguageIdentity(live.language, live.layout)
+        }
+        var contextIdentity: CorrectionContextIdentity? = usableContext?.identity
         val lookup = object : ElisionLetterCorrection.Lookup {
             override fun wordExists(word: String) = withHandle(live) { it.knowsWord(word) } == true
 
@@ -565,7 +571,7 @@ class NativeTrieSuggestionEngine(
 
             // The reading is checked as if it had been typed: same words before, same rules.
             override fun check(word: String): ElisionLetterCorrection.Checked {
-                val result = query(word, maxResults, context?.copy(currentWord = word), textBeforeCursor)
+                val result = query(word, maxResults, usableContext?.copy(currentWord = word), textBeforeCursor)
                 contextIdentity = contextIdentity ?: result.contextIdentity
                 return ElisionLetterCorrection.Checked(
                     correction = result.primaryCorrection.takeUnless {
@@ -579,7 +585,7 @@ class NativeTrieSuggestionEngine(
         val decision = ElisionLetterCorrection.decide(
             input = input,
             profile = live.profile,
-            previousWord = context?.previousWord,
+            previousWord = usableContext?.previousWord,
             cost = { typed, elision -> proximity.cost(typed, elision) },
             lookup = lookup,
         ) ?: return null

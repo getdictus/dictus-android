@@ -56,6 +56,8 @@ internal object ElisionLetterCorrection {
             val shown = single.capitalizedLike(input)
             val checked = lookup.check(shown)
             val corrected = checked.correction ?: shown
+            // `d'd'vptre` keeps no reading: French never elides before a consonant.
+            if (!profile.allowsElision(corrected)) return null
             return Decision.Correct(corrected, (listOf(corrected) + checked.suggestions).distinct())
         }
 
