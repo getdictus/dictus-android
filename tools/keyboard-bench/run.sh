@@ -11,7 +11,8 @@
 # Dictus is switched to each run's language by this script (dictus_prefs.py). Gboard is not:
 # leave its keyboard on the run's language (docs/keyboard-measurement.md, "Gboard").
 # --spatial on|off sets Dictus's spatial autocorrect switch (#385) before each run; without it
-# the switch stays as it is (off on a fresh install).
+# the switch stays as it is (off on a fresh install). --french-everyday on|off does the same for
+# everyday French words (#435). A run named <lang>-<name> (fr-slang) is typed on the <lang> keyboard.
 #
 # Writes taps.tsv, commits.tsv, texts.tsv and keys.tsv per language under
 # build/keyboard-bench/<keyboard>-<lang>/ and prints the report on stdout.
@@ -27,6 +28,7 @@ LANGS="fr,en"
 MODE=replay
 SENTENCES=""
 SPATIAL=""
+EVERYDAY=""
 OUT="$ROOT/build/keyboard-bench"
 
 while [[ $# -gt 0 ]]; do
@@ -37,6 +39,7 @@ while [[ $# -gt 0 ]]; do
     --mode) MODE="$2"; shift 2 ;;
     --sentences) SENTENCES="$2"; shift 2 ;;
     --spatial) SPATIAL="$2"; shift 2 ;;
+    --french-everyday) EVERYDAY="$2"; shift 2 ;;
     --out) OUT="$2"; shift 2 ;;
     *) echo "unknown argument $1" >&2; exit 2 ;;
   esac
@@ -47,6 +50,12 @@ case "$SPATIAL" in
   on) SPATIAL=true ;;
   off) SPATIAL=false ;;
   *) echo "pass --spatial on|off" >&2; exit 2 ;;
+esac
+case "$EVERYDAY" in
+  "") ;;
+  on) EVERYDAY=true ;;
+  off) EVERYDAY=false ;;
+  *) echo "pass --french-everyday on|off" >&2; exit 2 ;;
 esac
 case "$KEYBOARD" in
   dictus) IME=dev.pivisolutions.dictus/.ime.DictusImeService ;;
@@ -78,9 +87,12 @@ IFS=, read -r -a langs <<< "$LANGS"
 for lang in "${langs[@]}"; do
   name="$KEYBOARD-$lang"
   if [[ "$KEYBOARD" == dictus ]]; then
-    python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set keyboard_language "$lang" >&2
+    python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set keyboard_language "${lang%%-*}" >&2
     if [[ -n "$SPATIAL" ]]; then
       python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set --bool debug_spatial_autocorrect "$SPATIAL" >&2
+    fi
+    if [[ -n "$EVERYDAY" ]]; then
+      python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set --bool debug_french_everyday_words "$EVERYDAY" >&2
     fi
   fi
   select_ime
@@ -100,5 +112,6 @@ done
 if [[ "$MODE" == replay ]]; then
   label="$KEYBOARD, emulator replay"
   [[ "$KEYBOARD" == dictus && -n "$SPATIAL" ]] && label="$label, spatial autocorrect $([[ "$SPATIAL" == true ]] && echo on || echo off)"
+  [[ "$KEYBOARD" == dictus && -n "$EVERYDAY" ]] && label="$label, everyday French words $([[ "$EVERYDAY" == true ]] && echo on || echo off)"
   python3 -I "$BENCH/score.py" "${dirs[@]}" --keyboard "$label" --commit "$COMMIT"
 fi
