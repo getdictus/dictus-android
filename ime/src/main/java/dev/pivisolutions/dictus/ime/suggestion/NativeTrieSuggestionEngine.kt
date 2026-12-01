@@ -144,6 +144,17 @@ class NativeTrieSuggestionEngine(
          */
         val keepsTypedWord: Boolean = false,
     )
+    /**
+     * The English rules of #437, on while their debug switch is ([PreferenceKeys.DEBUG_ENGLISH_RULES]):
+     * the pronoun's capital ([EnglishCapitalI]) and the context choice ([EnglishContextChoice]).
+     * [hostAddsCapitals] is false for a field without a cap flag; [pairs] is the English typing
+     * model, null when it could not be mapped (only `wont` and the capital then apply).
+     */
+    data class EnglishRules(
+        val hostAddsCapitals: Boolean,
+        val pairs: EnglishContextChoice.WordPairs?,
+    )
+
     class Activation internal constructor(
         val language: SupportedLanguage,
         val profile: LanguageProfile,
@@ -165,6 +176,7 @@ class NativeTrieSuggestionEngine(
         val maxResults: Int,
         val context: CorrectionContext? = null,
         val textBeforeCursor: String? = null,
+        val englishRules: EnglishRules? = null,
     ) {
         val input: String = words.joinToString(" ")
     }
@@ -214,7 +226,10 @@ class NativeTrieSuggestionEngine(
 
                 val result = when (request.mode) {
                     SuggestionMode.COMPLETION ->
-                        query(request.input, request.maxResults, request.context, request.textBeforeCursor)
+                        query(
+                            request.input, request.maxResults, request.context, request.textBeforeCursor,
+                            request.englishRules,
+                        )
                     SuggestionMode.PREDICTION -> queryPredictions(request.words, request.maxResults)
                 }
                 publishIfCurrent(request, result)
@@ -318,6 +333,7 @@ class NativeTrieSuggestionEngine(
         maxResults: Int,
         context: CorrectionContext? = null,
         textBeforeCursor: String? = null,
+        englishRules: EnglishRules? = null,
     ): QueryResult {
         if (input.isBlank() || maxResults <= 0) return QueryResult(false, false, null, emptyList())
         // An app or brand name decides before any dictionary rule (dictus-ios #1005).
@@ -478,10 +494,6 @@ class NativeTrieSuggestionEngine(
             listOfNotNull(profileCorrection?.word, contraction) + completions + trieDecision.ranked,
             contextScores,
         )
-        if (nativeCandidates.isEmpty() && learned.isEmpty()) {
-            return QueryResult(isKnownWord, false, null, emptyList(), contextIdentity)
-        }
-
         val primaryCorrection = contextualSpelling ?: when {
             ambiguousAccents != null -> null
             else -> profileCorrection?.word ?: contraction ?: trieDecision.replacement
@@ -495,6 +507,28 @@ class NativeTrieSuggestionEngine(
             isKnownWord || profileCorrection != null || contraction != null -> null
             else -> (trieDecision.proposal as? CorrectionProposal.Suggest)?.words
         }
+        // The English rules (#437) act on what Space would write, after every rule above.
+        val english = englishRules?.takeIf { live?.language == SupportedLanguage.ENGLISH }?.let { rules ->
+            englishWritten(input, primaryCorrection?.let(restoreCase), offered != null, textBeforeCursor, rules) {
+                it !in learnedKeys
+            }
+        }
+        if (english != null) {
+            return QueryResult(
+                isKnownWord = isKnownWord,
+                knownInputDominance = true,
+                primaryCorrection = english,
+                suggestions = (listOf(english) + nativeCandidates.map(restoreCase))
+                    .distinctBy { it.canonicalLookupKey() }
+                    .take(maxResults),
+                contextIdentity = contextIdentity,
+                ruleCorrection = true,
+            )
+        }
+        if (nativeCandidates.isEmpty() && learned.isEmpty()) {
+            return QueryResult(isKnownWord, false, null, emptyList(), contextIdentity)
+        }
+
         val prefixInput = normalizedInput.stripAccents()
         val seen = mutableSetOf(normalizedInput)
         val learnedPrefixWords = learned.asSequence()
@@ -534,6 +568,31 @@ class NativeTrieSuggestionEngine(
             contextIdentity = contextIdentity,
             ruleCorrection = contextualSpelling != null || profileCorrection != null || contraction != null,
         )
+    }
+
+    /**
+     * What Space writes for [input] under the English rules (#437), or null to leave [decided],
+     * the engine's correction in the case Space writes it. The context choice first, on a word
+     * the engine keeps (iOS `DictusKeyboardBridge`: `contractionChoice` after
+     * `correctionProposal`), then the pronoun's capital on whatever Space writes.
+     */
+    private fun englishWritten(
+        input: String,
+        decided: String?,
+        offersOnly: Boolean,
+        textBeforeCursor: String?,
+        rules: EnglishRules,
+        mayChange: (String) -> Boolean,
+    ): String? {
+        val chosen = if (decided == null && textBeforeCursor?.endsWith(input) == true) {
+            EnglishContextChoice.chosen(input, textBeforeCursor, rules.pairs, rules.hostAddsCapitals, mayChange)
+        } else {
+            null
+        }
+        // The group's own spelling carries the pronoun's capital (`I'd`), or none in a field that adds none.
+        if (chosen != null) return chosen
+        if (!mayChange(input.canonicalLookupKey())) return null
+        return EnglishCapitalI.written(input, decided, offersOnly, rules.hostAddsCapitals)
     }
 
     /** A word split after its elision: [prefix] keeps the apostrophe, `l'` in `l'homme`. */
@@ -601,6 +660,7 @@ class NativeTrieSuggestionEngine(
         maxResults: Int = 3,
         context: CorrectionContext? = null,
         textBeforeCursor: String? = null,
+        englishRules: EnglishRules? = null,
     ): Long? {
         return synchronized(lock) {
             if (closed) return@synchronized null
@@ -611,6 +671,7 @@ class NativeTrieSuggestionEngine(
                 maxResults,
                 context,
                 textBeforeCursor,
+                englishRules,
             )
             // Sending under the generation lock preserves ordering even for concurrent callers.
             check(queryRequests.trySend(request).isSuccess)

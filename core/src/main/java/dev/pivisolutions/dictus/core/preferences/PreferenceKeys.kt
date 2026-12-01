@@ -117,6 +117,14 @@ object PreferenceKeys {
      */
     val DEBUG_IOS_TYPING_FIXES = booleanPreferencesKey("debug_ios_typing_fixes")
 
+    /**
+     * English rules from iOS 2.1 (#437): on an English keyboard, `i` and `im` take the pronoun's
+     * capital mid-sentence, `wont` becomes `won't`, and `its`/`it's`, `id`/`I'd`, `well`/`we'll`…
+     * are chosen from the words around them. Read in debuggable builds only, shown in no settings
+     * screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     */
+    val DEBUG_ENGLISH_RULES = booleanPreferencesKey("debug_english_rules")
+
     // --- Dictus Pro (#3) ---
     /**
      * A purchase exists: the paid half of the Pro entitlement, iOS `SharedKeys.proActive`.

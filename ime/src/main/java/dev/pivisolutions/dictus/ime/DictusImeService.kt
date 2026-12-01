@@ -62,6 +62,7 @@ import dev.pivisolutions.dictus.ime.spatial.LocalKeyTouches
 import dev.pivisolutions.dictus.ime.spatial.SpatialAutocorrect
 import dev.pivisolutions.dictus.ime.spatial.TypingModel
 import dev.pivisolutions.dictus.ime.suggestion.AndroidNativeTrieOpener
+import dev.pivisolutions.dictus.ime.suggestion.EnglishContextChoice
 import dev.pivisolutions.dictus.ime.suggestion.NativeTrieSuggestionEngine
 import dev.pivisolutions.dictus.ime.suggestion.TextReplacements
 import dev.pivisolutions.dictus.ime.suggestion.UserDictionaryShortcuts
@@ -318,6 +319,25 @@ class DictusImeService : LifecycleInputMethodService() {
                     currentInputConnection?.getTextBeforeCursor(SPATIAL_CONTEXT_CHARS, 0)
                 }
             }
+            contextRevision = revision@{ word, anchor ->
+                val rules = englishRules() ?: return@revision null
+                val pairs = rules.pairs ?: return@revision null
+                val context = englishContextBeforeCursor() ?: return@revision null
+                EnglishContextChoice.revision(context, word, anchor, pairs, rules.hostAddsCapitals) {
+                    !dictionaryEngine.personalDictionary.isLearned(it)
+                }?.let { it.span to it.replacement }
+            }
+            revisionAnchorAfterSpace = { englishRules()?.pairs?.let { englishContextBeforeCursor() } }
+        }
+    }
+    // English rules from iOS 2.1 (#437): off unless their debug switch is on in a debuggable build.
+    @Volatile private var englishRulesEnabled = false
+    private val englishPairs: TypingModel? by lazy {
+        try {
+            TypingModel.asset(assets, "en")
+        } catch (error: Exception) {
+            Timber.w(error, "English typing model not loaded")
+            null
         }
     }
     // Personal dictionary shortcuts (#424): off by default; read again at each keyboard opening.
@@ -455,6 +475,16 @@ class DictusImeService : LifecycleInputMethodService() {
                 .collect { enabled ->
                     _iosTypingFixesEnabled.value = enabled
                     if (debuggable) Timber.d("iOS typing fixes: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_ENGLISH_RULES] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    englishRulesEnabled = enabled
+                    if (debuggable) Timber.d("English rules: %s", if (enabled) "on" else "off")
                 }
         }
         bindingScope.launch {
@@ -707,10 +737,14 @@ class DictusImeService : LifecycleInputMethodService() {
                 )
             }
         }
-        // The `a` / `à` and `il ma` rules read the clause before the word (dictus-ios #1017).
-        // Only languages that have such rules pay for the extra editor read.
+        // The `a` / `à` and `il ma` rules read the clause before the word (dictus-ios #1017), and
+        // the English rules the word before (#437). Only languages that have such rules pay for
+        // the extra editor read.
+        val english = englishRules()
         val textBeforeCursor = activation?.profile
-            ?.takeIf { it.contextualHomographs.isNotEmpty() || it.contextOverrides.isNotEmpty() }
+            ?.takeIf {
+                it.contextualHomographs.isNotEmpty() || it.contextOverrides.isNotEmpty() || english != null
+            }
             ?.let {
                 ImeServicePrivacyPolicy.readEditorContextIfEligible(isCurrentEditorSuggestionEligible, null) {
                     currentInputConnection?.getTextBeforeCursor(CONTEXTUAL_SPELLING_WINDOW, 0)?.toString()
@@ -720,9 +754,25 @@ class DictusImeService : LifecycleInputMethodService() {
             _currentWord.value,
             context = context,
             textBeforeCursor = textBeforeCursor,
+            englishRules = english,
         )
         autocorrectCoordinator.suggestionRequested(latestSuggestionRequestId, _currentWord.value)
     }
+
+    /**
+     * The English rules (#437) for the focused field, or null when their switch is off or the
+     * keyboard is not English. A field with no cap flag gets no capital the user did not type.
+     */
+    private fun englishRules(): NativeTrieSuggestionEngine.EnglishRules? {
+        if (!englishRulesEnabled || _activeKeyboardState.value.language != SupportedLanguage.ENGLISH) return null
+        return NativeTrieSuggestionEngine.EnglishRules(autoCapMode != AutoCapMode.NONE, englishPairs)
+    }
+
+    /** The text before the cursor the English revision reads (#437), within the suggestion privacy policy. */
+    private fun englishContextBeforeCursor(): String? =
+        ImeServicePrivacyPolicy.readEditorContextIfEligible(isCurrentEditorSuggestionEligible, null) {
+            currentInputConnection?.getTextBeforeCursor(SPATIAL_CONTEXT_CHARS, 0)?.toString()
+        }
 
     private fun currentCorrectionLanguage(): CorrectionLanguageIdentity {
         val active = _activeKeyboardState.value
