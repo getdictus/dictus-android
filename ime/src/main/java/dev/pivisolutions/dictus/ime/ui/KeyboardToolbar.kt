@@ -108,6 +108,8 @@ fun KeyboardToolbar(
     onUndoAutocorrect: () -> Unit = {},
     offersPaste: Boolean = false,
     onPaste: () -> Unit = {},
+    offersPasteTranscription: Boolean = false,
+    onPasteTranscription: () -> Unit = {},
 ) {
     val view = LocalView.current
     val micInteraction = remember { MutableInteractionSource() }
@@ -154,6 +156,7 @@ fun KeyboardToolbar(
             pendingWord = ToolbarCentreSlot.pendingWord(isCompletionPending, suggestionMode, currentWord),
         ),
         offersPaste = offersPaste,
+        offersPasteTranscription = offersPasteTranscription,
     )
 
     Row(
@@ -231,6 +234,18 @@ fun KeyboardToolbar(
                 }
             }
             ToolbarCentreSlot.AppDictationInProgress -> DictationNoticeText(R.string.ime_app_dictation_in_progress)
+            ToolbarCentreSlot.PasteTranscription -> {
+                // iOS `ToolbarView.pasteTranscriptionPill` (develop 4a34f34, l. 326-329 and 933-957):
+                // centred in the slot, the undo's tokens, SF doc.on.clipboard. It never shows the text.
+                Spacer(modifier = Modifier.weight(1f))
+                ToolbarAccentPill(
+                    text = stringResource(R.string.ime_paste_transcription),
+                    description = stringResource(R.string.ime_paste_transcription_description),
+                    iconRes = R.drawable.ic_paste,
+                    onClick = onPasteTranscription,
+                )
+                Spacer(modifier = Modifier.weight(1f))
+            }
             ToolbarCentreSlot.DictationUndo -> {
                 // iOS `ToolbarView.dictationUndoButton`, with SF arrow.uturn.backward at 13 pt semibold.
                 ToolbarAccentPill(

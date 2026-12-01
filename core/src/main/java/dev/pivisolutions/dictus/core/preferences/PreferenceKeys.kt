@@ -123,6 +123,14 @@ object PreferenceKeys {
      */
     val DEBUG_IOS_TYPING_FIXES = booleanPreferencesKey("debug_ios_typing_fixes")
 
+    /**
+     * « Coller la transcription » from iOS 2.1 (#439): a keyboard dictation that finishes after the
+     * user left the field, or with the keyboard hidden, is never typed on its own; the keyboard
+     * offers it for ten minutes as a pill. Read in debuggable builds only, shown in no settings
+     * screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     */
+    val DEBUG_PASTE_TRANSCRIPTION = booleanPreferencesKey("debug_paste_transcription")
+
     // --- Dictus Pro (#3) ---
     /**
      * A purchase exists: the paid half of the Pro entitlement, iOS `SharedKeys.proActive`.
