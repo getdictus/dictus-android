@@ -108,14 +108,6 @@ object PreferenceKeys {
      */
     val DEBUG_SPATIAL_AUTOCORRECT = booleanPreferencesKey("debug_spatial_autocorrect")
 
-    /**
-     * Everyday French words (#435, iOS #1078): a French keyboard keeps the slang its list lacks
-     * (`kiffe` stays `kiffe`) and only offers a correction costing 1.2 or more for an unknown word
-     * of 5 letters or more. Read in debuggable builds only, and shown in no settings screen: the
-     * keyboard bench sets it (`tools/keyboard-bench/run.sh --french-everyday on`). Off when unset.
-     */
-    val DEBUG_FRENCH_EVERYDAY_WORDS = booleanPreferencesKey("debug_french_everyday_words")
-
     // --- Dictus Pro (#3) ---
     /**
      * A purchase exists: the paid half of the Pro entitlement, iOS `SharedKeys.proActive`.

@@ -187,14 +187,6 @@ class NativeTrieSuggestionEngine(
 
     val personalDictionary = PersonalDictionary(dataStore, coroutineScope)
 
-    /**
-     * Everyday French words (#435, [FrenchEverydayWords]): French slang the list lacks is kept,
-     * and a dear trie correction of a long unknown word is only offered. The service sets it from
-     * the debug switch `PreferenceKeys.DEBUG_FRENCH_EVERYDAY_WORDS`; off, nothing changes.
-     */
-    @Volatile
-    var frenchEverydayWords = false
-
     private var generation = 0L
     private var queryGeneration = 0L
     // Exactly one worker may enter JNI. While it is busy, CONFLATED retains only the newest
@@ -337,11 +329,10 @@ class NativeTrieSuggestionEngine(
             if (live != null) inFlightQueries++
             live
         }
-        val everydayWords = frenchEverydayWords
         // An app or brand name decides before any dictionary rule (dictus-ios #1005), and French
         // slang the list lacks is kept the same way (#435).
         val curated = CuratedNames.decision(input)
-            ?: CuratedNames.Decision.Keep.takeIf { FrenchEverydayWords.keeps(input, live?.language, everydayWords) }
+            ?: CuratedNames.Decision.Keep.takeIf { FrenchEverydayWords.keeps(input, live?.language) }
         val nativeQuery = if (live == null) {
             NativeQuery(false, null, null, null, emptyList(), emptyList(), emptyMap(), null)
         } else {
@@ -482,7 +473,7 @@ class NativeTrieSuggestionEngine(
         // A long unknown word is not replaced by a far-fetched correction (#435): `kiffe` stays.
         val trieDecision = FrenchEverydayWords.applied(
             CorrectionRanking.decide(rankingCandidates), rankingCandidates, normalizedInput,
-            live?.language, everydayWords,
+            live?.language,
         )
         // Two accented spellings of the same letters, equally likely (#388, iOS #997): `reserve`
         // is `réserve` or `réservé`. Keep what was typed, offer both.

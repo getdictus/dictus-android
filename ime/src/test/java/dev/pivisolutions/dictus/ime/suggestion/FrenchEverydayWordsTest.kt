@@ -21,52 +21,50 @@ class FrenchEverydayWordsTest {
     @Test
     fun `kiffe and its forms are kept, capitalised and after an elision too`() {
         listOf("kiffe", "kiffer", "kiffé", "Kiffe", "KIFFES", "j'kiffe", "j’kiffe", "chelou", "wesh", "fringues")
-            .forEach { assertTrue(it, FrenchEverydayWords.keeps(it, french, switchOn = true)) }
+            .forEach { assertTrue(it, FrenchEverydayWords.keeps(it, french)) }
     }
 
     @Test
     fun `a decomposed accent reads as its precomposed form`() {
         // `kiffé`, `kiffée`, `galèrent` typed as a letter followed by a combining accent.
         listOf("kiffe\u0301", "KIFFE\u0301E", "gale\u0300rent", "j'kiffe\u0301")
-            .forEach { assertTrue(it, FrenchEverydayWords.keeps(it, french, switchOn = true)) }
+            .forEach { assertTrue(it, FrenchEverydayWords.keeps(it, french)) }
         // Letters are counted after NFC: `vélo` has 4, under the minimum, though 5 code points here.
-        assertTrue(FrenchEverydayWords.allowsReplacement("ve\u0301lo", 1.9, french, switchOn = true))
+        assertTrue(FrenchEverydayWords.allowsReplacement("ve\u0301lo", 1.9, french))
     }
 
     @Test
     fun `a typo of a slang word and a word outside the list are not kept`() {
         listOf("kiffw", "chelo", "livre", "mec", "pote").forEach {
-            assertFalse(it, FrenchEverydayWords.keeps(it, french, switchOn = true))
+            assertFalse(it, FrenchEverydayWords.keeps(it, french))
         }
     }
 
     @Test
-    fun `nothing is kept with the switch off or on another keyboard`() {
-        assertFalse(FrenchEverydayWords.keeps("kiffe", french, switchOn = false))
+    fun `nothing is kept on another keyboard`() {
         listOf(SupportedLanguage.ENGLISH, SupportedLanguage.SPANISH, SupportedLanguage.GERMAN, null).forEach {
-            assertFalse("$it", FrenchEverydayWords.keeps("kiffe", it, switchOn = true))
+            assertFalse("$it", FrenchEverydayWords.keeps("kiffe", it))
         }
     }
 
     @Test
     fun `a correction costing 1_2 or more of a word of 5 letters or more is refused`() {
-        assertFalse(FrenchEverydayWords.allowsReplacement("kiffw", 1.26, french, switchOn = true))
-        assertFalse(FrenchEverydayWords.allowsReplacement("kiffw", 1.2, french, switchOn = true))
-        assertTrue(FrenchEverydayWords.allowsReplacement("kiffw", 1.19, french, switchOn = true))
-        assertTrue(FrenchEverydayWords.allowsReplacement("tzble", 0.40, french, switchOn = true))
+        assertFalse(FrenchEverydayWords.allowsReplacement("kiffw", 1.26, french))
+        assertFalse(FrenchEverydayWords.allowsReplacement("kiffw", 1.2, french))
+        assertTrue(FrenchEverydayWords.allowsReplacement("kiffw", 1.19, french))
+        assertTrue(FrenchEverydayWords.allowsReplacement("tzble", 0.40, french))
     }
 
     @Test
     fun `a word under 5 letters is left to the trie, its elision not counted`() {
-        assertTrue(FrenchEverydayWords.allowsReplacement("teug", 1.9, french, switchOn = true))
-        assertTrue(FrenchEverydayWords.allowsReplacement("l'ami", 1.9, french, switchOn = true))
-        assertFalse(FrenchEverydayWords.allowsReplacement("l'amiex", 1.9, french, switchOn = true))
+        assertTrue(FrenchEverydayWords.allowsReplacement("teug", 1.9, french))
+        assertTrue(FrenchEverydayWords.allowsReplacement("l'ami", 1.9, french))
+        assertFalse(FrenchEverydayWords.allowsReplacement("l'amiex", 1.9, french))
     }
 
     @Test
-    fun `every correction is allowed with the switch off or on another keyboard`() {
-        assertTrue(FrenchEverydayWords.allowsReplacement("kiffw", 1.9, french, switchOn = false))
-        assertTrue(FrenchEverydayWords.allowsReplacement("tommorow", 1.94, SupportedLanguage.ENGLISH, switchOn = true))
+    fun `every correction is allowed on another keyboard`() {
+        assertTrue(FrenchEverydayWords.allowsReplacement("tommorow", 1.94, SupportedLanguage.ENGLISH))
     }
 
     @Test
@@ -74,11 +72,12 @@ class FrenchEverydayWordsTest {
         val candidates = listOf(CorrectionCandidate("livre", 1.26, 50_000), CorrectionCandidate("kif", 1.5, 10_000))
         val decision = CorrectionRanking.Decision("livre", listOf("livre", "kif"))
 
-        val refused = FrenchEverydayWords.applied(decision, candidates, "kiffw", french, switchOn = true)
+        val refused = FrenchEverydayWords.applied(decision, candidates, "kiffw", french)
         assertNull(refused.replacement)
         assertEquals(listOf("livre", "kif"), refused.ranked)
         assertEquals(CorrectionProposal.Suggest(listOf("livre", "kif")), refused.proposal)
 
-        assertSame(decision, FrenchEverydayWords.applied(decision, candidates, "kiffw", french, switchOn = false))
+        val english = SupportedLanguage.ENGLISH
+        assertSame(decision, FrenchEverydayWords.applied(decision, candidates, "kiffw", english))
     }
 }

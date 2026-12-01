@@ -34,13 +34,12 @@ About 5 minutes per language and keyboard. `--mode probe` sweeps taps across the
 boundaries instead. Writes `taps.tsv`, `commits.tsv`, `texts.tsv`
 and `keys.tsv` to `build/keyboard-bench/<keyboard>-<lang>/`.
 
-`--french-everyday on|off` sets everyday French words (#435, iOS #1078: slang the French list
-lacks is kept, `kiffe` stays `kiffe`, and an unknown word of 5 letters or more is not replaced
-by a trie correction costing 1.2 or more) before each run, as `--spatial` does for its switch.
-The `fr-slang` run (`corpus/fr-slang.txt`, 14 sentences around the issue's words plus `livre`
+Everyday French words (#435, iOS #1078: slang the French list lacks is kept, `kiffe` stays
+`kiffe`, and an unknown word of 5 letters or more is not replaced by a trie correction costing
+1.2 or more) are always on for the French keyboard. The `fr-slang` run (`corpus/fr-slang.txt`, 14 sentences around the issue's words plus `livre`
 as a control, typed on the key centres with `make_runs.py --langs fr-slang --sigma-x 0
 --sigma-y 0`, byte-identical to the iOS run) is not in the default runs:
-`run.sh --french-everyday on --langs fr-slang`. A run named `<lang>-<name>` is typed on the
+`run.sh --langs fr-slang`. A run named `<lang>-<name>` is typed on the
 `<lang>` keyboard. The slang list's source, HermitDave FrequencyWords, is CC BY-SA 4.0
 (`trie/src/main/assets/NGRAM_NOTICE.txt`).
 

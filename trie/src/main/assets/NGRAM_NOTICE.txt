@@ -26,8 +26,8 @@ hashes, transformations, and reproduction commands are documented in
 docs/ngram-assets-provenance.md.
 
 Everyday French words (the 31 slang words of FrenchEverydayWords.kt in the ime module,
-used only with the debug switch debug_french_everyday_words) are taken from HermitDave
-FrequencyWords, 2018 French list.
+kept as typed by the French keyboard) are taken from HermitDave FrequencyWords, 2018
+French list.
 
 Name: FrequencyWords, content/2018/fr/fr_full.txt (OpenSubtitles 2018)
 Author: Hermit Dave
