@@ -61,7 +61,7 @@ Not in the map as files, on purpose: the iOS features absent on Android (`smart-
 
 ## All IDs
 
-Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 115 sub-features, 52 screens; `kbd.accent-popup` added on iOS by #1046; `typing.delete-swipe` added on iOS by #1047; `kbd.numbers` and `kbd.symbols` added from iOS `develop` @ `61adacf` in #264, `typing.autocorrect-on-punctuation` added on iOS by #872, `typing.spatial-autocorrect` by iOS #1013), then the Android-only IDs. **Vocabulary.** *Free/Pro* is the tier: Free, Pro on iOS (absent on Android), or Pro (behind the entitlement, which only the Debug override grants today); N/A for iOS-only IDs. **Android status**: present, partial (with what is missing), absent, or iOS-only (N/A: the iOS keyboard-to-app hand-off and Full Access, return to the host app, Apple Intelligence, Dynamic Island, App Group). Statuses come from the code of `develop` at `f2b15c5`, checked on the Pixel for every screen marked "yes" in [screens.md](screens.md) (2026-10-20). **Android-only** is yes for an ID that exists only on Android, no otherwise.
+Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 115 sub-features, 52 screens; `kbd.accent-popup` added on iOS by #1046; `typing.delete-swipe` added on iOS by #1047; `kbd.numbers` and `kbd.symbols` added from iOS `develop` @ `61adacf` in #264, `typing.autocorrect-on-punctuation` added on iOS by #872, `typing.spatial-autocorrect` by iOS #1013, `typing.english-capital-i`, `typing.apple-dictionary` and `typing.english-contractions` by iOS #1112, #1113 and #1114), then the Android-only IDs. **Vocabulary.** *Free/Pro* is the tier: Free, Pro on iOS (absent on Android), or Pro (behind the entitlement, which only the Debug override grants today); N/A for iOS-only IDs. **Android status**: present, partial (with what is missing), absent, or iOS-only (N/A: the iOS keyboard-to-app hand-off and Full Access, return to the host app, Apple Intelligence, Dynamic Island, App Group). Statuses come from the code of `develop` at `f2b15c5`, checked on the Pixel for every screen marked "yes" in [screens.md](screens.md) (2026-10-20). **Android-only** is yes for an ID that exists only on Android, no otherwise.
 
 | ID | Free/Pro | Android status | Android-only |
 | --- | --- | --- | --- |
@@ -152,6 +152,9 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `typing.contacts-and-replacements` | Free | partial — app and brand names (#397); personal dictionary shortcuts, behind « Raccourcis du dictionnaire personnel », off by default (#424); no contact names (no `READ_CONTACTS`) | no |
 | `typing.delete-swipe` | Free | present — slide left from ⌫, one word per letter-key width, back right gives them back (#408, iOS #1047) | no |
 | `typing.spatial-autocorrect` | Free | present — debug builds only, off by default (#385) | no |
+| `typing.english-capital-i` | Free | present — debug builds only, off by default (#437) | no |
+| `typing.english-contractions` | Free | present — debug builds only, off by default (#437) | no |
+| `typing.apple-dictionary` | Free | absent — no equivalent of `UITextChecker` wired on Android (#437) | no |
 | `typing.auto-capitalization` | Free | present — shift armed at a sentence start, following the field's cap flags (behaviour of iOS `updateCapitalization`; the ID is not in the iOS map yet) | no |
 | `learned-words.learn` | Free | present | no |
 | `learned-words.reset` | Free | present — Réglages → Clavier, with confirmation (#194) | no |
@@ -276,7 +279,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `sys.settings.ime` | Free | present | yes |
 | `sys.notification.recording` | Free | present | yes |
 
-**Count** (208 IDs: 185 iOS + 23 Android-only): present **102**, partial **17**, absent **38**, iOS-only (N/A) **27**, retired **1**, Android-only **23**.
+**Count** (211 IDs: 188 iOS + 23 Android-only): present **104**, partial **17**, absent **39**, iOS-only (N/A) **27**, retired **1**, Android-only **23**.
 
 Of the 157 iOS IDs that apply to Android: 102 present, 17 partial, 38 absent. 23 of these absent IDs are iOS Pro features (Smart Modes, history, vocabulary, voice notes, subscription, with their screens); the other 15 are free on iOS.
 

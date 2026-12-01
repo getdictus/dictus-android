@@ -11,7 +11,8 @@
 # Dictus is switched to each run's language by this script (dictus_prefs.py). Gboard is not:
 # leave its keyboard on the run's language (docs/keyboard-measurement.md, "Gboard").
 # --spatial on|off sets Dictus's spatial autocorrect switch (#385) before each run; without it
-# the switch stays as it is (off on a fresh install).
+# the switch stays as it is (off on a fresh install). --english-rules on|off does the same for the
+# English rules from iOS 2.1 (#437).
 #
 # Writes taps.tsv, commits.tsv, texts.tsv and keys.tsv per language under
 # build/keyboard-bench/<keyboard>-<lang>/ and prints the report on stdout.
@@ -27,6 +28,7 @@ LANGS="fr,en"
 MODE=replay
 SENTENCES=""
 SPATIAL=""
+ENGLISH=""
 OUT="$ROOT/build/keyboard-bench"
 
 while [[ $# -gt 0 ]]; do
@@ -37,6 +39,7 @@ while [[ $# -gt 0 ]]; do
     --mode) MODE="$2"; shift 2 ;;
     --sentences) SENTENCES="$2"; shift 2 ;;
     --spatial) SPATIAL="$2"; shift 2 ;;
+    --english-rules) ENGLISH="$2"; shift 2 ;;
     --out) OUT="$2"; shift 2 ;;
     *) echo "unknown argument $1" >&2; exit 2 ;;
   esac
@@ -47,6 +50,12 @@ case "$SPATIAL" in
   on) SPATIAL=true ;;
   off) SPATIAL=false ;;
   *) echo "pass --spatial on|off" >&2; exit 2 ;;
+esac
+case "$ENGLISH" in
+  "") ;;
+  on) ENGLISH=true ;;
+  off) ENGLISH=false ;;
+  *) echo "pass --english-rules on|off" >&2; exit 2 ;;
 esac
 case "$KEYBOARD" in
   dictus) IME=dev.pivisolutions.dictus/.ime.DictusImeService ;;
@@ -82,6 +91,9 @@ for lang in "${langs[@]}"; do
     if [[ -n "$SPATIAL" ]]; then
       python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set --bool debug_spatial_autocorrect "$SPATIAL" >&2
     fi
+    if [[ -n "$ENGLISH" ]]; then
+      python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set --bool debug_english_rules "$ENGLISH" >&2
+    fi
   fi
   select_ime
   extra=()
@@ -100,5 +112,6 @@ done
 if [[ "$MODE" == replay ]]; then
   label="$KEYBOARD, emulator replay"
   [[ "$KEYBOARD" == dictus && -n "$SPATIAL" ]] && label="$label, spatial autocorrect $([[ "$SPATIAL" == true ]] && echo on || echo off)"
+  [[ "$KEYBOARD" == dictus && -n "$ENGLISH" ]] && label="$label, English rules $([[ "$ENGLISH" == true ]] && echo on || echo off)"
   python3 -I "$BENCH/score.py" "${dirs[@]}" --keyboard "$label" --commit "$COMMIT"
 fi
