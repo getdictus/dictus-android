@@ -114,6 +114,15 @@ object PreferenceKeys {
      */
     val DEBUG_SPATIAL_AUTOCORRECT = booleanPreferencesKey("debug_spatial_autocorrect")
 
+    /**
+     * Typing fixes from iOS 2.1 (#443): a key's gesture starts only with its own finger, so an
+     * overlapping roll no longer types a letter twice; a held letter whose accents opened is typed
+     * while the finger stays on its key; a Return tap aimed at the apostrophe after « c », « l »,
+     * « qu »… types the apostrophe. Read in debuggable builds only, shown in no settings screen, set
+     * with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     */
+    val DEBUG_IOS_TYPING_FIXES = booleanPreferencesKey("debug_ios_typing_fixes")
+
     // --- Dictus Pro (#3) ---
     /**
      * A purchase exists: the paid half of the Pro entitlement, iOS `SharedKeys.proActive`.

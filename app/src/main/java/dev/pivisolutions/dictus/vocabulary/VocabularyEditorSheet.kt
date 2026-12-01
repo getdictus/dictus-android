@@ -50,10 +50,32 @@ sealed interface VocabularyEditorSubject {
     data class Existing(val entry: VocabularyEntry) : VocabularyEditorSubject
 
     /**
+     * A new term started from History (#210): [variant] is what the user selected in a saved
+     * transcript ([dev.pivisolutions.dictus.core.vocabulary.ObservedVariant]), the term is theirs
+     * to type.
+     */
+    data class Observed(val variant: String) : VocabularyEditorSubject
+
+    /**
      * A new term started from a vocabulary suggestion (#211), iOS `.observed(variant:term:)`: the
      * spellings Dictus wrote, and the correct one when the keyboard learned it (empty otherwise).
      */
     data class Suggested(val variantsLine: String, val term: String) : VocabularyEditorSubject
+
+    val initialTerm: String
+        get() = when (this) {
+            is Existing -> entry.term
+            is Suggested -> term
+            else -> ""
+        }
+
+    val initialVariantsLine: String
+        get() = when (this) {
+            New -> ""
+            is Existing -> entry.variantsLine
+            is Observed -> variant
+            is Suggested -> variantsLine
+        }
 }
 
 /**
@@ -74,16 +96,22 @@ fun VocabularyEditorSheet(
     onDismiss: () -> Unit,
 ) {
     val original = (subject as? VocabularyEditorSubject.Existing)?.entry
-    val suggested = subject as? VocabularyEditorSubject.Suggested
-    var term by rememberSaveable { mutableStateOf(original?.term ?: suggested?.term ?: "") }
-    var variantsLine by rememberSaveable { mutableStateOf(original?.variantsLine ?: suggested?.variantsLine ?: "") }
+    val isObserved = subject is VocabularyEditorSubject.Observed
+    val isSuggested = subject is VocabularyEditorSubject.Suggested
+    var term by rememberSaveable { mutableStateOf(subject.initialTerm) }
+    var variantsLine by rememberSaveable { mutableStateOf(subject.initialVariantsLine) }
     var saveFailed by remember { mutableStateOf(false) }
     val newId = remember { UUID.randomUUID() }
     val now = remember { System.currentTimeMillis() }
-    val rules = VocabularyEditorRules(original, entries, term, variantsLine, newId, now, mergesWithStoredTerm = suggested != null)
-    // A suggestion has filled the variants: the correct spelling is the one thing left to type.
+    val rules = VocabularyEditorRules(
+        original, entries, term, variantsLine, newId, now,
+        isObserved = isObserved,
+        mergesWithStoredTerm = isSuggested,
+    )
+    // Opened from History or a suggestion the variant is already there: the correct spelling is
+    // what is left.
     val termFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { if (suggested != null) termFocus.requestFocus() }
+    LaunchedEffect(Unit) { if (isObserved || isSuggested) termFocus.requestFocus() }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -133,9 +161,11 @@ fun VocabularyEditorSheet(
             )
             val mergeTarget = rules.mergeTarget
             when {
-                // The merge keeps the entry's switch: a switched-off term says its variant waits.
+                // The merge keeps the entry's switch: a switched-off term says its new variant
+                // will not apply yet, rather than letting the next dictation contradict the sheet.
                 mergeTarget != null && mergeTarget.isEnabled -> FieldFooter(stringResource(R.string.vocabulary_editor_merge))
-                mergeTarget != null -> FieldFooter(stringResource(R.string.vocabulary_editor_merge_off), MERGE_OFF_COLOR)
+                mergeTarget != null && isSuggested -> FieldFooter(stringResource(R.string.vocabulary_editor_merge_off), MERGE_OFF_COLOR)
+                mergeTarget != null -> FieldFooter(stringResource(R.string.vocabulary_editor_merge_switched_off), WarningOrange)
                 rules.exceedsLimit -> FieldFooter(
                     stringResource(R.string.vocabulary_limit_reached, VocabularyStore.MAX_ENTRIES),
                     DictusColors.Destructive,
@@ -166,6 +196,9 @@ fun VocabularyEditorSheet(
         }
     }
 }
+
+/** iOS `.orange` in the dark appearance, as `ProHubScreen`'s notice. */
+private val WarningOrange = Color(0xFFFF9F0A)
 
 @Composable
 private fun FieldTitle(text: String) {

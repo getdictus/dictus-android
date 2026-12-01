@@ -271,12 +271,14 @@
     <string name="vocabulary_editor_term_header">The correct spelling</string>
     <string name="vocabulary_editor_term_placeholder">Which term?</string>
     <string name="vocabulary_editor_term_footer">The spelling Dictus should write.</string>
+    <string name="vocabulary_editor_merge">Already in your vocabulary. This variant will be added to it.</string>
+    <string name="vocabulary_editor_merge_switched_off">Already in your vocabulary, switched off. The variant is added but applies only once you switch the term back on.</string>
+    <string name="history_add_to_vocabulary">Add to Vocabulary</string>
     <string name="vocabulary_editor_duplicate">This term is already in your vocabulary.</string>
     <string name="vocabulary_editor_variants_header">What Dictus writes instead</string>
     <string name="vocabulary_editor_variants_placeholder">How does Dictus write it instead?</string>
     <string name="vocabulary_editor_variants_optional">Optional. Without a misspelling, this term changes nothing yet. Add one when you spot it.</string>
     <string name="vocabulary_editor_variants_footer">Separated by commas. Dictus replaces each of them with your spelling.</string>
-    <string name="vocabulary_editor_merge">Already in your vocabulary. This variant will be added to it.</string>
     <string name="vocabulary_editor_merge_off">Already in your vocabulary, switched off. The variant is added but applies only once you switch the term back on.</string>
     <string name="vocabulary_analyze">Analyze my transcriptions</string>
     <string name="vocabulary_analyze_footer">Words from your History that Dictus may be getting wrong.</string>
