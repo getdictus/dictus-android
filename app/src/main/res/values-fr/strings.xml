@@ -274,6 +274,9 @@
     <string name="vocabulary_editor_term_header">L’orthographe correcte</string>
     <string name="vocabulary_editor_term_placeholder">Quel terme ?</string>
     <string name="vocabulary_editor_term_footer">L’orthographe que Dictus doit écrire.</string>
+    <string name="vocabulary_editor_merge">Déjà dans votre vocabulaire. Cette variante y sera ajoutée.</string>
+    <string name="vocabulary_editor_merge_switched_off">Déjà dans votre vocabulaire, désactivé. La variante est ajoutée, mais ne s’applique qu’une fois le terme réactivé.</string>
+    <string name="history_add_to_vocabulary">Ajouter au vocabulaire</string>
     <string name="vocabulary_editor_duplicate">Ce terme est déjà dans votre vocabulaire.</string>
     <string name="vocabulary_editor_variants_header">Ce que Dictus écrit à la place</string>
     <string name="vocabulary_editor_variants_placeholder">Comment Dictus l’écrit-il à la place ?</string>
