@@ -52,11 +52,12 @@ data class VocabularyEntry internal constructor(
         create(term, variants, newValue, id, dateAdded) ?: this
 
     /**
-     * The same entry with [newVariants] appended after its own, iOS `addingVariants` (#210).
+     * The same entry with [newVariants] appended after its own, iOS `addingVariants` (#210, #211).
      *
-     * For a variant picked in History whose term is already stored: the user means "Dictus also
-     * writes this one", not "make a second entry". Routed through [create], so a variant already
-     * there or equal to the term is cleaned away as the sheet would. Id, date and switch are kept.
+     * For a variant picked in History or a suggestion whose term is already stored: the user means
+     * "Dictus also writes this one", not "make a second entry". Routed through [create], so a
+     * variant already there or equal to the term is cleaned away as the sheet would. Id, date and
+     * switch are kept.
      */
     fun addingVariants(newVariants: List<String>): VocabularyEntry =
         create(term, variants + newVariants, isEnabled, id, dateAdded) ?: this
