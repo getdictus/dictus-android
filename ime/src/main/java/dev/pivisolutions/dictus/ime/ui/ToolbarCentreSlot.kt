@@ -15,6 +15,11 @@ import dev.pivisolutions.dictus.ime.input.DictationNotice
  * 1b. **App dictation in progress** (#248, Android-only): explains the greyed mic for as long as
  *    the app records. It takes the rung of iOS `recoveredTranscription` (decided with the iOS dev):
  *    below the error, which is the newer and more urgent fact, above the undo and the suggestions.
+ * 1c. **Paste transcription** (#439, iOS `pasteTranscription`, develop 4a34f34 l. 178-182): a
+ *    dictation the keyboard could not type, offered for ten minutes. On iOS it holds the rung of
+ *    the recovered transcription; here that rung is the app dictation notice, which explains a
+ *    greyed mic for as long as the app records, so the pill comes right after it. Above the undo
+ *    and the suggestions: below them it would vanish at the first letter typed.
  * 2. **Undo**: expires in seconds and on the first keystroke, and it is the only alternative to
  *    holding backspace on a long dictation. Right after an insertion the user has typed nothing,
  *    so the suggestions were predicted from dictated text and are worth less.
@@ -30,6 +35,9 @@ sealed interface ToolbarCentreSlot {
 
     /** "Dictation in progress in Dictus" while the app records (#248). */
     data object AppDictationInProgress : ToolbarCentreSlot
+
+    /** « Coller la transcription » (#439): a tap types the dictation that could not be typed. */
+    data object PasteTranscription : ToolbarCentreSlot
 
     /** The undo-insertion pill (#132). */
     data object DictationUndo : ToolbarCentreSlot
@@ -58,9 +66,11 @@ sealed interface ToolbarCentreSlot {
             offersDictationUndo: Boolean,
             hasSuggestions: Boolean,
             offersPaste: Boolean = false,
+            offersPasteTranscription: Boolean = false,
         ): ToolbarCentreSlot = when {
             notice != null -> Error(notice)
             appDictationInProgress -> AppDictationInProgress
+            offersPasteTranscription -> PasteTranscription
             offersDictationUndo -> DictationUndo
             hasSuggestions -> Suggestions
             offersPaste -> Paste
