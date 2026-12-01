@@ -25,6 +25,15 @@ class FrenchEverydayWordsTest {
     }
 
     @Test
+    fun `a decomposed accent reads as its precomposed form`() {
+        // `kiffé`, `kiffée`, `galèrent` typed as a letter followed by a combining accent.
+        listOf("kiffe\u0301", "KIFFE\u0301E", "gale\u0300rent", "j'kiffe\u0301")
+            .forEach { assertTrue(it, FrenchEverydayWords.keeps(it, french, switchOn = true)) }
+        // Letters are counted after NFC: `vélo` has 4, under the minimum, though 5 code points here.
+        assertTrue(FrenchEverydayWords.allowsReplacement("ve\u0301lo", 1.9, french, switchOn = true))
+    }
+
+    @Test
     fun `a typo of a slang word and a word outside the list are not kept`() {
         listOf("kiffw", "chelo", "livre", "mec", "pote").forEach {
             assertFalse(it, FrenchEverydayWords.keeps(it, french, switchOn = true))

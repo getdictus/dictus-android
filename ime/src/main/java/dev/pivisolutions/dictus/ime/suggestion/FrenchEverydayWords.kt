@@ -1,6 +1,7 @@
 package dev.pivisolutions.dictus.ime.suggestion
 
 import dev.pivisolutions.dictus.ime.language.SupportedLanguage
+import java.text.Normalizer
 import java.util.Locale
 
 /**
@@ -85,8 +86,9 @@ object FrenchEverydayWords {
         return CorrectionRanking.Decision(replacement = null, ranked = decision.ranked)
     }
 
+    /** Lowercase NFC, so a decomposed accent (`kiffe` + U+0301) reads as the listed `kiffé`. */
     private fun afterApostrophe(word: String): String {
-        val lowered = word.lowercase(Locale.ROOT).replace('’', '\'')
+        val lowered = Normalizer.normalize(word, Normalizer.Form.NFC).lowercase(Locale.ROOT).replace('’', '\'')
         return lowered.substringAfterLast('\'')
     }
 }
