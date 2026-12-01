@@ -152,8 +152,8 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `typing.contacts-and-replacements` | Free | partial — app and brand names (#397); personal dictionary shortcuts, behind « Raccourcis du dictionnaire personnel », off by default (#424); no contact names (no `READ_CONTACTS`) | no |
 | `typing.delete-swipe` | Free | present — slide left from ⌫, one word per letter-key width, back right gives them back (#408, iOS #1047) | no |
 | `typing.spatial-autocorrect` | Free | present — debug builds only, off by default (#385) | no |
-| `typing.elision-letter` | Free | present — debug builds only, off by default (#436); iOS sub-feature of `typing.autocorrect` (#1079), not in its « All IDs » table | no |
-| `typing.acronym-after-elision` | Free | present — debug builds only, behind `typing.elision-letter` (#436); iOS #1108, not in its « All IDs » table | no |
+| `typing.elision-letter` | Free | present — always on, as on iOS (#436); iOS sub-feature of `typing.autocorrect` (#1079), not in its « All IDs » table | no |
+| `typing.acronym-after-elision` | Free | present — always on, with `typing.elision-letter` (#436); iOS #1108, not in its « All IDs » table | no |
 | `typing.auto-capitalization` | Free | present — shift armed at a sentence start, following the field's cap flags (behaviour of iOS `updateCapitalization`; the ID is not in the iOS map yet) | no |
 | `learned-words.learn` | Free | present | no |
 | `learned-words.reset` | Free | present — Réglages → Clavier, with confirmation (#194) | no |

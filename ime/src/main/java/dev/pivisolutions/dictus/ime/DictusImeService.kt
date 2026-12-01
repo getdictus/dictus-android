@@ -438,16 +438,6 @@ class DictusImeService : LifecycleInputMethodService() {
                 }
         }
         bindingScope.launch {
-            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-            entryPoint.dataStore().data
-                .map { debuggable && it[PreferenceKeys.DEBUG_ELISION_LETTER] == true }
-                .distinctUntilChanged()
-                .collect { enabled ->
-                    dictionaryEngine.elisionLetterEnabled = enabled
-                    if (debuggable) Timber.d("Elision letter: %s", if (enabled) "on" else "off")
-                }
-        }
-        bindingScope.launch {
             entryPoint.dataStore().data
                 .map { it[PreferenceKeys.KEYBOARD_PASTE_OFFER_ENABLED] == true }
                 .distinctUntilChanged()

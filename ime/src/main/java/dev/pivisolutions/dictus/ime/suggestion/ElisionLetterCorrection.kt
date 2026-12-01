@@ -7,7 +7,7 @@ import java.util.Locale
 
 /**
  * The engine side of [ElisionLetter] (#436, port of iOS `ElisionLetterAutocorrect`): what Space
- * does with `c'c'est`, `k'experiéce` and `L'IA` when the elision-letter switch is on. Each
+ * does with `c'c'est`, `k'experiéce` and `L'IA`, always on, as on iOS. Each
  * reading goes back through the engine's own check, so the word after the apostrophe gets every
  * existing rule (accents, the onset rule, the trie).
  */

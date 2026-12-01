@@ -188,13 +188,6 @@ class NativeTrieSuggestionEngine(
 
     val personalDictionary = PersonalDictionary(dataStore, coroutineScope)
 
-    /**
-     * The elision-letter rules (#436, [ElisionLetterCorrection]): `c'c'est`, `k'experiéce`,
-     * `L'IA`. Set by the service from its debug switch; off, [query] runs exactly as before.
-     */
-    @Volatile
-    var elisionLetterEnabled = false
-
     private var generation = 0L
     private var queryGeneration = 0L
     // Exactly one worker may enter JNI. While it is busy, CONFLATED retains only the newest
@@ -330,7 +323,8 @@ class NativeTrieSuggestionEngine(
         if (input.isBlank() || maxResults <= 0) return QueryResult(false, false, null, emptyList())
         // An app or brand name decides before any dictionary rule (dictus-ios #1005).
         val curated = CuratedNames.decision(input)
-        if (elisionLetterEnabled && curated == null) {
+        // The letter before an apostrophe, a doubled elision, an acronym after one (#436).
+        if (curated == null) {
             elisionLetterQuery(input, maxResults, context, textBeforeCursor)?.let { return it }
         }
         val candidateLimit = maxResults

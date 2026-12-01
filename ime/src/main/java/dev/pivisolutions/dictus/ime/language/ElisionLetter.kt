@@ -4,13 +4,13 @@ import java.util.Locale
 
 /**
  * The prefix of an elision, read like any other typed letter (#436, port of dictus-ios #1079 and
- * #1108), behind the elision-letter debug switch:
+ * #1108), always on, as on iOS:
  *
  * - **A doubled elision is never kept:** `c'c'est` → `c'est`. Each piece is valid on its own, so
  *   the corrector, which checks only what follows the last apostrophe, kept it.
  * - **The letter before the apostrophe is corrected** when it is not an elision and a key next
- *   to it is: `k'experiéce` → `l'expérience`, `k'ai` → `j'ai`, `f'accord` → `d'accord`.
- *   Without the switch only what follows the apostrophe is corrected (`k'expérience`).
+ *   to it is: `k'experiéce` → `l'expérience`, `que k'ai` → `que j'ai`, `f'accord` → `d'accord`.
+ *   Before, the whole word went to the corrector, which left `k'experiéce` or dropped the prefix.
  * - **An acronym after an elision is kept as typed:** `L'IA` stays `L'IA`, not `L'ai`.
  *
  * Pure: the caller hands in the key distances and the dictionary's answers.
