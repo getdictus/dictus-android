@@ -10,6 +10,7 @@ The user teaches Dictus how a term is spelled and how the engine mishears it; ev
 ## Sub-features
 
 - `vocabulary.add`: « Ajouter un terme » opens « Nouveau terme »: « L’orthographe correcte » and « Ce que Dictus écrit à la place » (variants separated by commas). A term saved alone lists as « En attente d’erreurs à corriger » and replaces nothing. A term already stored is refused (« Ce terme est déjà dans votre vocabulaire. »); 200 terms at most. — present
+- `vocabulary.add` from History: Historique → an entry → long-press a word → « Ajouter au vocabulaire » opens « Nouveau terme » on the detail, the selection in « Ce que Dictus écrit à la place » (surrounding punctuation dropped) and the cursor in « L’orthographe correcte ». A term already stored is not refused there: « Déjà dans votre vocabulaire. Cette variante y sera ajoutée. » (orange when that term is switched off). The item is absent without Pro or with the switch off. — present (#210, iOS #723)
 - `vocabulary.edit`: tap a term, « Modifier ». — present
 - `vocabulary.delete`: swipe a term to the left. — present (iOS also has an « Edit » mode; Android has the swipe only)
 - `vocabulary.reset`: « Réinitialiser le vocabulaire », then « Oublier N termes ». — present

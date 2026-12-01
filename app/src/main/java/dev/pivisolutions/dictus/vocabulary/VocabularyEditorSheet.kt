@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,6 +23,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -38,10 +41,27 @@ import dev.pivisolutions.dictus.core.vocabulary.VocabularyEntry
 import dev.pivisolutions.dictus.core.vocabulary.VocabularyStore
 import java.util.UUID
 
-/** What the editor sheet works on, iOS `VocabularyEditorSubject` without the History case. */
+/** What the editor sheet works on, iOS `VocabularyEditorSubject`. */
 sealed interface VocabularyEditorSubject {
     data object New : VocabularyEditorSubject
     data class Existing(val entry: VocabularyEntry) : VocabularyEditorSubject
+
+    /**
+     * A new term started from History (#210): [variant] is what the user selected in a saved
+     * transcript ([dev.pivisolutions.dictus.core.vocabulary.ObservedVariant]), the term is theirs
+     * to type.
+     */
+    data class Observed(val variant: String) : VocabularyEditorSubject
+
+    val initialTerm: String
+        get() = (this as? Existing)?.entry?.term ?: ""
+
+    val initialVariantsLine: String
+        get() = when (this) {
+            New -> ""
+            is Existing -> entry.variantsLine
+            is Observed -> variant
+        }
 }
 
 /**
@@ -62,12 +82,16 @@ fun VocabularyEditorSheet(
     onDismiss: () -> Unit,
 ) {
     val original = (subject as? VocabularyEditorSubject.Existing)?.entry
-    var term by rememberSaveable { mutableStateOf(original?.term ?: "") }
-    var variantsLine by rememberSaveable { mutableStateOf(original?.variantsLine ?: "") }
+    val isObserved = subject is VocabularyEditorSubject.Observed
+    var term by rememberSaveable { mutableStateOf(subject.initialTerm) }
+    var variantsLine by rememberSaveable { mutableStateOf(subject.initialVariantsLine) }
     var saveFailed by remember { mutableStateOf(false) }
     val newId = remember { UUID.randomUUID() }
     val now = remember { System.currentTimeMillis() }
-    val rules = VocabularyEditorRules(original, entries, term, variantsLine, newId, now)
+    val rules = VocabularyEditorRules(original, entries, term, variantsLine, newId, now, isObserved)
+    // Opened from History the variant is already there: the correct spelling is what is left.
+    val termFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { if (isObserved) termFocus.requestFocus() }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -92,8 +116,8 @@ fun VocabularyEditorSheet(
                 TextButton(
                     enabled = rules.canSave,
                     onClick = {
-                        val entry = rules.candidate ?: return@TextButton
-                        onSave(entry, original == null) { stored ->
+                        val entry = rules.entryToSave ?: return@TextButton
+                        onSave(entry, rules.isNew) { stored ->
                             if (stored) onDismiss() else saveFailed = true
                         }
                     },
@@ -112,9 +136,15 @@ fun VocabularyEditorSheet(
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .focusRequester(termFocus)
                     .testTag("vocabulary_editor_term"),
             )
+            val mergeTarget = rules.mergeTarget
             when {
+                // The merge keeps the entry's switch: a switched-off term says its new variant
+                // will not apply yet, rather than letting the next dictation contradict the sheet.
+                mergeTarget != null && mergeTarget.isEnabled -> FieldFooter(stringResource(R.string.vocabulary_editor_merge))
+                mergeTarget != null -> FieldFooter(stringResource(R.string.vocabulary_editor_merge_switched_off), WarningOrange)
                 rules.exceedsLimit -> FieldFooter(
                     stringResource(R.string.vocabulary_limit_reached, VocabularyStore.MAX_ENTRIES),
                     DictusColors.Destructive,
@@ -145,6 +175,9 @@ fun VocabularyEditorSheet(
         }
     }
 }
+
+/** iOS `.orange` in the dark appearance, as `ProHubScreen`'s notice. */
+private val WarningOrange = Color(0xFFFF9F0A)
 
 @Composable
 private fun FieldTitle(text: String) {

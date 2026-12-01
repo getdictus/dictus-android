@@ -15,8 +15,13 @@ class VocabularyEditorRulesTest {
     private val kubernetes = requireNotNull(VocabularyEntry.create("Kubernetes", listOf("cubernetes")))
     private val newId = UUID.randomUUID()
 
-    private fun rules(term: String, line: String = "", original: VocabularyEntry? = null, entries: List<VocabularyEntry> = listOf(kubernetes)) =
-        VocabularyEditorRules(original, entries, term, line, newId, now = 42L)
+    private fun rules(
+        term: String,
+        line: String = "",
+        original: VocabularyEntry? = null,
+        entries: List<VocabularyEntry> = listOf(kubernetes),
+        isObserved: Boolean = false,
+    ) = VocabularyEditorRules(original, entries, term, line, newId, now = 42L, isObserved = isObserved)
 
     @Test
     fun `an empty term cannot be saved`() {
@@ -66,5 +71,57 @@ class VocabularyEditorRulesTest {
         assertTrue(rules("Claude", entries = full).exceedsLimit)
         assertFalse(rules("Claude", entries = full).canSave)
         assertTrue(rules("term1", "terme un", original = full.first(), entries = full).canSave)
+    }
+
+    // Opened from a selection in History (#210), iOS `.observed(variant:)`
+
+    @Test
+    fun `a sheet opened from a selection starts with it as the variant and an empty term`() {
+        val subject = VocabularyEditorSubject.Observed("parakit")
+        assertEquals("", subject.initialTerm)
+        assertEquals("parakit", subject.initialVariantsLine)
+        assertEquals("", VocabularyEditorSubject.New.initialVariantsLine)
+        assertEquals("cubernetes", VocabularyEditorSubject.Existing(kubernetes).initialVariantsLine)
+    }
+
+    @Test
+    fun `a new term typed on a selection adds an entry with the selection as its variant`() {
+        val observed = rules("Parakeet", "parakit", isObserved = true)
+        assertTrue(observed.canSave)
+        assertTrue(observed.isNew)
+        assertNull(observed.mergeTarget)
+        val entry = requireNotNull(observed.entryToSave)
+        assertEquals("Parakeet", entry.term)
+        assertEquals(listOf("parakit"), entry.variants)
+    }
+
+    @Test
+    fun `a stored term typed on a selection merges the variant into it`() {
+        val off = kubernetes.withEnabled(false)
+        val merge = rules("kubernetes ", "kubernetès", entries = listOf(off), isObserved = true)
+        assertEquals(off.id, merge.mergeTarget?.id)
+        assertFalse(merge.isNew)
+        assertTrue(merge.canSave)
+        val entry = requireNotNull(merge.entryToSave)
+        assertEquals(off.id, entry.id)
+        assertEquals(off.dateAdded, entry.dateAdded)
+        assertFalse(entry.isEnabled)
+        assertEquals(listOf("cubernetes", "kubernetès"), entry.variants)
+    }
+
+    @Test
+    fun `a merge without a variant cannot be saved`() {
+        assertFalse(rules("Kubernetes", "", isObserved = true).canSave)
+    }
+
+    @Test
+    fun `a merge still fits when the vocabulary is full, a new term does not`() {
+        val full = listOf(kubernetes) + (1 until VocabularyStore.MAX_ENTRIES).map {
+            requireNotNull(VocabularyEntry.create("term$it"))
+        }
+        assertTrue(rules("Kubernetes", "kuber", entries = full, isObserved = true).canSave)
+        val newOne = rules("Parakeet", "parakit", entries = full, isObserved = true)
+        assertTrue(newOne.exceedsLimit)
+        assertFalse(newOne.canSave)
     }
 }

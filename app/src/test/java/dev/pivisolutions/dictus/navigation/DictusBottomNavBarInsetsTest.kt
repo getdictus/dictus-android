@@ -8,6 +8,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Dp
@@ -17,6 +19,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.ui.navigation.DictusBottomNavBar
+import dev.pivisolutions.dictus.ui.navigation.bottomNavBarHeight
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -26,7 +29,8 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * The tab bar keeps clear of the 3-button navigation bar of an edge-to-edge window (#343)
- * and keeps its place over the gesture handle.
+ * and keeps its place over the gesture handle. The height it reports is the one it takes, so
+ * the tab screens drawn under it end above it (#444).
  */
 @RunWith(RobolectricTestRunner::class)
 class DictusBottomNavBarInsetsTest {
@@ -34,14 +38,22 @@ class DictusBottomNavBarInsetsTest {
     @get:Rule
     val composeTestRule = createAndroidComposeRule<ComponentActivity>()
 
+    private companion object {
+        const val BAR = "bar"
+    }
+
     private val navBar = 48.dp
     private val gestureHandle = 24.dp
+
+    /** What [bottomNavBarHeight] answers in the composition, for the tab screens' margin. */
+    private var reportedHeight: Dp = 0.dp
 
     private fun setBar() {
         composeTestRule.setContent {
             DictusTheme {
+                reportedHeight = bottomNavBarHeight()
                 Box(Modifier.fillMaxSize()) {
-                    Box(Modifier.align(Alignment.BottomCenter)) {
+                    Box(Modifier.align(Alignment.BottomCenter).testTag(BAR)) {
                         DictusBottomNavBar(currentRoute = AppDestination.Home.route, onNavigate = {})
                     }
                 }
@@ -65,6 +77,13 @@ class DictusBottomNavBarInsetsTest {
         .setInsets(WindowInsetsCompat.Type.tappableElement(), sides)
         .build()
 
+    /** The bar's measured height must be the room the tab screens leave for it (#444). */
+    private fun assertTabsLeaveTheBarsHeight() {
+        val bar = composeTestRule.onNodeWithTag(BAR).getBoundsInRoot()
+        assertEquals(bar.bottom - bar.top, reportedHeight)
+        assertEquals(rootBounds().bottom, bar.bottom)
+    }
+
     private fun rootBounds() = composeTestRule.onRoot().getBoundsInRoot()
     private fun tabBounds(label: String) = composeTestRule.onNodeWithText(label).getBoundsInRoot()
 
@@ -78,6 +97,13 @@ class DictusBottomNavBarInsetsTest {
             val bottom = tabBounds(label).bottom
             assertTrue("$label ends at $bottom, under the navigation bar from $clearOfNavBar", bottom <= clearOfNavBar)
         }
+        assertTabsLeaveTheBarsHeight()
+    }
+
+    @Test
+    fun `the tab screens leave the bar's height without navigation insets`() {
+        setBar()
+        assertTabsLeaveTheBarsHeight()
     }
 
     @Test
@@ -106,5 +132,6 @@ class DictusBottomNavBarInsetsTest {
         )
 
         assertEquals(withoutInsets, tabBounds("Models"))
+        assertTabsLeaveTheBarsHeight()
     }
 }

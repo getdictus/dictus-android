@@ -76,6 +76,10 @@ import androidx.compose.runtime.collectAsState
 import dev.pivisolutions.dictus.R
 import dev.pivisolutions.dictus.core.theme.LocalDictusColors
 import dev.pivisolutions.dictus.core.ui.GlassCard
+import dev.pivisolutions.dictus.core.vocabulary.VocabularyEntry
+import dev.pivisolutions.dictus.vocabulary.VocabularyEditorSheet
+import dev.pivisolutions.dictus.vocabulary.VocabularyEditorSubject
+import dev.pivisolutions.dictus.vocabulary.VocabularyViewModel
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
@@ -88,8 +92,11 @@ fun HistoryRoute(
     historySwitch: Boolean? = null,
     onHistorySwitchChange: (Boolean) -> Unit = {},
     viewModel: HistoryViewModel = hiltViewModel(),
+    vocabularyViewModel: VocabularyViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
+    val vocabularyEntries by vocabularyViewModel.entries.collectAsState()
+    val isVocabularyAvailable by vocabularyViewModel.isAvailable.collectAsState()
     val historyActions = rememberHistoryActions()
     HistoryScreen(
         state = state,
@@ -107,8 +114,19 @@ fun HistoryRoute(
         onFailureShown = viewModel::consumeFailure,
         historySwitch = historySwitch,
         onHistorySwitchChange = onHistorySwitchChange,
+        vocabulary = HistoryVocabulary(vocabularyEntries, isVocabularyAvailable, vocabularyViewModel::save),
     )
 }
+
+/**
+ * What the detail needs from the vocabulary for « Ajouter au vocabulaire » (#210): the stored
+ * terms for the sheet's duplicate and merge checks, the gate, and the sheet's save.
+ */
+data class HistoryVocabulary(
+    val entries: List<VocabularyEntry> = emptyList(),
+    val isAvailable: Boolean = false,
+    val save: (entry: VocabularyEntry, isNew: Boolean, onResult: (Boolean) -> Unit) -> Unit = { _, _, _ -> },
+)
 
 @Composable
 fun HistoryScreen(
@@ -127,6 +145,7 @@ fun HistoryScreen(
     onFailureShown: () -> Unit = {},
     historySwitch: Boolean? = null,
     onHistorySwitchChange: (Boolean) -> Unit = {},
+    vocabulary: HistoryVocabulary = HistoryVocabulary(),
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     // Screen-local like iOS HistoryView's `@State query`; saveable so it survives the detail screen.
@@ -231,6 +250,7 @@ fun HistoryScreen(
             },
             onShare = { onShare(selectedEntry.text) },
             snackbarHostState = snackbarHostState,
+            vocabulary = vocabulary,
         )
         return
     }
@@ -440,8 +460,12 @@ private fun HistoryDetailScreen(
     onCopy: () -> Unit,
     onShare: () -> Unit,
     snackbarHostState: SnackbarHostState,
+    vocabulary: HistoryVocabulary,
 ) {
     val metadata = historyMetadata(entry)
+    // The sheet started from a selection, null when closed. Opened here, over the transcript,
+    // as iOS: the selected word is the context, and it is the sheet « Ajouter un terme » opens.
+    var vocabularySubject by remember { mutableStateOf<VocabularyEditorSubject?>(null) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -483,14 +507,25 @@ private fun HistoryDetailScreen(
             }
             item {
                 GlassCard(modifier = Modifier.fillMaxWidth()) {
-                    Text(
+                    TranscriptText(
                         text = entry.text,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onBackground),
+                        isVocabularyAvailable = vocabulary.isAvailable,
+                        onAddToVocabulary = { vocabularySubject = VocabularyEditorSubject.Observed(it) },
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
         }
+    }
+
+    vocabularySubject?.let { subject ->
+        VocabularyEditorSheet(
+            subject = subject,
+            entries = vocabulary.entries,
+            onSave = vocabulary.save,
+            onDismiss = { vocabularySubject = null },
+        )
     }
 }
 
