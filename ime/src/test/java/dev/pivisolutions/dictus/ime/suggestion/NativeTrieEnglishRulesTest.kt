@@ -132,16 +132,45 @@ class NativeTrieEnglishRulesTest {
         assertNull(result("wont", "I wont").primaryCorrection)
     }
 
-    /** `i`, `its`, `id` and `wont` are words the trie keeps; `im` has no candidate. */
-    private class EnglishHandle : NativeTrieHandle {
-        private val known = setOf("i", "its", "id", "wont", "i'll", "well")
+    @Test
+    fun `a known word the trie reads as a contraction is left to the context choice`() = runTest(dispatcher) {
+        // The trie's reading of a known word never reaches Space; the English rules must not
+        // make it (CodeRabbit on #454).
+        start("en", EnglishHandle(corrections = mapOf("ill" to "i'll", "id" to "i'd")))
+        advanceUntilIdle()
+        // Space writes a known word's correction only when the input yields to it.
+        for ((input, context) in listOf("ill" to "she is very ill", "id" to "my id")) {
+            val kept = result(input, context)
+            assertFalse(context, kept.knownInputDominance)
+            assertFalse(context, kept.ruleCorrection)
+        }
+        assertEquals("I'll", result("ill", "I think ill").primaryCorrection)
+    }
+
+    @Test
+    fun `learned completions stay in the bar beside the English spelling`() = runTest(dispatcher) {
+        start("en")
+        advanceUntilIdle()
+        engine.personalDictionary.learnWord("iseldra")
+        advanceUntilIdle()
+        val i = result("i", "so i")
+        assertEquals("I", i.primaryCorrection)
+        assertEquals(listOf("I", "iseldra"), i.suggestions)
+    }
+
+    /**
+     * `i`, `its`, `id`, `ill` and `wont` are words the trie keeps; `im` has no candidate.
+     * [corrections] are the trie's one reading of a word, at a cheap cost.
+     */
+    private class EnglishHandle(private val corrections: Map<String, String> = emptyMap()) : NativeTrieHandle {
+        private val known = setOf("i", "its", "id", "ill", "wont", "i'll", "i'd", "well")
         override val hasNgram = false
         override fun wordExists(word: String) = word in known
         override fun frequency(word: String) = if (word in known) 100 else 0
         override fun maxFrequency() = 1_000L
         override fun complete(prefix: String, maxResults: Int): List<String> = emptyList()
         override fun correctionCandidates(word: String, maxEditDistance: Float, maxResults: Int) =
-            emptyList<TrieCorrection>()
+            listOfNotNull(corrections[word]?.let { TrieCorrection(it, 0.4f, 1_000) })
         override fun close() = Unit
     }
 }

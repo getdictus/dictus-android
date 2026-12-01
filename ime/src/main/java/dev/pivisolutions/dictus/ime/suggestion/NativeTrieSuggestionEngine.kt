@@ -507,25 +507,15 @@ class NativeTrieSuggestionEngine(
             isKnownWord || profileCorrection != null || contraction != null -> null
             else -> (trieDecision.proposal as? CorrectionProposal.Suggest)?.words
         }
-        // The English rules (#437) act on what Space would write, after every rule above.
+        // A known word yields only to these rules: Space ignores the trie's other readings of it.
+        val replacesKnownInput = contextualSpelling != null || profileCorrection?.knownInputDominance == true
+        // The English rules (#437) act on what Space would write, after every rule above: a known
+        // `ill` the trie reads as `i'll` is the context choice's to change, not the trie's.
+        val spaceWrites = primaryCorrection?.takeIf { !isKnownWord || replacesKnownInput }?.let(restoreCase)
         val english = englishRules?.takeIf { live?.language == SupportedLanguage.ENGLISH }?.let { rules ->
-            englishWritten(input, primaryCorrection?.let(restoreCase), offered != null, textBeforeCursor, rules) {
-                it !in learnedKeys
-            }
+            englishWritten(input, spaceWrites, offered != null, textBeforeCursor, rules) { it !in learnedKeys }
         }
-        if (english != null) {
-            return QueryResult(
-                isKnownWord = isKnownWord,
-                knownInputDominance = true,
-                primaryCorrection = english,
-                suggestions = (listOf(english) + nativeCandidates.map(restoreCase))
-                    .distinctBy { it.canonicalLookupKey() }
-                    .take(maxResults),
-                contextIdentity = contextIdentity,
-                ruleCorrection = true,
-            )
-        }
-        if (nativeCandidates.isEmpty() && learned.isEmpty()) {
+        if (english == null && nativeCandidates.isEmpty() && learned.isEmpty()) {
             return QueryResult(isKnownWord, false, null, emptyList(), contextIdentity)
         }
 
@@ -545,6 +535,18 @@ class NativeTrieSuggestionEngine(
             if (normalized in learnedKeys) learnedNative += word else normalNative += word
         }
 
+        if (english != null) {
+            return QueryResult(
+                isKnownWord = isKnownWord,
+                knownInputDominance = true,
+                primaryCorrection = english,
+                suggestions = (listOf(english) + (learnedPrefixWords + learnedNative + normalNative).map(restoreCase))
+                    .distinctBy { it.canonicalLookupKey() }
+                    .take(maxResults),
+                contextIdentity = contextIdentity,
+                ruleCorrection = true,
+            )
+        }
         if (offered != null) {
             return QueryResult(
                 isKnownWord = isKnownWord,
@@ -559,8 +561,7 @@ class NativeTrieSuggestionEngine(
         }
         return QueryResult(
             isKnownWord = isKnownWord,
-            knownInputDominance = contextualSpelling != null ||
-                profileCorrection?.knownInputDominance == true,
+            knownInputDominance = replacesKnownInput,
             primaryCorrection = primaryCorrection?.let(restoreCase),
             suggestions = (learnedPrefixWords + learnedNative + normalNative)
                 .take(maxResults)
