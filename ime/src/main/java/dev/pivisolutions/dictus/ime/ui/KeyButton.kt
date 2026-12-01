@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +31,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.isOutOfBounds
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -71,6 +73,16 @@ import timber.log.Timber
 
 /** Room kept between the accent popup and each screen edge. */
 private val ACCENT_POPUP_SCREEN_INSET = 4.dp
+
+/**
+ * Two letter-key fixes from iOS 2.1 (#443), on together with [LocalApostropheReturnTaps]:
+ * - a letter key's gesture starts only when its own finger lands, as the space bar's does. Off, a
+ *   key whose letter another finger's lift already typed, still held, restarts on the next
+ *   finger's landing and types its letter again: « errt » for an overlapping roll on e, r, t;
+ * - a held letter whose accents opened picks none while the finger stays on its own key, so the
+ *   letter is typed. Off, a drift of 8 dp picks the accent above the finger: « ë » for a held « e ».
+ */
+val LocalIosTypingFixes = staticCompositionLocalOf { false }
 
 internal val KeyPressedSemantics = SemanticsPropertyKey<Boolean>("KeyPressed")
 internal var SemanticsPropertyReceiver.keyPressed by KeyPressedSemantics
@@ -225,6 +237,17 @@ fun KeyButton(
     val currentKeyTouches = rememberUpdatedState(keyTouches)
     val currentOutput = rememberUpdatedState(key.output)
     val currentDisplayLabel = rememberUpdatedState(displayLabel)
+    val currentIosTypingFixes = rememberUpdatedState(LocalIosTypingFixes.current)
+    // Return asks the apostrophe above it whether a tap at their border is its (#443).
+    val apostropheReturnTaps = LocalApostropheReturnTaps.current
+    val currentApostropheReturnTaps = rememberUpdatedState(apostropheReturnTaps.takeIf { key.type == KeyType.RETURN })
+    val currentRowPitchPx = rememberUpdatedState(with(density) { LocalKeyboardSizing.current.rowHeight.toPx() })
+    if (apostropheReturnTaps != null && key.type == KeyType.ACCENT_ADAPTIVE && key.output == "'") {
+        DisposableEffect(apostropheReturnTaps, touchArea) {
+            apostropheReturnTaps.register(placement, touchArea) { currentOnPress.value() }
+            onDispose { apostropheReturnTaps.unregister(placement) }
+        }
+    }
 
     fun resolveAccentIndex(pointerX: Float): Int? {
         val accents = accentChars ?: return null
@@ -393,6 +416,11 @@ fun KeyButton(
                         // Wait for finger down
                         val down = awaitPointerEvent()
                         if (down.type != PointerEventType.Press) return@awaitPointerEventScope
+                        // Another finger landing reaches this key as a Press too, while its own
+                        // finger is still down from a gesture that already typed (#443).
+                        val iosTypingFixes = currentIosTypingFixes.value
+                        val landing = down.changes.firstOrNull { it.changedToDown() }
+                        if (iosTypingFixes && landing == null) return@awaitPointerEventScope
 
                         val supportsAccentPopup =
                             (key.type == KeyType.CHARACTER || key.type == KeyType.ACCENT_ADAPTIVE) &&
@@ -400,7 +428,7 @@ fun KeyButton(
                         // The key as drawn at touch-down is what a tap types, as iOS's activeKey:
                         // a case flip during the press does not change the letter.
                         val onPressAtDown = currentOnPress.value
-                        val downPosition = down.changes.firstOrNull()?.position ?: Offset.Zero
+                        val downPosition = (if (iosTypingFixes) landing else down.changes.firstOrNull())?.position ?: Offset.Zero
                         var accentTrackingActive = false
                         var released = false
 
@@ -432,7 +460,11 @@ fun KeyButton(
                                         val distance = (position - downPosition).getDistance()
                                         accentTrackingActive = distance >= selectionSlopPx
                                     }
-                                    highlightedAccentIndex = if (accentTrackingActive) {
+                                    // Still on its own key, level with it or lower, the finger has
+                                    // picked no accent: the held letter is typed, as iOS (#443).
+                                    val onOwnKey = iosTypingFixes && position.y >= 0f &&
+                                        position.x >= 0f && position.x < size.width
+                                    highlightedAccentIndex = if (accentTrackingActive && !onOwnKey) {
                                         currentResolveAccentIndex.value(position.x)
                                     } else {
                                         null
@@ -462,7 +494,9 @@ fun KeyButton(
                                 placement,
                                 downPosition - Offset(touchArea.left.toFloat(), touchArea.top.toFloat()),
                             )
-                            onPressAtDown()
+                            val apostrophe = currentApostropheReturnTaps.value
+                                ?.redirect(placement, touchArea, downPosition, currentRowPitchPx.value)
+                            (apostrophe ?: onPressAtDown)()
                         }
                     }
                 }
