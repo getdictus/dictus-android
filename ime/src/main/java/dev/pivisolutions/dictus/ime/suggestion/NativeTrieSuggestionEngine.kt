@@ -15,6 +15,7 @@ import dev.pivisolutions.dictus.ime.language.SupportedLanguage
 import dev.pivisolutions.dictus.ime.language.allowsElided
 import dev.pivisolutions.dictus.ime.language.contextualSpelling
 import dev.pivisolutions.dictus.ime.language.toNativeTrieLayout
+import dev.pivisolutions.dictus.trie.KeyboardProximity
 import dev.pivisolutions.dictus.trie.NativeTrie
 import dev.pivisolutions.dictus.trie.TrieCorrection
 import dev.pivisolutions.dictus.trie.TrieKeyboardLayout
@@ -322,6 +323,10 @@ class NativeTrieSuggestionEngine(
         if (input.isBlank() || maxResults <= 0) return QueryResult(false, false, null, emptyList())
         // An app or brand name decides before any dictionary rule (dictus-ios #1005).
         val curated = CuratedNames.decision(input)
+        // The letter before an apostrophe, a doubled elision, an acronym after one (#436).
+        if (curated == null) {
+            elisionLetterQuery(input, maxResults, context, textBeforeCursor)?.let { return it }
+        }
         val candidateLimit = maxResults
             .coerceIn(1, MAX_NATIVE_RESULTS / CANDIDATE_MULTIPLIER) * CANDIDATE_MULTIPLIER
         val learned = personalDictionary.learnedWords.value
@@ -534,6 +539,75 @@ class NativeTrieSuggestionEngine(
             contextIdentity = contextIdentity,
             ruleCorrection = contextualSpelling != null || profileCorrection != null || contraction != null,
         )
+    }
+
+    /** [ElisionLetterCorrection]'s decision as a [QueryResult], or null to run the usual query. */
+    private fun elisionLetterQuery(
+        input: String,
+        maxResults: Int,
+        context: CorrectionContext?,
+        textBeforeCursor: String?,
+    ): QueryResult? {
+        val live = synchronized(lock) { if (closed) null else _activation.value } ?: return null
+        val proximity by lazy { KeyboardProximity.costTable(live.layout.toNativeTrieLayout()) }
+        // The words before choose between readings, so the result is only as current as they
+        // are: their identity is published even when every reading is a known word.
+        val usableContext = context?.takeIf {
+            it.currentWord == input &&
+                it.identity.language == CorrectionLanguageIdentity(live.language, live.layout)
+        }
+        var contextIdentity: CorrectionContextIdentity? = usableContext?.identity
+        val lookup = object : ElisionLetterCorrection.Lookup {
+            override fun wordExists(word: String) = withHandle(live) { it.knowsWord(word) } == true
+
+            override fun bigramScore(previousWord: String, word: String) =
+                withHandle(live) { it.bigramScore(previousWord, word) } ?: 0
+
+            // The reading is checked as if it had been typed: same words before, same rules.
+            override fun check(word: String): ElisionLetterCorrection.Checked {
+                val result = query(word, maxResults, usableContext?.copy(currentWord = word), textBeforeCursor)
+                contextIdentity = contextIdentity ?: result.contextIdentity
+                return ElisionLetterCorrection.Checked(
+                    correction = result.primaryCorrection.takeUnless {
+                        result.isKnownWord && !result.knownInputDominance
+                    },
+                    isKnownWord = result.isKnownWord,
+                    suggestions = result.suggestions,
+                )
+            }
+        }
+        val decision = ElisionLetterCorrection.decide(
+            input = input,
+            profile = live.profile,
+            previousWord = usableContext?.previousWord,
+            cost = { typed, elision -> proximity.cost(typed, elision) },
+            lookup = lookup,
+        ) ?: return null
+        return when (decision) {
+            ElisionLetterCorrection.Decision.Keep ->
+                QueryResult(isKnownWord = true, false, null, emptyList(), ruleCorrection = true)
+            is ElisionLetterCorrection.Decision.Correct -> QueryResult(
+                isKnownWord = false,
+                knownInputDominance = false,
+                primaryCorrection = decision.correction,
+                suggestions = decision.suggestions.take(maxResults),
+                contextIdentity = contextIdentity,
+                ruleCorrection = true,
+            )
+        }
+    }
+
+    /** Runs [block] on [live]'s handle unless it was closed meanwhile; null then. */
+    private fun <T> withHandle(live: Activation, block: (NativeTrieHandle) -> T): T? {
+        val current = synchronized(lock) {
+            (!closed && _activation.value === live).also { if (it) inFlightQueries++ }
+        }
+        if (!current) return null
+        return try {
+            block(live.handle)
+        } finally {
+            releaseQuery()
+        }
     }
 
     /** A word split after its elision: [prefix] keeps the apostrophe, `l'` in `l'homme`. */
