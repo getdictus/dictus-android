@@ -10,7 +10,8 @@ It needs a debuggable build (`run-as`) and stops the app first, so no process ho
 the old file in memory.
 
 A value is written as a string, or as a boolean with --bool: the spatial autocorrect switch
-(#385), `debug_spatial_autocorrect`, is one.
+(#385), `debug_spatial_autocorrect`, is one, and so are the English rules (#437),
+`debug_english_rules`.
 
 Usage:
     python3 -I tools/keyboard-bench/dictus_prefs.py --serial emulator-5554 get keyboard_language

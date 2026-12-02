@@ -8,6 +8,7 @@
 package dev.pivisolutions.dictus.ime.spatial
 
 import android.content.res.AssetManager
+import dev.pivisolutions.dictus.ime.suggestion.EnglishContextChoice
 import java.io.File
 import java.io.FileInputStream
 import java.nio.ByteBuffer
@@ -24,7 +25,8 @@ internal interface WordList {
 
 /** HXTM v3: sorted letter-code spellings, quantized unigram costs and CSR bigram rows.
  * All large tables stay in the read-only file mapping, including when mapped inside the APK. */
-internal class TypingModel private constructor(private val data: ByteBuffer, val language: String) : WordList {
+internal class TypingModel private constructor(private val data: ByteBuffer, val language: String) :
+    WordList, EnglishContextChoice.WordPairs {
     private fun u8(pos: Int) = data.get(pos).toInt() and 255
     private fun int(pos: Int) = data.getInt(pos)
     override val words = int(8)
@@ -68,13 +70,32 @@ internal class TypingModel private constructor(private val data: ByteBuffer, val
     fun frequencyCost(word: Int) = u8(uni + word)
     fun languageCost(prev: Int, word: Int): Double {
         val backoff = 0.92 + frequencyCost(word) * 0.125
-        if (prev < 0) return backoff
+        return pairCost(prev, word)?.let { minOf(backoff, it) } ?: backoff
+    }
+    /** -ln P(word | prev) in nats when the pair is in the model, else null. */
+    private fun pairCost(prev: Int, word: Int): Double? {
+        if (prev < 0) return null
         var a = int(rows + 4 * prev); val end = int(rows + 4 * (prev + 1)); var b = end
         while (a < b) {
             val m = (a + b) ushr 1
             if (int(seconds + 4 * m) < word) a = m + 1 else b = m
         }
-        return if (a < end && int(seconds + 4 * a) == word) minOf(backoff, u8(bi + a) * 0.125) else backoff
+        return if (a < end && int(seconds + 4 * a) == word) u8(bi + a) * 0.125 else null
+    }
+    /**
+     * -ln P([word] | [previous]) in nats, backing off to the unigram, or null when the model lacks
+     * [word]. Both lowercase. Hex's `TypingDecoderModel.cost(of:after:)` (iOS
+     * `SpatialDecoderModel.cost(of:after:)`, #1104), for the English context choice (#437).
+     */
+    override fun cost(word: String, previous: String?): Double? {
+        val i = index(word)
+        if (i < 0) return null
+        return languageCost(previous?.let(::index) ?: -1, i)
+    }
+    /** Whether [second] follows [first] as a pair of the model (both lowercase). Hex's `hasPair`. */
+    override fun hasPair(first: String, second: String): Boolean {
+        val a = index(first); val b = index(second)
+        return a >= 0 && b >= 0 && pairCost(a, b) != null
     }
     fun bound(lo: Int, hi: Int, depth: Int, target: Int): Int {
         var a = lo; var b = hi
