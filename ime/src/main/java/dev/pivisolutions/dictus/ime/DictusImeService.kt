@@ -285,6 +285,8 @@ class DictusImeService : LifecycleInputMethodService() {
     private val _suggestionMode = MutableStateFlow(SuggestionPresentationMode.COMPLETION)
     // The bar offers corrections for a word Space keeps: no slot is bold (#388, iOS #997).
     private val _keepsTypedWord = MutableStateFlow(false)
+    // Space replaces the typed word: the capsule bar quotes it (#458, iOS `.corrections`).
+    private val _correctsTypedWord = MutableStateFlow(false)
     private var latestSuggestionRequestId: Long? = null
     // Whether the completions of _currentWord are still being looked up: the bar keeps the word
     // until the lookup answers, rather than falling back to ☰ at every key.
@@ -569,6 +571,8 @@ class DictusImeService : LifecycleInputMethodService() {
                         emptyList()
                     }
                     _keepsTypedWord.value = predictionPublication == null && result.keepsTypedWord
+                    _correctsTypedWord.value = predictionPublication == null && result.correctsTypedWord &&
+                        !dictionaryEngine.personalDictionary.isLearned(result.input)
                     _completionPending.value = false
                     _suggestionTrace.value = SuggestionTrace(
                         computed = result.suggestions.size,
@@ -731,6 +735,7 @@ class DictusImeService : LifecycleInputMethodService() {
     /** Starts a request-identified lookup and immediately invalidates the previous snapshot. */
     private fun requestSuggestionsForCurrentWord() {
         _suggestions.value = emptyList()
+        _correctsTypedWord.value = false
         _suggestionTrace.value = SuggestionTrace(computed = null, reason = "pending")
         _suggestionMode.value = SuggestionPresentationMode.COMPLETION
         _completionPending.value = _suggestionsEnabled.value
@@ -834,6 +839,7 @@ class DictusImeService : LifecycleInputMethodService() {
         latestSuggestionRequestId = null
         _predictionToken.value = null
         _suggestions.value = emptyList()
+        _correctsTypedWord.value = false
         _suggestionMode.value = SuggestionPresentationMode.COMPLETION
     }
 
@@ -1170,6 +1176,7 @@ class DictusImeService : LifecycleInputMethodService() {
         val dictationNoticeMessage by dictationNotice.message.collectAsState()
         val suggestionMode by _suggestionMode.collectAsState()
         val keepsTypedWord by _keepsTypedWord.collectAsState()
+        val correctsTypedWord by _correctsTypedWord.collectAsState()
         val predictionToken by _predictionToken.collectAsState()
         val suggestionTrace by _suggestionTrace.collectAsState()
         val isCompletionPending by _completionPending.collectAsState()
@@ -1331,6 +1338,7 @@ class DictusImeService : LifecycleInputMethodService() {
                     suggestions = suggestions,
                     suggestionMode = suggestionMode,
                     keepsTypedWord = keepsTypedWord,
+                    correctsTypedWord = correctsTypedWord,
                     isCompletionPending = isCompletionPending,
                     predictionToken = predictionToken,
                     isDictationUndoAvailable = isDictationUndoAvailable,

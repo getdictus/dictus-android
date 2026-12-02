@@ -143,7 +143,15 @@ class NativeTrieSuggestionEngine(
          * slot is the one Space applies (iOS `.candidates`, #388).
          */
         val keepsTypedWord: Boolean = false,
-    )
+    ) {
+        /**
+         * Space writes [primaryCorrection] in place of the typed word: the bar's row is iOS
+         * `.corrections` (#458). A known word yields only to a dominant rule, as on Space.
+         */
+        val correctsTypedWord: Boolean
+            get() = !keepsTypedWord && primaryCorrection != null && primaryCorrection != input &&
+                (!isKnownWord || knownInputDominance)
+    }
     /**
      * The English rules of #437, on while their debug switch is ([PreferenceKeys.DEBUG_ENGLISH_RULES]):
      * the pronoun's capital ([EnglishCapitalI]) and the context choice ([EnglishContextChoice]).
