@@ -70,6 +70,7 @@ import dev.pivisolutions.dictus.ime.ui.ApostropheReturnTaps
 import dev.pivisolutions.dictus.ime.ui.KeyboardScreen
 import dev.pivisolutions.dictus.ime.ui.LocalApostropheReturnTaps
 import dev.pivisolutions.dictus.ime.ui.LocalIosTypingFixes
+import dev.pivisolutions.dictus.ime.ui.LocalSuggestionCapsules
 import dev.pivisolutions.dictus.ime.ui.LocalKeyboardSizing
 import dev.pivisolutions.dictus.ime.ui.keyboardSizing
 import dev.pivisolutions.dictus.ime.ui.usesFullscreenMode
@@ -349,6 +350,9 @@ class DictusImeService : LifecycleInputMethodService() {
     private val _spatialEnabled = MutableStateFlow(false)
     // iOS 2.1 typing fixes (#443): off unless their debug switch is on in a debuggable build.
     private val _iosTypingFixesEnabled = MutableStateFlow(false)
+
+    // iOS 2.1 suggestion bar (#434): off unless its debug switch is on in a debuggable build.
+    private val _suggestionCapsulesEnabled = MutableStateFlow(false)
     private val apostropheReturnTaps = ApostropheReturnTaps {
         currentInputConnection?.getTextBeforeCursor(APOSTROPHE_RETURN_CONTEXT, 0) ?: ""
     }
@@ -485,6 +489,16 @@ class DictusImeService : LifecycleInputMethodService() {
                 .collect { enabled ->
                     englishRulesEnabled = enabled
                     if (debuggable) Timber.d("English rules: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_SUGGESTION_CAPSULES] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    _suggestionCapsulesEnabled.value = enabled
+                    if (debuggable) Timber.d("Suggestion capsules: %s", if (enabled) "on" else "off")
                 }
         }
         bindingScope.launch {
@@ -1260,12 +1274,14 @@ class DictusImeService : LifecycleInputMethodService() {
         // Nothing covers the keyboard while the model loads, fails or is missing (#247).
         val spatialEnabled by _spatialEnabled.collectAsState()
         val iosTypingFixesEnabled by _iosTypingFixesEnabled.collectAsState()
+        val suggestionCapsulesEnabled by _suggestionCapsulesEnabled.collectAsState()
         CompositionLocalProvider(
             LocalKeyboardSizing provides sizing,
             LocalDensity provides labelDensity,
             LocalKeyTouches provides spatialAutocorrect.keyTouches.takeIf { spatialEnabled },
             LocalIosTypingFixes provides iosTypingFixesEnabled,
             LocalApostropheReturnTaps provides apostropheReturnTaps.takeIf { iosTypingFixesEnabled },
+            LocalSuggestionCapsules provides suggestionCapsulesEnabled,
         ) {
         Column(modifier = Modifier.fillMaxWidth()) {
         Box(modifier = Modifier.fillMaxWidth()) {

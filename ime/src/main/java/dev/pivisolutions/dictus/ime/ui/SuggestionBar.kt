@@ -58,6 +58,9 @@ enum class SuggestionPresentationMode { COMPLETION, PREDICTION }
  *
  * [keepsTypedWord]: Space keeps the typed word, and the two other slots are corrections offered
  * for a tap only, so none is bold (iOS `.candidates`, #388).
+ *
+ * With [LocalSuggestionCapsules] on (#434), the bar is drawn as iOS 2.1's ([CapsuleSuggestionBar]):
+ * the same slots and taps, the bold slot in a neutral capsule, the undo chip a blue capsule.
  */
 @Composable
 fun SuggestionBar(
@@ -74,6 +77,18 @@ fun SuggestionBar(
 ) {
     val bold = boldSlot(mode, undoOffer, keepsTypedWord)
     val slots = suggestionSlots(currentWord, suggestions, mode, undoOffer)
+    val onSlotTap: (Int, String) -> Unit = { index, text ->
+        if (undoOffer == null && mode == SuggestionPresentationMode.COMPLETION && index == 0) {
+            onCurrentWordSelected()
+        } else {
+            onSuggestionSelected(text, predictionToken.takeIf { mode == SuggestionPresentationMode.PREDICTION })
+        }
+    }
+
+    if (LocalSuggestionCapsules.current) {
+        CapsuleSuggestionBar(slots, pendingSlot = bold, undoOffer, onSlotTap, onUndoAutocorrect, modifier)
+        return
+    }
 
     Row(
         modifier = modifier
@@ -85,25 +100,13 @@ fun SuggestionBar(
             if (undoOffer != null && index == 0) {
                 AutocorrectUndoChip(undoOffer, onUndoAutocorrect, Modifier.weight(1f))
             } else {
-                val isRawInput = undoOffer == null && mode == SuggestionPresentationMode.COMPLETION && index == 0
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .height(36.dp)
                         .then(
                             if (text.isNotEmpty()) {
-                                Modifier.clickable(role = Role.Button) {
-                                    if (isRawInput) {
-                                        onCurrentWordSelected()
-                                    } else {
-                                        onSuggestionSelected(
-                                            text,
-                                            predictionToken.takeIf {
-                                                mode == SuggestionPresentationMode.PREDICTION
-                                            },
-                                        )
-                                    }
-                                }
+                                Modifier.clickable(role = Role.Button) { onSlotTap(index, text) }
                             } else {
                                 Modifier
                             },
@@ -185,14 +188,20 @@ private fun SuggestionText(text: String, fontWeight: FontWeight) {
 /**
  * The size factor of a suggestion in a slot [available] px wide, given its width at a factor
  * ([widthAt]): 1 when it fits, otherwise the largest factor that fits, but never below its size
- * at the default font (1 / [fontScale]); past that floor the text is ellipsized. At the default
- * font it is always 1 (#350).
+ * at the default font (1 / [fontScale]) times [minScale]; past that floor the text is ellipsized.
+ * At the default font and a [minScale] of 1 it is always 1 (#350); the capsule bar shrinks a word
+ * to 15/17 first, as iOS does (#434).
  *
  * Text width does not scale exactly with the font size (glyph positions are rounded), so each
  * candidate is measured rather than derived from the full-size width.
  */
-internal fun suggestionTextScale(available: Int, fontScale: Float, widthAt: (Float) -> Int): Float {
-    val floor = minOf(1f, 1f / fontScale)
+internal fun suggestionTextScale(
+    available: Int,
+    fontScale: Float,
+    minScale: Float = 1f,
+    widthAt: (Float) -> Int,
+): Float {
+    val floor = minOf(1f, 1f / fontScale) * minScale
     val fullWidth = widthAt(1f)
     if (fullWidth <= available || floor >= 1f) return 1f
     var scale = maxOf(floor, available.toFloat() / fullWidth)
@@ -283,8 +292,8 @@ private fun AutocorrectUndoChip(
 }
 
 // iOS SuggestionBarView.undoChip and triggerUndoPulse.
-private const val UNDO_REST_ALPHA = 0.12f
-private const val UNDO_PULSE_ALPHA = 0.35f
-private const val UNDO_PULSE_SCALE = 1.05f
-private const val UNDO_PULSE_HOLD_MS = 80L
-private const val UNDO_PULSE_EASE_MS = 450
+internal const val UNDO_REST_ALPHA = 0.12f
+internal const val UNDO_PULSE_ALPHA = 0.35f
+internal const val UNDO_PULSE_SCALE = 1.05f
+internal const val UNDO_PULSE_HOLD_MS = 80L
+internal const val UNDO_PULSE_EASE_MS = 450
