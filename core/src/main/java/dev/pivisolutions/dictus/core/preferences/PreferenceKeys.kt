@@ -131,6 +131,13 @@ object PreferenceKeys {
      */
     val DEBUG_ENGLISH_RULES = booleanPreferencesKey("debug_english_rules")
 
+    /**
+     * The suggestion bar of iOS 2.1 (#434): the word Space writes in a neutral capsule rather than
+     * in bold, the undo chip a blue capsule. Display only. Read in debuggable builds only, shown in
+     * no settings screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     */
+    val DEBUG_SUGGESTION_CAPSULES = booleanPreferencesKey("debug_suggestion_capsules")
+
     // --- Dictus Pro (#3) ---
     /**
      * A purchase exists: the paid half of the Pro entitlement, iOS `SharedKeys.proActive`.
