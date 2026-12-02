@@ -149,10 +149,13 @@ class NativeTrieSuggestionEngine(
      * the pronoun's capital ([EnglishCapitalI]) and the context choice ([EnglishContextChoice]).
      * [hostAddsCapitals] is false for a field without a cap flag; [pairs] is the English typing
      * model, null when it could not be mapped (only `wont` and the capital then apply).
+     * [systemSpelling] is the system spell checker's cache ([SystemDictionaryWords], #456), null
+     * when the rule is not asked.
      */
     data class EnglishRules(
         val hostAddsCapitals: Boolean,
         val pairs: EnglishContextChoice.WordPairs?,
+        val systemSpelling: SystemSpelling? = null,
     )
 
     class Activation internal constructor(
@@ -509,13 +512,26 @@ class NativeTrieSuggestionEngine(
         }
         // A known word yields only to these rules: Space ignores the trie's other readings of it.
         val replacesKnownInput = contextualSpelling != null || profileCorrection?.knownInputDominance == true
+        val englishLive = englishRules?.takeIf { live?.language == SupportedLanguage.ENGLISH }
+        // #456: a word the English list lacks is the system dictionary's before the trie's
+        // (iOS `TextPredictionEngine.swift:544-549`, after the curated names and learned words).
+        val systemVerdict = englishLive?.systemSpelling?.takeIf {
+            !isKnownWord && normalizedInput !in learnedKeys &&
+                contextualSpelling == null && profileCorrection == null && contraction == null
+        }?.let { SystemDictionaryWords.verdict(input, it, englishLive.hostAddsCapitals) }
         // The English rules (#437) act on what Space would write, after every rule above: a known
         // `ill` the trie reads as `i'll` is the context choice's to change, not the trie's.
-        val spaceWrites = primaryCorrection?.takeIf { !isKnownWord || replacesKnownInput }?.let(restoreCase)
-        val english = englishRules?.takeIf { live?.language == SupportedLanguage.ENGLISH }?.let { rules ->
-            englishWritten(input, spaceWrites, offered != null, textBeforeCursor, rules) { it !in learnedKeys }
+        val spaceWrites = when (systemVerdict) {
+            null -> primaryCorrection?.takeIf { !isKnownWord || replacesKnownInput }?.let(restoreCase)
+            SystemDictionaryWords.Verdict.Keep -> null
+            is SystemDictionaryWords.Verdict.Spelling -> systemVerdict.word
         }
-        if (english == null && nativeCandidates.isEmpty() && learned.isEmpty()) {
+        val english = englishLive?.let { rules ->
+            englishWritten(input, spaceWrites, offered != null && systemVerdict == null, textBeforeCursor, rules) {
+                it !in learnedKeys
+            }
+        }
+        if (english == null && systemVerdict == null && nativeCandidates.isEmpty() && learned.isEmpty()) {
             return QueryResult(isKnownWord, false, null, emptyList(), contextIdentity)
         }
 
@@ -541,6 +557,21 @@ class NativeTrieSuggestionEngine(
                 knownInputDominance = true,
                 primaryCorrection = english,
                 suggestions = (listOf(english) + (learnedPrefixWords + learnedNative + normalNative).map(restoreCase))
+                    .distinctBy { it.canonicalLookupKey() }
+                    .take(maxResults),
+                contextIdentity = contextIdentity,
+                ruleCorrection = true,
+            )
+        }
+        if (systemVerdict != null) {
+            // Kept, it reads as a word the list holds; capitalised, as a curated name's casing.
+            // Both are the rule's answer, which the spatial decoder leaves alone.
+            val spelling = (systemVerdict as? SystemDictionaryWords.Verdict.Spelling)?.word
+            return QueryResult(
+                isKnownWord = spelling == null,
+                knownInputDominance = spelling != null,
+                primaryCorrection = spelling,
+                suggestions = (listOfNotNull(spelling) + (learnedPrefixWords + learnedNative + normalNative).map(restoreCase))
                     .distinctBy { it.canonicalLookupKey() }
                     .take(maxResults),
                 contextIdentity = contextIdentity,
