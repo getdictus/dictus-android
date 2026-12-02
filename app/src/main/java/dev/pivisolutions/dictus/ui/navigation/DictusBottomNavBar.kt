@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
@@ -30,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
@@ -37,6 +39,23 @@ import dev.pivisolutions.dictus.R
 import dev.pivisolutions.dictus.core.theme.DictusColors
 import androidx.compose.material3.MaterialTheme
 import dev.pivisolutions.dictus.navigation.AppDestination
+
+private val BarHeight = 80.dp
+private val BarMargin = 8.dp
+
+@Composable
+private fun bottomNavBarInsets(): WindowInsets =
+    WindowInsets.tappableElement.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+
+/**
+ * Height the bar takes at the bottom of the window, its margins and insets included.
+ *
+ * WHY: the bar is drawn over the tab screens rather than beside them, so the NavHost keeps one
+ * size when the bar comes and goes (#444). The tab screens leave this much room at their bottom.
+ */
+@Composable
+fun bottomNavBarHeight(windowInsets: WindowInsets = bottomNavBarInsets()): Dp =
+    BarHeight + BarMargin * 2 + windowInsets.asPaddingValues().calculateBottomPadding()
 
 /**
  * Pill-style bottom navigation bar with 3 tabs: Accueil, Modèles, Réglages.
@@ -75,15 +94,14 @@ import dev.pivisolutions.dictus.navigation.AppDestination
 fun DictusBottomNavBar(
     currentRoute: String,
     onNavigate: (AppDestination) -> Unit,
-    windowInsets: WindowInsets = WindowInsets.tappableElement
-        .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+    windowInsets: WindowInsets = bottomNavBarInsets(),
 ) {
     Box(
         modifier = Modifier
             .windowInsetsPadding(windowInsets)
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 8.dp)
-            .height(80.dp)
+            .padding(horizontal = 8.dp, vertical = BarMargin)
+            .height(BarHeight)
             .clip(RoundedCornerShape(31.dp))
             .background(MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.Center,

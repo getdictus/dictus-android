@@ -65,7 +65,10 @@ import dev.pivisolutions.dictus.ime.suggestion.AndroidNativeTrieOpener
 import dev.pivisolutions.dictus.ime.suggestion.NativeTrieSuggestionEngine
 import dev.pivisolutions.dictus.ime.suggestion.TextReplacements
 import dev.pivisolutions.dictus.ime.suggestion.UserDictionaryShortcuts
+import dev.pivisolutions.dictus.ime.ui.ApostropheReturnTaps
 import dev.pivisolutions.dictus.ime.ui.KeyboardScreen
+import dev.pivisolutions.dictus.ime.ui.LocalApostropheReturnTaps
+import dev.pivisolutions.dictus.ime.ui.LocalIosTypingFixes
 import dev.pivisolutions.dictus.ime.ui.LocalKeyboardSizing
 import dev.pivisolutions.dictus.ime.ui.keyboardSizing
 import dev.pivisolutions.dictus.ime.ui.usesFullscreenMode
@@ -166,6 +169,8 @@ class DictusImeService : LifecycleInputMethodService() {
 
         /** Text read before the cursor for the spatial decoder's word before: the word, a space, the one before. */
         private const val SPATIAL_CONTEXT_CHARS = 80
+        /** Text read before the cursor for an elision at the apostrophe/Return border: the longest is 7 letters (#443). */
+        private const val APOSTROPHE_RETURN_CONTEXT = 8
         // The expiry refresh lands just past the window, as iOS adds 0.5 s.
         private const val PASTE_EXPIRY_SLACK_MS = 500L
 
@@ -322,6 +327,11 @@ class DictusImeService : LifecycleInputMethodService() {
     // Spatial autocorrect (#385): off unless its debug switch is on in a debuggable build.
     private val spatialAutocorrect by lazy { SpatialAutocorrect { TypingModel.asset(assets, it) } }
     private val _spatialEnabled = MutableStateFlow(false)
+    // iOS 2.1 typing fixes (#443): off unless their debug switch is on in a debuggable build.
+    private val _iosTypingFixesEnabled = MutableStateFlow(false)
+    private val apostropheReturnTaps = ApostropheReturnTaps {
+        currentInputConnection?.getTextBeforeCursor(APOSTROPHE_RETURN_CONTEXT, 0) ?: ""
+    }
 
     // One-tap Paste (#420): off unless its setting is on. Only markers and a time are kept, in
     // [clipboardOffer]; the clip's text is read on the tap alone, and never logged.
@@ -435,6 +445,16 @@ class DictusImeService : LifecycleInputMethodService() {
                     spatialAutocorrect.enabled = enabled
                     _spatialEnabled.value = enabled
                     if (debuggable) Timber.d("Spatial autocorrect: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_IOS_TYPING_FIXES] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    _iosTypingFixesEnabled.value = enabled
+                    if (debuggable) Timber.d("iOS typing fixes: %s", if (enabled) "on" else "off")
                 }
         }
         bindingScope.launch {
@@ -1189,10 +1209,13 @@ class DictusImeService : LifecycleInputMethodService() {
 
         // Nothing covers the keyboard while the model loads, fails or is missing (#247).
         val spatialEnabled by _spatialEnabled.collectAsState()
+        val iosTypingFixesEnabled by _iosTypingFixesEnabled.collectAsState()
         CompositionLocalProvider(
             LocalKeyboardSizing provides sizing,
             LocalDensity provides labelDensity,
             LocalKeyTouches provides spatialAutocorrect.keyTouches.takeIf { spatialEnabled },
+            LocalIosTypingFixes provides iosTypingFixesEnabled,
+            LocalApostropheReturnTaps provides apostropheReturnTaps.takeIf { iosTypingFixesEnabled },
         ) {
         Column(modifier = Modifier.fillMaxWidth()) {
         Box(modifier = Modifier.fillMaxWidth()) {
