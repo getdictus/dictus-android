@@ -1,0 +1,8 @@
+12-02 21:26:10.120 10919 10919 I AndroidSystemSpellChecker: System spell checker: session opened (com.google.android.inputmethod.latin)
+12-02 21:26:58.577 11266 11266 I AndroidSystemSpellChecker: System spell checker: session opened (com.google.android.inputmethod.latin)
+12-02 21:27:16.980 11266 11266 D DictusImeService: System spell checker: requests=12 p50=155.9 ms p95=205.8 ms max=205.8 ms hits=2 misses=24
+12-02 21:27:31.676 11266 11266 D SystemSpellingCache: System spell checker: requests=25 p50=155.9 ms p95=189.7 ms max=205.8 ms hits=3 misses=52
+12-02 21:27:54.384 11266 11266 D SystemSpellingCache: System spell checker: requests=50 p50=146.0 ms p95=179.1 ms max=205.8 ms hits=11 misses=102
+12-02 21:28:28.918 11266 11266 D SystemSpellingCache: System spell checker: requests=75 p50=145.2 ms p95=179.1 ms max=205.8 ms hits=25 misses=151
+12-02 21:29:18.779 11266 11266 D SystemSpellingCache: System spell checker: requests=100 p50=143.8 ms p95=177.2 ms max=219.0 ms hits=40 misses=201
+12-02 21:29:21.934 11266 11266 D DictusImeService: System spell checker: requests=106 p50=143.8 ms p95=177.2 ms max=219.0 ms hits=41 misses=213

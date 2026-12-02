@@ -1,0 +1,7 @@
+System spell checker: session opened (com.google.android.inputmethod.latin)
+System spell checker: requests=25 p50=147.7 ms p95=180.3 ms max=204.8 ms hits=8 misses=50
+System spell checker: requests=28 p50=147.7 ms p95=180.3 ms max=204.8 ms hits=8 misses=56
+System spell checker: requests=50 p50=147.7 ms p95=175.2 ms max=204.8 ms hits=14 misses=104
+System spell checker: requests=75 p50=143.7 ms p95=175.2 ms max=207.8 ms hits=20 misses=152
+System spell checker: requests=100 p50=142.7 ms p95=173.0 ms max=207.8 ms hits=35 misses=203
+System spell checker: requests=122 p50=141.5 ms p95=174.7 ms max=208.5 ms hits=48 misses=245
