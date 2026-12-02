@@ -11,7 +11,8 @@
 # Dictus is switched to each run's language by this script (dictus_prefs.py). Gboard is not:
 # leave its keyboard on the run's language (docs/keyboard-measurement.md, "Gboard").
 # --spatial on|off sets Dictus's spatial autocorrect switch (#385) before each run; without it
-# the switch stays as it is (off on a fresh install).
+# the switch stays as it is (off on a fresh install). A run named <lang>-<name> (fr-slang) is typed
+# on the <lang> keyboard.
 #
 # Writes taps.tsv, commits.tsv, texts.tsv and keys.tsv per language under
 # build/keyboard-bench/<keyboard>-<lang>/ and prints the report on stdout.
@@ -78,7 +79,7 @@ IFS=, read -r -a langs <<< "$LANGS"
 for lang in "${langs[@]}"; do
   name="$KEYBOARD-$lang"
   if [[ "$KEYBOARD" == dictus ]]; then
-    python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set keyboard_language "$lang" >&2
+    python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set keyboard_language "${lang%%-*}" >&2
     if [[ -n "$SPATIAL" ]]; then
       python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set --bool debug_spatial_autocorrect "$SPATIAL" >&2
     fi

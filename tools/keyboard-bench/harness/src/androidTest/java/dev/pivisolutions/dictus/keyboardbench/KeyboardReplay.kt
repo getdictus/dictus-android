@@ -25,6 +25,7 @@ import kotlin.math.abs
  *
  * Arguments (`am instrument -e <name> <value>`):
  * - `lang`: `fr` or `en`, the run to replay (`runs/<lang>.tsv` and `corpus/<lang>.txt`, bundled in the test APK).
+ *   A run named `<lang>-<name>` (`fr-slang`) is typed on the `<lang>` layout.
  * - `out`: the output directory name, under the app's external files directory.
  * - `mode`: `replay` (default), `keys` (geometry only) or `probe` (taps swept across key boundaries).
  * - `sentences`: optional comma-separated sentence numbers, to replay a few.
@@ -173,7 +174,7 @@ class KeyboardReplay {
      * layout matches; Dictus is switched before the run (`dictus_prefs.py`).
      */
     private fun switchToLayoutOf(lang: String): Pair<Geometry, List<Key>> {
-        val expected = mapOf("fr" to "az", "en" to "qw")[lang] ?: error("unknown lang $lang")
+        val expected = mapOf("fr" to "az", "en" to "qw")[lang.substringBefore('-')] ?: error("unknown lang $lang")
         var read = readGeometry()
         repeat(LANGUAGE_SWITCHES) {
             if (layoutStart(read.first) == expected) return read

@@ -320,8 +320,6 @@ class NativeTrieSuggestionEngine(
         textBeforeCursor: String? = null,
     ): QueryResult {
         if (input.isBlank() || maxResults <= 0) return QueryResult(false, false, null, emptyList())
-        // An app or brand name decides before any dictionary rule (dictus-ios #1005).
-        val curated = CuratedNames.decision(input)
         val candidateLimit = maxResults
             .coerceIn(1, MAX_NATIVE_RESULTS / CANDIDATE_MULTIPLIER) * CANDIDATE_MULTIPLIER
         val learned = personalDictionary.learnedWords.value
@@ -331,6 +329,10 @@ class NativeTrieSuggestionEngine(
             if (live != null) inFlightQueries++
             live
         }
+        // An app or brand name decides before any dictionary rule (dictus-ios #1005), and French
+        // slang the list lacks is kept the same way (#435).
+        val curated = CuratedNames.decision(input)
+            ?: CuratedNames.Decision.Keep.takeIf { FrenchEverydayWords.keeps(input, live?.language) }
         val nativeQuery = if (live == null) {
             NativeQuery(false, null, null, null, emptyList(), emptyList(), emptyMap(), null)
         } else {
@@ -468,7 +470,11 @@ class NativeTrieSuggestionEngine(
             val key = it.word.canonicalLookupKey()
             CorrectionCandidate(key, it.cost.toDouble(), it.frequency, contextScores[key]?.coerceAtLeast(0) ?: 0)
         }
-        val trieDecision = CorrectionRanking.decide(rankingCandidates)
+        // A long unknown word is not replaced by a far-fetched correction (#435): `kiffe` stays.
+        val trieDecision = FrenchEverydayWords.applied(
+            CorrectionRanking.decide(rankingCandidates), rankingCandidates, normalizedInput,
+            live?.language,
+        )
         // Two accented spellings of the same letters, equally likely (#388, iOS #997): `reserve`
         // is `réserve` or `réservé`. Keep what was typed, offer both.
         val ambiguousAccents = profileCorrection?.let {

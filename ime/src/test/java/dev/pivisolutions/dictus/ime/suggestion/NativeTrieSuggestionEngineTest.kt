@@ -305,7 +305,8 @@ class NativeTrieSuggestionEngineTest {
         val handle = FakeHandle(
             knownWords = setOf("hello"),
             prefix = listOf("hello", "help"),
-            fuzzy = listOf("hello", "hullo"),
+            // `hullo` first, at 0.4: a 5-letter word is not replaced at 1.4 on a French keyboard (#435).
+            fuzzy = listOf("hullo", "hello"),
         )
         val engine = createEngine(FakeOpener(mutableListOf(Result.success(handle))))
         advanceUntilIdle()
@@ -529,7 +530,9 @@ class NativeTrieSuggestionEngineTest {
                 "l'homme" to listOf("homme"),
                 "l’homme" to listOf("homme"),
                 "qu'il" to listOf("quil"),
-                "hmome" to listOf("nomme", "homme", "home"),
+                // `homme` first: two swapped letters are a cheap fix, and a French word of 5 letters
+                // or more is not replaced at 1.4 (#435). `nomme` is still dropped after `l'`.
+                "hmome" to listOf("homme", "nomme", "home"),
                 "ao" to listOf("ai", "au", "a", "si"),
                 "ik" to listOf("il", "ok", "un", "on", "in"),
                 "abird" to listOf("abord", "bord", "abris"),
@@ -1030,6 +1033,77 @@ class NativeTrieSuggestionEngineTest {
                 assertEquals(typed, offered, result.suggestions)
                 assertTrue(typed, result.keepsTypedWord)
             }
+    }
+
+    // #435 (iOS #1078): everyday French words, always on for a French keyboard.
+
+    /** `kiffe` as the trie reads it on develop: `livre`, three keys away, at 1.26. */
+    private fun kiffeHandle() = FakeHandle(
+        corrections = listOf(correction("livre", 1.26, 50_000), correction("kif", 1.60, 20_000)),
+    )
+
+    @Test
+    fun `slang is kept as typed on a French keyboard`() = runTest(dispatcher) {
+        val engine = createEngine(FakeOpener(mutableListOf(Result.success(kiffeHandle()))))
+        advanceUntilIdle()
+
+        listOf("kiffe", "Kiffe", "j'kiffe", "chelou").forEach { typed ->
+            engine.requestSuggestions(typed)
+            advanceUntilIdle()
+            val result = engine.suggestionResults.value
+            assertEquals(typed, null, result.primaryCorrection)
+            // A rule's answer: the spatial decoder leaves it alone, as an app name.
+            assertTrue(typed, result.ruleCorrection)
+        }
+    }
+
+    @Test
+    fun `a dear correction of a long unknown word is only offered`() = runTest(dispatcher) {
+        val engine = createEngine(FakeOpener(mutableListOf(Result.success(kiffeHandle()))))
+        advanceUntilIdle()
+
+        // `kiffw` is no slang word: the trie still reads `livre`, offered and not written.
+        engine.requestSuggestions("kiffw")
+        advanceUntilIdle()
+
+        val result = engine.suggestionResults.value
+        assertEquals(null, result.primaryCorrection)
+        assertEquals(listOf("livre", "kif"), result.suggestions)
+        assertTrue(result.keepsTypedWord)
+    }
+
+    @Test
+    fun `cheap corrections and short words are corrected as before`() = runTest(dispatcher) {
+        val handle = FakeHandle(
+            corrections = listOf(correction("table", 0.40, 50_000)),
+        )
+        val short = FakeHandle(
+            corrections = listOf(correction("truc", 1.50, 50_000)),
+        )
+        val cheap = createEngine(FakeOpener(mutableListOf(Result.success(handle))))
+        val dear = createEngine(FakeOpener(mutableListOf(Result.success(short))))
+        advanceUntilIdle()
+
+        cheap.requestSuggestions("tzble")
+        dear.requestSuggestions("teuh")
+        advanceUntilIdle()
+
+        assertEquals("table", cheap.suggestionResults.value.primaryCorrection)
+        assertEquals("truc", dear.suggestionResults.value.primaryCorrection)
+    }
+
+    @Test
+    fun `everyday French words change nothing on an English keyboard`() = runTest(dispatcher) {
+        dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "en" }
+        val engine = createEngine(FakeOpener(mutableListOf(Result.success(kiffeHandle()))))
+        advanceUntilIdle()
+        assertEquals(SupportedLanguage.ENGLISH, engine.activation.value?.language)
+
+        listOf("kiffe", "kiffw").forEach { typed ->
+            engine.requestSuggestions(typed)
+            advanceUntilIdle()
+            assertEquals(typed, "livre", engine.suggestionResults.value.primaryCorrection)
+        }
     }
 
     @Test
