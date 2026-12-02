@@ -154,7 +154,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `typing.spatial-autocorrect` | Free | present — debug builds only, off by default (#385) | no |
 | `typing.english-capital-i` | Free | present — debug builds only, off by default (#437) | no |
 | `typing.english-contractions` | Free | present — debug builds only, off by default (#437) | no |
-| `typing.apple-dictionary` | Free | absent — no equivalent of `UITextChecker` wired on Android (#437) | no |
+| `typing.apple-dictionary` | Free | partial — debug builds only, off by default; the system spell checker instead of `UITextChecker` keeps the words it knows, but Gboard's never gives a capital (#456) | no |
 | `typing.auto-capitalization` | Free | present — shift armed at a sentence start, following the field's cap flags (behaviour of iOS `updateCapitalization`; the ID is not in the iOS map yet) | no |
 | `learned-words.learn` | Free | present | no |
 | `learned-words.reset` | Free | present — Réglages → Clavier, with confirmation (#194) | no |
