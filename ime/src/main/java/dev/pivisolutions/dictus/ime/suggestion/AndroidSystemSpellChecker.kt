@@ -26,19 +26,21 @@ import timber.log.Timber
  *
  * WHY sentence suggestions: they are what TextView's own spell checking asks, so every spell checker
  * answers them; the word-level call is deprecated since API 16. Each word is a sentence of its own.
- * A session answers its requests in order, so answers are matched to requests first in, first out.
+ * Each request carries its own cookie, which the spell checker hands back on each word's answer; an
+ * answer without one is matched to the oldest request, as a session answers in order.
  */
 class AndroidSystemSpellChecker(
     private val context: Context,
     private val mainHandler: Handler = Handler(Looper.getMainLooper()),
 ) : SystemSpellChecker, SpellCheckerSession.SpellCheckerSessionListener {
-    private class Request(val size: Int, val answer: (List<Boolean>?) -> Unit)
+    private class Request(val cookie: Int, val size: Int, val answer: (List<Boolean>?) -> Unit)
 
     // Main thread only.
     private var session: SpellCheckerSession? = null
     private var refused = false
     private var closed = false
     private val waiting = ArrayDeque<Request>()
+    private var nextCookie = 0
 
     override fun ask(words: List<String>, answer: (List<Boolean>?) -> Unit) {
         mainHandler.post {
@@ -55,9 +57,10 @@ class AndroidSystemSpellChecker(
                 answer(null)
                 return@post
             }
-            waiting.addLast(Request(words.size, answer))
+            val cookie = ++nextCookie
+            waiting.addLast(Request(cookie, words.size, answer))
             live.getSentenceSuggestions(
-                words.mapIndexed { index, word -> TextInfo(word, 0, word.length, 0, index) }.toTypedArray(),
+                words.mapIndexed { index, word -> TextInfo(word, 0, word.length, cookie, index) }.toTypedArray(),
                 SUGGESTIONS_LIMIT,
             )
         }
@@ -84,7 +87,20 @@ class AndroidSystemSpellChecker(
     }
 
     override fun onGetSentenceSuggestions(results: Array<out SentenceSuggestionsInfo?>?) {
-        val request = waiting.removeFirstOrNull() ?: return
+        val cookie = results?.firstNotNullOfOrNull { sentence ->
+            sentence?.takeIf { it.suggestionsCount > 0 }?.getSuggestionsInfoAt(0)?.cookie
+        }
+        // Requests older than the one answered were dropped by the spell checker: the cache asks
+        // their words again after its timeout.
+        val request = when {
+            cookie == null -> waiting.removeFirstOrNull() ?: return
+            // The answer to a request dropped with its session.
+            waiting.none { it.cookie == cookie } -> return
+            else -> {
+                while (waiting.first().cookie != cookie) waiting.removeFirst()
+                waiting.removeFirst()
+            }
+        }
         val known = BooleanArray(request.size)
         results?.forEachIndexed { index, sentence ->
             if (index < known.size && sentence != null) known[index] = holdsWord(sentence)
