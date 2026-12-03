@@ -65,6 +65,7 @@ import dev.pivisolutions.dictus.ime.suggestion.AndroidNativeTrieOpener
 import dev.pivisolutions.dictus.ime.suggestion.AndroidSystemSpellChecker
 import dev.pivisolutions.dictus.ime.suggestion.EnglishContextChoice
 import dev.pivisolutions.dictus.ime.suggestion.NativeTrieSuggestionEngine
+import dev.pivisolutions.dictus.ime.suggestion.TypedWordRow
 import dev.pivisolutions.dictus.ime.suggestion.SystemSpellingCache
 import dev.pivisolutions.dictus.ime.suggestion.TextReplacements
 import dev.pivisolutions.dictus.ime.suggestion.UserDictionaryShortcuts
@@ -285,10 +286,9 @@ class DictusImeService : LifecycleInputMethodService() {
     private val _currentWord = MutableStateFlow("")
     private val _suggestions = MutableStateFlow<List<String>>(emptyList())
     private val _suggestionMode = MutableStateFlow(SuggestionPresentationMode.COMPLETION)
-    // The bar offers corrections for a word Space keeps: no slot is bold (#388, iOS #997).
-    private val _keepsTypedWord = MutableStateFlow(false)
-    // Space replaces the typed word: the capsule bar quotes it (#458, iOS `.corrections`).
-    private val _correctsTypedWord = MutableStateFlow(false)
+    // The bar offers corrections for a word Space keeps, no slot bold (#388, iOS #997), or Space
+    // replaces the typed word; the capsule bar quotes it in both cases (#458).
+    private val typedWordRow = TypedWordRow()
     private var latestSuggestionRequestId: Long? = null
     // Whether the completions of _currentWord are still being looked up: the bar keeps the word
     // until the lookup answers, rather than falling back to ☰ at every key.
@@ -581,9 +581,11 @@ class DictusImeService : LifecycleInputMethodService() {
                     } else {
                         emptyList()
                     }
-                    _keepsTypedWord.value = predictionPublication == null && result.keepsTypedWord
-                    _correctsTypedWord.value = predictionPublication == null && result.correctsTypedWord &&
-                        !dictionaryEngine.personalDictionary.isLearned(result.input)
+                    typedWordRow.published(
+                        keepsTypedWord = predictionPublication == null && result.keepsTypedWord,
+                        correctsTypedWord = predictionPublication == null && result.correctsTypedWord &&
+                            !dictionaryEngine.personalDictionary.isLearned(result.input),
+                    )
                     _completionPending.value = false
                     _suggestionTrace.value = SuggestionTrace(
                         computed = result.suggestions.size,
@@ -748,7 +750,7 @@ class DictusImeService : LifecycleInputMethodService() {
     /** Starts a request-identified lookup and immediately invalidates the previous snapshot. */
     private fun requestSuggestionsForCurrentWord() {
         _suggestions.value = emptyList()
-        _correctsTypedWord.value = false
+        typedWordRow.clear()
         _suggestionTrace.value = SuggestionTrace(computed = null, reason = "pending")
         _suggestionMode.value = SuggestionPresentationMode.COMPLETION
         _completionPending.value = _suggestionsEnabled.value
@@ -863,7 +865,7 @@ class DictusImeService : LifecycleInputMethodService() {
         latestSuggestionRequestId = null
         _predictionToken.value = null
         _suggestions.value = emptyList()
-        _correctsTypedWord.value = false
+        typedWordRow.clear()
         _suggestionMode.value = SuggestionPresentationMode.COMPLETION
     }
 
@@ -1200,8 +1202,8 @@ class DictusImeService : LifecycleInputMethodService() {
         val isDictationUndoAvailable by dictationUndo.isAvailable.collectAsState()
         val dictationNoticeMessage by dictationNotice.message.collectAsState()
         val suggestionMode by _suggestionMode.collectAsState()
-        val keepsTypedWord by _keepsTypedWord.collectAsState()
-        val correctsTypedWord by _correctsTypedWord.collectAsState()
+        val keepsTypedWord by typedWordRow.keepsTypedWord.collectAsState()
+        val correctsTypedWord by typedWordRow.correctsTypedWord.collectAsState()
         val predictionToken by _predictionToken.collectAsState()
         val suggestionTrace by _suggestionTrace.collectAsState()
         val isCompletionPending by _completionPending.collectAsState()
