@@ -60,7 +60,8 @@ enum class SuggestionPresentationMode { COMPLETION, PREDICTION }
  * for a tap only, so none is bold (iOS `.candidates`, #388).
  *
  * With [LocalSuggestionCapsules] on (#434), the bar is drawn as iOS 2.1's ([CapsuleSuggestionBar]):
- * the same slots and taps, the bold slot in a neutral capsule, the undo chip a blue capsule.
+ * the same slots and taps, the bold slot in a neutral capsule, the undo chip a blue capsule, and
+ * the typed word in quotes beside corrections ([correctsTypedWord] or [keepsTypedWord], #458).
  */
 @Composable
 fun SuggestionBar(
@@ -74,7 +75,9 @@ fun SuggestionBar(
     undoOffer: AutocorrectUndoOffer? = null,
     onUndoAutocorrect: () -> Unit = {},
     keepsTypedWord: Boolean = false,
+    correctsTypedWord: Boolean = false,
 ) {
+    val capsules = LocalSuggestionCapsules.current
     val bold = boldSlot(mode, undoOffer, keepsTypedWord)
     val slots = suggestionSlots(currentWord, suggestions, mode, undoOffer)
     val onSlotTap: (Int, String) -> Unit = { index, text ->
@@ -85,8 +88,13 @@ fun SuggestionBar(
         }
     }
 
-    if (LocalSuggestionCapsules.current) {
-        CapsuleSuggestionBar(slots, pendingSlot = bold, undoOffer, onSlotTap, onUndoAutocorrect, modifier)
+    if (capsules) {
+        val shown = if (typedWordQuoted(mode, undoOffer, keepsTypedWord, correctsTypedWord)) {
+            quoteTypedWord(slots)
+        } else {
+            slots
+        }
+        CapsuleSuggestionBar(shown, pendingSlot = bold, undoOffer, onSlotTap, onUndoAutocorrect, modifier)
         return
     }
 
@@ -136,6 +144,22 @@ internal fun boldSlot(
     undoOffer: AutocorrectUndoOffer?,
     keepsTypedWord: Boolean,
 ): Int? = if (undoOffer == null && mode == SuggestionPresentationMode.COMPLETION && !keepsTypedWord) 1 else null
+
+/**
+ * Whether slot 0, the typed word, is drawn in quotes: beside corrections, whether Space applies
+ * one ([correctsTypedWord]) or keeps the word ([keepsTypedWord]), iOS `SuggestionBarView.displayText`
+ * in `.corrections` and `.candidates` (#458). It reads "keep what I typed".
+ */
+internal fun typedWordQuoted(
+    mode: SuggestionPresentationMode,
+    undoOffer: AutocorrectUndoOffer?,
+    keepsTypedWord: Boolean,
+    correctsTypedWord: Boolean,
+): Boolean = undoOffer == null && mode == SuggestionPresentationMode.COMPLETION && (keepsTypedWord || correctsTypedWord)
+
+/** [slots] with slot 0 in “ ”, as drawn only: a tap on it still writes the typed word, unquoted. */
+internal fun quoteTypedWord(slots: List<String>): List<String> =
+    slots.mapIndexed { index, text -> if (index == 0 && text.isNotEmpty()) "\u201C$text\u201D" else text }
 
 /** The three slot texts, "" for an empty slot; slot 0 is the undo chip when [undoOffer] is set. */
 internal fun suggestionSlots(

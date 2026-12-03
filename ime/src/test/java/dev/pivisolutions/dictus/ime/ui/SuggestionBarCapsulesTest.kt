@@ -110,6 +110,60 @@ class SuggestionBarCapsulesTest {
     }
 
     @Test
+    fun `the typed word is quoted beside corrections only, as iOS displayText`() {
+        val completion = SuggestionPresentationMode.COMPLETION
+        assertTrue(typedWordQuoted(completion, null, keepsTypedWord = false, correctsTypedWord = true))
+        assertTrue(typedWordQuoted(completion, null, keepsTypedWord = true, correctsTypedWord = false))
+        assertFalse(typedWordQuoted(completion, null, keepsTypedWord = false, correctsTypedWord = false))
+        assertFalse(typedWordQuoted(SuggestionPresentationMode.PREDICTION, null, false, correctsTypedWord = true))
+        assertFalse(typedWordQuoted(completion, AutocorrectUndoOffer("bonjout", 1), false, correctsTypedWord = true))
+        assertEquals(listOf("\u201Cbonjout\u201D", "bonjour", ""), quoteTypedWord(listOf("bonjout", "bonjour", "")))
+        assertEquals(listOf("", "", ""), quoteTypedWord(listOf("", "", "")))
+    }
+
+    @Test
+    fun `switch on, a correction row quotes the typed word and its tap keeps it unquoted`() {
+        var typedKept = false
+        val picked = mutableListOf<String>()
+        setBar(
+            capsules = true,
+            currentWord = "bonjout",
+            suggestions = listOf("bonjour", "bonsoir"),
+            correctsTypedWord = true,
+            onPick = { picked += it },
+            onCurrent = { typedKept = true },
+        )
+
+        composeRule.onNodeWithText("\u201Cbonjout\u201D").assertIsDisplayed().performClick()
+        composeRule.onNodeWithText("bonjout").assertDoesNotExist()
+        assertTrue(typedKept)
+        assertEquals(emptyList<String>(), picked)
+    }
+
+    @Test
+    fun `switch on, a kept word with candidates is quoted too`() {
+        setBar(capsules = true, currentWord = "reserve", suggestions = listOf("réserve", "réservé"), keepsTypedWord = true)
+
+        composeRule.onNodeWithText("\u201Creserve\u201D").assertIsDisplayed()
+    }
+
+    @Test
+    fun `switch on, completions of a word Space keeps are not quoted`() {
+        setBar(capsules = true, currentWord = "bonj", suggestions = listOf("bonjour", "bonne"))
+
+        composeRule.onNodeWithText("bonj").assertIsDisplayed()
+        composeRule.onNodeWithText("\u201Cbonj\u201D").assertDoesNotExist()
+    }
+
+    @Test
+    fun `switch off, a correction row shows the typed word without quotes, as develop`() {
+        setBar(capsules = false, currentWord = "bonjout", suggestions = listOf("bonjour", "bonsoir"), correctsTypedWord = true)
+
+        composeRule.onNodeWithText("bonjout").assertIsDisplayed()
+        composeRule.onNodeWithText("\u201Cbonjout\u201D").assertDoesNotExist()
+    }
+
+    @Test
     fun `switch off, the bar draws no capsule`() {
         setBar(capsules = false, currentWord = "bonjout", suggestions = listOf("bonjour", "bonsoir"))
 
@@ -123,6 +177,8 @@ class SuggestionBarCapsulesTest {
         suggestions: List<String>,
         mode: SuggestionPresentationMode = SuggestionPresentationMode.COMPLETION,
         offer: AutocorrectUndoOffer? = null,
+        keepsTypedWord: Boolean = false,
+        correctsTypedWord: Boolean = false,
         onUndo: () -> Unit = {},
         onPick: (String) -> Unit = {},
         onCurrent: () -> Unit = {},
@@ -138,6 +194,8 @@ class SuggestionBarCapsulesTest {
                         mode = mode,
                         undoOffer = offer,
                         onUndoAutocorrect = onUndo,
+                        keepsTypedWord = keepsTypedWord,
+                        correctsTypedWord = correctsTypedWord,
                     )
                 }
             }
