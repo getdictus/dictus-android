@@ -62,8 +62,10 @@ import dev.pivisolutions.dictus.ime.spatial.LocalKeyTouches
 import dev.pivisolutions.dictus.ime.spatial.SpatialAutocorrect
 import dev.pivisolutions.dictus.ime.spatial.TypingModel
 import dev.pivisolutions.dictus.ime.suggestion.AndroidNativeTrieOpener
+import dev.pivisolutions.dictus.ime.suggestion.AndroidSystemSpellChecker
 import dev.pivisolutions.dictus.ime.suggestion.EnglishContextChoice
 import dev.pivisolutions.dictus.ime.suggestion.NativeTrieSuggestionEngine
+import dev.pivisolutions.dictus.ime.suggestion.SystemSpellingCache
 import dev.pivisolutions.dictus.ime.suggestion.TextReplacements
 import dev.pivisolutions.dictus.ime.suggestion.UserDictionaryShortcuts
 import dev.pivisolutions.dictus.ime.ui.ApostropheReturnTaps
@@ -335,6 +337,9 @@ class DictusImeService : LifecycleInputMethodService() {
     }
     // English rules from iOS 2.1 (#437): off unless their debug switch is on in a debuggable build.
     @Volatile private var englishRulesEnabled = false
+    // The system spell checker's answers (#456), only while the English rules are on: off, no
+    // session is ever opened. Created and closed on the main thread.
+    @Volatile private var systemSpelling: SystemSpellingCache? = null
     private val englishPairs: TypingModel? by lazy {
         try {
             TypingModel.asset(assets, "en")
@@ -490,6 +495,12 @@ class DictusImeService : LifecycleInputMethodService() {
                 .distinctUntilChanged()
                 .collect { enabled ->
                     englishRulesEnabled = enabled
+                    systemSpelling?.close()
+                    systemSpelling = if (enabled) {
+                        SystemSpellingCache(AndroidSystemSpellChecker(this@DictusImeService), ::systemSpellingAnswered)
+                    } else {
+                        null
+                    }
                     if (debuggable) Timber.d("English rules: %s", if (enabled) "on" else "off")
                 }
         }
@@ -618,6 +629,8 @@ class DictusImeService : LifecycleInputMethodService() {
             isBound = false
         }
         dictionaryEngine.close()
+        systemSpelling?.close()
+        systemSpelling = null
         bindingScope.cancel()
         super.onDestroy()
     }
@@ -784,7 +797,18 @@ class DictusImeService : LifecycleInputMethodService() {
      */
     private fun englishRules(): NativeTrieSuggestionEngine.EnglishRules? {
         if (!englishRulesEnabled || _activeKeyboardState.value.language != SupportedLanguage.ENGLISH) return null
-        return NativeTrieSuggestionEngine.EnglishRules(autoCapMode != AutoCapMode.NONE, englishPairs)
+        return NativeTrieSuggestionEngine.EnglishRules(autoCapMode != AutoCapMode.NONE, englishPairs, systemSpelling)
+    }
+
+    /**
+     * The system spell checker answered [words] with a word among them (#456): when the word being
+     * typed is one, its suggestions are asked again, so the bar and Space read the answer. Space
+     * never waits for it: a Space before the answer finds the word as develop does.
+     */
+    private fun systemSpellingAnswered(words: List<String>) {
+        bindingScope.launch {
+            if (shouldRequestSuggestions() && _currentWord.value in words) requestSuggestionsForCurrentWord()
+        }
     }
 
     /** The text before the cursor the English revision reads (#437), within the suggestion privacy policy. */
@@ -1062,6 +1086,7 @@ class DictusImeService : LifecycleInputMethodService() {
 
     override fun onFinishInputView(finishingInput: Boolean) {
         Timber.d("Keyboard hidden: finishingInput=%b", finishingInput)
+        systemSpelling?.latencySummary()?.let { Timber.d("System spell checker: %s", it) }
         cancelActiveTouch()
         dictationFeedback.onKeyboardHidden()
         // The next opening starts without a run of symbols (#286).
