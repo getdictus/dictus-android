@@ -49,6 +49,18 @@ interface AutocorrectEditor {
      * the old text inside it.
      */
     fun tailMatches(expected: String): Boolean? = null
+
+    /**
+     * The text before a collapsed cursor, for an editor whose [snapshot] is null, or null.
+     *
+     * WHY (#460): a Compose text field reports its whole text with `partialEndOffset` set, which
+     * [snapshot] refuses, so next-word predictions had no context there and never came. Offsets
+     * are the window's, not the document's: [AutocorrectEditorSnapshot.startOffset] is 0.
+     */
+    fun cursorSnapshot(): AutocorrectEditorSnapshot? = null
+
+    /** Writes [text] at the cursor; false when the editor refused it. */
+    fun commitAtCursor(text: String): Boolean = false
 }
 
 /**
