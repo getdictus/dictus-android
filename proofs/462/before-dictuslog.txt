@@ -1,0 +1,4 @@
+2026-12-03T10:16:06.666+01:00 DEBUG   [IME] DictusImeService: Suggestion bar: slot=Empty mode=COMPLETION computed=- received=0 shown=0 reason=no word
+2026-12-03T10:16:12.299+01:00 DEBUG   [IME] DictusImeService: Suggestion bar: slot=Empty mode=COMPLETION computed=- received=0 shown=0 reason=cleared
+2026-12-03T10:16:12.344+01:00 DEBUG   [IME] DictusImeService: Suggestion bar: slot=Suggestions mode=COMPLETION computed=3 received=3 shown=3
+2026-12-03T10:16:13.607+01:00 DEBUG   [IME] DictusImeService: Suggestion bar: slot=Suggestions mode=COMPLETION computed=- received=0 shown=1

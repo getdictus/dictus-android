@@ -1,0 +1,5 @@
+2026-12-03T10:29:06.686+01:00 DEBUG   [IME] DictusImeService: Suggestion bar: slot=Suggestions mode=COMPLETION computed=3 received=3 shown=3
+2026-12-03T10:29:07.004+01:00 DEBUG   [IME] DictusImeService: Suggestion bar: slot=Suggestions mode=COMPLETION computed=3 received=3 shown=3
+2026-12-03T10:29:12.542+01:00 DEBUG   [IME] DictusImeService: Suggestion bar: slot=Suggestions mode=PREDICTION computed=3 received=3 shown=3
+2026-12-03T10:29:12.542+01:00 DEBUG   [IME] DictusImeService: Suggestion bar: slot=Suggestions mode=PREDICTION computed=3 received=3 shown=3
+2026-12-03T10:29:18.627+01:00 DEBUG   [IME] DictusImeService: Suggestion bar: slot=Suggestions mode=PREDICTION computed=3 received=3 shown=3

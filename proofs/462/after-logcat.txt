@@ -1,0 +1,4 @@
+12-03 10:29:06.686 13124 13124 D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=COMPLETION computed=3 received=3 shown=3
+12-03 10:29:07.004 13124 13124 D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=COMPLETION computed=3 received=3 shown=3
+12-03 10:29:12.542 13124 13124 D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=PREDICTION computed=3 received=3 shown=3
+12-03 10:29:18.627 13124 13124 D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=PREDICTION computed=3 received=3 shown=3

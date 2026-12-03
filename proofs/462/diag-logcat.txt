@@ -1,0 +1,8 @@
+12-03 10:11:19.584  7320  7320 D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=COMPLETION computed=3 received=3 shown=3
+12-03 10:11:19.902  7320  7320 D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=COMPLETION computed=- received=0 shown=1
+12-03 10:11:19.973  7320  7320 D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=COMPLETION computed=3 received=3 shown=3
+12-03 10:11:20.186  7320  7320 D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=COMPLETION computed=- received=0 shown=1
+12-03 10:11:20.216  7320  7320 D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=COMPLETION computed=3 received=3 shown=3
+12-03 10:11:20.821  7320  7320 D DictusImeService: DIAG460 no prediction token: editor=true extracted=true snapshot=false context=false ngram=true
+12-03 10:11:20.822  7320  7320 D DictusImeService: DIAG460 extracted: start=0 partial=-1..8 sel=8..8 len=8 before=8 after=0 match=true
+12-03 10:11:20.849  7320  7320 D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=COMPLETION computed=- received=0 shown=1
