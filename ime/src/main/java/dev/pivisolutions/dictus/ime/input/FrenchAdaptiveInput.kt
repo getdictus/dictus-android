@@ -34,6 +34,33 @@ fun applyFrenchAdaptiveVariant(
     variant in state.variants &&
     applyFrenchAdaptiveText(inputConnection, state, variant)
 
+/**
+ * Takes the text the key wrote as a typed letter, as iOS `handleAdaptiveAccentKey` does
+ * (dictus-ios `DictusKeyboardBridge.swift:889-893`): autocorrect and the touch buffer record it,
+ * then the word's suggestions are looked up again.
+ *
+ * WHY the lookup is asked for here (#463): `bie` turned into `bié` leaves the caret where it was,
+ * so the editor sends no selection update, and that update is what asks for suggestions after a
+ * letter. The bar kept those of `bie`, and Space, with no lookup for `bié`, wrote it unchanged.
+ * An apostrophe moves the caret, and its selection update does the lookup.
+ */
+fun afterFrenchAdaptiveText(
+    applied: Boolean,
+    state: FrenchAdaptiveKey.State,
+    text: String,
+    autocorrect: AutocorrectInputCoordinator,
+    spatialTyped: (text: String, replacesPrevious: Boolean) -> Unit,
+    refreshSuggestions: () -> Unit,
+) {
+    if (!applied) {
+        autocorrect.onOtherInput()
+        return
+    }
+    spatialTyped(text, state.replacesPrevious)
+    autocorrect.onTextTyped(text, replacingCodePoints = if (state.replacesPrevious) 1 else 0)
+    if (state.replacesPrevious) refreshSuggestions()
+}
+
 private fun applyFrenchAdaptiveText(
     inputConnection: InputConnection,
     state: FrenchAdaptiveKey.State,
