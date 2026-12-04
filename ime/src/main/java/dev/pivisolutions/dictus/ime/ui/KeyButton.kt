@@ -65,6 +65,7 @@ import dev.pivisolutions.dictus.ime.model.KeyDefinition
 import dev.pivisolutions.dictus.ime.model.KeyType
 import dev.pivisolutions.dictus.ime.spatial.KeyPlacement
 import dev.pivisolutions.dictus.ime.spatial.LocalKeyTouches
+import dev.pivisolutions.dictus.ime.spatial.LocalSwipeTrail
 import dev.pivisolutions.dictus.ime.spatial.LocalSwipeTyping
 import dev.pivisolutions.dictus.ime.spatial.SwipeTyping
 import kotlinx.coroutines.coroutineScope
@@ -250,6 +251,7 @@ fun KeyButton(
     val currentOnTrackpadMove = rememberUpdatedState(onTrackpadMove)
     val currentKeyTouches = rememberUpdatedState(keyTouches)
     val currentSwipeTyping = rememberUpdatedState(swipeTyping)
+    val currentSwipeTrail = rememberUpdatedState(LocalSwipeTrail.current)
     val currentOnSwipedWord = rememberUpdatedState(onSwipedWord)
     val currentOutput = rememberUpdatedState(key.output)
     val currentDisplayLabel = rememberUpdatedState(displayLabel)
@@ -466,7 +468,12 @@ fun KeyButton(
                         val swipe = currentSwipeTyping.value
                         val stroke = swipe?.let {
                             val downChange = if (iosTypingFixes) landing else down.changes.firstOrNull()
-                            it.begin(currentOutput.value, placement.inWindow(downPosition - areaOffset), downChange?.uptimeMillis ?: 0L)
+                            it.begin(
+                                currentOutput.value,
+                                placement.inWindow(downPosition - areaOffset),
+                                downChange?.uptimeMillis ?: 0L,
+                                currentSwipeTrail.value,
+                            )
                         }
                         var swiping = false
 
@@ -520,6 +527,7 @@ fun KeyButton(
                             showAccentPopup = false
                             highlightedAccentIndex = null
                             longPressJob.cancel()
+                            if (!released) stroke?.cancel()
                         }
 
                         val swipeEnd = if (swiping && swipe != null && stroke != null) swipe.end(stroke) else null

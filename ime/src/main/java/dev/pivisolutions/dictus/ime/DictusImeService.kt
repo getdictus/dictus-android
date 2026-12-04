@@ -62,7 +62,9 @@ import dev.pivisolutions.dictus.ime.di.DictusImeEntryPoint
 import dev.pivisolutions.dictus.ime.haptics.HapticHelper
 import dev.pivisolutions.dictus.ime.haptics.InsertHaptic
 import dev.pivisolutions.dictus.ime.spatial.LocalKeyTouches
+import dev.pivisolutions.dictus.ime.spatial.LocalSwipeTrail
 import dev.pivisolutions.dictus.ime.spatial.LocalSwipeTyping
+import dev.pivisolutions.dictus.ime.spatial.SwipeTrail
 import dev.pivisolutions.dictus.ime.spatial.SwipeTyping
 import dev.pivisolutions.dictus.ime.spatial.SwipeTypingText
 import dev.pivisolutions.dictus.ime.spatial.SpatialAutocorrect
@@ -392,6 +394,9 @@ class DictusImeService : LifecycleInputMethodService() {
         }
     }
     private val _swipeTypingEnabled = MutableStateFlow(false)
+    // Its trail (#432): off unless its own debug switch is on too.
+    private val swipeTrail by lazy { SwipeTrail() }
+    private val _swipeTrailEnabled = MutableStateFlow(false)
     // iOS 2.1 typing fixes (#443): off unless their debug switch is on in a debuggable build.
     private val _iosTypingFixesEnabled = MutableStateFlow(false)
 
@@ -580,6 +585,16 @@ class DictusImeService : LifecycleInputMethodService() {
                 .collect { enabled ->
                     _swipeTypingEnabled.value = enabled
                     if (debuggable) Timber.d("Swipe typing: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_SWIPE_TRAIL] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    _swipeTrailEnabled.value = enabled
+                    if (debuggable) Timber.d("Swipe trail: %s", if (enabled) "on" else "off")
                 }
         }
         bindingScope.launch {
@@ -1426,6 +1441,7 @@ class DictusImeService : LifecycleInputMethodService() {
         val iosTypingFixesEnabled by _iosTypingFixesEnabled.collectAsState()
         val suggestionCapsulesEnabled by _suggestionCapsulesEnabled.collectAsState()
         val swipeTypingEnabled by _swipeTypingEnabled.collectAsState()
+        val swipeTrailEnabled by _swipeTrailEnabled.collectAsState()
         CompositionLocalProvider(
             LocalKeyboardSizing provides sizing,
             LocalDensity provides labelDensity,
@@ -1434,6 +1450,7 @@ class DictusImeService : LifecycleInputMethodService() {
             LocalApostropheReturnTaps provides apostropheReturnTaps.takeIf { iosTypingFixesEnabled },
             LocalSuggestionCapsules provides suggestionCapsulesEnabled,
             LocalSwipeTyping provides swipeTyping.takeIf { swipeTypingEnabled },
+            LocalSwipeTrail provides if (swipeTypingEnabled && swipeTrailEnabled) swipeTrail else null,
         ) {
         Column(modifier = Modifier.fillMaxWidth()) {
         Box(modifier = Modifier.fillMaxWidth()) {

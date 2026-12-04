@@ -37,11 +37,15 @@ class SwipeTyping internal constructor(private val openModel: (language: String)
 
     private val decoders = HashMap<String, SwipeDecoder?>()
 
-    /** A letter touch's points so far, in window pixels, and when each came (ms of uptime). */
+    /**
+     * A letter touch's points so far, in window pixels, and when each came (ms of uptime). Once it
+     * is a swipe, its points also go to [trail] (iOS `moved`), when the trail is on.
+     */
     class Stroke internal constructor(
         internal val letter: String,
         internal val grid: KeyGrid,
         internal val decoder: SwipeDecoder,
+        private val trail: SwipeTrail?,
     ) {
         internal val points = ArrayList<KeyPoint>()
         internal val times = ArrayList<Long>()
@@ -51,9 +55,24 @@ class SwipeTyping internal constructor(private val openModel: (language: String)
             private set
 
         internal fun add(point: KeyPoint, time: Long) {
-            if (!isSwipe && points.isNotEmpty()) isSwipe = SwipeTypingText.isSwipe(points[0], point, grid.pitchX, grid.pitchY)
             points.add(point)
             times.add(time)
+            if (isSwipe) {
+                trail?.add(point, time)
+            } else if (points.size > 1 && SwipeTypingText.isSwipe(points[0], point, grid.pitchX, grid.pitchY)) {
+                isSwipe = true
+                trail?.begin(points, time)
+            }
+        }
+
+        /** The finger lifted: the trail fades. */
+        internal fun lift() {
+            if (isSwipe) trail?.fade(times.last())
+        }
+
+        /** The touch was cancelled (the keyboard went away, the key changed): the trail goes at once. */
+        internal fun cancel() {
+            if (isSwipe) trail?.clear()
         }
     }
 
@@ -70,18 +89,20 @@ class SwipeTyping internal constructor(private val openModel: (language: String)
     /**
      * A touch went down on the key typing [output], at [point] (window pixels) at [time]: the stroke
      * it may become, or null when no swipe can start here (not a letter, a field without
-     * suggestions, a language without a model, the letters not on screen).
+     * suggestions, a language without a model, the letters not on screen). [trail] draws it once
+     * it is a swipe; null when the trail is off.
      */
-    internal fun begin(output: String, point: KeyPoint?, time: Long): Stroke? {
+    internal fun begin(output: String, point: KeyPoint?, time: Long, trail: SwipeTrail? = null): Stroke? {
         val letter = output.singleOrNull()?.takeIf(Char::isLetter) ?: return null
         if (point == null || !allowsSwipes()) return null
         val grid = keys.grid() ?: return null
         val decoder = decoder(language()) ?: return null
-        return Stroke(letter.lowercase(), grid, decoder).also { it.add(point, time) }
+        return Stroke(letter.lowercase(), grid, decoder, trail).also { it.add(point, time) }
     }
 
     /** The swipe's finger lifted: decodes it, on the main thread, so no key tapped after the lift lands before the word. */
     internal fun end(stroke: Stroke): End {
+        stroke.lift()
         val started = System.nanoTime()
         val first = stroke.times.first()
         val times = DoubleArray(stroke.times.size) { (stroke.times[it] - first) / 1000.0 }
