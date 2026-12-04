@@ -74,7 +74,8 @@ fun KeyboardView(
         modifier = modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
-            .padding(vertical = GRID_VERTICAL_PADDING),
+            .padding(vertical = GRID_VERTICAL_PADDING)
+            .then(swipeTrailModifier()),
     ) {
         rows.forEachIndexed { rowIndex, rowKeys ->
             KeyRow(

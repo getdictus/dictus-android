@@ -169,6 +169,13 @@ object PreferenceKeys {
      */
     val DEBUG_SWIPE_TYPING = booleanPreferencesKey("debug_swipe_typing")
 
+    /**
+     * Swipe typing's trail (#432), second part: the last 0.45 s of the finger's path, drawn over
+     * the keys and fading on lift. Acts only while [DEBUG_SWIPE_TYPING] is on. Read in debuggable
+     * builds only, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     */
+    val DEBUG_SWIPE_TRAIL = booleanPreferencesKey("debug_swipe_trail")
+
     // --- Dictus Pro (#3) ---
     /**
      * A purchase exists: the paid half of the Pro entitlement, iOS `SharedKeys.proActive`.
