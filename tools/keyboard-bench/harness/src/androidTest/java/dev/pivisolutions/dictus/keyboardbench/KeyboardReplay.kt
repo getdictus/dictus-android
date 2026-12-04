@@ -24,7 +24,9 @@ import kotlin.math.abs
  * runs. What each tap typed is read back from the field.
  *
  * Arguments (`am instrument -e <name> <value>`):
- * - `lang`: `fr` or `en`, the run to replay (`runs/<lang>.tsv` and `corpus/<lang>.txt`, bundled in the test APK).
+ * - `lang`: the run to replay, `fr`, `en` or a mixed run (`runs/<lang>.tsv` and `corpus/<lang>.txt`,
+ *   bundled in the test APK).
+ * - `layout`: `fr` (AZERTY) or `en` (QWERTY), the keyboard the run is typed on; `lang` when absent.
  * - `out`: the output directory name, under the app's external files directory.
  * - `mode`: `replay` (default), `keys` (geometry only) or `probe` (taps swept across key boundaries).
  * - `sentences`: optional comma-separated sentence numbers, to replay a few.
@@ -72,7 +74,7 @@ class KeyboardReplay {
             scenario.onActivity { activity = it }
             val out = File(activity.getExternalFilesDir(null), outName).apply { mkdirs() }
             reset(activity)
-            val (geometry, raw) = switchToLayoutOf(lang)
+            val (geometry, raw) = switchToLayoutOf(args.getString("layout") ?: lang)
             writeKeys(File(out, "keys.tsv"), geometry, raw)
             when (mode) {
                 "keys" -> Unit

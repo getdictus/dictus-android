@@ -13,6 +13,7 @@ numbers, what each run can and cannot show) is
 | File | What it is |
 |---|---|
 | `corpus/fr.txt`, `corpus/en.txt` | 20 everyday sentences per language, the text the typist means. Copied from iOS unchanged. |
+| `corpus/mixed-1077.txt`, `runs/mixed-1077.tsv` | 13 sentences mixing French and English, each one's first word valid in its language (`its`, `letter`, `monday`, `autrement`, `doucement`, `samedi`), typed on the key centres. Copied from iOS (#1116) unchanged; replayed on the French keyboard, or the English one with `--keyboard-language en`. Used for bilingual autocorrect (#433, `--bilingual on`). |
 | `make_runs.py` | Turns the corpus into touch runs, with the iOS seed and touch model. Rerunning it rewrites the same files byte for byte. |
 | `runs/fr.tsv`, `runs/en.tsv` | One row per tap: the key aimed at, where the finger lands relative to its centre (in key units), and when. Byte-identical to the iOS runs. |
 | `harness/` | A Gradle build of its own: an app with one text field, and the instrumentation test `KeyboardReplay` that replays a run on whichever keyboard the emulator has selected. |
