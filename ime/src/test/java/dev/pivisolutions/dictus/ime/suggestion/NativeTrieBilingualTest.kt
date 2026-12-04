@@ -42,9 +42,16 @@ class NativeTrieBilingualTest {
     private val french = mapOf(
         "camp" to -5.71, "ils" to -2.28, "téléphone" to -5.37, "je" to -0.31, "pense" to -3.0, "que" to -1.0,
         "on" to -1.37, "se" to -2.01, "fait" to -2.52, "un" to -0.85,
+        "juste" to -4.07, "demain" to -4.46, "matin" to -4.59, "oui" to -2.49,
     )
-    private val english = mapOf("call" to -4.75, "its" to -3.78, "telephone" to -5.91, "camp" to -6.49, "on" to -1.82)
-    private val frenchFixes = mapOf("call" to "camp", "its" to "ils", "telephone" to "téléphone")
+    private val english = mapOf(
+        "call" to -4.75, "its" to -3.78, "telephone" to -5.91, "camp" to -6.49, "on" to -1.82,
+        "the" to 0.0, "judge" to -6.62, "see" to -3.52, "you" to -2.04, "tomorrow" to -7.01, "oki" to -9.47,
+    )
+    private val frenchFixes = mapOf(
+        "call" to "camp", "its" to "ils", "telephone" to "téléphone", "jusge" to "juste", "oji" to "oui",
+    )
+    private val englishFixes = mapOf("teh" to "the", "jusge" to "judge", "oji" to "oki")
 
     @Before
     fun setUp() {
@@ -67,7 +74,7 @@ class NativeTrieBilingualTest {
             opened += asset
             when (asset) {
                 "fr_spellcheck.dict" -> TableHandle(french, frenchFixes)
-                "en_spellcheck.dict" -> TableHandle(english)
+                "en_spellcheck.dict" -> TableHandle(english, englishFixes)
                 else -> TableHandle(emptyMap())
             }.also(handles::add)
         }, dispatcher)
@@ -119,6 +126,39 @@ class NativeTrieBilingualTest {
         start("fr", bilingual = true)
         advanceUntilIdle()
         assertEquals("téléphone", result("telephone", "mon telephone").primaryCorrection)
+    }
+
+    // PR 2/5: the partner's own corrections (iOS `otherFixes`, `otherByLean`)
+
+    @Test
+    fun `switch off, a typo only English fixes stays as typed`() = runTest(dispatcher) {
+        start("fr", bilingual = false)
+        advanceUntilIdle()
+        assertNull(result("teh", "teh").primaryCorrection)
+        assertEquals("juste", result("jusge", "see you tomorrow jusge").primaryCorrection)
+    }
+
+    @Test
+    fun `switch on, a typo only English fixes takes English's fix, bold in the bar`() = runTest(dispatcher) {
+        start("fr", bilingual = true)
+        advanceUntilIdle()
+        val teh = result("teh", "teh")
+        assertEquals("the", teh.primaryCorrection)
+        assertTrue(teh.correctsTypedWord)
+        assertTrue(teh.ruleCorrection)
+        assertEquals("the", teh.suggestions.first())
+        assertEquals("The", result("Teh", "Teh").primaryCorrection)
+    }
+
+    /** iOS `testTheWordsBeforeChooseTheOtherLanguagesFix` and its counterparts, through the engine. */
+    @Test
+    fun `switch on, the words before choose between the two fixes`() = runTest(dispatcher) {
+        start("fr", bilingual = true)
+        advanceUntilIdle()
+        assertEquals("judge", result("jusge", "see you tomorrow jusge").primaryCorrection)
+        assertEquals("juste", result("jusge", "demain matin jusge").primaryCorrection)
+        // A new paragraph leaves the English line above out of the lean.
+        assertEquals("Oui", result("Oji", "see you tomorrow \n\nOji").primaryCorrection)
     }
 
     @Test
