@@ -150,6 +150,11 @@ class NativeTrieSuggestionEngine(
          * slot is the one Space applies (iOS `.candidates`, #388).
          */
         val keepsTypedWord: Boolean = false,
+        /**
+         * The bilingual check's path for this word (#433), for the debug log: the language that read
+         * it and the check's rule. Null while the check is off. Carries no word.
+         */
+        val bilingual: BilingualTrace? = null,
     ) {
         /**
          * Space writes [primaryCorrection] in place of the typed word: the bar's row is iOS
@@ -172,6 +177,9 @@ class NativeTrieSuggestionEngine(
         val pairs: EnglishContextChoice.WordPairs?,
         val systemSpelling: SystemSpelling? = null,
     )
+
+    /** The language that read a word and the bilingual check's rule on it (#433), null rule for none. */
+    data class BilingualTrace(val language: SupportedLanguage, val rule: BilingualCheck.Rule?)
 
     class Activation internal constructor(
         val language: SupportedLanguage,
@@ -289,11 +297,13 @@ class NativeTrieSuggestionEngine(
                 }
 
                 val result = when (request.mode) {
-                    SuggestionMode.COMPLETION ->
+                    SuggestionMode.COMPLETION -> {
+                        var trace: BilingualTrace? = null
                         query(
                             request.input, request.maxResults, request.context, request.textBeforeCursor,
                             request.englishRules,
-                        )
+                        ) { trace = it }.copy(bilingual = trace)
+                    }
                     SuggestionMode.PREDICTION -> queryPredictions(request.words, request.maxResults)
                 }
                 publishIfCurrent(request, result)
@@ -425,6 +435,7 @@ class NativeTrieSuggestionEngine(
         val contextIdentity: CorrectionContextIdentity? = null,
         val ruleCorrection: Boolean = false,
         val keepsTypedWord: Boolean = false,
+        val bilingual: BilingualTrace? = null,
     )
 
     private data class NativeQuery(
@@ -444,6 +455,7 @@ class NativeTrieSuggestionEngine(
         context: CorrectionContext? = null,
         textBeforeCursor: String? = null,
         englishRules: EnglishRules? = null,
+        traceBilingual: (BilingualTrace) -> Unit = {},
     ): QueryResult {
         if (input.isBlank() || maxResults <= 0) return QueryResult(false, false, null, emptyList())
         // An app or brand name decides before any dictionary rule (dictus-ios #1005).
@@ -520,6 +532,7 @@ class NativeTrieSuggestionEngine(
         } else {
             null
         }
+        if (live?.partner != null) active?.let { traceBilingual(BilingualTrace(it.language, bilingual?.rule)) }
         val keptForPartner = bilingual?.rule?.keeps == true
         val partnerFix = bilingual?.takeIf {
             it.rule == BilingualCheck.Rule.OTHER_FIXES || it.rule == BilingualCheck.Rule.OTHER_BY_LEAN
@@ -772,7 +785,9 @@ class NativeTrieSuggestionEngine(
         val secondary = checkNotNull(partner.other)
         return synchronized(window) {
             for ((word, previous) in committed) {
+                val before = window.language
                 window.push(WordLanguageVote.vote(word, previous, partner.active, secondary))
+                if (window.language != before) Timber.d("Bilingual window: %s -> %s", before.code, window.language.code)
             }
             val before = textBeforeCursor?.takeIf { it.endsWith(input) }
             if (before == null || !window.mayFlip()) {
@@ -1045,6 +1060,7 @@ class NativeTrieSuggestionEngine(
                     contextIdentity = result.contextIdentity,
                     ruleCorrection = result.ruleCorrection,
                     keepsTypedWord = result.keepsTypedWord,
+                    bilingual = result.bilingual,
                 )
             }
         }

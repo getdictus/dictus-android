@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
+import dev.pivisolutions.dictus.ime.bilingual.BilingualCheck
+import dev.pivisolutions.dictus.ime.language.SupportedLanguage
 import dev.pivisolutions.dictus.trie.TrieCorrection
 import kotlin.math.ln
 import kotlin.math.roundToInt
@@ -208,6 +210,29 @@ class NativeTrieBilingualTest {
         val you = result("you", "see you")
         assertNull(you.primaryCorrection)
         assertTrue(you.isKnownWord)
+    }
+
+    /** The debug log's path: the English window corrects as English's own, not as the partner's fix (PR 2). */
+    @Test
+    fun `the trace tells the English window from the partner's fix`() = runTest(dispatcher) {
+        start("fr", bilingual = true)
+        advanceUntilIdle()
+        assertEquals(
+            NativeTrieSuggestionEngine.BilingualTrace(SupportedLanguage.FRENCH, BilingualCheck.Rule.OTHER_FIXES),
+            result("teh", "teh").bilingual,
+        )
+        commit("see", "you")
+        assertEquals(
+            NativeTrieSuggestionEngine.BilingualTrace(SupportedLanguage.ENGLISH, BilingualCheck.Rule.ACTIVE),
+            result("jusge", "jusge").bilingual,
+        )
+    }
+
+    @Test
+    fun `switch off, no trace`() = runTest(dispatcher) {
+        start("fr", bilingual = false)
+        advanceUntilIdle()
+        assertNull(result("teh", "teh").bilingual)
     }
 
     @Test

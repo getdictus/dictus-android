@@ -340,6 +340,9 @@ class DictusImeService : LifecycleInputMethodService() {
     @Volatile private var englishRulesEnabled = false
     // Bilingual autocorrect from iOS 2.1 (#433): off unless its debug switch is on in a debuggable build.
     @Volatile private var bilingualEnabled = false
+    // The bilingual path of the last word whose suggestions were published, and that word, for the
+    // debug line at its Space (#433). Main thread.
+    private var bilingualTrace: Pair<String, NativeTrieSuggestionEngine.BilingualTrace>? = null
     // The system spell checker's answers (#456), only while the English rules are on: off, no
     // session is ever opened. Created and closed on the main thread.
     @Volatile private var systemSpelling: SystemSpellingCache? = null
@@ -588,6 +591,7 @@ class DictusImeService : LifecycleInputMethodService() {
                     )
                 ) {
                     if (result.mode == NativeTrieSuggestionEngine.SuggestionMode.COMPLETION) {
+                        bilingualTrace = result.bilingual?.let { result.input to it }
                         autocorrectCoordinator.suggestionPublished(
                             AutocorrectSuggestionSnapshot(
                                 requestId = result.requestId,
@@ -832,9 +836,16 @@ class DictusImeService : LifecycleInputMethodService() {
         return word to WordLanguageVote.previousWord(before.dropLast(word.length))
     }
 
-    /** The word [ending] read was committed: it votes in the language window before the next lookup. */
+    /**
+     * The word [ending] read was committed: it votes in the language window before the next lookup.
+     * The debug log says which language read it and which bilingual rule decided, never the word.
+     */
     private fun bilingualWordEnded(ending: Pair<String, String?>?) {
-        ending?.let { (word, previous) -> dictionaryEngine.wordCommitted(word, previous) }
+        val (word, previous) = ending ?: return
+        bilingualTrace?.takeIf { it.first == word }?.second?.let {
+            Timber.d("Bilingual Space: read in %s, rule %s", it.language.code, it.rule?.name ?: "none")
+        }
+        dictionaryEngine.wordCommitted(word, previous)
     }
 
     /**
