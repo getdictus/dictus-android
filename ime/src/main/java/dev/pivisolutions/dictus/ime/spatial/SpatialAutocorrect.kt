@@ -65,17 +65,24 @@ internal class SpatialAutocorrect(private val openModel: (language: String) -> T
         val before = textBeforeCursor()?.toString()?.takeIf { it.endsWith(word) } ?: return null
         val taps = buffer.taps(word, place(before, word)) ?: return null
         val grid = keyTouches.grid() ?: return null
-        val decoder = decoder(language) ?: return null
+        // #433: on a bilingual keyboard, the decoder of the language that read the word (iOS: the
+        // window's engine, `TextPredictionEngine.swift:1265`).
+        val decoder = decoder(offered.language ?: language) ?: return null
         val trie = offered.primaryCorrection.takeUnless { offered.isKnownWord && !offered.knownInputDominance }
-        return SpatialCorrection.correct(
+        // A word the bilingual partner has is a known word, which the decoder changes only on its
+        // larger margin (iOS `TextPredictionEngine.swift:1274`, #1015).
+        val known = offered.isKnownWord || offered.otherLanguageKnowsWord
+        val read = SpatialCorrection.correct(
             word = word,
             previousWord = previousWord(before.dropLast(word.length)),
             taps = taps,
             grid = grid,
             decoder = decoder,
-            facts = SpatialCorrection.Facts(offered.isKnownWord, offered.isLearnedWord, trie),
+            facts = SpatialCorrection.Facts(known, offered.isLearnedWord, trie),
             context = context,
         )
+        // iOS #1086 (`BilingualCheck.swift:135-137`): a word the other language has is never split.
+        return read?.takeUnless { offered.otherLanguageKnowsWord && ' ' in it && ' ' !in word }
     }
 
     /** The decoder for [language], its model opened on first use. */

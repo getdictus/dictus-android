@@ -228,6 +228,15 @@ class NativeTrieBilingualTest {
         )
     }
 
+    /** PR 4/5: the spatial decoder reads whether the other language has the word (iOS `otherLanguageKnowsWord`). */
+    @Test
+    fun `the trace says whether the other language has the word`() = runTest(dispatcher) {
+        start("fr", bilingual = true)
+        advanceUntilIdle()
+        assertTrue(result("call", "on se fait un call").bilingual!!.otherKnowsWord)
+        assertFalse(result("teh", "teh").bilingual!!.otherKnowsWord)
+    }
+
     @Test
     fun `switch off, no trace`() = runTest(dispatcher) {
         start("fr", bilingual = false)
