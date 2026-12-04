@@ -62,6 +62,9 @@ import dev.pivisolutions.dictus.ime.di.DictusImeEntryPoint
 import dev.pivisolutions.dictus.ime.haptics.HapticHelper
 import dev.pivisolutions.dictus.ime.haptics.InsertHaptic
 import dev.pivisolutions.dictus.ime.spatial.LocalKeyTouches
+import dev.pivisolutions.dictus.ime.spatial.LocalSwipeTyping
+import dev.pivisolutions.dictus.ime.spatial.SwipeTyping
+import dev.pivisolutions.dictus.ime.spatial.SwipeTypingText
 import dev.pivisolutions.dictus.ime.spatial.SpatialAutocorrect
 import dev.pivisolutions.dictus.ime.spatial.TypingModel
 import dev.pivisolutions.dictus.ime.suggestion.AndroidNativeTrieOpener
@@ -168,6 +171,8 @@ class DictusImeService : LifecycleInputMethodService() {
     companion object {
         /** How much text before the cursor the delete slide reads: words are short. */
         private const val DELETE_SWIPE_CONTEXT = 256
+        /** How much text before the cursor a swiped word reads: the word before and the spacing. */
+        private const val SWIPE_CONTEXT = 64
         /** Fully-qualified class name of DictationService in the app module. */
         private const val DICTATION_SERVICE_CLASS =
             "dev.pivisolutions.dictus.service.DictationService"
@@ -378,6 +383,15 @@ class DictusImeService : LifecycleInputMethodService() {
     // Spatial autocorrect (#385): off unless its debug switch is on in a debuggable build.
     private val spatialAutocorrect by lazy { SpatialAutocorrect { TypingModel.asset(assets, it) } }
     private val _spatialEnabled = MutableStateFlow(false)
+    // Swipe typing (#432): off unless its debug switch is on in a debuggable build.
+    private val swipeTyping by lazy {
+        SwipeTyping { TypingModel.asset(assets, it) }.apply {
+            language = { _activeKeyboardState.value.language.code }
+            allowsSwipes = { isCurrentEditorSuggestionEligible }
+            contextBefore = { currentInputConnection?.getTextBeforeCursor(SWIPE_CONTEXT, 0)?.toString() }
+        }
+    }
+    private val _swipeTypingEnabled = MutableStateFlow(false)
     // iOS 2.1 typing fixes (#443): off unless their debug switch is on in a debuggable build.
     private val _iosTypingFixesEnabled = MutableStateFlow(false)
 
@@ -556,6 +570,16 @@ class DictusImeService : LifecycleInputMethodService() {
                 .collect { enabled ->
                     _suggestionCapsulesEnabled.value = enabled
                     if (debuggable) Timber.d("Suggestion capsules: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_SWIPE_TYPING] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    _swipeTypingEnabled.value = enabled
+                    if (debuggable) Timber.d("Swipe typing: %s", if (enabled) "on" else "off")
                 }
         }
         bindingScope.launch {
@@ -1401,6 +1425,7 @@ class DictusImeService : LifecycleInputMethodService() {
         val spatialEnabled by _spatialEnabled.collectAsState()
         val iosTypingFixesEnabled by _iosTypingFixesEnabled.collectAsState()
         val suggestionCapsulesEnabled by _suggestionCapsulesEnabled.collectAsState()
+        val swipeTypingEnabled by _swipeTypingEnabled.collectAsState()
         CompositionLocalProvider(
             LocalKeyboardSizing provides sizing,
             LocalDensity provides labelDensity,
@@ -1408,6 +1433,7 @@ class DictusImeService : LifecycleInputMethodService() {
             LocalIosTypingFixes provides iosTypingFixesEnabled,
             LocalApostropheReturnTaps provides apostropheReturnTaps.takeIf { iosTypingFixesEnabled },
             LocalSuggestionCapsules provides suggestionCapsulesEnabled,
+            LocalSwipeTyping provides swipeTyping.takeIf { swipeTypingEnabled },
         ) {
         Column(modifier = Modifier.fillMaxWidth()) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -1578,6 +1604,7 @@ class DictusImeService : LifecycleInputMethodService() {
                     autoCapSignal = autoCapSignal,
                     keyboardSession = keyboardSession,
                     returnKeyStyle = returnKeyStyle,
+                    onSwipedWord = { word, shifted, capsLock -> commitSwipedWord(word, shifted, capsLock) },
                 )
             }
             is DictationState.Recording -> {
@@ -1797,6 +1824,29 @@ class DictusImeService : LifecycleInputMethodService() {
         refreshFrenchAdaptiveKeyState()
         refreshAutoCapitalization()
         return committed
+    }
+
+    /**
+     * A swipe read [word] (#432): it goes in after a space unless the text before ends in one or in
+     * opening punctuation, with a capital when [shifted] or when that space starts a sentence, in
+     * capitals with [capsLock] (iOS `swipeTypingDidEnd`). Written as one insertion, as iOS's
+     * `insertText`: the word before is not autocorrected by the swipe's space.
+     */
+    private fun commitSwipedWord(word: String, shifted: Boolean, capsLock: Boolean) {
+        val inputConnection = currentInputConnection ?: return
+        dictationFeedback.withdraw()
+        val before = inputConnection.getTextBeforeCursor(SWIPE_CONTEXT, 0)?.toString()
+        val addsSpace = SwipeTypingText.needsSpace(before)
+        val capital = SwipeTypingText.startsWithCapital(shifted, before, addsSpace, autoCapMode)
+        val text = (if (addsSpace) " " else "") + SwipeTypingText.cased(word, capital, capsLock)
+        // Not typing: the autocorrect undo and the taps of the word before no longer apply.
+        autocorrectCoordinator.onOtherInput()
+        autoFullStop.clear()
+        spatialAutocorrect.clear()
+        clearSuggestionState(reason = "swipe")
+        inputConnection.commitText(text, 1)
+        refreshFrenchAdaptiveKeyState()
+        refreshAutoCapitalization()
     }
 
     /**

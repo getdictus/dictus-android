@@ -64,6 +64,13 @@ internal class TypingModel private constructor(private val data: ByteBuffer, val
         val pos = start(word) + depth
         return if (pos < start(word + 1)) u8(blob + pos) else -1
     }
+    /** Word [word]'s letter codes into [out], how many there are (iOS `withCodes`, for the swipe decoder, #432). */
+    fun codes(word: Int, out: ByteArray): Int {
+        val from = start(word)
+        val count = start(word + 1) - from
+        for (i in 0 until count) out[i] = data.get(blob + from + i)
+        return count
+    }
     fun text(word: Int): String = buildString {
         for (at in start(word) until start(word + 1)) append(chars[u8(blob + at)])
     }
