@@ -29,6 +29,10 @@ internal object SpatialCorrection {
      * (more than one edit away, two words, a word its model lacks) stays the trie's: on Pierre's
      * iOS sessions the trie was right in most such cases, and the decoder's strength is where the
      * trie keeps the word.
+     *
+     * [context] (#438, iOS #1126): the decoder reads the word before as context, and the trie's
+     * correction is weighed against the decoder's as `decide` ranked its own readings, so the word
+     * before decides between "bien" and the trie's "vie", a closer key, after "plutôt".
      */
     fun correct(
         word: String,
@@ -37,6 +41,7 @@ internal object SpatialCorrection {
         grid: KeyGrid,
         decoder: SpatialDecoder,
         facts: Facts,
+        context: Boolean = false,
     ): String? {
         if (facts.isLearned || taps.size != word.length) return null
         // A capital inside the word (an acronym, "iPhone") is not the decoder's to read.
@@ -59,7 +64,7 @@ internal object SpatialCorrection {
         val clitic = lowered.substring(0, cliticEnd)
         val previous = model.index(clitic.ifEmpty { previousWord?.lowercase(Locale.ROOT)?.replace('’', '\'') ?: "" })
         val scored = points.map { decoder.score(grid, it.x, it.y) }
-        val decision = decoder.decide(kept.map(lowered::get).joinToString(""), literal, scored, previous, facts.isKnown)
+        val decision = decoder.decide(kept.map(lowered::get).joinToString(""), literal, scored, previous, facts.isKnown, context)
         val replacement = decision.replace ?: return null
         // A change of accents alone is the accent rules' to make, which know French grammar the
         // word-pair model does not; and an accent typed with the accent key was meant ("sôt" is
@@ -74,8 +79,13 @@ internal object SpatialCorrection {
             // The trie's word in the decoder's terms: what follows the same clitic.
             if (!trie.startsWith(clitic)) return null
             val best = decision.readings.first().cost
-            val rival = decoder.cost(trie.substring(clitic.length), scored, previous) ?: return null
-            if (best >= rival) return null
+            val trieWord = trie.substring(clitic.length)
+            val rival = decoder.cost(trieWord, scored, previous) ?: return null
+            if (context) {
+                if (decoder.contextRank(replacement, best, previous) >= decoder.contextRank(trieWord, rival, previous)) return null
+            } else if (best >= rival) {
+                return null
+            }
         }
 
         val whole = word.substring(0, cliticEnd) + replacement

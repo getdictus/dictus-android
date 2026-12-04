@@ -115,6 +115,14 @@ object PreferenceKeys {
     val DEBUG_SPATIAL_AUTOCORRECT = booleanPreferencesKey("debug_spatial_autocorrect")
 
     /**
+     * Spatial autocorrect reads the word before, as on iOS 2.1 (#438): after a word often followed
+     * by another, that word beats a closer key (« J'aime bié » → « bien », not « vie »). Acts only
+     * with [DEBUG_SPATIAL_AUTOCORRECT] on. Read in debuggable builds only, shown in no settings
+     * screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     */
+    val DEBUG_SPATIAL_CONTEXT = booleanPreferencesKey("debug_spatial_context")
+
+    /**
      * Typing fixes from iOS 2.1 (#443): a key's gesture starts only with its own finger, so an
      * overlapping roll no longer types a letter twice; a held letter whose accents opened is typed
      * while the finger stays on its key; a Return tap aimed at the apostrophe after « c », « l »,

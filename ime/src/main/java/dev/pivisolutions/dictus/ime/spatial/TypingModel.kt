@@ -73,7 +73,7 @@ internal class TypingModel private constructor(private val data: ByteBuffer, val
         return pairCost(prev, word)?.let { minOf(backoff, it) } ?: backoff
     }
     /** -ln P(word | prev) in nats when the pair is in the model, else null. */
-    private fun pairCost(prev: Int, word: Int): Double? {
+    fun pairCost(prev: Int, word: Int): Double? {
         if (prev < 0) return null
         var a = int(rows + 4 * prev); val end = int(rows + 4 * (prev + 1)); var b = end
         while (a < b) {
@@ -81,6 +81,26 @@ internal class TypingModel private constructor(private val data: ByteBuffer, val
             if (int(seconds + 4 * m) < word) a = m + 1 else b = m
         }
         return if (a < end && int(seconds + 4 * a) == word) u8(bi + a) * 0.125 else null
+    }
+    /**
+     * The [limit] likeliest words after word [prev], likeliest first (#438). One scan of [prev]'s
+     * mapped pair row, keeping [limit] entries. Ported from iOS `SpatialDecoderModel.followers`
+     * (getdictus/dictus-ios#1126), itself Hex's `TypingDecoderModel.nextWords`.
+     */
+    fun followers(prev: Int, limit: Int): List<Int> {
+        if (limit <= 0 || prev !in 0 until words) return emptyList()
+        val best = ArrayList<Pair<Int, Int>>(limit + 1)
+        for (i in int(rows + 4 * prev) until int(rows + 4 * (prev + 1))) {
+            val word = int(seconds + 4 * i)
+            if (word !in 0 until words) continue
+            // As Hex: the commoner word first when two pair costs quantize to the same byte.
+            val rank = u8(bi + i) * 256 + frequencyCost(word)
+            if (best.size == limit && rank >= best.last().first) continue
+            val at = best.indexOfFirst { rank < it.first }.let { if (it < 0) best.size else it }
+            best.add(at, rank to word)
+            if (best.size > limit) best.removeAt(best.lastIndex)
+        }
+        return best.map { it.second }
     }
     /**
      * -ln P([word] | [previous]) in nats, backing off to the unigram, or null when the model lacks
