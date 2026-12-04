@@ -1,0 +1,8 @@
+
+dev.pivisolutions.dictus.trie.NativeNgramInstrumentedTest:.....
+
+Time: 0.714
+
+OK (5 tests)
+
+

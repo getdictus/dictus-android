@@ -1,0 +1,15 @@
+
+dev.pivisolutions.dictus.trie.NativeNgramInstrumentedTest:.
+Error in productionLanguagePairsLoadExactAssetsAndStayBelowLookupBudget(dev.pivisolutions.dictus.trie.NativeNgramInstrumentedTest):
+org.junit.ComparisonFailure: expected:<[anderen]> but was:<[welt]>
+...
+
+Time: 0.376
+There was 1 failure:
+1) productionLanguagePairsLoadExactAssetsAndStayBelowLookupBudget(dev.pivisolutions.dictus.trie.NativeNgramInstrumentedTest)
+org.junit.ComparisonFailure: expected:<[anderen]> but was:<[welt]>
+
+FAILURES!!!
+Tests run: 5,  Failures: 1
+
+

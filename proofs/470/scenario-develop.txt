@@ -1,0 +1,7 @@
+ime=dev.pivisolutions.dictus/.ime.DictusImeService
+12-04 13:58:01.317 D/NativeTrieSuggestionEngine$requestActivation( 7453): Native keyboard dictionary activated: language=fr layout=azerty ngram=true partner=null
+12-04 14:01:00.001 D/NativeTrieSuggestionEngine$requestActivation( 9243): Native keyboard dictionary activated: language=en layout=qwerty ngram=false partner=null
+12-04 14:04:12.852 D/NativeTrieSuggestionEngine$requestActivation(10954): Native keyboard dictionary activated: language=en layout=qwerty ngram=false partner=null
+  Native Heap   129624   129544       40       77   130560   700076   688608     6585
+         Native Heap:   129544                         130560
+           TOTAL PSS:   246278            TOTAL RSS:   355564       TOTAL SWAP PSS:      437

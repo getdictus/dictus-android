@@ -1,0 +1,59 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 763312 Realtime: 763312
+
+** MEMINFO in pid 10955 [dev.pivisolutions.dictus] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   135536   135456       40       77   136476   706000   694656     6543
+  Dalvik Heap     5884     5764       72      178     6752    11106     5553     5553
+ Dalvik Other    11941     5040        0        6    19188                           
+        Stack     1684     1684        0        0     1692                           
+       Ashmem      966      936        0        0     1628                           
+    Other dev       31        8       20        0      356                           
+     .so mmap     7406      184     3020       24    40584                           
+    .jar mmap     3318        0      608        0    44296                           
+    .apk mmap    70245      144    69552        0    72400                           
+    .ttf mmap      846        0      784        0      908                           
+    .dex mmap       19        0        0        0      832                           
+    .oat mmap       42        0        0        0     1540                           
+    .art mmap     9079     7936      116      153    23992                           
+   Other mmap    10799       32     7088        0    15844                           
+      Unknown     1068     1052        4        0     1500                           
+        TOTAL   259302   158236    81304      438   367988   717106   700209    12096
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    13816                          30744
+         Native Heap:   135456                         136476
+                Code:    74464                         174524
+               Stack:     1684                           1692
+            Graphics:        0                              0
+       Private Other:    14120
+              System:    19762
+             Unknown:                                   24552
+ 
+           TOTAL PSS:   259302            TOTAL RSS:   367988       TOTAL SWAP PSS:      438
+ 
+ Objects
+               Views:       30         ViewRootImpl:        4
+         AppContexts:        6           Activities:        0
+              Assets:       20        AssetManagers:        0
+       Local Binders:       68        Proxy Binders:       57
+       Parcel memory:        6         Parcel count:       25
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:      307
+  PAGECACHE_OVERFLOW:       92          MALLOC_SIZE:       46
+ 
+ DATABASES
+      pgsz     dbsz   Lookaside(b) cache hits cache misses cache size  Dbname
+PER CONNECTION STATS
+         4      104            123    10    51    12  /data/user/0/dev.pivisolutions.dictus/no_backup/androidx.work.workdb
+         4        8                    0     0     0    (attached) temp
+         4      104             28     1    14     2  /data/user/0/dev.pivisolutions.dictus/no_backup/androidx.work.workdb (3)
+POOL STATS
+     cache hits  cache misses    cache size  Dbname
+             17           100           117  /data/user/0/dev.pivisolutions.dictus/no_backup/androidx.work.workdb
