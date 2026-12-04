@@ -120,6 +120,7 @@ import dev.pivisolutions.dictus.ime.input.InputConnectionDeleteSwipeEditor
 import dev.pivisolutions.dictus.ime.input.deletePrecedingWord
 import dev.pivisolutions.dictus.ime.input.sendBackspaceKey
 import dev.pivisolutions.dictus.ime.input.moveCursorBy
+import dev.pivisolutions.dictus.ime.input.afterFrenchAdaptiveText
 import dev.pivisolutions.dictus.ime.input.applyFrenchAdaptiveKey
 import dev.pivisolutions.dictus.ime.input.applyFrenchAdaptiveVariant
 import dev.pivisolutions.dictus.ime.input.readFrenchAdaptiveKeyState
@@ -1995,14 +1996,17 @@ class DictusImeService : LifecycleInputMethodService() {
         refreshFrenchAdaptiveKeyState()
     }
 
-    /** Typing, as far as the autocorrect undo chip goes, as on iOS `handleAdaptiveAccentKey`. */
     private fun onFrenchAdaptiveText(applied: Boolean, state: FrenchAdaptiveKey.State, text: String) {
-        if (applied) {
-            if (state.replacesPrevious) spatialAutocorrect.replacedLast(text) else spatialAutocorrect.typed(text)
-            autocorrectCoordinator.onTextTyped(text, replacingCodePoints = if (state.replacesPrevious) 1 else 0)
-        } else {
-            autocorrectCoordinator.onOtherInput()
-        }
+        afterFrenchAdaptiveText(
+            applied,
+            state,
+            text,
+            autocorrectCoordinator,
+            spatialTyped = { typed, replacesPrevious ->
+                if (replacesPrevious) spatialAutocorrect.replacedLast(typed) else spatialAutocorrect.typed(typed)
+            },
+            refreshSuggestions = ::refreshSuggestionsFromEditor,
+        )
     }
 
     private fun handleFrenchAdaptiveVariant(variant: String) {
