@@ -46,7 +46,7 @@ fun KeyRow(
     rowIndex: Int = 0,
     rowCount: Int = 1,
     returnKeyRole: ReturnKeyRole = ReturnKeyRole.NEWLINE,
-    onSwipedWord: (String) -> Unit = {},
+    onSwipedWord: (readings: List<String>) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current

@@ -6,8 +6,8 @@
 //
 // The rules the first part of #432 needs: when a touch is a swipe, when it is a tap that slid,
 // the space and the capital a swiped word goes in with. The capital after the swipe's own space
-// follows Dictus's autocapitalization (`AutoCapitalization`), as iOS follows its own. Left for the
-// later parts: what goes against a swiped word, and the bar's order.
+// follows Dictus's autocapitalization (`AutoCapitalization`), as iOS follows its own. What goes
+// against a swiped word (`startsNextWord`) came with the third part; the bar’s order comes later.
 package dev.pivisolutions.dictus.ime.spatial
 
 import dev.pivisolutions.dictus.ime.input.AutoCapMode
@@ -75,6 +75,22 @@ internal object SwipeTypingText {
     }
 
     private val OPENING = setOf('(', '[', '{', '<', '«', '‹', '“', '‘', '„', '¿', '¡', '@', '#', '/')
+
+    /**
+     * What goes against a swiped word, as on Apple's keyboard: closing punctuation and brackets,
+     * an apostrophe, a hyphen and a slash. Anything else tapped right after a swipe starts the next
+     * word, after a space.
+     */
+    private val JOINERS = setOf(',', '.', '!', '?', ';', ':', ')', ']', '}', '\'', '’', '-', '/')
+
+    /**
+     * Whether [typed], tapped right after a swiped word, goes in after a space ("hello" then "w"
+     * types "hello w") rather than against the word ("hello,").
+     */
+    fun startsNextWord(typed: String): Boolean {
+        val first = typed.firstOrNull() ?: return false
+        return first !in JOINERS && !first.isWhitespace()
+    }
 
     /**
      * The word before a swipe's, lowercased as the model spells it, when only spaces come between

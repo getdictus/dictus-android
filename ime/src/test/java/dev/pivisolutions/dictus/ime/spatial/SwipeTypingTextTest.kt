@@ -111,6 +111,18 @@ class SwipeTypingTextTest {
     }
 
     @Test
+    fun `punctuation goes against the swiped word and everything else starts the next`() {
+        for (mark in listOf(",", ".", "!", "?", ";", ":", ")", "'", "’", "-", "/")) {
+            assertFalse(mark, SwipeTypingText.startsNextWord(mark))
+        }
+        for (typed in listOf("w", "W", "1", "(", "\"", "@", "é")) {
+            assertTrue(typed, SwipeTypingText.startsNextWord(typed))
+        }
+        assertFalse(SwipeTypingText.startsNextWord(" "))
+        assertFalse(SwipeTypingText.startsNextWord(""))
+    }
+
+    @Test
     fun `readings are offered once`() {
         assertEquals(listOf("its", "it's", "is"), SwipeTypingText.unique(listOf("its", "it's", "Its", "is")))
     }

@@ -78,8 +78,10 @@ class SwipeTyping internal constructor(private val openModel: (language: String)
 
     /** What a swipe's lift does. */
     sealed interface End {
-        /** The word goes in: the best reading, lowercase as the model spells it. */
-        data class Word(val word: String) : End
+        /** The word goes in: the best of [readings], lowercase as the model spells them, best first. */
+        data class Word(val readings: List<String>) : End {
+            val word: String get() = readings.first()
+        }
         /** A tap that slid: the key goes in as a tap's would. */
         data object Tap : End
         /** It read as nothing: nothing goes in. */
@@ -115,7 +117,7 @@ class SwipeTyping internal constructor(private val openModel: (language: String)
         val end = when {
             slidTap(stroke, best) -> End.Tap
             best == null -> End.None
-            else -> End.Word(best)
+            else -> End.Word(readings)
         }
         // Counts only, never the word.
         Timber.d(
