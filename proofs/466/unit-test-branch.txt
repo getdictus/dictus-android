@@ -1,0 +1,4 @@
+FULL EXIT 0
+a refused accent looks nothing up ok
+bie then the accent key then Space corrects bié ok
+the apostrophe leaves the lookup to the selection update ok

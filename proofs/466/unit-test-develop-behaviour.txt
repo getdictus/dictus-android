@@ -1,0 +1,4 @@
+WITHOUT THE REFRESH (develop behaviour) EXIT 1
+a refused accent looks nothing up ok
+bie then the accent key then Space corrects bié FAIL: org.junit.ComparisonFailure: expected:<J'aime b[l]é > but was:<J'aime b[i]é >
+the apostrophe leaves the lookup to the selection update ok
