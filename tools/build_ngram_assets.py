@@ -54,6 +54,8 @@ BOUNDARY = re.compile(r"[^a-zA-ZÀ-ÿœŒ'\-\s]+")
 HEADER_SIZE = 32
 MAX_RESULTS = 16
 MIN_FREQUENCY = 2
+# The native loader refuses a section with more keys (dictus_ngram.cpp, #469).
+MAX_SECTION_ENTRIES = 500_000
 
 
 def sha256(data: bytes) -> str:
@@ -228,6 +230,8 @@ def inspect(data: bytes) -> dict[str, int]:
         raise ValueError("invalid generated NGRM layout")
     if not (bigram_offset <= trigram_offset <= string_offset):
         raise ValueError("overlapping generated NGRM sections")
+    if bigrams > MAX_SECTION_ENTRIES or trigrams > MAX_SECTION_ENTRIES:
+        raise ValueError("NGRM section exceeds the native loader's key limit")
     return {"bigramKeys": bigrams, "trigramKeys": trigrams, "bytes": len(data)}
 
 
