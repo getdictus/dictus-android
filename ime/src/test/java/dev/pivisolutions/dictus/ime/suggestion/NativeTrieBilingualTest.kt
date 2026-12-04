@@ -237,6 +237,38 @@ class NativeTrieBilingualTest {
         assertFalse(result("teh", "teh").bilingual!!.otherKnowsWord)
     }
 
+    /**
+     * #471's bench, `mixed-1071` sentence 0: `It's raining franchement its a good idea` gave `ils` for
+     * the second `its`. The tries' own numbers (Android's `fr_spellcheck.dict` and `en_spellcheck.dict`,
+     * read on 2026-12-04) and the scorer's order (its native `correct`, run on the host): French reaches
+     * `its` as `lits`, `dits` then `ils`, and `raining` as `raisin`, `raisins`, `running`. iOS's vote
+     * reads the scorer's first (`TrieLanguageEvidence.swift:32`): `Its` then votes English at the clip,
+     * `raining` flips the window, and English keeps the second `its`.
+     */
+    @Test
+    fun `after It's raining franchement, its stays English`() = runTest(dispatcher) {
+        val frenchTrie = TableHandle(
+            mapOf(
+                "ils" to -2.28, "lits" to -7.76, "dits" to -9.41, "raisin" to -8.57, "raisins" to -8.93,
+                "running" to -11.04, "franchement" to -6.79,
+            ),
+            scored = mapOf("its" to listOf("lits", "dits", "ils"), "raining" to listOf("raisin", "raisins", "running")),
+        )
+        val englishTrie = TableHandle(mapOf("its" to -3.52, "raining" to -9.03))
+        dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "fr" }
+        engine = NativeTrieSuggestionEngine(dataStore, scope, { asset, _ ->
+            if (asset == "en_spellcheck.dict") englishTrie else frenchTrie
+        }, dispatcher)
+        engine.setBilingualAutocorrect(true)
+        advanceUntilIdle()
+        engine.wordCommitted("Its", null)
+        engine.wordCommitted("raining", "it's")
+        engine.wordCommitted("franchement", "raining")
+        val its = result("its", "It's raining franchement its")
+        assertNull(its.primaryCorrection)
+        assertEquals(SupportedLanguage.ENGLISH, its.bilingual?.language)
+    }
+
     @Test
     fun `switch off, no trace`() = runTest(dispatcher) {
         start("fr", bilingual = false)
@@ -302,6 +334,8 @@ class NativeTrieBilingualTest {
         private val words: Map<String, Double>,
         private val fixes: Map<String, String> = emptyMap(),
         private val predictions: List<String> = emptyList(),
+        /** Every reading the trie's scorer lists for a word, in its order, each one edit away. */
+        private val scored: Map<String, List<String>> = emptyMap(),
     ) : NativeTrieHandle {
         override val hasNgram = predictions.isNotEmpty()
         override fun predictAfterWord(word: String, maxResults: Int) = predictions.take(maxResults)
@@ -317,7 +351,8 @@ class NativeTrieBilingualTest {
         override fun maxFrequency() = top
         override fun complete(prefix: String, maxResults: Int): List<String> = emptyList()
         override fun correctionCandidates(word: String, maxEditDistance: Float, maxResults: Int) =
-            listOfNotNull(fixes[word.lowercase()]?.let { TrieCorrection(it, 0.4f, stored(it)) })
+            scored[word.lowercase()]?.map { TrieCorrection(it, 1f, stored(it)) }?.take(maxResults)
+                ?: listOfNotNull(fixes[word.lowercase()]?.let { TrieCorrection(it, 0.4f, stored(it)) })
         override fun close() {
             closeCount++
         }
