@@ -214,6 +214,20 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `keeping autocorrect mid-field is off by default and persists once on`() = testScope.runTest {
+        assertEquals("keep_autocorrect_mid_field_enabled", PreferenceKeys.KEEP_AUTOCORRECT_MID_FIELD_ENABLED.name)
+        assertFalse(viewModel.keepAutocorrectMidFieldEnabled.value)
+
+        viewModel.toggleKeepAutocorrectMidField()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.keepAutocorrectMidFieldEnabled.value)
+        val restarted = SettingsViewModel(fakeDataStore, modelManager, ProStatus(fakeDataStore, debugBuild = true))
+        advanceUntilIdle()
+        assertTrue(restarted.keepAutocorrectMidFieldEnabled.value)
+    }
+
+    @Test
     fun `personal dictionary shortcuts are off by default and persist once on`() = testScope.runTest {
         assertEquals("text_replacements_enabled", PreferenceKeys.TEXT_REPLACEMENTS_ENABLED.name)
         assertFalse(viewModel.textReplacementsEnabled.value)
