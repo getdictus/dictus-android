@@ -837,6 +837,16 @@ class DictusImeService : LifecycleInputMethodService() {
     }
 
     /**
+     * Whether a word end was written: a correction, or the plain space or mark the editor took. A
+     * refused plain commit leaves the word open, and a retry must not vote it twice (CodeRabbit on #468).
+     */
+    private fun wordEnded(result: AutocorrectSpaceResult, plainCommitted: Boolean): Boolean = when (result) {
+        AutocorrectSpaceResult.CORRECTED -> true
+        AutocorrectSpaceResult.PLAIN_SPACE -> plainCommitted
+        AutocorrectSpaceResult.INDETERMINATE -> false
+    }
+
+    /**
      * The word [ending] read was committed: it votes in the language window before the next lookup.
      * The debug log says which language read it and which bilingual rule decided, never the word.
      */
@@ -1693,10 +1703,11 @@ class DictusImeService : LifecycleInputMethodService() {
             true
         } else if (text == " ") {
             val ending = bilingualWordEnding()
+            var plainCommitted = true
             val result = autocorrectCoordinator.onSpace(InputConnectionAutocorrectEditor(inputConnection)) {
-                inputConnection.commitText(" ", 1)
+                plainCommitted = inputConnection.commitText(" ", 1)
             }
-            if (result != AutocorrectSpaceResult.INDETERMINATE) bilingualWordEnded(ending)
+            if (wordEnded(result, plainCommitted)) bilingualWordEnded(ending)
             recordAutocorrectOutcome(
                 autocorrectCoordinator.lastSpaceDiagnosis,
                 autocorrectCoordinator.lastSpaceDetail,
@@ -1719,7 +1730,7 @@ class DictusImeService : LifecycleInputMethodService() {
             ) {
                 plainCommitted = inputConnection.commitText(text, 1)
             }
-            if (result != AutocorrectSpaceResult.INDETERMINATE) bilingualWordEnded(ending)
+            if (wordEnded(result, plainCommitted)) bilingualWordEnded(ending)
             recordAutocorrectOutcome(
                 autocorrectCoordinator.lastSpaceDiagnosis,
                 autocorrectCoordinator.lastSpaceDetail,

@@ -279,7 +279,8 @@ class NativeTrieSuggestionEngine(
     private val preferenceJob: Job
     private val bilingualRequested = MutableStateFlow(false)
     // Words Space, a mark or Return ended, with the word before each, not yet voted into the
-    // language window (#433). Filled on the main thread, drained by the query worker, under [lock].
+    // language window (#433). Filled on the main thread, drained by the query worker, under [lock];
+    // emptied when a new activation replaces the window they were meant for.
     private val committedWords = ArrayDeque<Pair<String, String?>>()
 
     init {
@@ -379,6 +380,9 @@ class NativeTrieSuggestionEngine(
                     false
                 } else {
                     replaced = _activation.value
+                    // The new activation's window starts in the keyboard's language: words ended under
+                    // the old one do not vote in it (CodeRabbit on #468).
+                    committedWords.clear()
                     _activation.value = Activation(
                         request.language,
                         request.language.profile,

@@ -103,6 +103,15 @@ class WordLanguageVoteTest {
         assertNull(WordLanguageVote.previousWord("Fini. "))
         assertNull(WordLanguageVote.previousWord(""))
     }
+
+    /** CodeRabbit on #468: a line break ends the previous word's context, as a full stop does. */
+    @Test
+    fun `no previous word across a line break`() {
+        assertNull(WordLanguageVote.previousWord("ce\n"))
+        assertNull(WordLanguageVote.previousWord("ce \n "))
+        assertNull(WordLanguageVote.previousWord("ce\r\n"))
+        assertEquals("ce", WordLanguageVote.previousWord("bonne soirée\nce \t"))
+    }
 }
 
 /** iOS `LanguageWindowTests` (dictus-ios `LanguageDetectionTests.swift`, #1010). */

@@ -235,6 +235,23 @@ class NativeTrieBilingualTest {
         assertNull(result("teh", "teh").bilingual)
     }
 
+    /**
+     * CodeRabbit on #468: words ended before the dictionary is opened again (language, layout or
+     * switch change) do not vote in the new activation's window, which starts in the keyboard's language.
+     */
+    @Test
+    fun `words ended before a new activation do not flip its fresh window`() = runTest(dispatcher) {
+        start("fr", bilingual = true)
+        advanceUntilIdle()
+        commit("see", "you")
+        engine.setBilingualAutocorrect(false)
+        advanceUntilIdle()
+        engine.setBilingualAutocorrect(true)
+        advanceUntilIdle()
+        assertEquals(listOf("demain"), predictions("you"))
+        assertEquals("juste", result("jusge", "jusge").primaryCorrection)
+    }
+
     @Test
     fun `switch off, committed words move nothing`() = runTest(dispatcher) {
         start("fr", bilingual = false)

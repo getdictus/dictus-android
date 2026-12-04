@@ -73,10 +73,14 @@ object WordLanguageVote {
     /**
      * The word that ends [before], lowercase, or null when [before] ends with no word (a full stop,
      * a line break): the previous word a vote reads its bigram after. Hex's `TypingWord.previousWord`,
-     * as the spatial decoder reads it.
+     * as the spatial decoder reads it, except that only spaces and tabs are skipped: a word on the
+     * line before is another sentence's (`ce\n` then `soir` is no `ce soir`).
      */
     fun previousWord(before: String): String? =
-        before.trimEnd().takeLastWhile { it.isLetter() || it == '\'' || it == '’' }.lowercase(Locale.ROOT).ifEmpty { null }
+        before.trimEnd { it == ' ' || it == '\t' || it == '\u00A0' }
+            .takeLastWhile { it.isLetter() || it == '\'' || it == '’' }
+            .lowercase(Locale.ROOT)
+            .ifEmpty { null }
 
     /** How well [source]'s language explains the typed word, in nats. */
     internal fun evidence(word: String, previous: String?, source: LanguageEvidenceSource): Double =
