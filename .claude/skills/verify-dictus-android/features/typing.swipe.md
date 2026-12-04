@@ -1,0 +1,39 @@
+# Swipe typing
+
+Slide from a letter through the letters of a word and lift: the word goes in, as on iOS 2.1 (getdictus/dictus-ios#948). Android ports it in parts (#432, plan in `docs/swipe-typing-plan.md`); the first part is behind a debug switch.
+
+- **ID:** `typing.swipe`
+- **Tier:** Gratuit
+- **Statut Android:** partiel (debug only)
+- **Screens:** `kbd.keys` (no screen of its own) — see [screens.md](screens.md)
+
+## Sub-features
+
+- `typing.swipe-gesture`: Debug builds only, off by default (#432 part 1). With the DataStore switch `debug_swipe_typing` on, a touch on a letter key that goes further than 1.2 key units from where it went down (key widths across, rows down, so the next key and the key below stay slides) is a swipe: the key types nothing and opens no accents, and on lift the path is read by iOS's decoder (Hex's, `fr.hextm` and `en.hextm`) and its best reading goes in. A stroke that comes back to its key within 1.6 key units types that key, as a tap. A tap, a slide to the next key and a hold for accents behave as before. No swipe starts on any other key, off the letter page, in a field without suggestions (password, e-mail, URL), or on a Spanish or German keyboard. Off, the keyboard is develop's: a drag on a letter types the letter it went down on. No row in Réglages. — partiel (debug only)
+- `typing.swipe-readings`: the best reading goes in after a space unless the text before ends in one or in opening punctuation, with a capital when shift is on or when that space starts a sentence (`Bonjour.` then a swipe gives ` Merci`), in capitals with caps lock; shift drops after it, as after a letter. Not yet (#432 later parts): the live reading in the bar while the finger moves, the three other readings after the lift, the haptic on lift, Space and punctuation leaving the swiped word uncorrected. — partiel (debug only)
+- `typing.swipe-trail`: the light trail behind the finger. — absent (#432 part 2)
+- `typing.swipe-take-back`: Delete right after a swiped word takes back the word and its space. — absent (#432 part 3)
+- `typing.swipe-own-words`: learned words, replacements and brand names read by the swipe. — absent (#432 part 6)
+- `typing.swipe-spanish`, `typing.swipe-german`: — absent (#432 part 7: no `es.hextm` or `de.hextm` on Android yet)
+- `typing.swipe-toggle`: « Saisie par glissement » in Réglages → Clavier (on by default on iOS since 2.1). — absent (#432 part 8)
+
+## How to get to it (user POV)
+
+1. Debug build only: no user path yet. Turn the switch on (below), show the keyboard in a text field with suggestions, French or English keyboard.
+2. Slide from the first letter of a word through its letters and lift.
+
+## Driving it with Argent
+
+Preconditions: emulator `dictus_api35` (or a test device, never Pierre's Pixel for a switch change), debug build with `-Pdictus.emulatorAbi=true` installed, Dictus the default IME, a text field with suggestions (the keyboard bench's `FieldActivity` or Dictus's feedback message field, see [typing.autocorrect](typing.autocorrect.md) Gotchas).
+
+- **Switch on:** `python3 -I tools/keyboard-bench/dictus_prefs.py --serial <serial> set --bool debug_swipe_typing true` (it stops the app: launch it again and select the IME again). The log prints `Swipe typing: on`; `false` turns it off (`Swipe typing: off`).
+- **Key centres:** `tools/keyboard-bench/run.sh --serial <serial> --keyboard dictus --mode keys --langs fr` writes `keys.tsv`, or read them from a screencap.
+- **Swipe:** Argent's `gesture-custom` with a `Down`, one `Move` per letter centre and an `Up`; or `adb shell "input motionevent DOWN x0 y0; input motionevent MOVE x1 y1; …; input motionevent UP xn yn"` in one shell call (each `input` call takes ~150 ms, so the first move lands before the 400 ms accent hold). A straight `adb shell input swipe x0 y0 x1 y1 600` reads a word along one row (AZERTY `pour`: p to r).
+- **Read:** every swipe logs `Swipe ended: points=… decodeMs=… readings=… outcome=Word|Tap|None` (counts only, never the word); the field shows the word (screencap: uiautomator does not return a Compose field's text).
+- **Proof.** The field's text after the swipe, the `Swipe ended … outcome=Word` line, and the same drag with the switch off typing only the first letter.
+
+## Gotchas
+
+- The decode on lift runs on the main thread, as iOS: the x86_64 emulator's debug build is the slowest case; read `decodeMs` on a device for the real figure.
+- A word whose second letter is next to its first (`ne`, `re`) needs the path to go past 1.2 key units before the 400 ms hold, or the accent strip opens and the stroke picks an accent instead.
+- Two fingers: a second finger landing does not end the swipe yet (iOS types the swiped word first).

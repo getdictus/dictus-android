@@ -161,6 +161,14 @@ object PreferenceKeys {
      */
     val DEBUG_SUGGESTION_CAPSULES = booleanPreferencesKey("debug_suggestion_capsules")
 
+    /**
+     * Swipe typing from iOS 2.1 (#432), first part: slide from a letter through the letters of a
+     * word and lift, and the best reading goes in, French and English. Read in debuggable builds
+     * only, shown in no settings screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when
+     * unset.
+     */
+    val DEBUG_SWIPE_TYPING = booleanPreferencesKey("debug_swipe_typing")
+
     // --- Dictus Pro (#3) ---
     /**
      * A purchase exists: the paid half of the Pro entitlement, iOS `SharedKeys.proActive`.
