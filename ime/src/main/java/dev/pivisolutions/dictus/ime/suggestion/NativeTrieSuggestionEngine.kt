@@ -187,6 +187,7 @@ class NativeTrieSuggestionEngine(
      * for a word ([BilingualCheck.isWorking]); the active language then decides alone.
      */
     internal class Partner(
+        val language: SupportedLanguage,
         val handle: NativeTrieHandle,
         val active: LanguageEvidenceSource,
         val other: LanguageEvidenceSource?,
@@ -362,7 +363,9 @@ class NativeTrieSuggestionEngine(
             return null
         }
         val other = TrieLanguageEvidence(pair.secondary, handle)
-        return Partner(handle, TrieLanguageEvidence(request.language, active), other.takeIf(BilingualCheck::isWorking))
+        return Partner(
+            pair.secondary, handle, TrieLanguageEvidence(request.language, active), other.takeIf(BilingualCheck::isWorking),
+        )
     }
 
     override fun getSuggestions(input: String, maxResults: Int): List<String> =
@@ -412,109 +415,16 @@ class NativeTrieSuggestionEngine(
             NativeQuery(false, null, null, null, emptyList(), emptyList(), emptyMap(), null)
         } else {
             try {
-                // After an elision only the word can be misspelled: `j'ai` is checked as `ai`, and
-                // the prefix is put back on each candidate (iOS AOSPTrieEngine.spellCheck). A word
-                // the dictionary holds whole (`aujourd'hui`) and a prefix that is not an elision
-                // (`din't`, which must still reach `don't`) are checked whole, as before.
-                val isWholeWordKnown = live.handle.knowsWord(input)
-                val elision = if (isWholeWordKnown) null else ElidedWord.of(input, live.profile)
-                val isKnownWord = isWholeWordKnown ||
-                    elision?.word?.takeIf(String::isNotEmpty)?.let(live.handle::knowsWord) == true
-                // Both spellings are dictionary words (`a` / `à`, `ma` / `m'a`), so only the words
-                // before can choose; the choice is applied although the typed word is known.
-                val contextualSpelling = textBeforeCursor?.let { live.profile.contextualSpelling(input, it) }
-                val profileCorrection = if (curated != null) null else AccentCollapseCandidateSelector.select(
-                    input = input,
-                    profile = live.profile,
-                    inputKnown = isKnownWord,
-                    maxRawFrequency = live.handle.maxFrequency(),
-                ) { word ->
-                    if (live.handle.wordExists(word)) {
-                        AccentCollapseCandidateSelector.WordFrequency(live.handle.frequency(word))
-                    } else {
-                        null
-                    }
-                }
-                // A missing apostrophe is an insertion, so the fuzzy corrector has no reason to
-                // prefer `c'est` over any other neighbour of `cest`. The expansion is exact —
-                // a declared prefix plus a word already in the dictionary — so it is resolved
-                // here and ranked above the fuzzy candidates.
-                val contraction = if (isKnownWord || curated != null) {
-                    null
-                } else {
-                    ContractionExpander.expand(
-                        word = input,
-                        profile = live.profile,
-                        accentedForm = { suffix ->
-                            AccentCollapseCandidateSelector.select(
-                                input = suffix,
-                                profile = live.profile,
-                                inputKnown = false,
-                                maxRawFrequency = live.handle.maxFrequency(),
-                            ) { word ->
-                                if (live.handle.wordExists(word)) {
-                                    AccentCollapseCandidateSelector.WordFrequency(live.handle.frequency(word))
-                                } else {
-                                    null
-                                }
-                            }?.word
-                        },
-                    ) { word -> live.handle.wordExists(word) }
-                }
-                val completions = live.handle.complete(input, candidateLimit)
-                // Ten, not the bar's six: the word meant can sit sixth (`morning` for `irning`),
-                // and it has to be there for context to lift it (iOS #997).
-                val normalized = input.canonicalLookupKey()
-                val corrections = if (curated != null) {
-                    emptyList()
-                } else {
-                    when {
-                        elision == null ->
-                            live.handle.correctionCandidates(input, MAX_EDIT_DISTANCE, RANKED_CORRECTIONS)
-                        elision.word.isEmpty() -> emptyList()
-                        else -> live.handle
-                            .correctionCandidates(elision.word, MAX_EDIT_DISTANCE, RANKED_CORRECTIONS)
-                            .filter { live.profile.allowsElided(it.word, elision.prefix) }
-                            .map { it.copy(word = elision.prefix + it.word) }
-                    }.filter { it.word.canonicalLookupKey() != normalized }
-                }
-                val usableContext = context?.takeIf {
-                    !isKnownWord &&
-                        it.currentWord == input &&
-                        live.hasNgram &&
-                        it.identity.language == CorrectionLanguageIdentity(live.language, live.layout)
-                }
-                val scores = if (usableContext == null) {
-                    emptyMap()
-                } else {
-                    (completions + corrections.map { it.word })
-                        .distinctBy { it.canonicalLookupKey() }
-                        .associate { word ->
-                            val key = word.canonicalLookupKey()
-                            key to if (key in learnedKeys) {
-                                0
-                            } else {
-                                live.handle.bigramScore(usableContext.previousWord, word)
-                            }
-                        }
-                }
-                NativeQuery(
-                    isKnownWord,
-                    contextualSpelling,
-                    profileCorrection,
-                    contraction,
-                    completions,
-                    corrections,
-                    scores,
-                    usableContext?.identity,
+                read(
+                    live.handle, live.profile, CorrectionLanguageIdentity(live.language, live.layout), input, curated,
+                    candidateLimit, context, textBeforeCursor, learnedKeys,
                 )
             } finally {
                 releaseQuery()
             }
         }
         val (
-            isKnownWord, contextualSpelling, profileCorrection, contraction, completions, corrections,
-            contextScores, contextIdentity,
+            isKnownWord, contextualSpelling, profileCorrection, contraction, completions, _, _, contextIdentity,
         ) = nativeQuery
         val normalizedInput = input.canonicalLookupKey()
         // Candidates come back in dictionary case; the user's capitals must survive (#224).
@@ -541,41 +451,32 @@ class NativeTrieSuggestionEngine(
             val typedCase = TypedCase.applyTo(word, input, locale)
             (CuratedNames.decision(typedCase) as? CuratedNames.Decision.Recase)?.casing ?: typedCase
         }
-        val rankingCandidates = corrections.map {
-            val key = it.word.canonicalLookupKey()
-            CorrectionCandidate(key, it.cost.toDouble(), it.frequency, contextScores[key]?.coerceAtLeast(0) ?: 0)
+        val (nativeCandidates, primaryCorrection, offered, ambiguousAccents, replacesKnownInput) =
+            decide(nativeQuery, normalizedInput, learnedKeys)
+        // #433: the bilingual check, on what Space would write. A word of the pair's other language
+        // stays as typed; a typo only the other language fixes, or both fix and the words before are
+        // in the other language, takes the other language's fix.
+        val bilingual = if (live != null && textBeforeCursor != null) {
+            val own = when {
+                offered != null -> CorrectionProposal.Suggest(offered)
+                primaryCorrection != null && (!isKnownWord || replacesKnownInput) ->
+                    CorrectionProposal.Autocorrect(primaryCorrection, emptyList())
+                else -> null
+            }
+            bilingualDecision(live, input, textBeforeCursor, own) { partner ->
+                partnerProposal(live, partner, input, curated, candidateLimit, context, textBeforeCursor, learnedKeys)
+            }
+        } else {
+            null
         }
-        val trieDecision = CorrectionRanking.decide(rankingCandidates)
-        // Two accented spellings of the same letters, equally likely (#388, iOS #997): `reserve`
-        // is `réserve` or `réservé`. Keep what was typed, offer both.
-        val ambiguousAccents = profileCorrection?.let {
-            CorrectionRanking.ambiguousAccentSpellings(normalizedInput, rankingCandidates)
+        val keptForPartner = bilingual?.rule?.keeps == true
+        val partnerFix = bilingual?.takeIf {
+            it.rule == BilingualCheck.Rule.OTHER_FIXES || it.rule == BilingualCheck.Rule.OTHER_BY_LEAN
+        }?.proposal?.let { (it as? CorrectionProposal.Autocorrect)?.correction }
+        // The English rules act on English's own decision only (iOS `BilingualKeyboard.commit`, #1104).
+        val englishLive = englishRules?.takeIf {
+            live?.language == SupportedLanguage.ENGLISH && !keptForPartner && partnerFix == null
         }
-        val nativeCandidates = listOfNotNull(contextualSpelling) + rerank(
-            listOfNotNull(profileCorrection?.word, contraction) + completions + trieDecision.ranked,
-            contextScores,
-        )
-        val primaryCorrection = contextualSpelling ?: when {
-            ambiguousAccents != null -> null
-            else -> profileCorrection?.word ?: contraction ?: trieDecision.replacement
-        }
-        // A word Space keeps although the trie has readings for it: the bar offers them, none
-        // bold. A learned or known input is a word, not a typo, and keeps its completions.
-        val offered = when {
-            normalizedInput in learnedKeys -> null
-            contextualSpelling != null -> null
-            ambiguousAccents != null -> ambiguousAccents
-            isKnownWord || profileCorrection != null || contraction != null -> null
-            else -> (trieDecision.proposal as? CorrectionProposal.Suggest)?.words
-        }
-        // A known word yields only to these rules: Space ignores the trie's other readings of it.
-        val replacesKnownInput = contextualSpelling != null || profileCorrection?.knownInputDominance == true
-        // #433: a word of the pair's other language stays as typed. Only a correction Space would
-        // write is checked: with no fix, iOS's check asks the partner engine, which comes later.
-        val keptForPartner = live != null && textBeforeCursor != null && offered == null &&
-            (!isKnownWord || replacesKnownInput) && primaryCorrection != null &&
-            keepsForPartner(live, input, textBeforeCursor, primaryCorrection)
-        val englishLive = englishRules?.takeIf { live?.language == SupportedLanguage.ENGLISH && !keptForPartner }
         // #456: a word the English list lacks is the system dictionary's before the trie's
         // (iOS `TextPredictionEngine.swift:544-549`, after the curated names and learned words).
         val systemVerdict = englishLive?.systemSpelling?.takeIf {
@@ -594,7 +495,9 @@ class NativeTrieSuggestionEngine(
                 it !in learnedKeys
             }
         }
-        if (english == null && systemVerdict == null && nativeCandidates.isEmpty() && learned.isEmpty()) {
+        if (english == null && systemVerdict == null && partnerFix == null && nativeCandidates.isEmpty() &&
+            learned.isEmpty()
+        ) {
             return QueryResult(isKnownWord, false, null, emptyList(), contextIdentity)
         }
 
@@ -641,6 +544,20 @@ class NativeTrieSuggestionEngine(
                 ruleCorrection = true,
             )
         }
+        if (partnerFix != null) {
+            // Space writes the other language's fix, shown in the bar's bold slot. The bilingual
+            // rule's answer, which the keyboard language's spatial decoder leaves alone, as on iOS.
+            return QueryResult(
+                isKnownWord = isKnownWord,
+                knownInputDominance = false,
+                primaryCorrection = partnerFix,
+                suggestions = (listOf(partnerFix) + (learnedPrefixWords + learnedNative + normalNative).map(restoreCase))
+                    .distinctBy { it.canonicalLookupKey() }
+                    .take(maxResults),
+                contextIdentity = contextIdentity,
+                ruleCorrection = true,
+            )
+        }
         if (offered != null) {
             return QueryResult(
                 isKnownWord = isKnownWord,
@@ -680,26 +597,228 @@ class NativeTrieSuggestionEngine(
         )
     }
 
+    /** The keyboard dictionary's decision on a [NativeQuery]: what the bar offers and what Space writes. */
+    private data class Reading(
+        val nativeCandidates: List<String>,
+        val primaryCorrection: String?,
+        val offered: List<String>?,
+        val ambiguousAccents: List<String>?,
+        val replacesKnownInput: Boolean,
+    )
+
+    private fun decide(nativeQuery: NativeQuery, normalizedInput: String, learnedKeys: Set<String>): Reading {
+        val (
+            isKnownWord, contextualSpelling, profileCorrection, contraction, completions, corrections, contextScores,
+        ) = nativeQuery
+        val rankingCandidates = corrections.map {
+            val key = it.word.canonicalLookupKey()
+            CorrectionCandidate(key, it.cost.toDouble(), it.frequency, contextScores[key]?.coerceAtLeast(0) ?: 0)
+        }
+        val trieDecision = CorrectionRanking.decide(rankingCandidates)
+        // Two accented spellings of the same letters, equally likely (#388, iOS #997): `reserve`
+        // is `réserve` or `réservé`. Keep what was typed, offer both.
+        val ambiguousAccents = profileCorrection?.let {
+            CorrectionRanking.ambiguousAccentSpellings(normalizedInput, rankingCandidates)
+        }
+        val nativeCandidates = listOfNotNull(contextualSpelling) + rerank(
+            listOfNotNull(profileCorrection?.word, contraction) + completions + trieDecision.ranked,
+            contextScores,
+        )
+        val primaryCorrection = contextualSpelling ?: when {
+            ambiguousAccents != null -> null
+            else -> profileCorrection?.word ?: contraction ?: trieDecision.replacement
+        }
+        // A word Space keeps although the trie has readings for it: the bar offers them, none
+        // bold. A learned or known input is a word, not a typo, and keeps its completions.
+        val offered = when {
+            normalizedInput in learnedKeys -> null
+            contextualSpelling != null -> null
+            ambiguousAccents != null -> ambiguousAccents
+            isKnownWord || profileCorrection != null || contraction != null -> null
+            else -> (trieDecision.proposal as? CorrectionProposal.Suggest)?.words
+        }
+        // A known word yields only to these rules: Space ignores the trie's other readings of it.
+        val replacesKnownInput = contextualSpelling != null || profileCorrection?.knownInputDominance == true
+        return Reading(nativeCandidates, primaryCorrection, offered, ambiguousAccents, replacesKnownInput)
+    }
+
     /**
-     * Whether the bilingual check (iOS `BilingualCheck`, #433) keeps [input] rather than letting
-     * Space write [fix]: a word of the other language the keyboard language would correct. False
-     * when the check is off or the activation changed since [live] was read.
+     * The bilingual check (iOS `BilingualCheck.decide`, #433) on [own], the keyboard language's
+     * proposal for [input], or null when the check is off or the activation changed since [live] was
+     * read. [theirs] reads the partner's proposal, asked only when the check needs it (iOS
+     * `BilingualKeyboard.decide`, `BilingualAutocorrect.swift:331-372`).
      */
-    private fun keepsForPartner(live: Activation, input: String, before: String, fix: String): Boolean {
-        val partner = live.partner ?: return false
+    private fun bilingualDecision(
+        live: Activation,
+        input: String,
+        before: String,
+        own: CorrectionProposal?,
+        theirs: (Partner) -> CorrectionProposal?,
+    ): BilingualCheck.Decision? {
+        val partner = live.partner ?: return null
         val current = synchronized(lock) {
             (!closed && _activation.value === live).also { if (it) inFlightQueries++ }
         }
-        if (!current) return false
+        if (!current) return null
         return try {
             BilingualCheck.decide(
                 input, before, partner.active, partner.other,
-                own = { CorrectionProposal.Autocorrect(fix, emptyList()) },
-                theirs = { null },
-            ).rule.keeps
+                own = { own },
+                theirs = { theirs(partner) },
+            )
         } finally {
             releaseQuery()
         }
+    }
+
+    /**
+     * The partner language's own proposal for [input], read as the keyboard's dictionary reads it
+     * ([read], [decide]) on the partner's trie, in the typed case. iOS asks the partner engine the
+     * same way (`BilingualAutocorrect.swift:356-361`); the spatial decoder's taps are not passed
+     * here. The caller holds an in-flight query on [live].
+     */
+    private fun partnerProposal(
+        live: Activation,
+        partner: Partner,
+        input: String,
+        curated: CuratedNames.Decision?,
+        candidateLimit: Int,
+        context: CorrectionContext?,
+        textBeforeCursor: String,
+        learnedKeys: Set<String>,
+    ): CorrectionProposal? {
+        val nativeQuery = read(
+            partner.handle, partner.language.profile, CorrectionLanguageIdentity(live.language, live.layout), input,
+            curated, candidateLimit, context, textBeforeCursor, learnedKeys,
+        )
+        val reading = decide(nativeQuery, input.canonicalLookupKey(), learnedKeys)
+        val locale = Locale.forLanguageTag(partner.language.code)
+        val restoreCase = { word: String ->
+            val typedCase = TypedCase.applyTo(word, input, locale)
+            (CuratedNames.decision(typedCase) as? CuratedNames.Decision.Recase)?.casing ?: typedCase
+        }
+        return when {
+            reading.offered != null -> CorrectionProposal.Suggest(reading.offered.map(restoreCase))
+            reading.primaryCorrection != null && (!nativeQuery.isKnownWord || reading.replacesKnownInput) ->
+                CorrectionProposal.Autocorrect(restoreCase(reading.primaryCorrection), emptyList())
+            else -> null
+        }
+    }
+
+
+    /**
+     * One dictionary's reading of [input]: whether it knows it, its rule corrections, completions and
+     * scored corrections. The keyboard's dictionary for the bar and Space, and the bilingual
+     * partner's for its own proposal (#433). [contextLanguage] is the keyboard's language and
+     * layout, which [context] must have been read for. The caller holds an in-flight query.
+     */
+    private fun read(
+        handle: NativeTrieHandle,
+        profile: LanguageProfile,
+        contextLanguage: CorrectionLanguageIdentity,
+        input: String,
+        curated: CuratedNames.Decision?,
+        candidateLimit: Int,
+        context: CorrectionContext?,
+        textBeforeCursor: String?,
+        learnedKeys: Set<String>,
+    ): NativeQuery {
+        // After an elision only the word can be misspelled: `j'ai` is checked as `ai`, and
+        // the prefix is put back on each candidate (iOS AOSPTrieEngine.spellCheck). A word
+        // the dictionary holds whole (`aujourd'hui`) and a prefix that is not an elision
+        // (`din't`, which must still reach `don't`) are checked whole, as before.
+        val isWholeWordKnown = handle.knowsWord(input)
+        val elision = if (isWholeWordKnown) null else ElidedWord.of(input, profile)
+        val isKnownWord = isWholeWordKnown ||
+            elision?.word?.takeIf(String::isNotEmpty)?.let(handle::knowsWord) == true
+        // Both spellings are dictionary words (`a` / `à`, `ma` / `m'a`), so only the words
+        // before can choose; the choice is applied although the typed word is known.
+        val contextualSpelling = textBeforeCursor?.let { profile.contextualSpelling(input, it) }
+        val profileCorrection = if (curated != null) null else AccentCollapseCandidateSelector.select(
+            input = input,
+            profile = profile,
+            inputKnown = isKnownWord,
+            maxRawFrequency = handle.maxFrequency(),
+        ) { word ->
+            if (handle.wordExists(word)) {
+                AccentCollapseCandidateSelector.WordFrequency(handle.frequency(word))
+            } else {
+                null
+            }
+        }
+        // A missing apostrophe is an insertion, so the fuzzy corrector has no reason to
+        // prefer `c'est` over any other neighbour of `cest`. The expansion is exact —
+        // a declared prefix plus a word already in the dictionary — so it is resolved
+        // here and ranked above the fuzzy candidates.
+        val contraction = if (isKnownWord || curated != null) {
+            null
+        } else {
+            ContractionExpander.expand(
+                word = input,
+                profile = profile,
+                accentedForm = { suffix ->
+                    AccentCollapseCandidateSelector.select(
+                        input = suffix,
+                        profile = profile,
+                        inputKnown = false,
+                        maxRawFrequency = handle.maxFrequency(),
+                    ) { word ->
+                        if (handle.wordExists(word)) {
+                            AccentCollapseCandidateSelector.WordFrequency(handle.frequency(word))
+                        } else {
+                            null
+                        }
+                    }?.word
+                },
+            ) { word -> handle.wordExists(word) }
+        }
+        val completions = handle.complete(input, candidateLimit)
+        // Ten, not the bar's six: the word meant can sit sixth (`morning` for `irning`),
+        // and it has to be there for context to lift it (iOS #997).
+        val normalized = input.canonicalLookupKey()
+        val corrections = if (curated != null) {
+            emptyList()
+        } else {
+            when {
+                elision == null ->
+                    handle.correctionCandidates(input, MAX_EDIT_DISTANCE, RANKED_CORRECTIONS)
+                elision.word.isEmpty() -> emptyList()
+                else -> handle
+                    .correctionCandidates(elision.word, MAX_EDIT_DISTANCE, RANKED_CORRECTIONS)
+                    .filter { profile.allowsElided(it.word, elision.prefix) }
+                    .map { it.copy(word = elision.prefix + it.word) }
+            }.filter { it.word.canonicalLookupKey() != normalized }
+        }
+        val usableContext = context?.takeIf {
+            !isKnownWord &&
+                it.currentWord == input &&
+                handle.hasNgram &&
+                it.identity.language == contextLanguage
+        }
+        val scores = if (usableContext == null) {
+            emptyMap()
+        } else {
+            (completions + corrections.map { it.word })
+                .distinctBy { it.canonicalLookupKey() }
+                .associate { word ->
+                    val key = word.canonicalLookupKey()
+                    key to if (key in learnedKeys) {
+                        0
+                    } else {
+                        handle.bigramScore(usableContext.previousWord, word)
+                    }
+                }
+        }
+        return NativeQuery(
+            isKnownWord,
+            contextualSpelling,
+            profileCorrection,
+            contraction,
+            completions,
+            corrections,
+            scores,
+            usableContext?.identity,
+        )
     }
 
     /**
