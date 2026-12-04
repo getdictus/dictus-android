@@ -67,6 +67,16 @@ class SwipeTrailTest {
     }
 
     @Test
+    fun `a lift where the finger rested fades the last stretch`() {
+        val trail = SwipeTrail()
+        trail.begin(listOf(p(0)), 0)
+        trail.add(p(10), 100)
+        trail.add(p(10), 900)
+        trail.fade(900)
+        assertEquals(listOf(0, 10), xs(trail.path(900)))
+    }
+
+    @Test
     fun `a new swipe during the fade starts a fresh trail`() {
         val trail = SwipeTrail()
         moving(trail, until = 300)

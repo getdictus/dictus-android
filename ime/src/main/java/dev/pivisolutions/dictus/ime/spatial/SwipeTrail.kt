@@ -46,8 +46,12 @@ class SwipeTrail {
         version++
     }
 
+    /**
+     * A point where the finger already was adds nothing: the lift repeats the last move, and after
+     * a pause it would leave the fade a dot instead of the last stretch (iOS gets no lift point).
+     */
     internal fun add(point: KeyPoint, now: Long) {
-        if (phase != Phase.DRAWING) return
+        if (phase != Phase.DRAWING || points.lastOrNull()?.point == point) return
         points.add(Point(point, now))
         version++
     }
