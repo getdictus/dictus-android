@@ -1,0 +1,6 @@
+D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=COMPLETION computed=3 received=3 shown=3
+D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=COMPLETION computed=2 received=2 shown=3
+D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=COMPLETION computed=3 received=3 shown=3
+D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=COMPLETION computed=3 received=3 shown=3
+D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=COMPLETION computed=3 received=3 shown=3
+D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=COMPLETION computed=3 received=3 shown=3

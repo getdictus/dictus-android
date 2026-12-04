@@ -1,0 +1,2 @@
+D DictusImeService$onCreate: Bilingual autocorrect: off
+D NativeTrieSuggestionEngine$requestActivation: Native keyboard dictionary activated: language=fr layout=azerty ngram=true partner=null

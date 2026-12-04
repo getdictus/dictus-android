@@ -1,0 +1,7 @@
+D DictusImeService$onCreate: Bilingual autocorrect: on
+D NativeTrieSuggestionEngine$requestActivation: Native keyboard dictionary activated: language=fr layout=azerty ngram=true partner=en
+D DictusImeService: Bilingual Space: read in fr, rule KEPT_AT_SENTENCE_START
+D DictusImeService: Bilingual Space: read in en, rule ACTIVE
+D NativeTrieSuggestionEngine: Bilingual window: fr -> en
+D DictusImeService: Bilingual Space: read in en, rule ACTIVE
+D DictusImeService: Bilingual Space: read in en, rule ACTIVE

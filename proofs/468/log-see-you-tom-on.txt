@@ -1,0 +1,6 @@
+D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=COMPLETION computed=3 received=3 shown=3
+D DictusImeService: Bilingual Space: read in en, rule ACTIVE
+D NativeTrieSuggestionEngine: Bilingual window: fr -> en
+D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=COMPLETION computed=3 received=3 shown=3
+D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=COMPLETION computed=3 received=3 shown=3
+D DictusImeService$KeyboardContent: Suggestion bar: slot=Suggestions mode=COMPLETION computed=3 received=3 shown=3
