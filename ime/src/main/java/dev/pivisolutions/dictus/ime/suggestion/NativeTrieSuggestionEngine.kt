@@ -4,6 +4,10 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
+import dev.pivisolutions.dictus.ime.bilingual.BilingualCheck
+import dev.pivisolutions.dictus.ime.bilingual.KeyboardLanguagePair
+import dev.pivisolutions.dictus.ime.bilingual.LanguageEvidenceSource
+import dev.pivisolutions.dictus.ime.bilingual.TrieLanguageEvidence
 import dev.pivisolutions.dictus.ime.input.CorrectionContext
 import dev.pivisolutions.dictus.ime.input.CorrectionContextIdentity
 import dev.pivisolutions.dictus.ime.input.CorrectionLanguageIdentity
@@ -30,6 +34,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -171,13 +176,26 @@ class NativeTrieSuggestionEngine(
         val profile: LanguageProfile,
         val layout: KeyboardLayout,
         internal val handle: NativeTrieHandle,
+        internal val partner: Partner? = null,
     ) {
         val hasNgram: Boolean = handle.hasNgram
     }
 
+    /**
+     * The bilingual check's dictionaries (#433): the other language of the pair, opened while its
+     * debug switch is on ([setBilingualAutocorrect]). [other] is null when its trie takes any letters
+     * for a word ([BilingualCheck.isWorking]); the active language then decides alone.
+     */
+    internal class Partner(
+        val handle: NativeTrieHandle,
+        val active: LanguageEvidenceSource,
+        val other: LanguageEvidenceSource?,
+    )
+
     private data class RequestedActivation(
         val language: SupportedLanguage,
         val layout: KeyboardLayout,
+        val bilingual: Boolean,
     )
 
     private data class SuggestionRequest(
@@ -220,6 +238,7 @@ class NativeTrieSuggestionEngine(
     private val retiredHandles = mutableListOf<NativeTrieHandle>()
     private var closed = false
     private val preferenceJob: Job
+    private val bilingualRequested = MutableStateFlow(false)
 
     init {
         queryWorker = coroutineScope.launch(ioDispatcher) {
@@ -252,11 +271,24 @@ class NativeTrieSuggestionEngine(
                     val language = KeyboardPreferenceResolver.language(
                         preferences[PreferenceKeys.KEYBOARD_LANGUAGE],
                     )
-                    RequestedActivation(language, KeyboardLayoutPreference.layout(preferences, language))
+                    language to KeyboardLayoutPreference.layout(preferences, language)
+                }
+                .combine(bilingualRequested) { (language, layout), bilingual ->
+                    RequestedActivation(language, layout, bilingual)
                 }
                 .distinctUntilChanged()
                 .collect(::requestActivation)
         }
+    }
+
+    /**
+     * Turns the bilingual check on or off (#433): on, a French or English keyboard also opens the
+     * other language's dictionary, and Space keeps a word that language has rather than correcting
+     * it into the keyboard language's. The service passes its debug switch
+     * ([PreferenceKeys.DEBUG_BILINGUAL_AUTOCORRECT]). Off, no second dictionary is opened.
+     */
+    fun setBilingualAutocorrect(enabled: Boolean) {
+        bilingualRequested.value = enabled
     }
 
     private fun requestActivation(request: RequestedActivation) {
@@ -282,18 +314,20 @@ class NativeTrieSuggestionEngine(
                 )
                 return@launch
             }
+            val partner = if (request.bilingual) openPartner(request, candidate) else null
 
-            var replaced: NativeTrieHandle? = null
+            var replaced: Activation? = null
             val accepted = synchronized(lock) {
                 if (closed || requestGeneration != generation) {
                     false
                 } else {
-                    replaced = _activation.value?.handle
+                    replaced = _activation.value
                     _activation.value = Activation(
                         request.language,
                         request.language.profile,
                         request.layout,
                         candidate,
+                        partner,
                     )
                     // A request already executing against the replaced handle must not publish
                     // after this language/layout becomes active.
@@ -304,15 +338,31 @@ class NativeTrieSuggestionEngine(
             if (accepted) {
                 replaced?.let(::closeOrRetire)
                 Timber.d(
-                    "Native keyboard dictionary activated: language=%s layout=%s ngram=%s",
+                    "Native keyboard dictionary activated: language=%s layout=%s ngram=%s partner=%s",
                     request.language.code,
                     request.layout.persistedValue,
                     candidate.hasNgram,
+                    partner?.other?.language?.code,
                 )
             } else {
                 candidate.close()
+                partner?.handle?.close()
             }
         }
+    }
+
+    /** The other language's dictionary for [request]'s pair, or null without a pair or when it fails to open. */
+    private fun openPartner(request: RequestedActivation, active: NativeTrieHandle): Partner? {
+        val pair = KeyboardLanguagePair.of(request.language) ?: return null
+        val handle = try {
+            opener.open(pair.secondary.profile.nativeDictionaryAssetName, request.layout.toNativeTrieLayout())
+        } catch (error: Throwable) {
+            if (error is CancellationException) throw error
+            Timber.w(error, "Bilingual partner dictionary failed: language=%s", pair.secondary.code)
+            return null
+        }
+        val other = TrieLanguageEvidence(pair.secondary, handle)
+        return Partner(handle, TrieLanguageEvidence(request.language, active), other.takeIf(BilingualCheck::isWorking))
     }
 
     override fun getSuggestions(input: String, maxResults: Int): List<String> =
@@ -520,7 +570,12 @@ class NativeTrieSuggestionEngine(
         }
         // A known word yields only to these rules: Space ignores the trie's other readings of it.
         val replacesKnownInput = contextualSpelling != null || profileCorrection?.knownInputDominance == true
-        val englishLive = englishRules?.takeIf { live?.language == SupportedLanguage.ENGLISH }
+        // #433: a word of the pair's other language stays as typed. Only a correction Space would
+        // write is checked: with no fix, iOS's check asks the partner engine, which comes later.
+        val keptForPartner = live != null && textBeforeCursor != null && offered == null &&
+            (!isKnownWord || replacesKnownInput) && primaryCorrection != null &&
+            keepsForPartner(live, input, textBeforeCursor, primaryCorrection)
+        val englishLive = englishRules?.takeIf { live?.language == SupportedLanguage.ENGLISH && !keptForPartner }
         // #456: a word the English list lacks is the system dictionary's before the trie's
         // (iOS `TextPredictionEngine.swift:544-549`, after the curated names and learned words).
         val systemVerdict = englishLive?.systemSpelling?.takeIf {
@@ -598,6 +653,21 @@ class NativeTrieSuggestionEngine(
                 ruleCorrection = ambiguousAccents != null,
             )
         }
+        if (keptForPartner) {
+            // The typed word stays and the bar offers the keyboard language's readings, none bold.
+            // The bilingual rule's answer, which the spatial decoder leaves alone, as on iOS.
+            return QueryResult(
+                isKnownWord = isKnownWord,
+                knownInputDominance = false,
+                primaryCorrection = null,
+                suggestions = (learnedPrefixWords + learnedNative + normalNative)
+                    .take(maxResults)
+                    .map(restoreCase),
+                contextIdentity = contextIdentity,
+                ruleCorrection = true,
+                keepsTypedWord = true,
+            )
+        }
         return QueryResult(
             isKnownWord = isKnownWord,
             knownInputDominance = replacesKnownInput,
@@ -608,6 +678,28 @@ class NativeTrieSuggestionEngine(
             contextIdentity = contextIdentity,
             ruleCorrection = contextualSpelling != null || profileCorrection != null || contraction != null,
         )
+    }
+
+    /**
+     * Whether the bilingual check (iOS `BilingualCheck`, #433) keeps [input] rather than letting
+     * Space write [fix]: a word of the other language the keyboard language would correct. False
+     * when the check is off or the activation changed since [live] was read.
+     */
+    private fun keepsForPartner(live: Activation, input: String, before: String, fix: String): Boolean {
+        val partner = live.partner ?: return false
+        val current = synchronized(lock) {
+            (!closed && _activation.value === live).also { if (it) inFlightQueries++ }
+        }
+        if (!current) return false
+        return try {
+            BilingualCheck.decide(
+                input, before, partner.active, partner.other,
+                own = { CorrectionProposal.Autocorrect(fix, emptyList()) },
+                theirs = { null },
+            ).rule.keeps
+        } finally {
+            releaseQuery()
+        }
     }
 
     /**
@@ -760,27 +852,28 @@ class NativeTrieSuggestionEngine(
     }
 
     override fun close() {
-        val handle = synchronized(lock) {
+        val activation = synchronized(lock) {
             if (closed) return
             closed = true
             generation++
             queryGeneration++
             queryRequests.close()
-            _activation.value?.handle.also { _activation.value = null }
+            _activation.value.also { _activation.value = null }
         }
         preferenceJob.cancel()
         queryWorker.cancel()
-        handle?.let(::closeOrRetire)
+        activation?.let(::closeOrRetire)
     }
 
-    private fun closeOrRetire(handle: NativeTrieHandle) {
+    private fun closeOrRetire(activation: Activation) {
+        val handles = listOfNotNull(activation.handle, activation.partner?.handle)
         val closeNow = synchronized(lock) {
             if (inFlightQueries == 0) true else {
-                retiredHandles += handle
+                retiredHandles += handles
                 false
             }
         }
-        if (closeNow) handle.close()
+        if (closeNow) handles.forEach(NativeTrieHandle::close)
     }
 
     private fun releaseQuery() {

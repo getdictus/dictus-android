@@ -12,9 +12,15 @@
 # leave its keyboard on the run's language (docs/keyboard-measurement.md, "Gboard").
 # --spatial on|off sets Dictus's spatial autocorrect switch (#385) before each run; without it
 # the switch stays as it is (off on a fresh install). --english-rules on|off does the same for the
-# English rules from iOS 2.1 (#437), and --spatial-context on|off for the word before in spatial
-# autocorrect (#438, which acts only with --spatial on).
+# English rules from iOS 2.1 (#437), --spatial-context on|off for the word before in spatial
+# autocorrect (#438, which acts only with --spatial on), and --bilingual on|off for bilingual
+# autocorrect (#433).
 # A run named after its layout (`--langs fr-1109`, #438) is typed on that language's keyboard.
+#
+# A run types on the keyboard of its language: fr on the French keyboard, en on the English one.
+# The mixed runs ported from iOS (mixed-1077) type French and English in one message on the French
+# keyboard, as iOS's `--pair fr,en`; --keyboard-language en types them on the English one
+# (`--pair en,fr`). Pass --out too, so the two replays keep their own files.
 #
 # Writes taps.tsv, commits.tsv, texts.tsv and keys.tsv per language under
 # build/keyboard-bench/<keyboard>-<lang>/ and prints the report on stdout.
@@ -32,6 +38,8 @@ SENTENCES=""
 SPATIAL=""
 ENGLISH=""
 CONTEXT=""
+BILINGUAL=""
+KEYBOARD_LANGUAGE=""
 OUT="$ROOT/build/keyboard-bench"
 
 while [[ $# -gt 0 ]]; do
@@ -44,6 +52,8 @@ while [[ $# -gt 0 ]]; do
     --spatial) SPATIAL="$2"; shift 2 ;;
     --english-rules) ENGLISH="$2"; shift 2 ;;
     --spatial-context) CONTEXT="$2"; shift 2 ;;
+    --bilingual) BILINGUAL="$2"; shift 2 ;;
+    --keyboard-language) KEYBOARD_LANGUAGE="$2"; shift 2 ;;
     --out) OUT="$2"; shift 2 ;;
     *) echo "unknown argument $1" >&2; exit 2 ;;
   esac
@@ -66,6 +76,16 @@ case "$CONTEXT" in
   on) CONTEXT=true ;;
   off) CONTEXT=false ;;
   *) echo "pass --spatial-context on|off" >&2; exit 2 ;;
+esac
+case "$BILINGUAL" in
+  "") ;;
+  on) BILINGUAL=true ;;
+  off) BILINGUAL=false ;;
+  *) echo "pass --bilingual on|off" >&2; exit 2 ;;
+esac
+case "$KEYBOARD_LANGUAGE" in
+  ""|fr|en) ;;
+  *) echo "pass --keyboard-language fr|en" >&2; exit 2 ;;
 esac
 case "$KEYBOARD" in
   dictus) IME=dev.pivisolutions.dictus/.ime.DictusImeService ;;
@@ -96,8 +116,10 @@ dirs=()
 IFS=, read -r -a langs <<< "$LANGS"
 for lang in "${langs[@]}"; do
   name="$KEYBOARD-$lang"
+  layout="${KEYBOARD_LANGUAGE:-${lang%%-*}}"
+  [[ "$layout" == mixed ]] && layout=fr
   if [[ "$KEYBOARD" == dictus ]]; then
-    python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set keyboard_language "${lang%%-*}" >&2
+    python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set keyboard_language "$layout" >&2
     if [[ -n "$SPATIAL" ]]; then
       python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set --bool debug_spatial_autocorrect "$SPATIAL" >&2
     fi
@@ -107,11 +129,14 @@ for lang in "${langs[@]}"; do
     if [[ -n "$CONTEXT" ]]; then
       python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set --bool debug_spatial_context "$CONTEXT" >&2
     fi
+    if [[ -n "$BILINGUAL" ]]; then
+      python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set --bool debug_bilingual_autocorrect "$BILINGUAL" >&2
+    fi
   fi
   select_ime
   extra=()
   [[ -n "$SENTENCES" ]] && extra=(-e sentences "$SENTENCES")
-  log="$(adbs shell am instrument -w -e lang "$lang" -e out "$name" -e mode "$MODE" "${extra[@]}" \
+  log="$(adbs shell am instrument -w -e lang "$lang" -e layout "$layout" -e out "$name" -e mode "$MODE" "${extra[@]}" \
     "$APP_ID.test/androidx.test.runner.AndroidJUnitRunner")"
   echo "$log" >&2
   grep -q '^OK (1 test)' <<< "$log" || { echo "replay failed: $name" >&2; exit 1; }
@@ -127,5 +152,7 @@ if [[ "$MODE" == replay ]]; then
   [[ "$KEYBOARD" == dictus && -n "$SPATIAL" ]] && label="$label, spatial autocorrect $([[ "$SPATIAL" == true ]] && echo on || echo off)"
   [[ "$KEYBOARD" == dictus && -n "$ENGLISH" ]] && label="$label, English rules $([[ "$ENGLISH" == true ]] && echo on || echo off)"
   [[ "$KEYBOARD" == dictus && -n "$CONTEXT" ]] && label="$label, spatial context $([[ "$CONTEXT" == true ]] && echo on || echo off)"
+  [[ "$KEYBOARD" == dictus && -n "$BILINGUAL" ]] && label="$label, bilingual autocorrect $([[ "$BILINGUAL" == true ]] && echo on || echo off)"
+  [[ -n "$KEYBOARD_LANGUAGE" ]] && label="$label, $KEYBOARD_LANGUAGE keyboard"
   python3 -I "$BENCH/score.py" "${dirs[@]}" --keyboard "$label" --commit "$COMMIT"
 fi

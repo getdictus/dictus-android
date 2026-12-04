@@ -337,6 +337,8 @@ class DictusImeService : LifecycleInputMethodService() {
     }
     // English rules from iOS 2.1 (#437): off unless their debug switch is on in a debuggable build.
     @Volatile private var englishRulesEnabled = false
+    // Bilingual autocorrect from iOS 2.1 (#433): off unless its debug switch is on in a debuggable build.
+    @Volatile private var bilingualEnabled = false
     // The system spell checker's answers (#456), only while the English rules are on: off, no
     // session is ever opened. Created and closed on the main thread.
     @Volatile private var systemSpelling: SystemSpellingCache? = null
@@ -512,6 +514,17 @@ class DictusImeService : LifecycleInputMethodService() {
                         null
                     }
                     if (debuggable) Timber.d("English rules: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_BILINGUAL_AUTOCORRECT] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    bilingualEnabled = enabled
+                    dictionaryEngine.setBilingualAutocorrect(enabled)
+                    if (debuggable) Timber.d("Bilingual autocorrect: %s", if (enabled) "on" else "off")
                 }
         }
         bindingScope.launch {
@@ -781,13 +794,14 @@ class DictusImeService : LifecycleInputMethodService() {
                 )
             }
         }
-        // The `a` / `à` and `il ma` rules read the clause before the word (dictus-ios #1017), and
-        // the English rules the word before (#437). Only languages that have such rules pay for
-        // the extra editor read.
+        // The `a` / `à` and `il ma` rules read the clause before the word (dictus-ios #1017), the
+        // English rules the word before (#437), and the bilingual check the sentence (#433). Only
+        // languages that have such rules pay for the extra editor read.
         val english = englishRules()
         val textBeforeCursor = activation?.profile
             ?.takeIf {
-                it.contextualHomographs.isNotEmpty() || it.contextOverrides.isNotEmpty() || english != null
+                it.contextualHomographs.isNotEmpty() || it.contextOverrides.isNotEmpty() || english != null ||
+                    bilingualEnabled
             }
             ?.let {
                 ImeServicePrivacyPolicy.readEditorContextIfEligible(isCurrentEditorSuggestionEligible, null) {
