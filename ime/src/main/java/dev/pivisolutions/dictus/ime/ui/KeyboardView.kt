@@ -49,7 +49,7 @@ fun KeyboardView(
     frenchAdaptiveKeyState: FrenchAdaptiveKey.State = FrenchAdaptiveKey.DEFAULT,
     onFrenchAdaptiveVariant: (String) -> Unit = {},
     returnKeyStyle: ReturnKeyStyle = ReturnKeyStyle.NEWLINE,
-    onSwipedWord: (String) -> Unit = {},
+    onSwipedWord: (readings: List<String>) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val baseRows = when (layer) {

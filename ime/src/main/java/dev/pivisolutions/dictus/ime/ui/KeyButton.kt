@@ -159,7 +159,7 @@ fun KeyButton(
     onTrackpadMove: (Int) -> Unit = {},
     touchArea: KeyTouchArea = KeyTouchArea.NONE,
     returnKeyRole: ReturnKeyRole = ReturnKeyRole.NEWLINE,
-    onSwipedWord: (String) -> Unit = {},
+    onSwipedWord: (readings: List<String>) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val view = LocalView.current
@@ -534,7 +534,10 @@ fun KeyButton(
                         if (selectedAccent != null) {
                             currentOnAccentSelected.value?.invoke(selectedAccent)
                         } else if (swipeEnd is SwipeTyping.End.Word) {
-                            currentOnSwipedWord.value(swipeEnd.word)
+                            // One key tick for the word the lift types, as iOS: the touch-down gave
+                            // the first, a slid tap and a swipe that read nothing get no second.
+                            HapticHelper.performKeyHaptic(view)
+                            currentOnSwipedWord.value(swipeEnd.readings)
                         } else if (swipeEnd == null || swipeEnd == SwipeTyping.End.Tap) {
                             // downPosition is in the touch area's frame, placement in the drawn key's (#413).
                             currentKeyTouches.value?.touched(

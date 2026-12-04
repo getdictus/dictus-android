@@ -110,6 +110,50 @@ class DeleteWordSwipeTest {
         assertEquals("comme je pa", editor.text)
     }
 
+    /**
+     * Delete right after a swiped word took back " world" on touch-down (#432, iOS
+     * `testAWordTheTouchDownTookBackIsTheSlidesFirstWord`): that is the slide's first word, so the
+     * first step deletes nothing more, the second deletes "two", and sliding all the way back gives
+     * the text exactly as it was before the touch.
+     */
+    @Test
+    fun `a word the touch-down took back is the slide's first word`() {
+        val editor = FakeEditor("one two")
+        val slide = DeleteWordSwipe(editor, startX = start, step = key, touchDownWord = " world")
+        assertEquals(Change(), slide.move(x(1)))
+        assertTrue(slide.isActive)
+        assertEquals("one two", editor.text)
+        slide.move(x(2))
+        assertEquals("one ", editor.text)
+        slide.move(start)
+        assertEquals("one two world", editor.text)
+    }
+
+    /** Only a deletion the context proves complete is handed to the slide: typing back text the editor never deleted would double it. */
+    @Test
+    fun `the touch-down word is read off the context`() {
+        assertEquals(" world", DeleteWordSwipe.touchDownWord("one two world", "one two", 6))
+        // "zero one two world" read 9 units at a time: the read after shows 6 more at its start.
+        assertEquals(" world", DeleteWordSwipe.touchDownWord("two world", "o one two", 6))
+        assertNull("no context after: the editor shares nothing", DeleteWordSwipe.touchDownWord("Bonjour", null, 7))
+        assertNull("nothing deleted", DeleteWordSwipe.touchDownWord("one two world", "one two world", 6))
+        assertNull("deleted in part", DeleteWordSwipe.touchDownWord("one two world", "one two w", 6))
+        assertNull("not the same text", DeleteWordSwipe.touchDownWord("one two world", "xne two", 6))
+        assertNull("one character is touchDownDeletion's", DeleteWordSwipe.touchDownWord("one two world", "one two worl", 1))
+        assertNull(DeleteWordSwipe.touchDownWord(null, null, 6))
+    }
+
+    @Test
+    fun `a repeat before the slide drops the touch-down word`() {
+        val editor = FakeEditor("one tw")
+        val slide = DeleteWordSwipe(editor, startX = start, step = key, touchDownWord = " world")
+        slide.forgetTouchDownDeletion()
+        slide.move(x(1))
+        assertEquals("one ", editor.text)
+        slide.move(start)
+        assertEquals("one tw", editor.text)
+    }
+
     @Test
     fun `the touch-down character is read off the context`() {
         assertEquals("e", DeleteWordSwipe.touchDownDeletion("je parle", "je parl"))

@@ -89,8 +89,8 @@ fun KeyboardScreen(
     // Bumped by the service each time the keyboard is hidden, so the next opening starts afresh.
     keyboardSession: Int = 0,
     returnKeyStyle: ReturnKeyStyle = ReturnKeyStyle.NEWLINE,
-    // A swipe read [word] (#432): it goes in with the shift as the finger lifted.
-    onSwipedWord: (word: String, shifted: Boolean, capsLock: Boolean) -> Unit = { _, _, _ -> },
+    // A swipe read [readings], best first (#432): the best goes in with the shift as the finger lifted.
+    onSwipedWord: (readings: List<String>, shifted: Boolean, capsLock: Boolean) -> Unit = { _, _, _ -> },
 ) {
     // Keyboard state — the keyboard always opens on letters (#288, no "open on 123" setting).
     var currentLayer by remember { mutableStateOf(KeyboardLayer.LETTERS) }
@@ -232,8 +232,8 @@ fun KeyboardScreen(
                         onFrenchAdaptiveVariant(accent)
                         shiftState = shiftState.afterLetterTyped()
                     },
-                    onSwipedWord = { word ->
-                        onSwipedWord(word, isShifted, isCapsLock)
+                    onSwipedWord = { readings ->
+                        onSwipedWord(readings, isShifted, isCapsLock)
                         // Shift is one-shot, as after a typed letter.
                         shiftState = shiftState.afterLetterTyped()
                     },
