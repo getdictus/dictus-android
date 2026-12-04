@@ -8,3 +8,4 @@ Emulator `dictus_api35` (API 35), French keyboard, 2026-12-04. Bench: build `8e2
 - Logs are logcat lines filtered to `Bilingual` and the dictionary activation; they hold no typed text.
 - `bench-*.md`: `tools/keyboard-bench/run.sh --serial emulator-5554 --keyboard dictus --bilingual off|on`, `--langs fr,en,mixed-1077`, and `--langs mixed|mixed-heldout|mixed-heldout-2 --sentences <the sentences without an apostrophe>`. `bench-develop-off-fr-en.md`: develop `a8050683`'s own build, switch off; fr and en `commits.tsv`/`texts.tsv` identical byte for byte with this branch off and on.
 - Captures typed with `adb shell input swipe x y x y 60` on the key centres of the bench's `keys.tsv`.
+- Review fixes (`7997311d`, CodeRabbit on #468): `bench-review-7997311d-off-fr-en.md` and `bench-review-develop-a8050683-off-fr-en.md`, switch off, replayed in one emulator session; fr and en `commits.tsv`/`texts.tsv` identical byte for byte.
