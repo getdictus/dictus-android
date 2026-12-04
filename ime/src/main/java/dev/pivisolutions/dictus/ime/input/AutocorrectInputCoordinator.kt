@@ -14,6 +14,13 @@ data class AutocorrectSuggestionSnapshot(
      * decoder (#385) leaves it alone, whether the rule corrects the word or keeps it.
      */
     val ruleCorrection: Boolean = false,
+    /**
+     * The bilingual check (#433): the language that read the word (`fr`, `en`), whose spatial
+     * decoder reads its taps; null for the keyboard's language.
+     */
+    val language: String? = null,
+    /** The bilingual partner has the word as typed: the spatial decoder treats it as known and never splits it. */
+    val otherLanguageKnowsWord: Boolean = false,
 )
 
 enum class AutocorrectSpaceResult {
@@ -153,6 +160,18 @@ class AutocorrectInputCoordinator(
      */
     var contextRevision: (word: String, anchor: String?) -> Pair<String, String>? = { _, _ -> null }
 
+    /**
+     * The word before and [word], and what to write instead, when the word before was a contraction
+     * [word] shows (`its raining` → `it's raining`, #433), or null to decide [word] alone. Asked
+     * before [word] is decided, as iOS's space bar repairs across the space first
+     * (`DictusKeyboardBridge.swift:1111-1118`); null while bilingual autocorrect is off.
+     */
+    var repairAcrossSpace: (word: String) -> Pair<String, String>? = { null }
+
+    /** The last word end wrote a repair across the space ([repairAcrossSpace]). */
+    val lastSpaceRepairedAcrossSpace: Boolean
+        get() = lastSpaceDetail == CONTRACTION_ACROSS_SPACE
+
     /** The text before the cursor right after a Space, kept for the next word's revision; null when off. */
     var revisionAnchorAfterSpace: () -> String? = { null }
 
@@ -266,6 +285,15 @@ class AutocorrectInputCoordinator(
             return replaceWord(
                 editor, shortcut.first, shortcut.second, trailing, commitPlain,
                 detail = TEXT_REPLACEMENT, textReplacement = true,
+            )
+        }
+        val repair = offered?.takeIf {
+            sessionActive && autocorrectEligible && runtimeEnabled && AutocorrectToken.isLetterToken(it.input)
+        }?.let { repairAcrossSpace(it.input) }
+        if (repair != null) {
+            // Both words are replaced, with the usual undo chip, which learns neither.
+            return replaceWord(
+                editor, repair.first, repair.second, trailing, commitPlain, detail = CONTRACTION_ACROSS_SPACE,
             )
         }
         val identityEligible = sessionActive && autocorrectEligible && runtimeEnabled &&
@@ -566,5 +594,6 @@ class AutocorrectInputCoordinator(
     private companion object {
         const val TEXT_REPLACEMENT = "TEXT_REPLACEMENT"
         const val CONTEXT_REVISION = "CONTEXT_REVISION"
+        const val CONTRACTION_ACROSS_SPACE = "CONTRACTION_ACROSS_SPACE"
     }
 }

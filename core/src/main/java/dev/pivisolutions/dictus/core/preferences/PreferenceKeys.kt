@@ -146,7 +146,9 @@ object PreferenceKeys {
      * its fix of a typo the keyboard's language cannot fix (`teh` → `the`) or, after words of that
      * language, of one both fix (`see you tomorrow jusge` → `judge`). Once the words typed lean to the
      * other language (two clearly English words in a row from a fresh window, more after a long run in
-     * one language), that language corrects and suggests until the words lean back. Read in
+     * one language), that language corrects and suggests until the words lean back. A possessive the
+     * next word shows as a contraction is written so (`its raining` → `it's raining`), and the spatial
+     * decoder reads a word in the window's language, never splitting one the other language has. Read in
      * debuggable builds only, shown in no settings screen, set with
      * `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
      */

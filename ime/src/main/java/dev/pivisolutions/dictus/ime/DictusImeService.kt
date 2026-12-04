@@ -55,7 +55,9 @@ import dev.pivisolutions.dictus.core.navigation.SettingsLaunchAuthorization
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.core.theme.ThemeMode
 import dev.pivisolutions.dictus.ime.audio.KeyboardSoundPlayer
+import dev.pivisolutions.dictus.ime.bilingual.KeyboardLanguagePair
 import dev.pivisolutions.dictus.ime.bilingual.WordLanguageVote
+import dev.pivisolutions.dictus.ime.bilingual.contractionAcrossSpace
 import dev.pivisolutions.dictus.ime.di.DictusImeEntryPoint
 import dev.pivisolutions.dictus.ime.haptics.HapticHelper
 import dev.pivisolutions.dictus.ime.haptics.InsertHaptic
@@ -325,6 +327,19 @@ class DictusImeService : LifecycleInputMethodService() {
                     currentInputConnection?.getTextBeforeCursor(SPATIAL_CONTEXT_CHARS, 0)
                 }
             }
+            repairAcrossSpace = repair@{ word ->
+                if (!bilingualEnabled) return@repair null
+                val pair = KeyboardLanguagePair.of(_activeKeyboardState.value.language) ?: return@repair null
+                val before = englishContextBeforeCursor()?.takeIf { it.endsWith(word) } ?: return@repair null
+                // One space between the two words, as iOS's span (`DictusKeyboardBridge.swift:1531-1534`).
+                val head = before.dropLast(word.length).removeSuffix(" ")
+                if (head.length == before.length - word.length || head.endsWith(' ')) return@repair null
+                val previous = head.takeLastWhile { it.isLetter() || it == '\'' || it == '’' }
+                if (previous.isEmpty()) return@repair null
+                pair.contractionAcrossSpace(previous, word) { dictionaryEngine.personalDictionary.isLearned(it) }
+                    ?.let { "$previous $word" to it }
+                    .also { lastAcrossSpaceRepair = it?.second }
+            }
             contextRevision = revision@{ word, anchor ->
                 val rules = englishRules() ?: return@revision null
                 val pairs = rules.pairs ?: return@revision null
@@ -343,6 +358,8 @@ class DictusImeService : LifecycleInputMethodService() {
     // The bilingual path of the last word whose suggestions were published, and that word, for the
     // debug line at its Space (#433). Main thread.
     private var bilingualTrace: Pair<String, NativeTrieSuggestionEngine.BilingualTrace>? = null
+    // The two words the last repair across the space wrote (`it's raining`, #433). Main thread.
+    private var lastAcrossSpaceRepair: String? = null
     // The system spell checker's answers (#456), only while the English rules are on: off, no
     // session is ever opened. Created and closed on the main thread.
     @Volatile private var systemSpelling: SystemSpellingCache? = null
@@ -601,6 +618,8 @@ class DictusImeService : LifecycleInputMethodService() {
                                 primaryCorrection = result.primaryCorrection,
                                 isLearnedWord = dictionaryEngine.personalDictionary.isLearned(result.input),
                                 ruleCorrection = result.ruleCorrection,
+                                language = result.bilingual?.language?.code,
+                                otherLanguageKnowsWord = result.bilingual?.otherKnowsWord == true,
                             ),
                         )
                     }
@@ -851,9 +870,17 @@ class DictusImeService : LifecycleInputMethodService() {
      * The debug log says which language read it and which bilingual rule decided, never the word.
      */
     private fun bilingualWordEnded(ending: Pair<String, String?>?) {
-        val (word, previous) = ending ?: return
-        bilingualTrace?.takeIf { it.first == word }?.second?.let {
-            Timber.d("Bilingual Space: read in %s, rule %s", it.language.code, it.rule?.name ?: "none")
+        val (word, typedPrevious) = ending ?: return
+        // After `its raining` → `it's raining`, the word votes after the contraction, as iOS's
+        // `commitAcrossSpace` (`BilingualAutocorrect.swift:283-293`).
+        val repaired = lastAcrossSpaceRepair?.takeIf { autocorrectCoordinator.lastSpaceRepairedAcrossSpace }
+        val previous = repaired?.let { WordLanguageVote.previousWord(it.dropLast(word.length)) } ?: typedPrevious
+        if (repaired != null) {
+            Timber.d("Bilingual Space: contraction across the space")
+        } else {
+            bilingualTrace?.takeIf { it.first == word }?.second?.let {
+                Timber.d("Bilingual Space: read in %s, rule %s", it.language.code, it.rule?.name ?: "none")
+            }
         }
         dictionaryEngine.wordCommitted(word, previous)
     }

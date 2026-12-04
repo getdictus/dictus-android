@@ -178,8 +178,16 @@ class NativeTrieSuggestionEngine(
         val systemSpelling: SystemSpelling? = null,
     )
 
-    /** The language that read a word and the bilingual check's rule on it (#433), null rule for none. */
-    data class BilingualTrace(val language: SupportedLanguage, val rule: BilingualCheck.Rule?)
+    /**
+     * The bilingual check's path for a word (#433): the language that read it, the check's rule on
+     * it (null for none), and whether the other language of the pair has it as typed, which the
+     * spatial decoder reads (iOS `otherLanguageKnowsWord`, `TextPredictionEngine.swift:738-747`).
+     */
+    data class BilingualTrace(
+        val language: SupportedLanguage,
+        val rule: BilingualCheck.Rule?,
+        val otherKnowsWord: Boolean = false,
+    )
 
     class Activation internal constructor(
         val language: SupportedLanguage,
@@ -523,6 +531,7 @@ class NativeTrieSuggestionEngine(
         // #433: the bilingual check, on what Space would write. A word of the pair's other language
         // stays as typed; a typo only the other language fixes, or both fix and the words before are
         // in the other language, takes the other language's fix.
+        var otherKnowsWord = false
         val bilingual = if (live != null && textBeforeCursor != null) {
             val own = when {
                 offered != null -> CorrectionProposal.Suggest(offered)
@@ -530,13 +539,13 @@ class NativeTrieSuggestionEngine(
                     CorrectionProposal.Autocorrect(primaryCorrection, emptyList())
                 else -> null
             }
-            bilingualDecision(live, checkNotNull(active), input, textBeforeCursor, own) { other ->
+            bilingualDecision(live, checkNotNull(active), input, textBeforeCursor, { otherKnowsWord = it; own }) { other ->
                 otherProposal(live, other, input, curated, candidateLimit, context, textBeforeCursor, learnedKeys)
             }
         } else {
             null
         }
-        if (live?.partner != null) active?.let { traceBilingual(BilingualTrace(it.language, bilingual?.rule)) }
+        if (live?.partner != null) active?.let { traceBilingual(BilingualTrace(it.language, bilingual?.rule, otherKnowsWord)) }
         val keptForPartner = bilingual?.rule?.keeps == true
         val partnerFix = bilingual?.takeIf {
             it.rule == BilingualCheck.Rule.OTHER_FIXES || it.rule == BilingualCheck.Rule.OTHER_BY_LEAN
@@ -721,7 +730,7 @@ class NativeTrieSuggestionEngine(
         active: Dictionary,
         input: String,
         before: String,
-        own: CorrectionProposal?,
+        own: (otherKnowsWord: Boolean) -> CorrectionProposal?,
         theirs: (Dictionary) -> CorrectionProposal?,
     ): BilingualCheck.Decision? {
         val partner = live.partner ?: return null
@@ -734,7 +743,7 @@ class NativeTrieSuggestionEngine(
         return try {
             BilingualCheck.decide(
                 input, before, activeEvidence, other.evidence,
-                own = { own },
+                own = own,
                 theirs = { theirs(other) },
             )
         } finally {
