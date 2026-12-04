@@ -3,8 +3,6 @@ package dev.pivisolutions.dictus.ime.bilingual
 import dev.pivisolutions.dictus.ime.language.SupportedLanguage
 import dev.pivisolutions.dictus.ime.suggestion.AccentCollapseCandidateSelector
 import dev.pivisolutions.dictus.ime.suggestion.ContractionExpander
-import dev.pivisolutions.dictus.ime.suggestion.CorrectionCandidate
-import dev.pivisolutions.dictus.ime.suggestion.CorrectionRanking
 import dev.pivisolutions.dictus.ime.suggestion.NativeTrieHandle
 import java.util.Locale
 import kotlin.math.ln
@@ -59,7 +57,7 @@ class TrieFrequencyScale(topCount: Long) {
  * A language's answers read off the trie the engine already has open: no second copy. iOS
  * `DictusKeyboard/TextPrediction/TrieLanguageEvidence.swift:11-36`, on the Android engine's own
  * readers: the accent restoration ([AccentCollapseCandidateSelector]), the contraction expansion
- * ([ContractionExpander]) and the best scored correction ([CorrectionRanking]).
+ * ([ContractionExpander]) and the trie scorer's first correction.
  */
 class TrieLanguageEvidence(
     override val language: SupportedLanguage,
@@ -79,18 +77,22 @@ class TrieLanguageEvidence(
     override fun contractionExpansion(word: String): String? =
         ContractionExpander.expand(word, language.profile, accentedForm = ::accentExpansion) { trie.wordExists(it) }
 
-    override fun correction(word: String): String? {
-        val candidates = trie.correctionCandidates(word, CORRECTION_DISTANCE, CORRECTIONS)
-            .map { CorrectionCandidate(it.word, it.cost.toDouble(), it.frequency) }
-            .filter { it.word != word }
-        return CorrectionRanking.decide(candidates).ranked.firstOrNull()
-    }
+    /**
+     * The trie scorer's first reading of [word], as iOS's `trie.spellCheck(word)?.correction`
+     * (`TrieLanguageEvidence.swift:32`; `AOSPTrieBridge.mm:90-98`: the first of five, none when it is
+     * the word itself). Not [dev.pivisolutions.dictus.ime.suggestion.CorrectionRanking]'s pick, which
+     * favours the commoner word: French then read `its` as `ils` and `Its` voted English by only
+     * −1.8 nats, so after `It's raining franchement` the window stayed French and wrote `ils` (#471's
+     * bench). The scorer reads `lits`, and the vote is iOS's.
+     */
+    override fun correction(word: String): String? =
+        trie.correctionCandidates(word, CORRECTION_DISTANCE, CORRECTIONS).firstOrNull()?.word?.takeIf { it != word }
 
     override fun bigram(word: String, previous: String): Double = trie.bigramScore(previous, word) / 65535.0
 
     private companion object {
         const val CORRECTION_DISTANCE = 2f
-        const val CORRECTIONS = 10
+        const val CORRECTIONS = 5
     }
 }
 
