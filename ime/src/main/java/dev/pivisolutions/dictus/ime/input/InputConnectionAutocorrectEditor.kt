@@ -76,6 +76,25 @@ class InputConnectionAutocorrectEditor(
     override fun tailMatches(expected: String): Boolean? =
         textBeforeCursor()?.let { matchingTailLength(it, expected) != null }
 
+    override fun cursorSnapshot(): AutocorrectEditorSnapshot? {
+        if (!selectionIsCollapsed()) return null
+        val before = textBeforeCursor() ?: return null
+        if (before.length > contextLimit) return null
+        return AutocorrectEditorSnapshot(
+            text = before,
+            startOffset = 0,
+            selectionStart = before.length,
+            selectionEnd = before.length,
+            textStartsAtDocumentStart = before.length < contextLimit,
+        )
+    }
+
+    override fun commitAtCursor(text: String): Boolean = try {
+        inputConnection.commitText(text, 1)
+    } catch (_: Exception) {
+        false
+    }
+
     private fun restoredOrIndeterminate(
         after: String,
         original: String,
