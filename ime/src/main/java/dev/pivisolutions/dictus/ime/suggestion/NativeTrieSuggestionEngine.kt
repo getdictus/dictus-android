@@ -7,7 +7,9 @@ import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import dev.pivisolutions.dictus.ime.bilingual.BilingualCheck
 import dev.pivisolutions.dictus.ime.bilingual.KeyboardLanguagePair
 import dev.pivisolutions.dictus.ime.bilingual.LanguageEvidenceSource
+import dev.pivisolutions.dictus.ime.bilingual.LanguageWindow
 import dev.pivisolutions.dictus.ime.bilingual.TrieLanguageEvidence
+import dev.pivisolutions.dictus.ime.bilingual.WordLanguageVote
 import dev.pivisolutions.dictus.ime.input.CorrectionContext
 import dev.pivisolutions.dictus.ime.input.CorrectionContextIdentity
 import dev.pivisolutions.dictus.ime.input.CorrectionLanguageIdentity
@@ -148,6 +150,11 @@ class NativeTrieSuggestionEngine(
          * slot is the one Space applies (iOS `.candidates`, #388).
          */
         val keepsTypedWord: Boolean = false,
+        /**
+         * The bilingual check's path for this word (#433), for the debug log: the language that read
+         * it and the check's rule. Null while the check is off. Carries no word.
+         */
+        val bilingual: BilingualTrace? = null,
     ) {
         /**
          * Space writes [primaryCorrection] in place of the typed word: the bar's row is iOS
@@ -171,6 +178,9 @@ class NativeTrieSuggestionEngine(
         val systemSpelling: SystemSpelling? = null,
     )
 
+    /** The language that read a word and the bilingual check's rule on it (#433), null rule for none. */
+    data class BilingualTrace(val language: SupportedLanguage, val rule: BilingualCheck.Rule?)
+
     class Activation internal constructor(
         val language: SupportedLanguage,
         val profile: LanguageProfile,
@@ -179,12 +189,40 @@ class NativeTrieSuggestionEngine(
         internal val partner: Partner? = null,
     ) {
         val hasNgram: Boolean = handle.hasNgram
+
+        /**
+         * The language window of the pair (#433), which decides the language that corrects the word
+         * and suggests the next one; null without a working partner. Read and pushed by the query
+         * worker only, under its own monitor.
+         */
+        internal val window: LanguageWindow? = partner?.takeIf { it.other != null }
+            ?.let { KeyboardLanguagePair.of(language) }
+            ?.let(::LanguageWindow)
+
+        /** [language]'s dictionary: the keyboard's own, or the partner's. */
+        internal fun dictionary(language: SupportedLanguage): Dictionary {
+            val partner = partner
+            return if (partner == null || language == this.language) {
+                Dictionary(this.language, profile, handle, partner?.active)
+            } else {
+                Dictionary(partner.language, partner.language.profile, partner.handle, partner.other)
+            }
+        }
     }
+
+    /** One language's trie, profile and evidence, the keyboard's or the bilingual partner's (#433). */
+    internal class Dictionary(
+        val language: SupportedLanguage,
+        val profile: LanguageProfile,
+        val handle: NativeTrieHandle,
+        val evidence: LanguageEvidenceSource?,
+    )
 
     /**
      * The bilingual check's dictionaries (#433): the other language of the pair, opened while its
-     * debug switch is on ([setBilingualAutocorrect]). [other] is null when its trie takes any letters
-     * for a word ([BilingualCheck.isWorking]); the active language then decides alone.
+     * debug switch is on ([setBilingualAutocorrect]). [active] is the keyboard language's evidence,
+     * [other] the partner's, null when its trie takes any letters for a word
+     * ([BilingualCheck.isWorking]); the keyboard's language then decides alone.
      */
     internal class Partner(
         val language: SupportedLanguage,
@@ -240,6 +278,10 @@ class NativeTrieSuggestionEngine(
     private var closed = false
     private val preferenceJob: Job
     private val bilingualRequested = MutableStateFlow(false)
+    // Words Space, a mark or Return ended, with the word before each, not yet voted into the
+    // language window (#433). Filled on the main thread, drained by the query worker, under [lock];
+    // emptied when a new activation replaces the window they were meant for.
+    private val committedWords = ArrayDeque<Pair<String, String?>>()
 
     init {
         queryWorker = coroutineScope.launch(ioDispatcher) {
@@ -256,11 +298,13 @@ class NativeTrieSuggestionEngine(
                 }
 
                 val result = when (request.mode) {
-                    SuggestionMode.COMPLETION ->
+                    SuggestionMode.COMPLETION -> {
+                        var trace: BilingualTrace? = null
                         query(
                             request.input, request.maxResults, request.context, request.textBeforeCursor,
                             request.englishRules,
-                        )
+                        ) { trace = it }.copy(bilingual = trace)
+                    }
                     SuggestionMode.PREDICTION -> queryPredictions(request.words, request.maxResults)
                 }
                 publishIfCurrent(request, result)
@@ -290,6 +334,19 @@ class NativeTrieSuggestionEngine(
      */
     fun setBilingualAutocorrect(enabled: Boolean) {
         bilingualRequested.value = enabled
+    }
+
+    /**
+     * A word Space, a punctuation mark or Return ended, as typed, and the word before it (#433): it
+     * votes in the language window before the next lookup, as iOS's `BilingualKeyboard.commit` does at
+     * each space (`BilingualAutocorrect.swift:203-212`). No dictionary is read here: the votes are
+     * computed by the query worker, in order. Ignored while the bilingual check is off.
+     */
+    fun wordCommitted(word: String, previous: String?) {
+        if (!bilingualRequested.value || word.isBlank()) return
+        synchronized(lock) {
+            if (!closed) committedWords.addLast(word to previous)
+        }
     }
 
     private fun requestActivation(request: RequestedActivation) {
@@ -323,6 +380,9 @@ class NativeTrieSuggestionEngine(
                     false
                 } else {
                     replaced = _activation.value
+                    // The new activation's window starts in the keyboard's language: words ended under
+                    // the old one do not vote in it (CodeRabbit on #468).
+                    committedWords.clear()
                     _activation.value = Activation(
                         request.language,
                         request.language.profile,
@@ -379,6 +439,7 @@ class NativeTrieSuggestionEngine(
         val contextIdentity: CorrectionContextIdentity? = null,
         val ruleCorrection: Boolean = false,
         val keepsTypedWord: Boolean = false,
+        val bilingual: BilingualTrace? = null,
     )
 
     private data class NativeQuery(
@@ -398,6 +459,7 @@ class NativeTrieSuggestionEngine(
         context: CorrectionContext? = null,
         textBeforeCursor: String? = null,
         englishRules: EnglishRules? = null,
+        traceBilingual: (BilingualTrace) -> Unit = {},
     ): QueryResult {
         if (input.isBlank() || maxResults <= 0) return QueryResult(false, false, null, emptyList())
         // An app or brand name decides before any dictionary rule (dictus-ios #1005).
@@ -411,13 +473,18 @@ class NativeTrieSuggestionEngine(
             if (live != null) inFlightQueries++
             live
         }
+        // #433: the language window's language reads the word, once the word's own vote is in, as
+        // iOS's Space decides it (`BilingualAutocorrect.swift:209-214`). The keyboard's otherwise.
+        var active: Dictionary? = null
         val nativeQuery = if (live == null) {
             NativeQuery(false, null, null, null, emptyList(), emptyList(), emptyMap(), null)
         } else {
             try {
+                val dictionary = live.dictionary(windowLanguage(live, input, textBeforeCursor))
+                active = dictionary
                 read(
-                    live.handle, live.profile, CorrectionLanguageIdentity(live.language, live.layout), input, curated,
-                    candidateLimit, context, textBeforeCursor, learnedKeys,
+                    dictionary.handle, dictionary.profile, CorrectionLanguageIdentity(live.language, live.layout),
+                    input, curated, candidateLimit, context, textBeforeCursor, learnedKeys,
                 )
             } finally {
                 releaseQuery()
@@ -428,7 +495,7 @@ class NativeTrieSuggestionEngine(
         ) = nativeQuery
         val normalizedInput = input.canonicalLookupKey()
         // Candidates come back in dictionary case; the user's capitals must survive (#224).
-        val locale = live?.language?.let { Locale.forLanguageTag(it.code) } ?: Locale.ROOT
+        val locale = active?.language?.let { Locale.forLanguageTag(it.code) } ?: Locale.ROOT
         if (curated != null) {
             // Kept as typed, or written in its own casing, which TypedCase must not undo: the
             // casing leads the bar's bold slot, and a known word (`whatsapp` in French) yields to it.
@@ -463,19 +530,20 @@ class NativeTrieSuggestionEngine(
                     CorrectionProposal.Autocorrect(primaryCorrection, emptyList())
                 else -> null
             }
-            bilingualDecision(live, input, textBeforeCursor, own) { partner ->
-                partnerProposal(live, partner, input, curated, candidateLimit, context, textBeforeCursor, learnedKeys)
+            bilingualDecision(live, checkNotNull(active), input, textBeforeCursor, own) { other ->
+                otherProposal(live, other, input, curated, candidateLimit, context, textBeforeCursor, learnedKeys)
             }
         } else {
             null
         }
+        if (live?.partner != null) active?.let { traceBilingual(BilingualTrace(it.language, bilingual?.rule)) }
         val keptForPartner = bilingual?.rule?.keeps == true
         val partnerFix = bilingual?.takeIf {
             it.rule == BilingualCheck.Rule.OTHER_FIXES || it.rule == BilingualCheck.Rule.OTHER_BY_LEAN
         }?.proposal?.let { (it as? CorrectionProposal.Autocorrect)?.correction }
         // The English rules act on English's own decision only (iOS `BilingualKeyboard.commit`, #1104).
         val englishLive = englishRules?.takeIf {
-            live?.language == SupportedLanguage.ENGLISH && !keptForPartner && partnerFix == null
+            active?.language == SupportedLanguage.ENGLISH && !keptForPartner && partnerFix == null
         }
         // #456: a word the English list lacks is the system dictionary's before the trie's
         // (iOS `TextPredictionEngine.swift:544-549`, after the curated names and learned words).
@@ -643,28 +711,31 @@ class NativeTrieSuggestionEngine(
     }
 
     /**
-     * The bilingual check (iOS `BilingualCheck.decide`, #433) on [own], the keyboard language's
-     * proposal for [input], or null when the check is off or the activation changed since [live] was
-     * read. [theirs] reads the partner's proposal, asked only when the check needs it (iOS
-     * `BilingualKeyboard.decide`, `BilingualAutocorrect.swift:331-372`).
+     * The bilingual check (iOS `BilingualCheck.decide`, #433) on [own], the proposal of [active] (the
+     * window's language) for [input], or null when the check is off or the activation changed since
+     * [live] was read. [theirs] reads the other language's proposal, asked only when the check needs
+     * it (iOS `BilingualKeyboard.decide`, `BilingualAutocorrect.swift:331-372`).
      */
     private fun bilingualDecision(
         live: Activation,
+        active: Dictionary,
         input: String,
         before: String,
         own: CorrectionProposal?,
-        theirs: (Partner) -> CorrectionProposal?,
+        theirs: (Dictionary) -> CorrectionProposal?,
     ): BilingualCheck.Decision? {
         val partner = live.partner ?: return null
+        val activeEvidence = active.evidence ?: return null
+        val other = live.dictionary(if (active.language == live.language) partner.language else live.language)
         val current = synchronized(lock) {
             (!closed && _activation.value === live).also { if (it) inFlightQueries++ }
         }
         if (!current) return null
         return try {
             BilingualCheck.decide(
-                input, before, partner.active, partner.other,
+                input, before, activeEvidence, other.evidence,
                 own = { own },
-                theirs = { theirs(partner) },
+                theirs = { theirs(other) },
             )
         } finally {
             releaseQuery()
@@ -672,14 +743,14 @@ class NativeTrieSuggestionEngine(
     }
 
     /**
-     * The partner language's own proposal for [input], read as the keyboard's dictionary reads it
-     * ([read], [decide]) on the partner's trie, in the typed case. iOS asks the partner engine the
-     * same way (`BilingualAutocorrect.swift:356-361`); the spatial decoder's taps are not passed
-     * here. The caller holds an in-flight query on [live].
+     * The other language's own proposal for [input], read as the active dictionary reads it ([read],
+     * [decide]) on [other]'s trie, in the typed case. iOS asks the other engine the same way
+     * (`BilingualAutocorrect.swift:356-361`); the spatial decoder's taps are not passed here. The
+     * caller holds an in-flight query on [live].
      */
-    private fun partnerProposal(
+    private fun otherProposal(
         live: Activation,
-        partner: Partner,
+        other: Dictionary,
         input: String,
         curated: CuratedNames.Decision?,
         candidateLimit: Int,
@@ -688,11 +759,11 @@ class NativeTrieSuggestionEngine(
         learnedKeys: Set<String>,
     ): CorrectionProposal? {
         val nativeQuery = read(
-            partner.handle, partner.language.profile, CorrectionLanguageIdentity(live.language, live.layout), input,
+            other.handle, other.profile, CorrectionLanguageIdentity(live.language, live.layout), input,
             curated, candidateLimit, context, textBeforeCursor, learnedKeys,
         )
         val reading = decide(nativeQuery, input.canonicalLookupKey(), learnedKeys)
-        val locale = Locale.forLanguageTag(partner.language.code)
+        val locale = Locale.forLanguageTag(other.language.code)
         val restoreCase = { word: String ->
             val typedCase = TypedCase.applyTo(word, input, locale)
             (CuratedNames.decision(typedCase) as? CuratedNames.Decision.Recase)?.casing ?: typedCase
@@ -705,6 +776,32 @@ class NativeTrieSuggestionEngine(
         }
     }
 
+    /**
+     * The language that reads [input] (#433): the window's, once the words Space ended since the
+     * last lookup have voted ([wordCommitted]) and then [input]'s own vote, which a Space would push
+     * before deciding it. The keyboard's language without a window. The vote of [input] is read only
+     * when it could flip the window ([LanguageWindow.mayFlip]). The caller holds an in-flight query.
+     */
+    private fun windowLanguage(live: Activation, input: String, textBeforeCursor: String?): SupportedLanguage {
+        val committed = synchronized(lock) { committedWords.toList().also { committedWords.clear() } }
+        val window = live.window ?: return live.language
+        val partner = checkNotNull(live.partner)
+        val secondary = checkNotNull(partner.other)
+        return synchronized(window) {
+            for ((word, previous) in committed) {
+                val before = window.language
+                window.push(WordLanguageVote.vote(word, previous, partner.active, secondary))
+                if (window.language != before) Timber.d("Bilingual window: %s -> %s", before.code, window.language.code)
+            }
+            val before = textBeforeCursor?.takeIf { it.endsWith(input) }
+            if (before == null || !window.mayFlip()) {
+                window.language
+            } else {
+                val previous = WordLanguageVote.previousWord(before.dropLast(input.length))
+                window.languageAfter(WordLanguageVote.vote(input, previous, partner.active, secondary))
+            }
+        }
+    }
 
     /**
      * One dictionary's reading of [input]: whether it knows it, its rule corrections, completions and
@@ -883,15 +980,17 @@ class NativeTrieSuggestionEngine(
             live
         } ?: return QueryResult(false, false, null, emptyList())
         val predictions = try {
+            // #433: the window's language predicts the next word (iOS `typingEngine`), when it has n-grams.
+            val handle = live.dictionary(windowLanguage(live, "", null)).handle.takeIf { it.hasNgram } ?: live.handle
             val seen = mutableSetOf<String>()
             val result = mutableListOf<String>()
             if (words.size == 2) {
-                live.handle.predictAfterWords(words[0], words[1], limit).forEach { word ->
+                handle.predictAfterWords(words[0], words[1], limit).forEach { word ->
                     if (seen.add(word.canonicalLookupKey())) result += word
                 }
             }
             if (result.size < limit) {
-                live.handle.predictAfterWord(words.last(), limit).forEach { word ->
+                handle.predictAfterWord(words.last(), limit).forEach { word ->
                     if (seen.add(word.canonicalLookupKey())) result += word
                 }
             }
@@ -965,6 +1064,7 @@ class NativeTrieSuggestionEngine(
                     contextIdentity = result.contextIdentity,
                     ruleCorrection = result.ruleCorrection,
                     keepsTypedWord = result.keepsTypedWord,
+                    bilingual = result.bilingual,
                 )
             }
         }

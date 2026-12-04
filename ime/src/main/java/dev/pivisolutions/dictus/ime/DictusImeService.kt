@@ -55,6 +55,7 @@ import dev.pivisolutions.dictus.core.navigation.SettingsLaunchAuthorization
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.core.theme.ThemeMode
 import dev.pivisolutions.dictus.ime.audio.KeyboardSoundPlayer
+import dev.pivisolutions.dictus.ime.bilingual.WordLanguageVote
 import dev.pivisolutions.dictus.ime.di.DictusImeEntryPoint
 import dev.pivisolutions.dictus.ime.haptics.HapticHelper
 import dev.pivisolutions.dictus.ime.haptics.InsertHaptic
@@ -339,6 +340,9 @@ class DictusImeService : LifecycleInputMethodService() {
     @Volatile private var englishRulesEnabled = false
     // Bilingual autocorrect from iOS 2.1 (#433): off unless its debug switch is on in a debuggable build.
     @Volatile private var bilingualEnabled = false
+    // The bilingual path of the last word whose suggestions were published, and that word, for the
+    // debug line at its Space (#433). Main thread.
+    private var bilingualTrace: Pair<String, NativeTrieSuggestionEngine.BilingualTrace>? = null
     // The system spell checker's answers (#456), only while the English rules are on: off, no
     // session is ever opened. Created and closed on the main thread.
     @Volatile private var systemSpelling: SystemSpellingCache? = null
@@ -587,6 +591,7 @@ class DictusImeService : LifecycleInputMethodService() {
                     )
                 ) {
                     if (result.mode == NativeTrieSuggestionEngine.SuggestionMode.COMPLETION) {
+                        bilingualTrace = result.bilingual?.let { result.input to it }
                         autocorrectCoordinator.suggestionPublished(
                             AutocorrectSuggestionSnapshot(
                                 requestId = result.requestId,
@@ -815,6 +820,42 @@ class DictusImeService : LifecycleInputMethodService() {
             englishRules = english,
         )
         autocorrectCoordinator.suggestionRequested(latestSuggestionRequestId, _currentWord.value)
+    }
+
+    /**
+     * The word Space, a punctuation mark or Return is about to end, as typed, and the word before it,
+     * for the bilingual language window (#433); null while the check is off or no word ends here.
+     * Read before the commit, within the suggestion privacy policy.
+     */
+    private fun bilingualWordEnding(): Pair<String, String?>? {
+        if (!bilingualEnabled) return null
+        val word = _currentWord.value.takeIf { it.isNotBlank() } ?: return null
+        val before = ImeServicePrivacyPolicy.readEditorContextIfEligible(isCurrentEditorSuggestionEligible, null) {
+            currentInputConnection?.getTextBeforeCursor(SPATIAL_CONTEXT_CHARS, 0)?.toString()
+        }?.takeIf { it.endsWith(word) } ?: return null
+        return word to WordLanguageVote.previousWord(before.dropLast(word.length))
+    }
+
+    /**
+     * Whether a word end was written: a correction, or the plain space or mark the editor took. A
+     * refused plain commit leaves the word open, and a retry must not vote it twice (CodeRabbit on #468).
+     */
+    private fun wordEnded(result: AutocorrectSpaceResult, plainCommitted: Boolean): Boolean = when (result) {
+        AutocorrectSpaceResult.CORRECTED -> true
+        AutocorrectSpaceResult.PLAIN_SPACE -> plainCommitted
+        AutocorrectSpaceResult.INDETERMINATE -> false
+    }
+
+    /**
+     * The word [ending] read was committed: it votes in the language window before the next lookup.
+     * The debug log says which language read it and which bilingual rule decided, never the word.
+     */
+    private fun bilingualWordEnded(ending: Pair<String, String?>?) {
+        val (word, previous) = ending ?: return
+        bilingualTrace?.takeIf { it.first == word }?.second?.let {
+            Timber.d("Bilingual Space: read in %s, rule %s", it.language.code, it.rule?.name ?: "none")
+        }
+        dictionaryEngine.wordCommitted(word, previous)
     }
 
     /**
@@ -1661,9 +1702,12 @@ class DictusImeService : LifecycleInputMethodService() {
             requestNextWordPredictions()
             true
         } else if (text == " ") {
+            val ending = bilingualWordEnding()
+            var plainCommitted = true
             val result = autocorrectCoordinator.onSpace(InputConnectionAutocorrectEditor(inputConnection)) {
-                inputConnection.commitText(" ", 1)
+                plainCommitted = inputConnection.commitText(" ", 1)
             }
+            if (wordEnded(result, plainCommitted)) bilingualWordEnded(ending)
             recordAutocorrectOutcome(
                 autocorrectCoordinator.lastSpaceDiagnosis,
                 autocorrectCoordinator.lastSpaceDetail,
@@ -1679,12 +1723,14 @@ class DictusImeService : LifecycleInputMethodService() {
             // corrected there, and the mark follows it with no space.
             autoFullStop.clear()
             var plainCommitted = true
+            val ending = bilingualWordEnding()
             val result = autocorrectCoordinator.onWordEnd(
                 InputConnectionAutocorrectEditor(inputConnection),
                 trailing = text,
             ) {
                 plainCommitted = inputConnection.commitText(text, 1)
             }
+            if (wordEnded(result, plainCommitted)) bilingualWordEnded(ending)
             recordAutocorrectOutcome(
                 autocorrectCoordinator.lastSpaceDiagnosis,
                 autocorrectCoordinator.lastSpaceDetail,
@@ -1935,10 +1981,12 @@ class DictusImeService : LifecycleInputMethodService() {
             clearSuggestionState()
             sendEnter()
         } else {
-            autocorrectCoordinator.onReturn(InputConnectionAutocorrectEditor(inputConnection)) {
+            val ending = bilingualWordEnding()
+            val result = autocorrectCoordinator.onReturn(InputConnectionAutocorrectEditor(inputConnection)) {
                 clearSuggestionState()
                 sendEnter()
             }
+            if (result != AutocorrectSpaceResult.INDETERMINATE) bilingualWordEnded(ending)
             recordAutocorrectOutcome(
                 autocorrectCoordinator.lastSpaceDiagnosis,
                 autocorrectCoordinator.lastSpaceDetail,

@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
+import dev.pivisolutions.dictus.ime.bilingual.BilingualCheck
+import dev.pivisolutions.dictus.ime.language.SupportedLanguage
 import dev.pivisolutions.dictus.trie.TrieCorrection
 import kotlin.math.ln
 import kotlin.math.roundToInt
@@ -42,7 +44,7 @@ class NativeTrieBilingualTest {
     private val french = mapOf(
         "camp" to -5.71, "ils" to -2.28, "téléphone" to -5.37, "je" to -0.31, "pense" to -3.0, "que" to -1.0,
         "on" to -1.37, "se" to -2.01, "fait" to -2.52, "un" to -0.85,
-        "juste" to -4.07, "demain" to -4.46, "matin" to -4.59, "oui" to -2.49,
+        "juste" to -4.07, "demain" to -4.46, "matin" to -4.59, "oui" to -2.49, "toi" to -2.74,
     )
     private val english = mapOf(
         "call" to -4.75, "its" to -3.78, "telephone" to -5.91, "camp" to -6.49, "on" to -1.82,
@@ -50,6 +52,7 @@ class NativeTrieBilingualTest {
     )
     private val frenchFixes = mapOf(
         "call" to "camp", "its" to "ils", "telephone" to "téléphone", "jusge" to "juste", "oji" to "oui",
+        "you" to "toi",
     )
     private val englishFixes = mapOf("teh" to "the", "jusge" to "judge", "oji" to "oki")
 
@@ -73,8 +76,8 @@ class NativeTrieBilingualTest {
         engine = NativeTrieSuggestionEngine(dataStore, scope, { asset, _ ->
             opened += asset
             when (asset) {
-                "fr_spellcheck.dict" -> TableHandle(french, frenchFixes)
-                "en_spellcheck.dict" -> TableHandle(english, englishFixes)
+                "fr_spellcheck.dict" -> TableHandle(french, frenchFixes, predictions = listOf("demain"))
+                "en_spellcheck.dict" -> TableHandle(english, englishFixes, predictions = listOf("soon"))
                 else -> TableHandle(emptyMap())
             }.also(handles::add)
         }, dispatcher)
@@ -161,6 +164,103 @@ class NativeTrieBilingualTest {
         assertEquals("Oui", result("Oji", "see you tomorrow \n\nOji").primaryCorrection)
     }
 
+    // PR 3/5: the language window (iOS `LanguageWindow`, `WordLanguageVote`)
+
+    private fun commit(vararg words: String) {
+        var previous: String? = null
+        for (word in words) {
+            engine.wordCommitted(word, previous)
+            previous = word
+        }
+    }
+
+    private fun predictions(after: String): List<String> {
+        requireNotNull(engine.requestPredictions(listOf(after)))
+        dispatcher.scheduler.advanceUntilIdle()
+        return engine.suggestionResults.value.suggestions
+    }
+
+    @Test
+    fun `switch on, two English words flip the window, then English corrects and predicts`() = runTest(dispatcher) {
+        start("fr", bilingual = true)
+        advanceUntilIdle()
+        assertEquals(listOf("demain"), predictions("you"))
+        commit("see", "you")
+        assertEquals(listOf("soon"), predictions("you"))
+        // A typo both languages fix, no English word before it in its sentence: English's, now.
+        assertEquals("judge", result("jusge", "jusge").primaryCorrection)
+    }
+
+    @Test
+    fun `switch on, one English word does not flip the window`() = runTest(dispatcher) {
+        start("fr", bilingual = true)
+        advanceUntilIdle()
+        commit("see")
+        assertEquals(listOf("demain"), predictions("see"))
+        assertEquals("juste", result("jusge", "jusge").primaryCorrection)
+    }
+
+    /** iOS decides a word in the window it flips (`BilingualAutocorrect.swift:209-214`): the bar shows that. */
+    @Test
+    fun `switch on, the word that flips the window is read in the new language`() = runTest(dispatcher) {
+        start("fr", bilingual = true)
+        advanceUntilIdle()
+        commit("see")
+        // `you` votes English and flips the window: English reads it, so French's `toi` is not offered.
+        val you = result("you", "see you")
+        assertNull(you.primaryCorrection)
+        assertTrue(you.isKnownWord)
+    }
+
+    /** The debug log's path: the English window corrects as English's own, not as the partner's fix (PR 2). */
+    @Test
+    fun `the trace tells the English window from the partner's fix`() = runTest(dispatcher) {
+        start("fr", bilingual = true)
+        advanceUntilIdle()
+        assertEquals(
+            NativeTrieSuggestionEngine.BilingualTrace(SupportedLanguage.FRENCH, BilingualCheck.Rule.OTHER_FIXES),
+            result("teh", "teh").bilingual,
+        )
+        commit("see", "you")
+        assertEquals(
+            NativeTrieSuggestionEngine.BilingualTrace(SupportedLanguage.ENGLISH, BilingualCheck.Rule.ACTIVE),
+            result("jusge", "jusge").bilingual,
+        )
+    }
+
+    @Test
+    fun `switch off, no trace`() = runTest(dispatcher) {
+        start("fr", bilingual = false)
+        advanceUntilIdle()
+        assertNull(result("teh", "teh").bilingual)
+    }
+
+    /**
+     * CodeRabbit on #468: words ended before the dictionary is opened again (language, layout or
+     * switch change) do not vote in the new activation's window, which starts in the keyboard's language.
+     */
+    @Test
+    fun `words ended before a new activation do not flip its fresh window`() = runTest(dispatcher) {
+        start("fr", bilingual = true)
+        advanceUntilIdle()
+        commit("see", "you")
+        engine.setBilingualAutocorrect(false)
+        advanceUntilIdle()
+        engine.setBilingualAutocorrect(true)
+        advanceUntilIdle()
+        assertEquals(listOf("demain"), predictions("you"))
+        assertEquals("juste", result("jusge", "jusge").primaryCorrection)
+    }
+
+    @Test
+    fun `switch off, committed words move nothing`() = runTest(dispatcher) {
+        start("fr", bilingual = false)
+        advanceUntilIdle()
+        commit("see", "you")
+        assertEquals(listOf("demain"), predictions("you"))
+        assertEquals("juste", result("jusge", "jusge").primaryCorrection)
+    }
+
     @Test
     fun `the English keyboard pairs with French`() = runTest(dispatcher) {
         start("en", bilingual = true)
@@ -192,7 +292,11 @@ class NativeTrieBilingualTest {
     private class TableHandle(
         private val words: Map<String, Double>,
         private val fixes: Map<String, String> = emptyMap(),
+        private val predictions: List<String> = emptyList(),
     ) : NativeTrieHandle {
+        override val hasNgram = predictions.isNotEmpty()
+        override fun predictAfterWord(word: String, maxResults: Int) = predictions.take(maxResults)
+
         var closeCount = 0
         private val top = 1_000_000L
 
