@@ -1,0 +1,5 @@
+it's None
+its 55142
+yn 43876
+words: 40000 with an apostrophe: 0
+sample: []

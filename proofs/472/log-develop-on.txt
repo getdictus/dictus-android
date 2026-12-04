@@ -1,0 +1,8 @@
+D DictusImeService: Bilingual Space: read in fr, rule KEPT_AT_SENTENCE_START
+D DictusImeService: Bilingual Space: contraction across the space
+D DictusImeService: Bilingual Space: read in fr, rule ACTIVE
+D DictusImeService: Bilingual Space: read in fr, rule ACTIVE
+D DictusImeService: Bilingual Space: read in fr, rule ACTIVE
+D DictusImeService: Bilingual Space: read in en, rule ACTIVE
+D NativeTrieSuggestionEngine: Bilingual window: fr -> en
+D DictusImeService: Bilingual Space: read in en, rule ACTIVE
