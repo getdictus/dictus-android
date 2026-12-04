@@ -1,6 +1,10 @@
 package dev.pivisolutions.dictus.ime.bilingual
 
 import dev.pivisolutions.dictus.ime.language.SupportedLanguage
+import dev.pivisolutions.dictus.ime.suggestion.AccentCollapseCandidateSelector
+import dev.pivisolutions.dictus.ime.suggestion.ContractionExpander
+import dev.pivisolutions.dictus.ime.suggestion.CorrectionCandidate
+import dev.pivisolutions.dictus.ime.suggestion.CorrectionRanking
 import dev.pivisolutions.dictus.ime.suggestion.NativeTrieHandle
 import java.util.Locale
 import kotlin.math.ln
@@ -8,9 +12,10 @@ import kotlin.math.ln
 /**
  * One language's dictionary, as the bilingual check questions it (#433).
  *
- * Port of iOS `LanguageEvidenceSource` (dictus-ios #1010), reduced to what the keep rules read: the
- * language vote's accent, contraction, correction and bigram answers come with the language
- * window. Production: the keyboard's trie ([TrieLanguageEvidence]). Tests: a table.
+ * Port of iOS `LanguageEvidenceSource` (dictus-ios #1010,
+ * `DictusCore/Sources/DictusCore/LanguageDetection/LanguageEvidenceSource.swift:10-29`): the keep
+ * rules read [logFrequency], the language vote ([WordLanguageVote]) all five. Production: the
+ * keyboard's trie ([TrieLanguageEvidence]). Tests: a table.
  */
 interface LanguageEvidenceSource {
     val language: SupportedLanguage
@@ -21,6 +26,18 @@ interface LanguageEvidenceSource {
      * [TrieFrequencyScale] for why the stored frequency cannot be used as is.
      */
     fun logFrequency(word: String): Double?
+
+    /** The dictionary word reached by adding accents (`tres` → `très`), if any. */
+    fun accentExpansion(word: String): String?
+
+    /** The contraction reached by inserting an apostrophe (`cest` → `c'est`), if any. */
+    fun contractionExpansion(word: String): String?
+
+    /** The dictionary's own correction of [word], if any. */
+    fun correction(word: String): String?
+
+    /** How strongly the n-grams expect [word] after [previous], from 0 to 1. */
+    fun bigram(word: String, previous: String): Double
 }
 
 /**
@@ -38,15 +55,43 @@ class TrieFrequencyScale(topCount: Long) {
     fun logFrequency(stored: Int): Double = (stored / 65535.0 - 1) * logOfTopCount
 }
 
-/** A language's answers read off the trie the engine already has open: no second copy. */
+/**
+ * A language's answers read off the trie the engine already has open: no second copy. iOS
+ * `DictusKeyboard/TextPrediction/TrieLanguageEvidence.swift:11-36`, on the Android engine's own
+ * readers: the accent restoration ([AccentCollapseCandidateSelector]), the contraction expansion
+ * ([ContractionExpander]) and the best scored correction ([CorrectionRanking]).
+ */
 class TrieLanguageEvidence(
     override val language: SupportedLanguage,
     private val trie: NativeTrieHandle,
 ) : LanguageEvidenceSource {
-    private val scale = TrieFrequencyScale(trie.maxFrequency())
+    private val maxFrequency = trie.maxFrequency()
+    private val scale = TrieFrequencyScale(maxFrequency)
 
     override fun logFrequency(word: String): Double? =
         if (trie.wordExists(word)) scale.logFrequency(trie.frequency(word)) else null
+
+    override fun accentExpansion(word: String): String? =
+        AccentCollapseCandidateSelector.select(word, language.profile, inputKnown = false, maxFrequency) {
+            if (trie.wordExists(it)) AccentCollapseCandidateSelector.WordFrequency(trie.frequency(it)) else null
+        }?.word
+
+    override fun contractionExpansion(word: String): String? =
+        ContractionExpander.expand(word, language.profile, accentedForm = ::accentExpansion) { trie.wordExists(it) }
+
+    override fun correction(word: String): String? {
+        val candidates = trie.correctionCandidates(word, CORRECTION_DISTANCE, CORRECTIONS)
+            .map { CorrectionCandidate(it.word, it.cost.toDouble(), it.frequency) }
+            .filter { it.word != word }
+        return CorrectionRanking.decide(candidates).ranked.firstOrNull()
+    }
+
+    override fun bigram(word: String, previous: String): Double = trie.bigramScore(previous, word) / 65535.0
+
+    private companion object {
+        const val CORRECTION_DISTANCE = 2f
+        const val CORRECTIONS = 10
+    }
 }
 
 /**

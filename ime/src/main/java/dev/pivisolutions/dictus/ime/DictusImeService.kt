@@ -55,6 +55,7 @@ import dev.pivisolutions.dictus.core.navigation.SettingsLaunchAuthorization
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.core.theme.ThemeMode
 import dev.pivisolutions.dictus.ime.audio.KeyboardSoundPlayer
+import dev.pivisolutions.dictus.ime.bilingual.WordLanguageVote
 import dev.pivisolutions.dictus.ime.di.DictusImeEntryPoint
 import dev.pivisolutions.dictus.ime.haptics.HapticHelper
 import dev.pivisolutions.dictus.ime.haptics.InsertHaptic
@@ -815,6 +816,25 @@ class DictusImeService : LifecycleInputMethodService() {
             englishRules = english,
         )
         autocorrectCoordinator.suggestionRequested(latestSuggestionRequestId, _currentWord.value)
+    }
+
+    /**
+     * The word Space, a punctuation mark or Return is about to end, as typed, and the word before it,
+     * for the bilingual language window (#433); null while the check is off or no word ends here.
+     * Read before the commit, within the suggestion privacy policy.
+     */
+    private fun bilingualWordEnding(): Pair<String, String?>? {
+        if (!bilingualEnabled) return null
+        val word = _currentWord.value.takeIf { it.isNotBlank() } ?: return null
+        val before = ImeServicePrivacyPolicy.readEditorContextIfEligible(isCurrentEditorSuggestionEligible, null) {
+            currentInputConnection?.getTextBeforeCursor(SPATIAL_CONTEXT_CHARS, 0)?.toString()
+        }?.takeIf { it.endsWith(word) } ?: return null
+        return word to WordLanguageVote.previousWord(before.dropLast(word.length))
+    }
+
+    /** The word [ending] read was committed: it votes in the language window before the next lookup. */
+    private fun bilingualWordEnded(ending: Pair<String, String?>?) {
+        ending?.let { (word, previous) -> dictionaryEngine.wordCommitted(word, previous) }
     }
 
     /**
@@ -1661,9 +1681,11 @@ class DictusImeService : LifecycleInputMethodService() {
             requestNextWordPredictions()
             true
         } else if (text == " ") {
+            val ending = bilingualWordEnding()
             val result = autocorrectCoordinator.onSpace(InputConnectionAutocorrectEditor(inputConnection)) {
                 inputConnection.commitText(" ", 1)
             }
+            if (result != AutocorrectSpaceResult.INDETERMINATE) bilingualWordEnded(ending)
             recordAutocorrectOutcome(
                 autocorrectCoordinator.lastSpaceDiagnosis,
                 autocorrectCoordinator.lastSpaceDetail,
@@ -1679,12 +1701,14 @@ class DictusImeService : LifecycleInputMethodService() {
             // corrected there, and the mark follows it with no space.
             autoFullStop.clear()
             var plainCommitted = true
+            val ending = bilingualWordEnding()
             val result = autocorrectCoordinator.onWordEnd(
                 InputConnectionAutocorrectEditor(inputConnection),
                 trailing = text,
             ) {
                 plainCommitted = inputConnection.commitText(text, 1)
             }
+            if (result != AutocorrectSpaceResult.INDETERMINATE) bilingualWordEnded(ending)
             recordAutocorrectOutcome(
                 autocorrectCoordinator.lastSpaceDiagnosis,
                 autocorrectCoordinator.lastSpaceDetail,
@@ -1935,10 +1959,12 @@ class DictusImeService : LifecycleInputMethodService() {
             clearSuggestionState()
             sendEnter()
         } else {
-            autocorrectCoordinator.onReturn(InputConnectionAutocorrectEditor(inputConnection)) {
+            val ending = bilingualWordEnding()
+            val result = autocorrectCoordinator.onReturn(InputConnectionAutocorrectEditor(inputConnection)) {
                 clearSuggestionState()
                 sendEnter()
             }
+            if (result != AutocorrectSpaceResult.INDETERMINATE) bilingualWordEnded(ending)
             recordAutocorrectOutcome(
                 autocorrectCoordinator.lastSpaceDiagnosis,
                 autocorrectCoordinator.lastSpaceDetail,

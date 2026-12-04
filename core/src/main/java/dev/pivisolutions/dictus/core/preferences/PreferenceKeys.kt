@@ -140,11 +140,12 @@ object PreferenceKeys {
     val DEBUG_ENGLISH_RULES = booleanPreferencesKey("debug_english_rules")
 
     /**
-     * Bilingual autocorrect from iOS 2.1 (#433), parts 1 and 2: a French keyboard also reads the
+     * Bilingual autocorrect from iOS 2.1 (#433), parts 1 to 3: a French keyboard also reads the
      * English dictionary and an English keyboard the French one. Space keeps a word of that language
      * rather than correcting it (`call` is no `camp`, `Its` starting a sentence no `Ils`), and takes
      * its fix of a typo the keyboard's language cannot fix (`teh` → `the`) or, after words of that
-     * language, of one both fix (`see you tomorrow jusge` → `judge`). Read in
+     * language, of one both fix (`see you tomorrow jusge` → `judge`). After two words of the other
+     * language, that language corrects and suggests until two words bring the keyboard's back. Read in
      * debuggable builds only, shown in no settings screen, set with
      * `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
      */

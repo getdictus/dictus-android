@@ -2,12 +2,25 @@ package dev.pivisolutions.dictus.ime.bilingual
 
 import dev.pivisolutions.dictus.ime.language.SupportedLanguage
 
-/** A dictionary that answers from a table: word → nats below the language's top word. */
+/** A dictionary that answers from tables: word → nats below the language's top word. iOS `StubEvidence`. */
 data class StubEvidence(
     override val language: SupportedLanguage,
     val words: Map<String, Double>,
+    val accents: Map<String, String> = emptyMap(),
+    val contractions: Map<String, String> = emptyMap(),
+    val corrections: Map<String, String> = emptyMap(),
+    /** Keyed by "previous word". */
+    val bigrams: Map<String, Double> = emptyMap(),
 ) : LanguageEvidenceSource {
     override fun logFrequency(word: String): Double? = words[word]
+
+    override fun accentExpansion(word: String): String? = accents[word]
+
+    override fun contractionExpansion(word: String): String? = contractions[word]
+
+    override fun correction(word: String): String? = corrections[word]
+
+    override fun bigram(word: String, previous: String): Double = bigrams["$previous $word"] ?: 0.0
 
     fun with(vararg added: Pair<String, Double>) = copy(words = words + added)
 
@@ -31,6 +44,16 @@ object ShippedDictionaries {
             "projet" to -6.53, "client" to -6.45, "table" to -5.09, "ses" to -3.00, "toi" to -2.74, "fois" to -3.41,
             "test" to -7.06, "bug" to -11.09, "lainage" to -10.56, "us" to -8.36,
         ),
+        accents = mapOf("the" to "thé", "telephone" to "téléphone"),
+        contractions = mapOf("cest" to "c'est"),
+        corrections = mapOf(
+            "call" to "camp", "sounds" to "rounds", "good" to "fois", "see" to "ses", "you" to "toi",
+            "oji" to "oui", "jusge" to "juste", "jaihate" to "lainage",
+        ),
+        bigrams = mapOf(
+            "trop cool" to 0.39, "on se" to 0.78, "se fait" to 0.76, "fait un" to 0.74, "demain matin" to 0.40,
+            "oui je" to 0.54, "regarde ça" to 0.50, "ce soir" to 0.76,
+        ),
     )
 
     val english = StubEvidence(
@@ -45,5 +68,11 @@ object ShippedDictionaries {
             "fair" to -6.15, "in" to -1.01, "he" to -3.31, "test" to -5.01, "bug" to -6.37, "navigate" to -7.30,
             "us" to -2.94,
         ),
+        corrections = mapOf(
+            "trop" to "trip", "fait" to "fair", "un" to "in", "demain" to "remain", "matin" to "latin",
+            "décalé" to "decals", "regarde" to "regards", "ça" to "ca", "soir" to "sour", "thé" to "the",
+            "téléphone" to "telephone", "oji" to "oki", "jusge" to "judge", "jaihate" to "navigate",
+        ),
+        bigrams = mapOf("se fait" to 0.12, "fait un" to 0.11, "oui je" to 0.07, "sounds good" to 0.46, "see you" to 0.75),
     )
 }
