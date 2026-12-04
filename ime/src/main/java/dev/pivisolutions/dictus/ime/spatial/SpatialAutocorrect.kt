@@ -11,6 +11,9 @@ import timber.log.Timber
  * Off unless [enabled], which the service sets from the debug switch
  * (`PreferenceKeys.DEBUG_SPATIAL_AUTOCORRECT`) in a debuggable build only. Off, it records no tap
  * and the space bar behaves exactly as before. Main thread only.
+ *
+ * [context] (#438) lets the word before beat a closer key, as on iOS 2.1: its own debug switch
+ * (`PreferenceKeys.DEBUG_SPATIAL_CONTEXT`), read only while [enabled].
  */
 internal class SpatialAutocorrect(private val openModel: (language: String) -> TypingModel) {
     val keyTouches = KeyTouches()
@@ -22,6 +25,8 @@ internal class SpatialAutocorrect(private val openModel: (language: String) -> T
             field = value
             buffer.clear()
         }
+
+    var context = false
 
     /** The keyboard wrote [text]: a letter keeps the point its key was touched at. */
     fun typed(text: String) {
@@ -69,6 +74,7 @@ internal class SpatialAutocorrect(private val openModel: (language: String) -> T
             grid = grid,
             decoder = decoder,
             facts = SpatialCorrection.Facts(offered.isKnownWord, offered.isLearnedWord, trie),
+            context = context,
         )
     }
 

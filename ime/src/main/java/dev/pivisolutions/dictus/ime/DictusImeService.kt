@@ -483,6 +483,16 @@ class DictusImeService : LifecycleInputMethodService() {
         bindingScope.launch {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
             entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_SPATIAL_CONTEXT] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    spatialAutocorrect.context = enabled
+                    if (debuggable) Timber.d("Spatial context: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
                 .map { debuggable && it[PreferenceKeys.DEBUG_IOS_TYPING_FIXES] == true }
                 .distinctUntilChanged()
                 .collect { enabled ->

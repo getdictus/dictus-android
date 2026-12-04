@@ -24,8 +24,8 @@ import kotlin.math.abs
  * runs. What each tap typed is read back from the field.
  *
  * Arguments (`am instrument -e <name> <value>`):
- * - `lang`: the run to replay, `fr`, `en` or a mixed run (`runs/<lang>.tsv` and `corpus/<lang>.txt`,
- *   bundled in the test APK).
+ * - `lang`: `fr` or `en`, the run to replay (`runs/<lang>.tsv` and `corpus/<lang>.txt`, bundled in the test APK),
+ *   or a run of its own typed on that layout, named after it (`fr-1109`, #438), or a mixed run.
  * - `layout`: `fr` (AZERTY) or `en` (QWERTY), the keyboard the run is typed on; `lang` when absent.
  * - `out`: the output directory name, under the app's external files directory.
  * - `mode`: `replay` (default), `keys` (geometry only) or `probe` (taps swept across key boundaries).
@@ -165,7 +165,13 @@ class KeyboardReplay {
         val space = raw.filter { it.label in SPACE_LABELS && it.cy > lowest }.maxByOrNull { it.bounds.width() }
             ?: raw.filter { it.cy > lowest + pitchY / 2 }.maxByOrNull { it.bounds.width() }
             ?: error("no space bar below the letters")
-        return Pair(Geometry(aimed + ("space" to space), pitchX, pitchY), raw)
+        // Dictus's AZERTY apostrophe key, which is also its accent key after a vowel (#438): the
+        // `'` and `accent` of a run written by hand, as on iOS. Read on an empty field, where it
+        // shows `'`. Other keyboards have none, and runs without these keys need none.
+        val apostrophe = raw.filter { it.label in APOSTROPHE_LABELS && abs(it.cy - lowest) < pitchY / 2 }
+            .maxByOrNull { it.cy }
+        val extra = apostrophe?.let { mapOf("'" to it, "accent" to it) }.orEmpty()
+        return Pair(Geometry(aimed + extra + ("space" to space), pitchX, pitchY), raw)
     }
 
     /**
@@ -175,7 +181,7 @@ class KeyboardReplay {
      * layout matches; Dictus is switched before the run (`dictus_prefs.py`).
      */
     private fun switchToLayoutOf(lang: String): Pair<Geometry, List<Key>> {
-        val expected = mapOf("fr" to "az", "en" to "qw")[lang] ?: error("unknown lang $lang")
+        val expected = mapOf("fr" to "az", "en" to "qw")[lang.substringBefore('-')] ?: error("unknown lang $lang")
         var read = readGeometry()
         repeat(LANGUAGE_SWITCHES) {
             if (layoutStart(read.first) == expected) return read
@@ -384,6 +390,7 @@ class KeyboardReplay {
 
     companion object {
         private val SPACE_LABELS = setOf("space", "espace", "barre d'espace", "english", "français", "french")
+        private val APOSTROPHE_LABELS = setOf("'", "’")
         private const val HOLD_MS = 40L
         private const val QUIET_MS = 40L
         private const val NOTHING_MS = 400L
