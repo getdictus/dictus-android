@@ -87,7 +87,7 @@ fun SuggestionBar(
     correctsTypedWord: Boolean = false,
 ) {
     val capsules = LocalSuggestionCapsules.current
-    val bold = boldSlot(mode, undoOffer, keepsTypedWord)
+    val bold = boldSlot(mode, undoOffer, keepsTypedWord, suggestions.size)
     val slots = suggestionSlots(currentWord, suggestions, mode, undoOffer)
     val onSlotTap: (Int, String) -> Unit = { index, text ->
         if (mode == SuggestionPresentationMode.SWIPE_PREVIEW) {
@@ -152,16 +152,19 @@ fun SuggestionBar(
 /**
  * The slot drawn bold, the word Space writes: the first completion or correction, or none when an
  * undo chip, predictions, or corrections Space does not apply fill the bar. A swipe's word so far
- * and its likeliest other reading sit bold in the centre slot, as iOS draws them (#432).
+ * and its likeliest other reading sit bold in the centre slot, as iOS draws them (#432); a swipe's
+ * only other reading ([suggestionCount] 1) is centred but not bold, as iOS's slot 0.
  */
 internal fun boldSlot(
     mode: SuggestionPresentationMode,
     undoOffer: AutocorrectUndoOffer?,
     keepsTypedWord: Boolean,
+    suggestionCount: Int = 0,
 ): Int? = when (mode) {
     SuggestionPresentationMode.COMPLETION -> if (undoOffer == null && !keepsTypedWord) 1 else null
     SuggestionPresentationMode.PREDICTION -> null
-    SuggestionPresentationMode.SWIPE_PREVIEW, SuggestionPresentationMode.SWIPE_ALTERNATIVES -> 1
+    SuggestionPresentationMode.SWIPE_PREVIEW -> 1
+    SuggestionPresentationMode.SWIPE_ALTERNATIVES -> if (suggestionCount >= 2) 1 else null
 }
 
 /**
@@ -190,6 +193,8 @@ internal fun suggestionSlots(
     undoOffer != null -> listOf(undoOffer.original) + suggestions.take(2)
     mode == SuggestionPresentationMode.COMPLETION -> listOf(currentWord) + suggestions.take(2)
     mode == SuggestionPresentationMode.SWIPE_PREVIEW -> listOf("", suggestions.firstOrNull().orEmpty())
+    // A swipe's only other reading stands in the middle of the bar, as iOS lays out a lone word.
+    mode == SuggestionPresentationMode.SWIPE_ALTERNATIVES && suggestions.size == 1 -> listOf("", suggestions[0])
     else -> suggestions.take(3)
 }.let { it + List(3 - it.size) { "" } }
 

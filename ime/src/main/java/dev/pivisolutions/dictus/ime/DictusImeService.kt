@@ -1561,7 +1561,11 @@ class DictusImeService : LifecycleInputMethodService() {
                     offersPaste = offersPaste,
                     onPaste = { pasteClipboard() },
                     onSuggestionSelected = { suggestion, renderedPredictionToken ->
-                        if (_suggestionMode.value == SuggestionPresentationMode.SWIPE_ALTERNATIVES) {
+                        // A tap drawn as a prediction keeps its guarded path, even if a swipe's
+                        // readings replaced the bar since: only a tap without a token is a reading.
+                        if (renderedPredictionToken == null &&
+                            _suggestionMode.value == SuggestionPresentationMode.SWIPE_ALTERNATIVES
+                        ) {
                             replaceSwipedWord(suggestion)
                             return@KeyboardScreen
                         }
@@ -1993,9 +1997,18 @@ class DictusImeService : LifecycleInputMethodService() {
         }
         dictationFeedback.withdraw()
         inputConnection.beginBatchEdit()
-        inputConnection.deleteSurroundingText(change.deleteCount, 0)
-        inputConnection.commitText(change.insert, 1)
-        inputConnection.endBatchEdit()
+        val written = try {
+            inputConnection.deleteSurroundingText(change.deleteCount, 0) &&
+                inputConnection.commitText(change.insert, 1)
+        } finally {
+            inputConnection.endBatchEdit()
+        }
+        if (!written) {
+            // The editor refused the edit (it is going away): no record of a word that may not be there.
+            swipedWord = null
+            clearSuggestionState(reason = "swipe reading refused")
+            return
+        }
         swipedWord = change.record
         refreshFrenchAdaptiveKeyState()
         refreshAutoCapitalization()
