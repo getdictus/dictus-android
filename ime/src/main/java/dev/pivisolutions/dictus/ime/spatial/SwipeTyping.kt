@@ -139,6 +139,14 @@ class SwipeTyping internal constructor(
     }
 
     /**
+     * Whether a touch on the key typing [output] may become a swipe: a letter, in a field that takes
+     * swipes, in a language with a model. Read on touch-down, before [begin], to ask for the
+     * touch's real samples (#479).
+     */
+    internal fun maySwipe(output: String): Boolean =
+        output.singleOrNull()?.isLetter() == true && allowsSwipes() && language() in SwipeTypingText.LANGUAGES
+
+    /**
      * A touch went down on the key typing [output], at [point] (window pixels) at [time]: the stroke
      * it may become, or null when no swipe can start here (not a letter, a field without
      * suggestions, a language without a model, the letters not on screen). [trail] draws it once

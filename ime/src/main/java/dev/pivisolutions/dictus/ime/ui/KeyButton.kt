@@ -1,5 +1,6 @@
 package dev.pivisolutions.dictus.ime.ui
 
+import android.view.MotionEvent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -35,6 +36,7 @@ import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.isOutOfBounds
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
@@ -282,6 +284,24 @@ fun KeyButton(
     // geometry as they are now, not as they were when it started.
     val currentAccentChars = rememberUpdatedState(accentChars)
     val currentResolveAccentIndex = rememberUpdatedState(::resolveAccentIndex)
+
+    // A letter touch that may become a swipe gets its touch's real samples only (#479): batched
+    // touch events are resampled at each frame, and a sample extrapolated up to 8 ms past the
+    // finger lands in the swipe's path (a fast m to e read "mardi" for "merci"). Unbuffered
+    // dispatch delivers each event as it comes, unbatched and so never resampled, as iOS reads only
+    // `coalescedTouches`. It lasts this one touch. The filter only reads the touch-down and never
+    // takes the touch: the key's own gesture below gets every event as before. Not composed while
+    // swipe typing is off.
+    val realSamples = if (swipeTyping != null) {
+        Modifier.pointerInteropFilter { event ->
+            if (event.actionMasked == MotionEvent.ACTION_DOWN && swipeTyping.maySwipe(currentOutput.value)) {
+                view.requestUnbufferedDispatch(event)
+            }
+            false
+        }
+    } else {
+        Modifier
+    }
 
     // Choose the right gesture modifier based on key type.
     // DELETE uses custom key-repeat logic; other keys use detectTapGestures.
@@ -582,7 +602,7 @@ fun KeyButton(
         modifier = modifier
             .height(LocalKeyboardSizing.current.rowHeight)
             .padding(vertical = KEY_VERTICAL_PADDING)
-            .touchArea(touchArea, gestureModifier)
+            .touchArea(touchArea, realSamples.then(gestureModifier))
             .onSizeChanged { keyWidthPx = it.width }
             .onGloballyPositioned { coordinates ->
                 keyPositionXPx = coordinates.positionInWindow().x
