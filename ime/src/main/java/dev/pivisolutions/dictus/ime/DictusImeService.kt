@@ -65,6 +65,7 @@ import dev.pivisolutions.dictus.ime.haptics.InsertHaptic
 import dev.pivisolutions.dictus.ime.spatial.LocalKeyTouches
 import dev.pivisolutions.dictus.ime.spatial.LocalSwipeTrail
 import dev.pivisolutions.dictus.ime.spatial.LocalSwipeTyping
+import dev.pivisolutions.dictus.ime.spatial.SwipeLexicon
 import dev.pivisolutions.dictus.ime.spatial.SwipeTrail
 import dev.pivisolutions.dictus.ime.spatial.SwipedWord
 import dev.pivisolutions.dictus.ime.spatial.SwipeTyping
@@ -410,12 +411,26 @@ class DictusImeService : LifecycleInputMethodService() {
             onPreview = { readings, shifted, capsLock ->
                 // A path that reads as nothing yet leaves the last preview, as on iOS.
                 readings.firstOrNull()?.let { first ->
-                    val word = swipeCasing(swipePreviewContext, shifted).cased(first, capsLock)
+                    val word = swipeCasing(swipePreviewContext, shifted).cased(written(listOf(first)).first(), capsLock)
                     showSwipeBar(SuggestionPresentationMode.SWIPE_PREVIEW, listOf(word))
                 }
             }
             onDropped = { restoreBarAfterDroppedSwipe() }
+            lexicon = { swipeLexicon() }
         }
+    }
+
+    /** The swipe's lexicon (#432), built from [textReplacements] when a swipe first needs it after they change. */
+    private var swipeLexiconSource: TextReplacements? = null
+    private var swipeLexiconBuilt = SwipeLexicon.EMPTY
+
+    private fun swipeLexicon(): SwipeLexicon {
+        val replacements = textReplacements
+        if (replacements !== swipeLexiconSource) {
+            swipeLexiconSource = replacements
+            swipeLexiconBuilt = SwipeLexicon(replacements.rows)
+        }
+        return swipeLexiconBuilt
     }
 
     /** The text before the cursor when the swipe under way began, for its preview's casing (#432). */
@@ -1925,7 +1940,8 @@ class DictusImeService : LifecycleInputMethodService() {
         val inputConnection = currentInputConnection ?: return
         dictationFeedback.withdraw()
         val casing = swipeCasing(inputConnection.getTextBeforeCursor(SWIPE_CONTEXT, 0)?.toString(), shifted)
-        val cased = SwipeTypingText.unique(readings.map { casing.cased(it, capsLock) })
+        // As the user writes them: a curated name, a text replacement's word or a brand in its casing (#432).
+        val cased = SwipeTypingText.unique(swipeTyping.written(readings).map { casing.cased(it, capsLock) })
         val record = SwipedWord(cased.first(), casing.addsSpace, cased.drop(1))
         // Not typing: the autocorrect undo and the taps of the word before no longer apply.
         autocorrectCoordinator.onOtherInput()

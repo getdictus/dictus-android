@@ -163,15 +163,23 @@ internal class SwipeDecoder(val model: TypingModel, val parameters: Parameters =
         }
     }
 
-    /** The extra words; set before the first swipe, not changed while one is read. */
-    var extraWords = ExtraWords()
-        set(value) {
-            field = value
-            extraIndices = value.modelIndex.filterTo(HashSet()) { it >= 0 }
-        }
+    /** The extra words and the model's words they also have, which are read only as extra words. */
+    private class Extras(val words: ExtraWords) {
+        val modelIndices: Set<Int> = words.modelIndex.filterTo(HashSet()) { it >= 0 }
+    }
 
-    /** The model's words that [extraWords] also has, read only as extra words. */
-    private var extraIndices: Set<Int> = emptySet()
+    /**
+     * Swapped whole, never changed in place: a preview decoding off the main thread while the next
+     * swipe's own words come in reads the words it started with (each [decode] reads this once).
+     */
+    @Volatile private var extras = Extras(ExtraWords())
+
+    /** The extra words; an [ExtraWords] is filled before it is set here, and not changed after. */
+    var extraWords: ExtraWords
+        get() = extras.words
+        set(value) {
+            extras = Extras(value)
+        }
 
     /**
      * The likeliest words for a swipe along [path] (the touch's points, first to last, in the
@@ -186,6 +194,7 @@ internal class SwipeDecoder(val model: TypingModel, val parameters: Parameters =
         val gesture = Gesture.of(path, times, keys.pitchX, keys.pitchY, p) ?: return emptyList()
         if (gesture.length < p.minimumLength) return emptyList()
         val raw = gesture.raw
+        val extra = extras
 
         // 1. The keys the word may start and end on, and how near the path passes each key.
         val near = DoubleArray(grid.count) { distanceToPolyline(grid.x[it], grid.y[it], raw.x, raw.y, raw.size) }
@@ -244,15 +253,15 @@ internal class SwipeDecoder(val model: TypingModel, val parameters: Parameters =
                 val range = model.child(0, model.words, 0, code)
                 if (range == 0L) continue
                 for (i in (range ushr 32).toInt() until range.toInt()) {
-                    if (i !in extraIndices) consider(model.codes(i, codes), i)
+                    if (i !in extra.modelIndices) consider(model.codes(i, codes), i)
                 }
             }
         }
-        for (n in 0 until extraWords.size) {
-            val extra = extraWords.codes[n]
-            if (extra.size > codes.size) continue
-            extra.copyInto(codes)
-            consider(extra.size, -1 - n)
+        for (n in 0 until extra.words.size) {
+            val word = extra.words.codes[n]
+            if (word.size > codes.size) continue
+            word.copyInto(codes)
+            consider(word.size, -1 - n)
         }
         if (words.size == 0) return emptyList()
 
@@ -284,20 +293,20 @@ internal class SwipeDecoder(val model: TypingModel, val parameters: Parameters =
         if (pool.size > p.prefilter) {
             val rough = DoubleArray(words.size) { c ->
                 startCost[sequence[offsets[c]]] + endCost[sequence[offsets[c + 1] - 1]] +
-                    p.locationWeight * nearness[c] + p.lmWeight * lmCost(words[c], -1)
+                    p.locationWeight * nearness[c] + p.lmWeight * lmCost(words[c], -1, extra.words)
             }
             pool = pool.sortedBy { rough[it] }.take(p.prefilter)
         }
-        val quick = pool.map { c -> c to spatial(c, aligned = false) + p.lmWeight * lmCost(words[c], -1) }
+        val quick = pool.map { c -> c to spatial(c, aligned = false) + p.lmWeight * lmCost(words[c], -1, extra.words) }
             .sortedBy { it.second }
 
         val previousWord = previous?.let { model.index(it.lowercase()) } ?: -1
         val scored = quick.take(max(limit, p.shortlist)).map { (c, _) ->
             val word = words[c]
-            word to spatial(c, aligned = true) + p.lmWeight * lmCost(word, previousWord)
+            word to spatial(c, aligned = true) + p.lmWeight * lmCost(word, previousWord, extra.words)
         }.sortedBy { it.second }
         return scored.take(limit).map { (word, cost) ->
-            Candidate(if (word >= 0) model.text(word) else extraWords.texts[-1 - word], cost)
+            Candidate(if (word >= 0) model.text(word) else extra.words.texts[-1 - word], cost)
         }
     }
 
@@ -305,7 +314,7 @@ internal class SwipeDecoder(val model: TypingModel, val parameters: Parameters =
      * -ln P(word | previous) with stupid backoff (0.92) to the unigram, as spatial autocorrect's;
      * an extra word's own cost when lower (iOS `lmCost`).
      */
-    private fun lmCost(id: Int, previous: Int): Double {
+    private fun lmCost(id: Int, previous: Int, extraWords: ExtraWords): Double {
         if (id >= 0) return model.languageCost(previous, id)
         val n = -1 - id
         var own = 0.92 + extraWords.costs[n]
@@ -446,6 +455,9 @@ internal class SwipeDecoder(val model: TypingModel, val parameters: Parameters =
          * far too low (iOS `contractionCost`).
          */
         const val CONTRACTION_COST = 7.5
+
+        /** The cost of one of the user's own words, about a word ranked 20,000th (iOS `ownWordCost`, Hex's). */
+        const val OWN_WORD_COST = 11.0
 
         private const val SKIP = -1
         private const val MISSING = -2
