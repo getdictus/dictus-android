@@ -312,8 +312,12 @@ class SwipeTyping internal constructor(
      * `ownWordsWritten`, which asks tap typing's dictionary), then in German a noun with its capital
      * (iOS `nounsCapitalised`, DictusKeyboardBridge+SwipeTyping.swift:223-230). Brands come back from
      * the decoder in their casing already.
+     *
+     * [wait]: whether to wait for German's table while it is still being read. The word typed on
+     * lift waits; the preview, shown many times while the finger moves, does not, and goes without
+     * the capital until the table is in.
      */
-    internal fun written(readings: List<String>, before: String?): List<String> {
+    internal fun written(readings: List<String>, before: String?, wait: Boolean = true): List<String> {
         val lexicon = lexicon()
         val language = language()
         val model = decoders[language]?.model
@@ -324,7 +328,7 @@ class SwipeTyping internal constructor(
                 learned = { null },
             )
         }
-        val capitals = if (language == "de" && model != null) germanCapitals(model) else null
+        val capitals = if (language == "de" && model != null) germanCapitals(model, wait) else null
         return capitals?.written(own, before) ?: own
     }
 
@@ -349,11 +353,12 @@ class SwipeTyping internal constructor(
         (background ?: Dispatchers.IO.asExecutor()).execute(task)
     }
 
-    /** German's table, waiting for it if it is still being read; null without one. */
-    private fun germanCapitals(model: TypingModel): GermanCapitals? {
+    /** German's table, waiting for it if it is still being read and [wait]; null without one, or not read yet. */
+    private fun germanCapitals(model: TypingModel, wait: Boolean): GermanCapitals? {
         readCapitals(model)
         val task = capitals ?: return null
         if (!task.isDone) {
+            if (!wait) return null
             val started = System.nanoTime()
             val table = runCatching { task.get() }.getOrNull()
             Timber.d("German capitals: waited %d ms", (System.nanoTime() - started) / 1_000_000)

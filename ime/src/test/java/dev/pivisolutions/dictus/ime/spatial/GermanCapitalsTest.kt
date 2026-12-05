@@ -1,7 +1,10 @@
 package dev.pivisolutions.dictus.ime.spatial
 
+import androidx.compose.ui.geometry.Rect
 import java.io.File
+import java.util.concurrent.Executor
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -74,5 +77,38 @@ class GermanCapitalsTest {
         }
         assertEquals(0, models)
         assertEquals(0, tables)
+    }
+
+    /**
+     * Once a German touch opens the model, the table is read on the background executor: until it
+     * is in, the preview (which must not wait on the main thread) goes without the capital, and it
+     * is read once.
+     */
+    @Test
+    fun `the preview does not wait for the table`() {
+        val queue = ArrayDeque<Runnable>()
+        var tables = 0
+        val typing = SwipeTyping(
+            openModel = { TypingModel.file(File("src/main/assets/spatial/de.hextm"), it) },
+            background = Executor { queue.addLast(it) },
+            main = Executor { it.run() },
+            openCapitals = { tables++; table },
+        )
+        typing.language = { "de" }
+        typing.allowsSwipes = { true }
+        val page = SwipeKeys.letterPage("de")
+        for ((letter, centre) in page.centres) typing.keys.register(letter.toString(), At(centre))
+        assertNotNull(typing.begin("h", page.centres.getValue('h'), 0L))
+        assertEquals("the table is being read", 1, queue.size)
+        assertEquals(listOf("haus"), typing.written(listOf("haus"), "das ", wait = false))
+        while (queue.isNotEmpty()) queue.removeFirst().run()
+        assertEquals(listOf("Haus"), typing.written(listOf("haus"), "das ", wait = false))
+        assertEquals(listOf("Haus"), typing.written(listOf("haus"), "das "))
+        assertEquals(1, tables)
+    }
+
+    private class At(centre: KeyPoint) : KeyPlacement() {
+        private val rect = Rect(centre.x.toFloat() - 10, centre.y.toFloat() - 10, centre.x.toFloat() + 10, centre.y.toFloat() + 10)
+        override fun bounds() = rect
     }
 }

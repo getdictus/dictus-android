@@ -415,7 +415,7 @@ class DictusImeService : LifecycleInputMethodService() {
             onPreview = { readings, shifted, capsLock ->
                 // A path that reads as nothing yet leaves the last preview, as on iOS.
                 readings.firstOrNull()?.let { first ->
-                    val word = swipeCasing(swipePreviewContext, shifted).cased(written(listOf(first), swipePreviewContext).first(), capsLock)
+                    val word = swipeCasing(swipePreviewContext, shifted).cased(written(listOf(first), swipePreviewContext, wait = false).first(), capsLock)
                     showSwipeBar(SuggestionPresentationMode.SWIPE_PREVIEW, listOf(word))
                 }
             }
