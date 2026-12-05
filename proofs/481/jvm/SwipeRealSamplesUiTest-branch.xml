@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.pivisolutions.dictus.ime.ui.SwipeRealSamplesUiTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-05T01:57:35" hostname="pierre" time="5.857">
+  <properties/>
+  <testcase name="a fast m-e-r-c-i swipe reads merci from its real samples" classname="dev.pivisolutions.dictus.ime.ui.SwipeRealSamplesUiTest" time="5.857"/>
+  <system-out><![CDATA[SWIPE479 unbuffered=true readings=[merci, perçu, menu, mercredi, midi, prévu, métro, mél]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
