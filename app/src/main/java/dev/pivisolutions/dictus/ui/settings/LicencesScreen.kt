@@ -177,15 +177,15 @@ fun LicencesScreen(
         }
 
         // Hex credits both the long-press accent lists (#406) and the spatial autocorrect (#385):
-        // Hex's decoder, ported code, and where its two models come from. Google Books asks for
-        // the attribution, SCOWL's notice travels with its output, and fr.hextm, derived from
+        // Hex's decoder, ported code, and where its models come from. Google Books asks for the
+        // attribution, SCOWL's notice travels with its output, and fr.hextm, derived from
         // Grammalecte's dictionary, is offered under the MPL 2.0.
         LicenceBlock(
             name = "Hex",
             author = "Christopher Langton",
             url = "https://github.com/anomalyco/hex",
-            licenceText = "The keyboard's long-press accent lists, per language, and its spatial " +
-                "autocorrect decoder come from Hex.\n\n" +
+            licenceText = "The keyboard's long-press accent lists, per language, its spatial " +
+                "autocorrect and swipe decoders, and German's capitals rules come from Hex.\n\n" +
                 mitLicence("Copyright (c) 2026 Christopher Langton"),
             onLinkClick = openLink,
         )
@@ -193,10 +193,23 @@ fun LicencesScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         LicenceBlock(
-            name = "Google Books Ngram (spatial autocorrect)",
+            name = "Google Books Ngram (spatial autocorrect, swipe typing)",
             author = "Google",
             url = "https://storage.googleapis.com/books/ngrams/books/datasetsv3.html",
             licenceText = GOOGLE_BOOKS_SPATIAL_NOTICE,
+            onLinkClick = openLink,
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Swipe typing's German and Spanish models (#432): the German wordlist (CC0) asks for no
+        // credit and is credited anyway, as on iOS; es.hextm (RLA-ES, below) is offered under the
+        // MPL 1.1, as Hex offers it.
+        LicenceBlock(
+            name = "German wordlist",
+            author = "Markus Enzenberger and contributors",
+            url = "https://github.com/enz/german-wordlist",
+            licenceText = GERMAN_WORDLIST_NOTICE,
             onLinkClick = openLink,
         )
 
@@ -207,6 +220,16 @@ fun LicencesScreen(
             author = "Olivier R. and contributors",
             url = "https://grammalecte.net",
             licenceText = GRAMMALECTE_NOTICE,
+            onLinkClick = openLink,
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        LicenceBlock(
+            name = "RLA-ES (diccionario español)",
+            author = "Santiago Bosio and contributors",
+            url = "https://github.com/sbosio/rla-es",
+            licenceText = RLA_ES_NOTICE,
             onLinkClick = openLink,
         )
 
@@ -337,13 +360,17 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 """.trimIndent()
 
 // Legal notices stay in English, like the other licences on this screen. The same text as iOS
-// (getdictus/dictus-ios#1013), whose models these are.
+// (getdictus/dictus-ios#1013, DictusApp/Views/LicensesView.swift at 48acfa2c), whose models these
+// are; Android's es and de models serve swipe typing only, so their notices say so.
 private const val GOOGLE_BOOKS_SPATIAL_NOTICE =
-    "The keyboard's spatial autocorrect models (fr.hextm, en.hextm) are built from the Google Books " +
-        "Ngram Viewer data, version 3 (2020-02-17), by Google, licensed under the Creative Commons " +
+    "The keyboard's spatial autocorrect and swipe typing models (fr.hextm, en.hextm, es.hextm, " +
+        "de.hextm) and the German capitals table (de.capitals) are built from the Google Books Ngram " +
+        "Viewer data, version 3 (2020-02-17), by Google, licensed under the Creative Commons " +
         "Attribution 3.0 Unported License (https://creativecommons.org/licenses/by/3.0/). Word and " +
-        "word-pair counts are summed over 1980-2019 and kept only for words in the word lists below; " +
-        "the English model is Hex's, the French one Dictus's, built with Hex's script."
+        "word-pair counts are summed over 1980-2019, lowercased and kept only for words in the word " +
+        "lists below, probabilities quantized; for German, the share of capitalised uses is computed " +
+        "per word. The English and Spanish models are Hex's; the French and German ones Dictus's, " +
+        "built with Hex's script."
 
 private const val GRAMMALECTE_NOTICE =
     "The French spatial autocorrect model (fr.hextm) keeps only the words the \"Classique\" French " +
@@ -353,6 +380,20 @@ private const val GRAMMALECTE_NOTICE =
         "https://github.com/LibreOffice/dictionaries/tree/master/fr_FR. The model file fr.hextm, " +
         "derived from it, is offered under the same licence; the script that builds it is " +
         "tools/typing-model/build-typing-model.py in https://github.com/getdictus/dictus-ios."
+
+private const val RLA_ES_NOTICE =
+    "The Spanish swipe typing model (es.hextm) is Hex's file, unmodified " +
+        "(https://github.com/anomalyco/hex, commit c14df5a4). It keeps only the spellings of the " +
+        "RLA-ES Hunspell dictionaries (es_ES and es_MX), coordinated by Santiago Bosio, used under the " +
+        "Mozilla Public License, version 1.1 (https://www.mozilla.org/MPL/1.1/). Their source form is " +
+        "available at https://github.com/LibreOffice/dictionaries/tree/762abe74008b94b2ff06db6f4024b59a8254c467/es. " +
+        "The model file es.hextm, derived from them, is offered under the same licence."
+
+private const val GERMAN_WORDLIST_NOTICE =
+    "The German swipe typing model (de.hextm) and its capitals table (de.capitals) keep only the " +
+        "words of \"German wordlist\" by Markus Enzenberger and contributors " +
+        "(https://github.com/enz/german-wordlist, commit 1071d87d), dedicated to the public domain " +
+        "under CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)."
 
 private const val SCOWL_INTRO =
     "The English spatial autocorrect model (en.hextm) keeps only the words of SCOWL (Spell Checker " +
