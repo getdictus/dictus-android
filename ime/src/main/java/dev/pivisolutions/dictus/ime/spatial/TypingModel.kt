@@ -75,6 +75,14 @@ internal class TypingModel private constructor(private val data: ByteBuffer, val
         for (at in start(word) until start(word + 1)) append(chars[u8(blob + at)])
     }
     fun frequencyCost(word: Int) = u8(uni + word)
+    /** -ln P(word) in nats, the model's unigram cost (iOS `unigramCost`). */
+    fun unigramCost(word: Int) = frequencyCost(word) * 0.125
+    /** [word]'s letter codes, or null when the model lacks one of its letters (iOS `encode`). */
+    fun encode(word: String): ByteArray? {
+        val out = ByteArray(word.length)
+        for ((i, c) in word.withIndex()) out[i] = (codes[c] ?: return null).toByte()
+        return out
+    }
     fun languageCost(prev: Int, word: Int): Double {
         val backoff = 0.92 + frequencyCost(word) * 0.125
         return pairCost(prev, word)?.let { minOf(backoff, it) } ?: backoff

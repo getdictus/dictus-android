@@ -1,7 +1,10 @@
 package dev.pivisolutions.dictus.ime.spatial
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import dev.pivisolutions.dictus.ime.language.englishLanguageProfile
 import org.junit.Test
 
 /**
@@ -44,5 +47,16 @@ class SwipedWordTest {
     @Test
     fun `the record never offers its own word`() {
         assertEquals(listOf("they"), SwipedWord("the", addedSpace = false, alternatives = listOf("the", "they")).alternatives)
+    }
+
+    /** iOS `testTheSwipeContractionsAddTheCommonOnesAutocorrectLeavesAlone` (SwipeTypingTextTests.swift:167-176). */
+    @Test
+    fun `the swipe contractions add the common ones autocorrect leaves alone`() {
+        val words = SwipeExtraWords.englishContractions
+        for (word in listOf("won't", "let's", "we'll", "I'll", "it's", "don't", "I'm")) assertTrue(word, word in words)
+        assertFalse("written as you'd see it", "i'm" in words)
+        assertEquals(words.size, words.toSet().size)
+        // Autocorrect's own map is not touched: "wont" is still not an override.
+        assertNull(englishLanguageProfile.overrides["wont"])
     }
 }

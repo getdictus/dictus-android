@@ -5,9 +5,9 @@
 // (#432).
 //
 // Kept as iOS has it: the candidate filters, the location, shape and turn-and-pause costs, the
-// word model's weight and every parameter. Left out for now: the extra words (`ExtraWords`:
-// English contractions, the user's own words), which later parts of #432 add, and the
-// never-suggest hook, empty on iOS too.
+// word model's weight and every parameter, and the extra words (`ExtraWords`, English's
+// contractions since #432's fifth part; the user's own words come with a later part). Left out:
+// the never-suggest hook, empty on iOS too.
 package dev.pivisolutions.dictus.ime.spatial
 
 import kotlin.math.abs
@@ -76,6 +76,12 @@ internal class SwipeDecoder(val model: TypingModel, val parameters: Parameters =
         val band: Double = 0.1,
         /** The shortest path read as a swipe. */
         val minimumLength: Double = 0.6,
+        /**
+         * A contraction ("I'm") whose first word ("I") never follows the word before in the model's
+         * pairs costs this much more: those first words follow thousands of words, so a missing pair
+         * is evidence against it ("with us in", not "with us I'm").
+         */
+        val contractionMissingPair: Double = 3.0,
         /** The path is read for turns and pauses every this many pitches. */
         val evidenceStep: Double = 0.1,
         /** A turn: the change of direction over this much path each side, none under [turnFrom] degrees, full from [turnFull]. */
@@ -112,6 +118,62 @@ internal class SwipeDecoder(val model: TypingModel, val parameters: Parameters =
     data class Candidate(val text: String, val cost: Double)
 
     /**
+     * Words read beside the model's, each with its own cost (-ln P(word)): words the model lacks or
+     * barely counts, such as English contractions (Google Books splits "don't" into "do n't", so its
+     * "don't" is as rare as "tom"), and later the user's own words (iOS `ExtraWords`).
+     */
+    class ExtraWords {
+        internal val codes = ArrayList<ByteArray>()
+        val texts = ArrayList<String>()
+        internal val costs = ArrayList<Double>()
+        /** The model's index of the same word, for its pairs; -1 when it lacks it. */
+        internal val modelIndex = ArrayList<Int>()
+        /** A contraction's first word in the model ("i" for "I'm", "do" for "don't"); -1 for other words. */
+        internal val heads = ArrayList<Int>()
+
+        val size: Int get() = texts.size
+
+        /**
+         * [words] as you'd see them ("I'm", "don't"), each at [cost]; a word with a letter the model
+         * lacks is left out, and a repeat once. With [contractions], each is weighed after the word
+         * before as its first word is.
+         */
+        fun add(words: List<String>, cost: (String) -> Double, model: TypingModel, contractions: Boolean = false) {
+            val seen = codes.mapTo(HashSet()) { it.toList() }
+            for (word in words) {
+                val lower = word.lowercase()
+                if (word.length < 2) continue
+                val encoded = model.encode(lower) ?: continue
+                if (!seen.add(encoded.toList())) continue
+                codes.add(encoded)
+                texts.add(word)
+                costs.add(cost(word))
+                modelIndex.add(model.index(lower))
+                heads.add(if (contractions) head(lower)?.let(model::index) ?: -1 else -1)
+            }
+        }
+
+        companion object {
+            /** A contraction's first word: "do" for "don't", "i" for "I'm". */
+            fun head(contraction: String): String? {
+                if (contraction.endsWith("n't")) return contraction.dropLast(3)
+                val apostrophe = contraction.indexOf('\'')
+                return if (apostrophe < 0) null else contraction.substring(0, apostrophe)
+            }
+        }
+    }
+
+    /** The extra words; set before the first swipe, not changed while one is read. */
+    var extraWords = ExtraWords()
+        set(value) {
+            field = value
+            extraIndices = value.modelIndex.filterTo(HashSet()) { it >= 0 }
+        }
+
+    /** The model's words that [extraWords] also has, read only as extra words. */
+    private var extraIndices: Set<Int> = emptySet()
+
+    /**
      * The likeliest words for a swipe along [path] (the touch's points, first to last, in the
      * keys' coordinates), best first; empty when it can't be read as one. [times] (each point's
      * time in seconds) show where the finger paused; without them only its turns count.
@@ -139,7 +201,8 @@ internal class SwipeDecoder(val model: TypingModel, val parameters: Parameters =
         if (starts.isEmpty() || endMask == 0L) return emptyList()
 
         // 2. Words that start on a start key, end on an end key, keep near the path and are about
-        // as long: their keys (repeats run together, apostrophes left out).
+        // as long: their keys (repeats run together, apostrophes left out). An id is a model
+        // word's index, or -1 - n for extra word n.
         val words = IntBuffer()
         val offsets = IntBuffer().apply { add(0) }
         val lengths = DoubleBuffer()
@@ -180,8 +243,16 @@ internal class SwipeDecoder(val model: TypingModel, val parameters: Parameters =
             for (code in grid.codesOfKey[s]) {
                 val range = model.child(0, model.words, 0, code)
                 if (range == 0L) continue
-                for (i in (range ushr 32).toInt() until range.toInt()) consider(model.codes(i, codes), i)
+                for (i in (range ushr 32).toInt() until range.toInt()) {
+                    if (i !in extraIndices) consider(model.codes(i, codes), i)
+                }
             }
+        }
+        for (n in 0 until extraWords.size) {
+            val extra = extraWords.codes[n]
+            if (extra.size > codes.size) continue
+            extra.copyInto(codes)
+            consider(extra.size, -1 - n)
         }
         if (words.size == 0) return emptyList()
 
@@ -225,11 +296,28 @@ internal class SwipeDecoder(val model: TypingModel, val parameters: Parameters =
             val word = words[c]
             word to spatial(c, aligned = true) + p.lmWeight * lmCost(word, previousWord)
         }.sortedBy { it.second }
-        return scored.take(limit).map { (word, cost) -> Candidate(model.text(word), cost) }
+        return scored.take(limit).map { (word, cost) ->
+            Candidate(if (word >= 0) model.text(word) else extraWords.texts[-1 - word], cost)
+        }
     }
 
-    /** -ln P(word | previous) with stupid backoff (0.92) to the unigram, as spatial autocorrect's. */
-    private fun lmCost(word: Int, previous: Int): Double = model.languageCost(previous, word)
+    /**
+     * -ln P(word | previous) with stupid backoff (0.92) to the unigram, as spatial autocorrect's;
+     * an extra word's own cost when lower (iOS `lmCost`).
+     */
+    private fun lmCost(id: Int, previous: Int): Double {
+        if (id >= 0) return model.languageCost(previous, id)
+        val n = -1 - id
+        var own = 0.92 + extraWords.costs[n]
+        // A contraction is as much likelier after the word before as its first word is.
+        val head = extraWords.heads[n]
+        if (head >= 0 && previous >= 0) {
+            val alone = 0.92 + model.unigramCost(head)
+            own += (model.pairCost(previous, head) ?: (alone + parameters.contractionMissingPair)) - alone
+        }
+        val index = extraWords.modelIndex[n]
+        return if (index >= 0) min(own, model.languageCost(previous, index)) else own
+    }
 
     /** A list of points as two coordinate arrays, reused across candidates. */
     class Points(capacity: Int) {
@@ -352,6 +440,13 @@ internal class SwipeDecoder(val model: TypingModel, val parameters: Parameters =
     }
 
     internal companion object {
+        /**
+         * The cost (-ln P) of a common English contraction ("isn't", "we're"), about a word ranked
+         * 1,500th: Google Books splits contractions ("do n't"), so the model's counts for them are
+         * far too low (iOS `contractionCost`).
+         */
+        const val CONTRACTION_COST = 7.5
+
         private const val SKIP = -1
         private const val MISSING = -2
         /** At most this many keys per layout and per word: a key set is one 64-bit mask. */

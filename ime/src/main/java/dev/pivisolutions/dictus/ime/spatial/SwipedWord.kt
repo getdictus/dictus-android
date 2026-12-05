@@ -1,9 +1,11 @@
 // Ported from iOS `SwipedWord` (getdictus/dictus-ios develop 48acfa2c,
 // DictusCore/Sources/DictusCore/SpatialDecoder/SwipedWord.swift, #948), itself after Hex's
 // `FullKeyboardEngine.SwipedWord` and `replaceSwipedWord` (github.com/anomalyco/hex@b3a95517b7039e53591d640b5b461c2a62e35348,
-// MIT, Copyright (c) 2026 Christopher Langton) (#432). The English contractions of the same file
-// come with a later part.
+// MIT, Copyright (c) 2026 Christopher Langton) (#432), with the English contractions of the same
+// file (`SwipeExtraWords`, :61-86) since #432's fifth part.
 package dev.pivisolutions.dictus.ime.spatial
+
+import dev.pivisolutions.dictus.ime.language.englishLanguageProfile
 
 /**
  * The word a swipe just typed, until anything else edits the text: Delete takes it back whole,
@@ -61,4 +63,37 @@ internal class SwipedWord private constructor(
     private companion object {
         const val MAX_ALTERNATIVES = 3
     }
+}
+
+/** The words swipe typing reads beside the model's. */
+internal object SwipeExtraWords {
+    /**
+     * English contractions, as you'd see them ("I'm", "don't"). Google Books splits "don't" into
+     * "do n't", so the model barely counts them: they are read as extra words at
+     * [SwipeDecoder.CONTRACTION_COST].
+     *
+     * Dictus's own list, for swipe only: the contractions English autocorrect restores (its
+     * overrides, and the three it restores from context on iOS) plus the common ones autocorrect
+     * leaves alone because the bare spelling is a word too ("wont", "lets", "well"). A swipe offers
+     * several readings and the word before picks between them, so the ambiguity that keeps them out
+     * of autocorrect does not apply. Nothing here reaches autocorrect.
+     */
+    val englishContractions: List<String> by lazy {
+        val forms = englishLanguageProfile.overrides.values.filter { '\'' in it } + CONTEXTUAL + SWIPE_ONLY_ENGLISH
+        forms.map { if (it.startsWith("i'")) "I" + it.drop(1) else it }.toSortedSet().toList()
+    }
+
+    /**
+     * The contractions iOS English autocorrect restores from the word before or after (iOS
+     * `englishProfile.contextualContractions`, DictusCore/Sources/DictusCore/Languages/English.swift:59-105).
+     * Android restores `it's` the same way (`ContractionAcrossSpace`) but keeps no such list.
+     */
+    private val CONTEXTUAL = listOf("I'll", "it's", "we're")
+
+    /** The common contractions English autocorrect leaves out (iOS bench of #1050: "won't" read as "wont" 18 times). */
+    private val SWIPE_ONLY_ENGLISH = listOf(
+        "won't", "let's", "we'll", "we'd", "we're", "he'd", "she'd", "he'll", "she'll",
+        "i'll", "i'd", "it's", "it'd", "ain't", "where's", "how's", "who'd", "there'll",
+        "mustn't", "needn't", "y'all",
+    )
 }

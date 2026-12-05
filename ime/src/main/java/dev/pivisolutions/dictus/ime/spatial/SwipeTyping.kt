@@ -263,7 +263,15 @@ class SwipeTyping internal constructor(
     private fun decoder(language: String): SwipeDecoder? = decoders.getOrPut(language) {
         if (language !in SwipeTypingText.LANGUAGES) return@getOrPut null
         try {
-            SwipeDecoder(openModel(language))
+            SwipeDecoder(openModel(language)).apply {
+                // Google Books splits "don't", so the model barely has contractions: they are read
+                // beside it, at a common contraction's cost (iOS `SwipeTypingController.init`).
+                if (language == "en") {
+                    extraWords = SwipeDecoder.ExtraWords().apply {
+                        add(SwipeExtraWords.englishContractions, { SwipeDecoder.CONTRACTION_COST }, model, contractions = true)
+                    }
+                }
+            }
         } catch (error: Exception) {
             Timber.w(error, "Swipe decoder model not loaded: %s", language)
             null

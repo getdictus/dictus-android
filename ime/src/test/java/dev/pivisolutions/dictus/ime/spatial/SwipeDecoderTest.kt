@@ -1,5 +1,6 @@
 package dev.pivisolutions.dictus.ime.spatial
 
+import dev.pivisolutions.dictus.ime.language.englishLanguageProfile
 import java.io.File
 import java.text.Normalizer
 import kotlin.math.ceil
@@ -13,14 +14,15 @@ import org.junit.Test
  * The swipe decoder (#432) on the models the keyboard ships, ported from iOS `SwipeDecoderTests`
  * (getdictus/dictus-ios develop 48acfa2c, DictusCore/Tests/DictusCoreTests/SwipeDecoderTests.swift,
  * #948), itself from Hex (MIT, Copyright (c) 2026 Christopher Langton). The English and French
- * cases; Spanish, German, the contractions and the never-suggest hook come with later parts. The
- * swipes are straight strokes through the key centres of [SpatialDecoderTest.grid]'s pages.
+ * cases, English reading its contractions as on iOS (#432 part 5); Spanish, German and the
+ * never-suggest hook come with later parts. The swipes are straight strokes through the key
+ * centres of iOS's letter pages ([SwipeKeys]), as iOS draws them.
  */
 class SwipeDecoderTest {
-    private val en = SwipeDecoder(TypingModel.file(File("src/main/assets/spatial/en.hextm"), "en"))
+    private val en = englishDecoder()
     private val fr = SwipeDecoder(TypingModel.file(File("src/main/assets/spatial/fr.hextm"), "fr"))
-    private val qwerty = SpatialDecoderTest.grid(SpatialDecoderTest.qwerty)
-    private val azerty = SpatialDecoderTest.grid(SpatialDecoderTest.azerty)
+    private val qwerty = SwipeKeys.letterPage("en")
+    private val azerty = SwipeKeys.letterPage("fr")
 
     private fun read(
         word: String,
@@ -117,6 +119,23 @@ class SwipeDecoderTest {
         assertTrue(en.decode(listOf(h), null, qwerty, null).isEmpty())
     }
 
+    /**
+     * Google Books splits "don't" into "do n't", so the model barely counts it: the decoder reads
+     * English's contractions as common words (iOS `testContractionsReadAsCommonWords`).
+     */
+    @Test
+    fun `contractions read as common words`() {
+        assertEquals("don't", read("dont", en, qwerty).first())
+        assertEquals("I'm", read("im", en, qwerty).first())
+    }
+
+    /** iOS bench of #1050: "won't" read as "wont" on Hex's paths; with the swipe list it is offered (iOS `testASwipeThroughWontOffersWont`). */
+    @Test
+    fun `a swipe through wont offers won't`() {
+        val readings = read("wont", englishDecoder(SwipeExtraWords.englishContractions), qwerty, after = "i")
+        assertTrue("$readings", "won't" in readings.take(4))
+    }
+
     /** Nothing is kept between swipes: a decoder reads the same after others. */
     @Test
     fun `a decoder keeps nothing between swipes`() {
@@ -127,6 +146,25 @@ class SwipeDecoderTest {
     }
 
     internal companion object {
+        /**
+         * English's decoder as iOS's decoder tests build it (`decoder("en")`, SwipeDecoderTests.swift:49-67):
+         * the model and the contractions English autocorrect knows, at a common contraction's
+         * cost. The keyboard reads the longer swipe list ([SwipeExtraWords]), as [contractions] does.
+         */
+        fun englishDecoder(contractions: List<String> = autocorrectContractions()): SwipeDecoder {
+            val model = TypingModel.file(File("src/main/assets/spatial/en.hextm"), "en")
+            return SwipeDecoder(model).apply {
+                extraWords = SwipeDecoder.ExtraWords().apply {
+                    add(contractions, { SwipeDecoder.CONTRACTION_COST }, model, contractions = true)
+                }
+            }
+        }
+
+        /** iOS `SwipeDecoderTests.englishContractions()`: English autocorrect's contractions as you'd see them. */
+        private fun autocorrectContractions(): List<String> =
+            (englishLanguageProfile.overrides.values.filter { '\'' in it } + listOf("I'll", "it's", "we're"))
+                .map { if (it.startsWith("i'")) "I" + it.drop(1) else it }.toSortedSet().toList()
+
         /** The centres of [word]'s keys (an accented letter on its base letter's key, an apostrophe on none), repeats run together. */
         private fun centres(word: String, keys: KeyGrid): List<KeyPoint> {
             val centres = ArrayList<KeyPoint>()
