@@ -1,0 +1,6 @@
+# #483 with text replacements on (debug switches off)
+
+Emulator dictus_api35, x86_64 debug builds, 2026-12-05. `debug_swipe_typing` and `debug_swipe_trail` off, `text_replacements_enabled` on, three shortcuts added through Settings › Personal dictionary › For all languages: `qqc` → « quelque chose », `bjr` → « Bonjour », `zof` → « Zofiak » (`android/dictionary.png`). Order: develop 1d230108 (A, the PR's base), the head 3df60f97, develop (B). Each run logged `Personal dictionary shortcuts: 3` on every keyboard start (6 times).
+
+- `bench/`: keyboard bench fr and en (`tools/keyboard-bench/run.sh --keyboard dictus`). commits.tsv, texts.tsv and keys.tsv of the head and of develop B are identical to develop A (`cmp`); taps.tsv identical without its timing columns. No bench sentence types a shortcut: this run shows the bench reads the same with TextReplacements built from three rows. `latency.md`: down→text / up→text medians and p95.
+- `android/*-typed.png`, `typed-shortcuts-develop-vs-head.png`: `qqc`, Space, `bjr`, Space, `zof`, Space typed key by key (`input swipe x y x y 60`) on the French keyboard in a fresh field: `Quelque chose Bonjour Zofiak` and the undo chip « zof » on all three builds; the screens below the status bar are pixel-identical (develop A against the head, develop A against develop B).
