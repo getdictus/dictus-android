@@ -62,6 +62,7 @@ import dev.pivisolutions.dictus.ime.bilingual.contractionAcrossSpace
 import dev.pivisolutions.dictus.ime.di.DictusImeEntryPoint
 import dev.pivisolutions.dictus.ime.haptics.HapticHelper
 import dev.pivisolutions.dictus.ime.haptics.InsertHaptic
+import dev.pivisolutions.dictus.ime.spatial.GermanCapitals
 import dev.pivisolutions.dictus.ime.spatial.LocalKeyTouches
 import dev.pivisolutions.dictus.ime.spatial.LocalSwipeTrail
 import dev.pivisolutions.dictus.ime.spatial.LocalSwipeTyping
@@ -400,7 +401,10 @@ class DictusImeService : LifecycleInputMethodService() {
     private val _spatialEnabled = MutableStateFlow(false)
     // Swipe typing (#432): off unless its debug switch is on in a debuggable build.
     private val swipeTyping by lazy {
-        SwipeTyping(openModel = { TypingModel.asset(assets, it) }).apply {
+        SwipeTyping(
+            openModel = { TypingModel.asset(assets, it) },
+            openCapitals = { GermanCapitals.asset(assets, it) },
+        ).apply {
             language = { _activeKeyboardState.value.language.code }
             allowsSwipes = { isCurrentEditorSuggestionEligible }
             contextBefore = { currentInputConnection?.getTextBeforeCursor(SWIPE_CONTEXT, 0)?.toString() }
@@ -411,7 +415,7 @@ class DictusImeService : LifecycleInputMethodService() {
             onPreview = { readings, shifted, capsLock ->
                 // A path that reads as nothing yet leaves the last preview, as on iOS.
                 readings.firstOrNull()?.let { first ->
-                    val word = swipeCasing(swipePreviewContext, shifted).cased(written(listOf(first)).first(), capsLock)
+                    val word = swipeCasing(swipePreviewContext, shifted).cased(written(listOf(first), swipePreviewContext).first(), capsLock)
                     showSwipeBar(SuggestionPresentationMode.SWIPE_PREVIEW, listOf(word))
                 }
             }
@@ -1939,9 +1943,11 @@ class DictusImeService : LifecycleInputMethodService() {
     private fun commitSwipedWord(readings: List<String>, shifted: Boolean, capsLock: Boolean) {
         val inputConnection = currentInputConnection ?: return
         dictationFeedback.withdraw()
-        val casing = swipeCasing(inputConnection.getTextBeforeCursor(SWIPE_CONTEXT, 0)?.toString(), shifted)
-        // As the user writes them: a curated name, a text replacement's word or a brand in its casing (#432).
-        val cased = SwipeTypingText.unique(swipeTyping.written(readings).map { casing.cased(it, capsLock) })
+        val before = inputConnection.getTextBeforeCursor(SWIPE_CONTEXT, 0)?.toString()
+        val casing = swipeCasing(before, shifted)
+        // As the user writes them: a curated name, a text replacement's word or a brand in its casing,
+        // and in German a noun with its capital (#432).
+        val cased = SwipeTypingText.unique(swipeTyping.written(readings, before).map { casing.cased(it, capsLock) })
         val record = SwipedWord(cased.first(), casing.addsSpace, cased.drop(1))
         // Not typing: the autocorrect undo and the taps of the word before no longer apply.
         autocorrectCoordinator.onOtherInput()
