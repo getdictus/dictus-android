@@ -1,0 +1,5 @@
+  738275  Defl:N   223384  70% 1981-01-01 01:01 2b0356db  assets/spatial/de.capitals
+ 3599995  Stored  3599995   0% 1981-01-01 01:01 5a0a8bd4  assets/spatial/de.hextm
+ 3600000  Stored  3600000   0% 1981-01-01 01:01 486fa5b3  assets/spatial/en.hextm
+ 3599993  Stored  3599993   0% 1981-01-01 01:01 7e120ef6  assets/spatial/es.hextm
+ 3599993  Stored  3599993   0% 1981-01-01 01:01 004f0a1a  assets/spatial/fr.hextm
