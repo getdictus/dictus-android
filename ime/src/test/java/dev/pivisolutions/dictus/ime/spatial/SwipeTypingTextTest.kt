@@ -123,6 +123,14 @@ class SwipeTypingTextTest {
     }
 
     @Test
+    fun `the likeliest other reading takes the centre slot`() {
+        assertEquals(listOf("three", "two", "four"), SwipeTypingText.barOrder(listOf("two", "three", "four", "five")))
+        assertEquals(listOf("three", "two"), SwipeTypingText.barOrder(listOf("two", "three")))
+        assertEquals(listOf("two"), SwipeTypingText.barOrder(listOf("two")))
+        assertEquals(emptyList<String>(), SwipeTypingText.barOrder(emptyList()))
+    }
+
+    @Test
     fun `readings are offered once`() {
         assertEquals(listOf("its", "it's", "is"), SwipeTypingText.unique(listOf("its", "it's", "Its", "is")))
     }

@@ -1,6 +1,11 @@
 package dev.pivisolutions.dictus.ime.spatial
 
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.runtime.staticCompositionLocalOf
+import java.util.concurrent.Executor
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 import timber.log.Timber
 
 /**
@@ -22,7 +27,11 @@ import timber.log.Timber
  * swipe needs no second owner of the pointer and nothing changes for any other key. The stroke
  * lives in that gesture; this class keeps only the letter keys and the decoders. Main thread only.
  */
-class SwipeTyping internal constructor(private val openModel: (language: String) -> TypingModel) {
+class SwipeTyping internal constructor(
+    private val openModel: (language: String) -> TypingModel,
+    background: Executor? = null,
+    main: Executor? = null,
+) {
     /** The letter keys a swipe is read against, registered by the keys while they are composed. */
     val keys = KeyTouches()
 
@@ -35,7 +44,37 @@ class SwipeTyping internal constructor(private val openModel: (language: String)
     /** The text before the cursor, for the word before the swipe. */
     internal var contextBefore: () -> String? = { null }
 
+    /** A touch became a swipe: the bar makes room for its preview (iOS `swipeTypingDidBegin`). */
+    internal var onSwipeBegan: () -> Unit = {}
+
+    /**
+     * What the path reads as so far, best first, lowercase as the model spells it, with the shift
+     * as the touch went down (iOS `swipeTypingPreview`). Main thread, only while that swipe is down.
+     */
+    internal var onPreview: (readings: List<String>, shifted: Boolean, capsLock: Boolean) -> Unit = { _, _, _ -> }
+
+    /**
+     * A swipe ended without typing a word (a tap that slid, a path read as nothing, a cancelled
+     * touch): the bar comes back (iOS `restoreBarAfterDroppedSwipe`).
+     */
+    internal var onDropped: () -> Unit = {}
+
     private val decoders = HashMap<String, SwipeDecoder?>()
+
+    // The preview decodes off the main thread and posts back to it. Created on the first preview,
+    // so a keyboard with swipe typing off never touches either.
+    private val previewExecutor by lazy { background ?: Dispatchers.Default.asExecutor() }
+    private val mainExecutor by lazy {
+        main ?: Handler(Looper.getMainLooper()).let { handler -> Executor { handler.post(it) } }
+    }
+
+    /** The swipe under way, if any. Main thread, like everything here but the preview's decode. */
+    private var active: Stroke? = null
+
+    /** Bumped by every swipe's start and end, so a preview of an older one is dropped. */
+    private var generation = 0
+    private var previewInFlight = false
+    private var lastPreviewAt = 0L
 
     /**
      * A letter touch's points so far, in window pixels, and when each came (ms of uptime). Once it
@@ -46,9 +85,16 @@ class SwipeTyping internal constructor(private val openModel: (language: String)
         internal val grid: KeyGrid,
         internal val decoder: SwipeDecoder,
         private val trail: SwipeTrail?,
+        /** The swipe typing it belongs to, for the preview; null in tests of the stroke alone. */
+        private val owner: SwipeTyping? = null,
+        internal val shifted: Boolean = false,
+        internal val capsLock: Boolean = false,
     ) {
         internal val points = ArrayList<KeyPoint>()
         internal val times = ArrayList<Long>()
+
+        /** The word before the swipe, read once when it starts: the text does not change under a finger. */
+        internal var previousWord: String? = null
 
         /** Whether some point went far enough from the first for the touch to be a swipe. */
         var isSwipe = false
@@ -59,9 +105,11 @@ class SwipeTyping internal constructor(private val openModel: (language: String)
             times.add(time)
             if (isSwipe) {
                 trail?.add(point, time)
+                owner?.schedulePreview(this)
             } else if (points.size > 1 && SwipeTypingText.isSwipe(points[0], point, grid.pitchX, grid.pitchY)) {
                 isSwipe = true
                 trail?.begin(points, time)
+                owner?.began(this)
             }
         }
 
@@ -70,9 +118,11 @@ class SwipeTyping internal constructor(private val openModel: (language: String)
             if (isSwipe) trail?.fade(times.last())
         }
 
-        /** The touch was cancelled (the keyboard went away, the key changed): the trail goes at once. */
+        /** The touch was cancelled (the keyboard went away, the key changed): the trail goes at once, nothing goes in. */
         internal fun cancel() {
-            if (isSwipe) trail?.clear()
+            if (!isSwipe) return
+            trail?.clear()
+            owner?.cancelled(this)
         }
     }
 
@@ -92,22 +142,78 @@ class SwipeTyping internal constructor(private val openModel: (language: String)
      * A touch went down on the key typing [output], at [point] (window pixels) at [time]: the stroke
      * it may become, or null when no swipe can start here (not a letter, a field without
      * suggestions, a language without a model, the letters not on screen). [trail] draws it once
-     * it is a swipe; null when the trail is off.
+     * it is a swipe; null when the trail is off. [shifted] and [capsLock] are the keyboard's at
+     * touch-down, for the preview's casing.
      */
-    internal fun begin(output: String, point: KeyPoint?, time: Long, trail: SwipeTrail? = null): Stroke? {
+    internal fun begin(
+        output: String,
+        point: KeyPoint?,
+        time: Long,
+        trail: SwipeTrail? = null,
+        shifted: Boolean = false,
+        capsLock: Boolean = false,
+    ): Stroke? {
         val letter = output.singleOrNull()?.takeIf(Char::isLetter) ?: return null
         if (point == null || !allowsSwipes()) return null
         val grid = keys.grid() ?: return null
         val decoder = decoder(language()) ?: return null
-        return Stroke(letter.lowercase(), grid, decoder, trail).also { it.add(point, time) }
+        return Stroke(letter.lowercase(), grid, decoder, trail, this, shifted, capsLock).also { it.add(point, time) }
+    }
+
+    /** [stroke] became a swipe (iOS `moved`, on its first sample past the reach). */
+    private fun began(stroke: Stroke) {
+        active = stroke
+        generation++
+        lastPreviewAt = 0L
+        stroke.previousWord = SwipeTypingText.previousWord(contextBefore())
+        onSwipeBegan()
+        schedulePreview(stroke)
+    }
+
+    /**
+     * Reads the path so far off the main thread, at most every [PREVIEW_INTERVAL_MS] and one at a
+     * time, and shows its best words while the swipe is still the same one (iOS `schedulePreview`).
+     * The decode on lift does not wait for it: a preview that comes back after the lift is dropped.
+     */
+    private fun schedulePreview(stroke: Stroke) {
+        if (active !== stroke || previewInFlight || stroke.points.size < 3) return
+        val now = stroke.times.last()
+        if (now - lastPreviewAt < PREVIEW_INTERVAL_MS) return
+        previewInFlight = true
+        lastPreviewAt = now
+        val ticket = generation
+        val points = ArrayList(stroke.points)
+        val times = seconds(stroke.times)
+        val previous = stroke.previousWord
+        previewExecutor.execute {
+            val readings = try {
+                SwipeTypingText.unique(stroke.decoder.decode(points, times, stroke.grid, previous, limit = PREVIEW_READINGS).map { it.text })
+            } catch (error: RuntimeException) {
+                Timber.w(error, "Swipe preview failed")
+                emptyList()
+            }
+            mainExecutor.execute {
+                previewInFlight = false
+                if (generation == ticket && active === stroke) onPreview(readings, stroke.shifted, stroke.capsLock)
+            }
+        }
+    }
+
+    /** The swipe's touch was cancelled: nothing goes in (iOS `cancelAll`). */
+    private fun cancelled(stroke: Stroke) {
+        if (active !== stroke) return
+        active = null
+        generation++
+        onDropped()
     }
 
     /** The swipe's finger lifted: decodes it, on the main thread, so no key tapped after the lift lands before the word. */
     internal fun end(stroke: Stroke): End {
+        if (active === stroke) active = null
+        generation++
         stroke.lift()
         val started = System.nanoTime()
-        val first = stroke.times.first()
-        val times = DoubleArray(stroke.times.size) { (stroke.times[it] - first) / 1000.0 }
+        val times = seconds(stroke.times)
         val before = contextBefore()
         val readings = SwipeTypingText.unique(
             stroke.decoder.decode(stroke.points, times, stroke.grid, SwipeTypingText.previousWord(before), limit = 8).map { it.text },
@@ -124,7 +230,14 @@ class SwipeTyping internal constructor(private val openModel: (language: String)
             "Swipe ended: points=%d decodeMs=%d readings=%d outcome=%s",
             stroke.points.size, decodeMs, readings.size, end.javaClass.simpleName,
         )
+        if (end !is End.Word) onDropped()
         return end
+    }
+
+    /** [times] (ms of uptime) as seconds from the first, as the decoder reads them. */
+    private fun seconds(times: List<Long>): DoubleArray {
+        val first = times.first()
+        return DoubleArray(times.size) { (times[it] - first) / 1000.0 }
     }
 
     /**
@@ -157,6 +270,12 @@ class SwipeTyping internal constructor(private val openModel: (language: String)
         }
     }
 }
+
+/** Hex's preview cadence: at most one decode every 70 ms while the finger moves (iOS `previewInterval`). */
+internal const val PREVIEW_INTERVAL_MS = 70L
+
+/** How many readings a preview decodes: the bar shows the first (iOS `limit: 3`). */
+private const val PREVIEW_READINGS = 3
 
 /** Null when swipe typing is off, outside the keyboard and in tests: the letter keys then never swipe. */
 val LocalSwipeTyping = staticCompositionLocalOf<SwipeTyping?> { null }

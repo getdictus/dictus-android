@@ -399,12 +399,27 @@ class DictusImeService : LifecycleInputMethodService() {
     private val _spatialEnabled = MutableStateFlow(false)
     // Swipe typing (#432): off unless its debug switch is on in a debuggable build.
     private val swipeTyping by lazy {
-        SwipeTyping { TypingModel.asset(assets, it) }.apply {
+        SwipeTyping(openModel = { TypingModel.asset(assets, it) }).apply {
             language = { _activeKeyboardState.value.language.code }
             allowsSwipes = { isCurrentEditorSuggestionEligible }
             contextBefore = { currentInputConnection?.getTextBeforeCursor(SWIPE_CONTEXT, 0)?.toString() }
+            onSwipeBegan = {
+                swipePreviewContext = contextBefore()
+                showSwipeBar(SuggestionPresentationMode.SWIPE_PREVIEW, emptyList())
+            }
+            onPreview = { readings, shifted, capsLock ->
+                // A path that reads as nothing yet leaves the last preview, as on iOS.
+                readings.firstOrNull()?.let { first ->
+                    val word = swipeCasing(swipePreviewContext, shifted).cased(first, capsLock)
+                    showSwipeBar(SuggestionPresentationMode.SWIPE_PREVIEW, listOf(word))
+                }
+            }
+            onDropped = { restoreBarAfterDroppedSwipe() }
         }
     }
+
+    /** The text before the cursor when the swipe under way began, for its preview's casing (#432). */
+    private var swipePreviewContext: String? = null
     private val _swipeTypingEnabled = MutableStateFlow(false)
     // Its trail (#432): off unless its own debug switch is on too.
     private val swipeTrail by lazy { SwipeTrail() }
@@ -797,6 +812,7 @@ class DictusImeService : LifecycleInputMethodService() {
             return
         }
         val ic = currentInputConnection ?: return
+        if (keepsSwipeBar(ic)) return
         if (_suggestionMode.value == SuggestionPresentationMode.PREDICTION) {
             predictionCoordinator.editorChanged(InputConnectionAutocorrectEditor(ic))
             if (predictionCoordinator.currentPublication != null || predictionCoordinator.latestToken != null) {
@@ -813,6 +829,18 @@ class DictusImeService : LifecycleInputMethodService() {
         } else {
             clearSuggestionState(reason = if (currentWord.isEmpty()) "no word" else "suggestions off")
         }
+    }
+
+    /**
+     * Whether the bar keeps a swipe's word so far, or its readings while the swiped word is still
+     * right before the cursor (#432): the selection moves when the word goes in, and its completions
+     * would replace them. Never true while swipe typing is off, as the bar is then never a swipe's.
+     */
+    private fun keepsSwipeBar(ic: InputConnection): Boolean = when (_suggestionMode.value) {
+        SuggestionPresentationMode.SWIPE_PREVIEW -> true
+        SuggestionPresentationMode.SWIPE_ALTERNATIVES -> isEditorSelectionCollapsed &&
+            swipedWord?.isBeforeCursor(ic.getTextBeforeCursor(SWIPE_CONTEXT, 0)?.toString()) == true
+        else -> false
     }
 
     /**
@@ -1533,6 +1561,14 @@ class DictusImeService : LifecycleInputMethodService() {
                     offersPaste = offersPaste,
                     onPaste = { pasteClipboard() },
                     onSuggestionSelected = { suggestion, renderedPredictionToken ->
+                        // A tap drawn as a prediction keeps its guarded path, even if a swipe's
+                        // readings replaced the bar since: only a tap without a token is a reading.
+                        if (renderedPredictionToken == null &&
+                            _suggestionMode.value == SuggestionPresentationMode.SWIPE_ALTERNATIVES
+                        ) {
+                            replaceSwipedWord(suggestion)
+                            return@KeyboardScreen
+                        }
                         swipedWord = null
                         autocorrectCoordinator.onOtherInput()
                         dictationFeedback.withdraw()
@@ -1888,11 +1924,9 @@ class DictusImeService : LifecycleInputMethodService() {
     private fun commitSwipedWord(readings: List<String>, shifted: Boolean, capsLock: Boolean) {
         val inputConnection = currentInputConnection ?: return
         dictationFeedback.withdraw()
-        val before = inputConnection.getTextBeforeCursor(SWIPE_CONTEXT, 0)?.toString()
-        val addsSpace = SwipeTypingText.needsSpace(before)
-        val capital = SwipeTypingText.startsWithCapital(shifted, before, addsSpace, autoCapMode)
-        val cased = SwipeTypingText.unique(readings.map { SwipeTypingText.cased(it, capital, capsLock) })
-        val record = SwipedWord(cased.first(), addsSpace, cased.drop(1))
+        val casing = swipeCasing(inputConnection.getTextBeforeCursor(SWIPE_CONTEXT, 0)?.toString(), shifted)
+        val cased = SwipeTypingText.unique(readings.map { casing.cased(it, capsLock) })
+        val record = SwipedWord(cased.first(), casing.addsSpace, cased.drop(1))
         // Not typing: the autocorrect undo and the taps of the word before no longer apply.
         autocorrectCoordinator.onOtherInput()
         autoFullStop.clear()
@@ -1902,6 +1936,83 @@ class DictusImeService : LifecycleInputMethodService() {
         swipedWord = record
         refreshFrenchAdaptiveKeyState()
         refreshAutoCapitalization()
+        // The next three readings wait in the bar, the likeliest in the centre (iOS `swipeTypingDidEnd`).
+        showSwipeBar(SuggestionPresentationMode.SWIPE_ALTERNATIVES, SwipeTypingText.barOrder(record.alternatives))
+    }
+
+    /** How a swiped word goes in after [before]: whether it needs a space, and its capital (iOS `swipeCasing`). */
+    private class SwipeCasing(val addsSpace: Boolean, private val capital: Boolean) {
+        fun cased(word: String, capsLock: Boolean) = SwipeTypingText.cased(word, capital, capsLock)
+    }
+
+    private fun swipeCasing(before: String?, shifted: Boolean): SwipeCasing {
+        val addsSpace = SwipeTypingText.needsSpace(before)
+        return SwipeCasing(addsSpace, SwipeTypingText.startsWithCapital(shifted, before, addsSpace, autoCapMode))
+    }
+
+    /**
+     * The bar of a swipe (#432): its word so far ([SuggestionPresentationMode.SWIPE_PREVIEW]) or its
+     * other readings in slot order ([SuggestionPresentationMode.SWIPE_ALTERNATIVES]). Any completion
+     * or prediction still being computed is dropped (iOS `showSwipePreview`, `showSwipeAlternatives`).
+     * With no other reading, the bar empties.
+     */
+    private fun showSwipeBar(mode: SuggestionPresentationMode, words: List<String>) {
+        clearSuggestionState(reason = "swipe")
+        if (!_suggestionsEnabled.value) return
+        _currentWord.value = ""
+        _suggestions.value = words
+        if (mode == SuggestionPresentationMode.SWIPE_PREVIEW || words.isNotEmpty()) _suggestionMode.value = mode
+    }
+
+    /**
+     * A swipe that typed nothing gives the bar back: the readings of the word a swipe typed before
+     * it, while that word is still before the cursor, else the usual suggestions (iOS
+     * `restoreBarAfterDroppedSwipe`).
+     */
+    private fun restoreBarAfterDroppedSwipe() {
+        val record = swipedWord
+        val before = currentInputConnection?.getTextBeforeCursor(SWIPE_CONTEXT, 0)?.toString()
+        if (record != null && isEditorSelectionCollapsed && record.isBeforeCursor(before)) {
+            showSwipeBar(SuggestionPresentationMode.SWIPE_ALTERNATIVES, SwipeTypingText.barOrder(record.alternatives))
+        } else {
+            clearSuggestionState(reason = "swipe dropped")
+            refreshSuggestionsFromEditor()
+        }
+    }
+
+    /**
+     * A tap on one of the bar's readings after a swipe: it takes the swiped word's place, and the
+     * word joins the readings offered (iOS `replaceSwipedWord`). When the text moved under the bar,
+     * nothing is glued on: the bar empties.
+     */
+    private fun replaceSwipedWord(reading: String) {
+        val inputConnection = currentInputConnection
+        val record = swipedWord
+        val change = record?.takeIf { inputConnection != null && isEditorSelectionCollapsed }
+            ?.replacing(reading, inputConnection?.getTextBeforeCursor(SWIPE_CONTEXT, 0)?.toString())
+        if (inputConnection == null || change == null) {
+            swipedWord = null
+            clearSuggestionState(reason = "swipe reading stale")
+            return
+        }
+        dictationFeedback.withdraw()
+        inputConnection.beginBatchEdit()
+        val written = try {
+            inputConnection.deleteSurroundingText(change.deleteCount, 0) &&
+                inputConnection.commitText(change.insert, 1)
+        } finally {
+            inputConnection.endBatchEdit()
+        }
+        if (!written) {
+            // The editor refused the edit (it is going away): no record of a word that may not be there.
+            swipedWord = null
+            clearSuggestionState(reason = "swipe reading refused")
+            return
+        }
+        swipedWord = change.record
+        refreshFrenchAdaptiveKeyState()
+        refreshAutoCapitalization()
+        showSwipeBar(SuggestionPresentationMode.SWIPE_ALTERNATIVES, SwipeTypingText.barOrder(change.record.alternatives))
     }
 
     /**

@@ -7,7 +7,8 @@
 // The rules the first part of #432 needs: when a touch is a swipe, when it is a tap that slid,
 // the space and the capital a swiped word goes in with. The capital after the swipe's own space
 // follows Dictus's autocapitalization (`AutoCapitalization`), as iOS follows its own. What goes
-// against a swiped word (`startsNextWord`) came with the third part; the bar’s order comes later.
+// against a swiped word (`startsNextWord`) came with the third part, the bar's order (`barOrder`)
+// with the fourth.
 package dev.pivisolutions.dictus.ime.spatial
 
 import dev.pivisolutions.dictus.ime.input.AutoCapMode
@@ -121,6 +122,15 @@ internal object SwipeTypingText {
         // A capital past the first letter ("iPhone") is the word's own casing.
         if (!capital || word.isEmpty() || word.drop(1).any(Char::isUpperCase)) return word
         return word.take(1).uppercase() + word.drop(1)
+    }
+
+    /**
+     * The bar after a swipe: up to three of its other readings, the likeliest in the centre slot,
+     * where the bar puts its bold word (iOS `barOrder`).
+     */
+    fun barOrder(alternatives: List<String>): List<String> {
+        val items = alternatives.take(3)
+        return if (items.size >= 2) listOf(items[1], items[0]) + items.drop(2) else items
     }
 
     /** [readings] once each, ignoring case, the first kept. */

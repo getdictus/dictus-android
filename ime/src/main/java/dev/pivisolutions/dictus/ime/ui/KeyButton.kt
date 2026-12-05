@@ -252,6 +252,7 @@ fun KeyButton(
     val currentKeyTouches = rememberUpdatedState(keyTouches)
     val currentSwipeTyping = rememberUpdatedState(swipeTyping)
     val currentSwipeTrail = rememberUpdatedState(LocalSwipeTrail.current)
+    val currentShift = rememberUpdatedState(isShifted to isCapsLock)
     val currentOnSwipedWord = rememberUpdatedState(onSwipedWord)
     val currentOutput = rememberUpdatedState(key.output)
     val currentDisplayLabel = rememberUpdatedState(displayLabel)
@@ -473,6 +474,8 @@ fun KeyButton(
                                 placement.inWindow(downPosition - areaOffset),
                                 downChange?.uptimeMillis ?: 0L,
                                 currentSwipeTrail.value,
+                                shifted = currentShift.value.first,
+                                capsLock = currentShift.value.second,
                             )
                         }
                         var swiping = false

@@ -47,7 +47,16 @@ import dev.pivisolutions.dictus.ime.input.AutocorrectUndoOffer
 import dev.pivisolutions.dictus.ime.input.NextWordPredictionToken
 import kotlinx.coroutines.delay
 
-enum class SuggestionPresentationMode { COMPLETION, PREDICTION }
+enum class SuggestionPresentationMode {
+    COMPLETION,
+    PREDICTION,
+
+    /** While swiping (#432): what the path reads as so far, alone and bold in the centre slot (iOS `swipePreview`). */
+    SWIPE_PREVIEW,
+
+    /** After a swipe (#432): its other readings in slot order, a tap puts one in the word's place (iOS `swipeAlternatives`). */
+    SWIPE_ALTERNATIVES,
+}
 
 /**
  * Three suggestion slots with distinct completion and next-word prediction presentation. Drawn in
@@ -78,10 +87,12 @@ fun SuggestionBar(
     correctsTypedWord: Boolean = false,
 ) {
     val capsules = LocalSuggestionCapsules.current
-    val bold = boldSlot(mode, undoOffer, keepsTypedWord)
+    val bold = boldSlot(mode, undoOffer, keepsTypedWord, suggestions.size)
     val slots = suggestionSlots(currentWord, suggestions, mode, undoOffer)
     val onSlotTap: (Int, String) -> Unit = { index, text ->
-        if (undoOffer == null && mode == SuggestionPresentationMode.COMPLETION && index == 0) {
+        if (mode == SuggestionPresentationMode.SWIPE_PREVIEW) {
+            // The word so far goes in on lift; a tap on it does nothing, as on iOS.
+        } else if (undoOffer == null && mode == SuggestionPresentationMode.COMPLETION && index == 0) {
             onCurrentWordSelected()
         } else {
             onSuggestionSelected(text, predictionToken.takeIf { mode == SuggestionPresentationMode.PREDICTION })
@@ -94,7 +105,9 @@ fun SuggestionBar(
         } else {
             slots
         }
-        CapsuleSuggestionBar(shown, pendingSlot = bold, undoOffer, onSlotTap, onUndoAutocorrect, modifier)
+        // A swipe's other readings are offered for a tap only: none sits in the capsule (iOS `capsuleKind`).
+        val pending = bold.takeIf { mode != SuggestionPresentationMode.SWIPE_ALTERNATIVES }
+        CapsuleSuggestionBar(shown, pendingSlot = pending, undoOffer, onSlotTap, onUndoAutocorrect, modifier)
         return
     }
 
@@ -113,7 +126,7 @@ fun SuggestionBar(
                         .weight(1f)
                         .height(36.dp)
                         .then(
-                            if (text.isNotEmpty()) {
+                            if (text.isNotEmpty() && mode != SuggestionPresentationMode.SWIPE_PREVIEW) {
                                 Modifier.clickable(role = Role.Button) { onSlotTap(index, text) }
                             } else {
                                 Modifier
@@ -130,20 +143,29 @@ fun SuggestionBar(
                     }
                 }
             }
-            if (index < 2) SlotDivider()
+            // The word so far stands alone, without dividers beside it (iOS shows it as the only word).
+            if (index < 2 && mode != SuggestionPresentationMode.SWIPE_PREVIEW) SlotDivider()
         }
     }
 }
 
 /**
  * The slot drawn bold, the word Space writes: the first completion or correction, or none when an
- * undo chip, predictions, or corrections Space does not apply fill the bar.
+ * undo chip, predictions, or corrections Space does not apply fill the bar. A swipe's word so far
+ * and its likeliest other reading sit bold in the centre slot, as iOS draws them (#432); a swipe's
+ * only other reading ([suggestionCount] 1) is centred but not bold, as iOS's slot 0.
  */
 internal fun boldSlot(
     mode: SuggestionPresentationMode,
     undoOffer: AutocorrectUndoOffer?,
     keepsTypedWord: Boolean,
-): Int? = if (undoOffer == null && mode == SuggestionPresentationMode.COMPLETION && !keepsTypedWord) 1 else null
+    suggestionCount: Int = 0,
+): Int? = when (mode) {
+    SuggestionPresentationMode.COMPLETION -> if (undoOffer == null && !keepsTypedWord) 1 else null
+    SuggestionPresentationMode.PREDICTION -> null
+    SuggestionPresentationMode.SWIPE_PREVIEW -> 1
+    SuggestionPresentationMode.SWIPE_ALTERNATIVES -> if (suggestionCount >= 2) 1 else null
+}
 
 /**
  * Whether slot 0, the typed word, is drawn in quotes: beside corrections, whether Space applies
@@ -170,6 +192,9 @@ internal fun suggestionSlots(
 ): List<String> = when {
     undoOffer != null -> listOf(undoOffer.original) + suggestions.take(2)
     mode == SuggestionPresentationMode.COMPLETION -> listOf(currentWord) + suggestions.take(2)
+    mode == SuggestionPresentationMode.SWIPE_PREVIEW -> listOf("", suggestions.firstOrNull().orEmpty())
+    // A swipe's only other reading stands in the middle of the bar, as iOS lays out a lone word.
+    mode == SuggestionPresentationMode.SWIPE_ALTERNATIVES && suggestions.size == 1 -> listOf("", suggestions[0])
     else -> suggestions.take(3)
 }.let { it + List(3 - it.size) { "" } }
 
