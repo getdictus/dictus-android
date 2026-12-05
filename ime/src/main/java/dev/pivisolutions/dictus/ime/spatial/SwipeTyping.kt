@@ -44,6 +44,12 @@ class SwipeTyping internal constructor(
     /** The text before the cursor, for the word before the swipe. */
     internal var contextBefore: () -> String? = { null }
 
+    /**
+     * The lexicon of the user's own words: the one-word phrases of the text replacements the
+     * keyboard reads (#424). Read when a swipe starts, never while swipe typing is off.
+     */
+    internal var lexicon: () -> SwipeLexicon = { SwipeLexicon.EMPTY }
+
     /** A touch became a swipe: the bar makes room for its preview (iOS `swipeTypingDidBegin`). */
     internal var onSwipeBegan: () -> Unit = {}
 
@@ -60,6 +66,9 @@ class SwipeTyping internal constructor(
     internal var onDropped: () -> Unit = {}
 
     private val decoders = HashMap<String, SwipeDecoder?>()
+
+    /** The own words each language's decoder reads now, to rebuild its extra words only when they change. */
+    private val ownWordsRead = HashMap<String, List<String>>()
 
     // The preview decodes off the main thread and posts back to it. Created on the first preview,
     // so a keyboard with swipe typing off never touches either.
@@ -170,6 +179,7 @@ class SwipeTyping internal constructor(
 
     /** [stroke] became a swipe (iOS `moved`, on its first sample past the reach). */
     private fun began(stroke: Stroke) {
+        syncOwnWords(stroke.decoder)
         active = stroke
         generation++
         lastPreviewAt = 0L
@@ -267,19 +277,54 @@ class SwipeTyping internal constructor(
             dx * dx + dy * dy
         }?.key?.toString()
 
+    /**
+     * Gives [decoder] the user's own words as they are now (iOS `syncOwnWords`,
+     * SwipeTypingController.swift:152-163): the lexicon's words, the curated names and the
+     * language's brands. Rebuilt only when the list changed; the words go in only where the model
+     * lacks them, so a swipe of a dictionary word is ranked against the same words as before.
+     *
+     * Android keeps no usage count of a learned word, so the adopted learned words iOS adds here are
+     * not read (#432 PR 6: an open decision).
+     */
+    private fun syncOwnWords(decoder: SwipeDecoder) {
+        val language = decoder.model.language
+        val words = SwipeOwnWords.words(emptyMap(), lexicon().lowercasedWords, SwipeBrands.names(language))
+        if (ownWordsRead[language] == words) return
+        ownWordsRead[language] = words
+        decoder.extraWords = extraWords(language, decoder.model, words)
+    }
+
+    /**
+     * What [language]'s decoder reads beside its model: English's contractions (Google Books splits
+     * "don't", so the model barely has them; iOS `SwipeTypingController.init`), then [own] words.
+     */
+    private fun extraWords(language: String, model: TypingModel, own: List<String>) = SwipeDecoder.ExtraWords().apply {
+        if (language == "en") add(SwipeExtraWords.englishContractions, { SwipeDecoder.CONTRACTION_COST }, model, contractions = true)
+        SwipeOwnWords.add(own, this, model)
+    }
+
+    /**
+     * [readings] as the user writes them (iOS `ownWordsWritten`): a lexicon word or a curated name in
+     * its casing, unless the swipe model knows the word (iOS asks tap typing's dictionary). Brands
+     * come back from the decoder in their casing already.
+     */
+    internal fun written(readings: List<String>): List<String> {
+        val lexicon = lexicon()
+        val model = decoders[language()]?.model
+        return readings.map { reading ->
+            SwipeOwnWords.written(
+                reading,
+                lexiconDecision = { word -> lexicon.decision(word) { model != null && model.index(it.lowercase()) >= 0 } },
+                learned = { null },
+            )
+        }
+    }
+
     /** The decoder for [language], its model opened on first use; null without a model. */
     private fun decoder(language: String): SwipeDecoder? = decoders.getOrPut(language) {
         if (language !in SwipeTypingText.LANGUAGES) return@getOrPut null
         try {
-            SwipeDecoder(openModel(language)).apply {
-                // Google Books splits "don't", so the model barely has contractions: they are read
-                // beside it, at a common contraction's cost (iOS `SwipeTypingController.init`).
-                if (language == "en") {
-                    extraWords = SwipeDecoder.ExtraWords().apply {
-                        add(SwipeExtraWords.englishContractions, { SwipeDecoder.CONTRACTION_COST }, model, contractions = true)
-                    }
-                }
-            }
+            SwipeDecoder(openModel(language)).apply { extraWords = extraWords(language, model, emptyList()) }
         } catch (error: Exception) {
             Timber.w(error, "Swipe decoder model not loaded: %s", language)
             null
