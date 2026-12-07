@@ -342,7 +342,8 @@ object AutocorrectEditorTransaction {
             original == correction -> rejected(AutocorrectRejection.SAME_CORRECTION)
             else -> null
         }
-        !AutocorrectToken.isLetterToken(original) || !AutocorrectToken.isLetterWords(correction) -> rejected(AutocorrectRejection.INVALID_TOKEN)
+        // Two words only for the English revision (#437): `well see` → `we'll see`.
+        !AutocorrectToken.isLetterWords(original) || !AutocorrectToken.isLetterWords(correction) -> rejected(AutocorrectRejection.INVALID_TOKEN)
         original == correction -> rejected(AutocorrectRejection.SAME_CORRECTION)
         else -> null
     }
@@ -357,6 +358,15 @@ object AutocorrectEditorTransaction {
         if (!snapshot.hasValidCollapsedSelection()) return null
         val cursor = snapshot.selectionStart
         if (!snapshot.hasProvenRightTokenBoundary(cursor, textReplacement)) return null
+        if (!textReplacement && ' ' in expectedNfc) {
+            // Two words, the English revision (#437): found by their length, as the spatial
+            // decoder's two words are found for an undo.
+            val start = cursor - expectedNfc.length
+            if (start < 0 || !snapshot.hasProvenLeftTokenBoundary(start)) return null
+            val editorText = snapshot.text.substring(start, cursor)
+            if (!AutocorrectToken.isLetterWords(editorText) || editorText.nfc() != expectedNfc) return null
+            return snapshot.match(editorText, start, cursor)
+        }
         var start = cursor
         while (start > 0) {
             val codePoint = snapshot.text.codePointBefore(start)

@@ -115,6 +115,14 @@ object PreferenceKeys {
     val DEBUG_SPATIAL_AUTOCORRECT = booleanPreferencesKey("debug_spatial_autocorrect")
 
     /**
+     * Spatial autocorrect reads the word before, as on iOS 2.1 (#438): after a word often followed
+     * by another, that word beats a closer key (« J'aime bié » → « bien », not « vie »). Acts only
+     * with [DEBUG_SPATIAL_AUTOCORRECT] on. Read in debuggable builds only, shown in no settings
+     * screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     */
+    val DEBUG_SPATIAL_CONTEXT = booleanPreferencesKey("debug_spatial_context")
+
+    /**
      * Typing fixes from iOS 2.1 (#443): a key's gesture starts only with its own finger, so an
      * overlapping roll no longer types a letter twice; a held letter whose accents opened is typed
      * while the finger stays on its key; a Return tap aimed at the apostrophe after « c », « l »,
@@ -122,6 +130,51 @@ object PreferenceKeys {
      * with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
      */
     val DEBUG_IOS_TYPING_FIXES = booleanPreferencesKey("debug_ios_typing_fixes")
+
+    /**
+     * English rules from iOS 2.1 (#437): on an English keyboard, `i` and `im` take the pronoun's
+     * capital mid-sentence, `wont` becomes `won't`, and `its`/`it's`, `id`/`I'd`, `well`/`we'll`…
+     * are chosen from the words around them. Read in debuggable builds only, shown in no settings
+     * screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     */
+    val DEBUG_ENGLISH_RULES = booleanPreferencesKey("debug_english_rules")
+
+    /**
+     * Bilingual autocorrect from iOS 2.1 (#433), parts 1 to 3: a French keyboard also reads the
+     * English dictionary and an English keyboard the French one. Space keeps a word of that language
+     * rather than correcting it (`call` is no `camp`, `Its` starting a sentence no `Ils`), and takes
+     * its fix of a typo the keyboard's language cannot fix (`teh` → `the`) or, after words of that
+     * language, of one both fix (`see you tomorrow jusge` → `judge`). Once the words typed lean to the
+     * other language (two clearly English words in a row from a fresh window, more after a long run in
+     * one language), that language corrects and suggests until the words lean back. A possessive the
+     * next word shows as a contraction is written so (`its raining` → `it's raining`), and the spatial
+     * decoder reads a word in the window's language, never splitting one the other language has. Read in
+     * debuggable builds only, shown in no settings screen, set with
+     * `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     */
+    val DEBUG_BILINGUAL_AUTOCORRECT = booleanPreferencesKey("debug_bilingual_autocorrect")
+
+    /**
+     * The suggestion bar of iOS 2.1 (#434): the word Space writes in a neutral capsule rather than
+     * in bold, the undo chip a blue capsule. Display only. Read in debuggable builds only, shown in
+     * no settings screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     */
+    val DEBUG_SUGGESTION_CAPSULES = booleanPreferencesKey("debug_suggestion_capsules")
+
+    /**
+     * Swipe typing from iOS 2.1 (#432), first part: slide from a letter through the letters of a
+     * word and lift, and the best reading goes in, French and English. Read in debuggable builds
+     * only, shown in no settings screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when
+     * unset.
+     */
+    val DEBUG_SWIPE_TYPING = booleanPreferencesKey("debug_swipe_typing")
+
+    /**
+     * Swipe typing's trail (#432), second part: the last 0.45 s of the finger's path, drawn over
+     * the keys and fading on lift. Acts only while [DEBUG_SWIPE_TYPING] is on. Read in debuggable
+     * builds only, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     */
+    val DEBUG_SWIPE_TRAIL = booleanPreferencesKey("debug_swipe_trail")
 
     // --- Dictus Pro (#3) ---
     /**

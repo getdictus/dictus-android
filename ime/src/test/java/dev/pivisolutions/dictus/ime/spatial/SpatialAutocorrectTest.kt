@@ -47,6 +47,30 @@ class SpatialAutocorrectTest {
         assertEquals(emptyList<String>(), opened)
     }
 
+    /** #433: on a bilingual keyboard, the decoder of the language that read the word, not the keyboard's. */
+    @Test
+    fun `the decoder is the reading language's`() {
+        spatial.enabled = true
+        typeThinl()
+        assertEquals("think", spatial.correction(offered.copy(language = "en"), "de") { "i thinl" })
+        assertEquals(listOf("en"), opened)
+    }
+
+    /**
+     * iOS #1086 (`BilingualCheck.swift:135-137`): a word the bilingual partner has is never split by
+     * the decoder. The same taps of `alot` are `a lot` when the partner lacks the word.
+     */
+    @Test
+    fun `a word the other language has is never split`() {
+        spatial.enabled = true
+        val alot = AutocorrectSuggestionSnapshot(1L, "alot", false, false, null, false)
+        typeCentres("alot")
+        assertEquals("a lot", spatial.correction(alot, "en") { "alot" })
+        spatial.clear()
+        typeCentres("alot")
+        assertNull(spatial.correction(alot.copy(otherLanguageKnowsWord = true), "en") { "alot" })
+    }
+
     @Test
     fun `the word before is the editor's`() {
         assertEquals("i", SpatialAutocorrect.previousWord("so i "))
@@ -68,6 +92,21 @@ class SpatialAutocorrectTest {
             spatial.typed(c.toString())
         }
         spatial.sync("thinl", "i thinl")
+    }
+
+    /** [word] on the same grid, every tap on its key's centre. */
+    private fun typeCentres(word: String) {
+        val rows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
+        val offsets = listOf(0f, 0.5f, 1.5f)
+        val keys = HashMap<Char, KeyPlacement>()
+        for ((r, row) in rows.withIndex()) for ((i, c) in row.withIndex()) {
+            keys[c] = FixedKey((offsets[r] + i) * 40, r * 54f).also { spatial.keyTouches.register(c.toString(), it) }
+        }
+        for (c in word) {
+            spatial.keyTouches.touched(c.toString(), keys.getValue(c), Offset(20f, 27f))
+            spatial.typed(c.toString())
+        }
+        spatial.sync(word, word)
     }
 
     private class FixedKey(left: Float, top: Float) : KeyPlacement() {

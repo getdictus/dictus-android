@@ -27,4 +27,19 @@ class SuggestionBarBoldSlotTest {
         assertNull(boldSlot(SuggestionPresentationMode.PREDICTION, undoOffer = null, keepsTypedWord = false))
         assertNull(boldSlot(SuggestionPresentationMode.COMPLETION, AutocorrectUndoOffer("helo", 1L), false))
     }
+
+    /** iOS `SuggestionBarView.fontWeight`: the word so far alone and bold, the likeliest other reading bold in the centre (#432). */
+    @Test
+    fun `a swipe's word so far stands alone in the centre, its readings fill the three slots`() {
+        assertEquals(1, boldSlot(SuggestionPresentationMode.SWIPE_PREVIEW, undoOffer = null, keepsTypedWord = false))
+        assertEquals(1, boldSlot(SuggestionPresentationMode.SWIPE_ALTERNATIVES, undoOffer = null, keepsTypedWord = false, suggestionCount = 3))
+        assertNull("a lone reading is not bold", boldSlot(SuggestionPresentationMode.SWIPE_ALTERNATIVES, null, false, suggestionCount = 1))
+        assertEquals(listOf("", "mercis", ""), suggestionSlots("", listOf("mercis"), SuggestionPresentationMode.SWIPE_ALTERNATIVES, null))
+        assertEquals(listOf("", "merci", ""), suggestionSlots("", listOf("merci", "mercis"), SuggestionPresentationMode.SWIPE_PREVIEW, null))
+        assertEquals(listOf("", "", ""), suggestionSlots("", emptyList(), SuggestionPresentationMode.SWIPE_PREVIEW, null))
+        assertEquals(
+            listOf("mercis", "merci", "Mercier"),
+            suggestionSlots("", listOf("mercis", "merci", "Mercier"), SuggestionPresentationMode.SWIPE_ALTERNATIVES, null),
+        )
+    }
 }
