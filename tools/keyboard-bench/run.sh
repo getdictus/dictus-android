@@ -132,6 +132,11 @@ for lang in "${langs[@]}"; do
     if [[ -n "$BILINGUAL" ]]; then
       python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set --bool debug_bilingual_autocorrect "$BILINGUAL" >&2
     fi
+    # An English keyboard pairs with French only once the user chose it (#433 part 5, iOS #1144),
+    # as iOS's `--pair en,fr` does.
+    if [[ "$BILINGUAL" == true && "$layout" == en ]]; then
+      python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set keyboard_partner_language fr >&2
+    fi
   fi
   select_ime
   extra=()

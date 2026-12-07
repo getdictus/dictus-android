@@ -83,6 +83,10 @@
     <string name="settings_swipe_typing">Saisie par glissement</string>
     <string name="settings_swipe_trail">Afficher la trace</string>
     <string name="settings_swipe_typing_footer">Faites glisser votre doigt de lettre en lettre pour taper un mot, puis levez-le. La trace dessine le chemin sous votre doigt.</string>
+    <string name="settings_section_corrections">Corrections</string>
+    <string name="settings_bilingual_autocorrect">Correction bilingue</string>
+    <string name="settings_bilingual_autocorrect_footer">Corrige et suggère dans la langue du clavier et dans une deuxième en même temps, sans changer de clavier. Français et anglais uniquement pour l’instant.</string>
+    <string name="settings_bilingual_autocorrect_unavailable">Indisponible pour la langue de ce clavier : passez le clavier en français ou en anglais pour l’utiliser.</string>
     <string name="settings_sounds">Sons</string>
     <string name="settings_reset_learned_words">R\u00e9initialiser les mots appris</string>
     <string name="settings_reset_learned_words_title">R\u00e9initialiser les mots appris\u00a0?</string>

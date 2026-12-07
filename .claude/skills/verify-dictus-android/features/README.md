@@ -229,6 +229,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `app.models.languages` | Free | absent | no |
 | `app.models.loading` | Free | present — full-screen preparation screen in Models (#181) | no |
 | `app.settings` | Free | present | no |
+| `app.settings.keyboard` | Free | partial — a section of `app.settings`; « Correction bilingue » behind `debug_bilingual_setting_visible` (#433) | no |
 | `app.settings.sounds` | Free | present | no |
 | `app.settings.diagnostic` | N/A | iOS-only (N/A) | no |
 | `app.settings.debug-logs` | Free | present | no |
