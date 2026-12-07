@@ -15,6 +15,9 @@ import dev.pivisolutions.dictus.ime.input.AutocorrectToken
  */
 class TextReplacements(entries: List<Entry>) {
 
+    /** The rows as read; the swipe reads their one-word phrases (#432). */
+    val rows: List<Entry> = entries
+
     /** One row of the personal dictionary: [shortcut] is typed, [phrase] is written. */
     data class Entry(val shortcut: String, val phrase: String)
 

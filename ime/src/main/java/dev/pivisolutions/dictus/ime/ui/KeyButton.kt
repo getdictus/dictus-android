@@ -1,5 +1,6 @@
 package dev.pivisolutions.dictus.ime.ui
 
+import android.view.MotionEvent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -34,6 +36,7 @@ import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.isOutOfBounds
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
@@ -64,6 +67,9 @@ import dev.pivisolutions.dictus.ime.model.KeyDefinition
 import dev.pivisolutions.dictus.ime.model.KeyType
 import dev.pivisolutions.dictus.ime.spatial.KeyPlacement
 import dev.pivisolutions.dictus.ime.spatial.LocalKeyTouches
+import dev.pivisolutions.dictus.ime.spatial.LocalSwipeTrail
+import dev.pivisolutions.dictus.ime.spatial.LocalSwipeTyping
+import dev.pivisolutions.dictus.ime.spatial.SwipeTyping
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -136,6 +142,8 @@ private suspend fun AwaitPointerEventScope.followDeleteGesture(
  * The gestures run on [touchArea], the drawn key grown into the gaps around it (#400); "the key"
  * above is that area. The drawing, the popups and their anchors stay on the drawn key.
  */
+// `historical`: a swipe keeps every sample the screen took between two pointer events (#432).
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun KeyButton(
     key: KeyDefinition,
@@ -153,6 +161,7 @@ fun KeyButton(
     onTrackpadMove: (Int) -> Unit = {},
     touchArea: KeyTouchArea = KeyTouchArea.NONE,
     returnKeyRole: ReturnKeyRole = ReturnKeyRole.NEWLINE,
+    onSwipedWord: (readings: List<String>) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val view = LocalView.current
@@ -169,6 +178,14 @@ fun KeyButton(
         DisposableEffect(keyTouches, key.output) {
             keyTouches.register(key.output, placement)
             onDispose { keyTouches.unregister(key.output, placement) }
+        }
+    }
+    // A letter touch may become a swipe (#432); null while swipe typing is off.
+    val swipeTyping = LocalSwipeTyping.current.takeIf { key.type == KeyType.CHARACTER }
+    if (swipeTyping != null) {
+        DisposableEffect(swipeTyping, key.output) {
+            swipeTyping.keys.register(key.output, placement)
+            onDispose { swipeTyping.keys.unregister(key.output, placement) }
         }
     }
     var showAccentPopup by remember { mutableStateOf(false) }
@@ -235,6 +252,10 @@ fun KeyButton(
     val currentOnTrackpadActiveChange = rememberUpdatedState(onTrackpadActiveChange)
     val currentOnTrackpadMove = rememberUpdatedState(onTrackpadMove)
     val currentKeyTouches = rememberUpdatedState(keyTouches)
+    val currentSwipeTyping = rememberUpdatedState(swipeTyping)
+    val currentSwipeTrail = rememberUpdatedState(LocalSwipeTrail.current)
+    val currentShift = rememberUpdatedState(isShifted to isCapsLock)
+    val currentOnSwipedWord = rememberUpdatedState(onSwipedWord)
     val currentOutput = rememberUpdatedState(key.output)
     val currentDisplayLabel = rememberUpdatedState(displayLabel)
     val currentIosTypingFixes = rememberUpdatedState(LocalIosTypingFixes.current)
@@ -263,6 +284,24 @@ fun KeyButton(
     // geometry as they are now, not as they were when it started.
     val currentAccentChars = rememberUpdatedState(accentChars)
     val currentResolveAccentIndex = rememberUpdatedState(::resolveAccentIndex)
+
+    // A letter touch that may become a swipe gets its touch's real samples only (#479): batched
+    // touch events are resampled at each frame, and a sample extrapolated up to 8 ms past the
+    // finger lands in the swipe's path (a fast m to e read "mardi" for "merci"). Unbuffered
+    // dispatch delivers each event as it comes, unbatched and so never resampled, as iOS reads only
+    // `coalescedTouches`. It lasts this one touch. The filter only reads the touch-down and never
+    // takes the touch: the key's own gesture below gets every event as before. Not composed while
+    // swipe typing is off.
+    val realSamples = if (swipeTyping != null) {
+        Modifier.pointerInteropFilter { event ->
+            if (event.actionMasked == MotionEvent.ACTION_DOWN && swipeTyping.maySwipe(currentOutput.value)) {
+                view.requestUnbufferedDispatch(event)
+            }
+            false
+        }
+    } else {
+        Modifier
+    }
 
     // Choose the right gesture modifier based on key type.
     // DELETE uses custom key-repeat logic; other keys use detectTapGestures.
@@ -445,6 +484,21 @@ fun KeyButton(
                                 showAccentPopup = true
                             }
                         }
+                        // Positions are in the touch area's frame, placement in the drawn key's (#413).
+                        val areaOffset = Offset(touchArea.left.toFloat(), touchArea.top.toFloat())
+                        val swipe = currentSwipeTyping.value
+                        val stroke = swipe?.let {
+                            val downChange = if (iosTypingFixes) landing else down.changes.firstOrNull()
+                            it.begin(
+                                currentOutput.value,
+                                placement.inWindow(downPosition - areaOffset),
+                                downChange?.uptimeMillis ?: 0L,
+                                currentSwipeTrail.value,
+                                shifted = currentShift.value.first,
+                                capsLock = currentShift.value.second,
+                            )
+                        }
+                        var swiping = false
 
                         // A change of key.type restarts this handler mid-gesture: the finally block
                         // ends the press then too (#415).
@@ -471,6 +525,19 @@ fun KeyButton(
                                     }
                                 }
 
+                                if (stroke != null && pointer != null && !showAccentPopup) {
+                                    for (sample in pointer.historical) {
+                                        placement.inWindow(sample.position - areaOffset)?.let { stroke.add(it, sample.uptimeMillis) }
+                                    }
+                                    placement.inWindow(pointer.position - areaOffset)?.let { stroke.add(it, pointer.uptimeMillis) }
+                                    if (!swiping && stroke.isSwipe) {
+                                        // The touch is a swipe from here: the key types nothing and opens no accents.
+                                        swiping = true
+                                        longPressJob.cancel()
+                                        isPressed = false
+                                    }
+                                }
+
                                 if (event.type == PointerEventType.Release || pointer?.pressed == false) {
                                     released = true
                                 }
@@ -483,11 +550,18 @@ fun KeyButton(
                             showAccentPopup = false
                             highlightedAccentIndex = null
                             longPressJob.cancel()
+                            if (!released) stroke?.cancel()
                         }
 
+                        val swipeEnd = if (swiping && swipe != null && stroke != null) swipe.end(stroke) else null
                         if (selectedAccent != null) {
                             currentOnAccentSelected.value?.invoke(selectedAccent)
-                        } else {
+                        } else if (swipeEnd is SwipeTyping.End.Word) {
+                            // One key tick for the word the lift types, as iOS: the touch-down gave
+                            // the first, a slid tap and a swipe that read nothing get no second.
+                            HapticHelper.performKeyHaptic(view)
+                            currentOnSwipedWord.value(swipeEnd.readings)
+                        } else if (swipeEnd == null || swipeEnd == SwipeTyping.End.Tap) {
                             // downPosition is in the touch area's frame, placement in the drawn key's (#413).
                             currentKeyTouches.value?.touched(
                                 currentOutput.value,
@@ -528,7 +602,7 @@ fun KeyButton(
         modifier = modifier
             .height(LocalKeyboardSizing.current.rowHeight)
             .padding(vertical = KEY_VERTICAL_PADDING)
-            .touchArea(touchArea, gestureModifier)
+            .touchArea(touchArea, realSamples.then(gestureModifier))
             .onSizeChanged { keyWidthPx = it.width }
             .onGloballyPositioned { coordinates ->
                 keyPositionXPx = coordinates.positionInWindow().x

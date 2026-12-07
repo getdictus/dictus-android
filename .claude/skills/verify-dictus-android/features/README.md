@@ -48,6 +48,7 @@ Implementation details stay out of the map: only user paths, stable handles, req
 | [`models.transcription`](models.transcription.md) | Transcription models | Free | present | Browsing yes; no download/delete on Pierre's phone |
 | [`typing.autocorrect`](typing.autocorrect.md) | Autocorrect and suggestions | Free | present | Yes, keys by coordinate in a scratch note; the undo chip step on a test device only |
 | [`typing.learned-words`](typing.learned-words.md) | Learned words | Free | present | No on Pierre's Pixel (learning and reset both change his dictionary): test device only |
+| [`typing.swipe`](typing.swipe.md) | Swipe typing | Free | partial (debug only, #432) | No: a debug switch, emulator or test device only |
 | [`keyboard.languages`](keyboard.languages.md) | Keyboard languages and layouts | Free | partial | Yes (cycle a full turn) |
 | [`keyboard.emoji`](keyboard.emoji.md) | Emoji | Free | partial | Yes |
 | [`feedback.sounds-haptics`](feedback.sounds-haptics.md) | Sounds and haptics | Free | present | Settings only; no sound or vibration captured |
@@ -61,7 +62,7 @@ Not in the map as files, on purpose: the iOS features absent on Android (`smart-
 
 ## All IDs
 
-Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 115 sub-features, 52 screens; `kbd.accent-popup` added on iOS by #1046; `typing.delete-swipe` added on iOS by #1047; `kbd.numbers` and `kbd.symbols` added from iOS `develop` @ `61adacf` in #264, `typing.autocorrect-on-punctuation` added on iOS by #872, `typing.spatial-autocorrect` by iOS #1013), then the Android-only IDs. **Vocabulary.** *Free/Pro* is the tier: Free, Pro on iOS (absent on Android), or Pro (behind the entitlement, which only the Debug override grants today); N/A for iOS-only IDs. **Android status**: present, partial (with what is missing), absent, or iOS-only (N/A: the iOS keyboard-to-app hand-off and Full Access, return to the host app, Apple Intelligence, Dynamic Island, App Group). Statuses come from the code of `develop` at `f2b15c5`, checked on the Pixel for every screen marked "yes" in [screens.md](screens.md) (2026-10-20). **Android-only** is yes for an ID that exists only on Android, no otherwise.
+Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 115 sub-features, 52 screens; `kbd.accent-popup` added on iOS by #1046; `typing.delete-swipe` added on iOS by #1047; `kbd.numbers` and `kbd.symbols` added from iOS `develop` @ `61adacf` in #264, `typing.autocorrect-on-punctuation` added on iOS by #872, `typing.spatial-autocorrect` by iOS #1013, `typing.english-capital-i`, `typing.apple-dictionary` and `typing.english-contractions` by iOS #1112, #1113 and #1114), then the Android-only IDs. **Vocabulary.** *Free/Pro* is the tier: Free, Pro on iOS (absent on Android), or Pro (behind the entitlement, which only the Debug override grants today); N/A for iOS-only IDs. **Android status**: present, partial (with what is missing), absent, or iOS-only (N/A: the iOS keyboard-to-app hand-off and Full Access, return to the host app, Apple Intelligence, Dynamic Island, App Group). Statuses come from the code of `develop` at `f2b15c5`, checked on the Pixel for every screen marked "yes" in [screens.md](screens.md) (2026-10-20). **Android-only** is yes for an ID that exists only on Android, no otherwise.
 
 | ID | Free/Pro | Android status | Android-only |
 | --- | --- | --- | --- |
@@ -154,6 +155,9 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `typing.spatial-autocorrect` | Free | present — debug builds only, off by default (#385) | no |
 | `typing.elision-letter` | Free | present — always on, as on iOS (#436); iOS sub-feature of `typing.autocorrect` (#1079), not in its « All IDs » table | no |
 | `typing.acronym-after-elision` | Free | present — always on, with `typing.elision-letter` (#436); iOS #1108, not in its « All IDs » table | no |
+| `typing.english-capital-i` | Free | present — debug builds only, off by default (#437) | no |
+| `typing.english-contractions` | Free | present — debug builds only, off by default (#437) | no |
+| `typing.apple-dictionary` | Free | partial — debug builds only, off by default; the system spell checker instead of `UITextChecker` keeps the words it knows, but Gboard's never gives a capital (#456) | no |
 | `typing.auto-capitalization` | Free | present — shift armed at a sentence start, following the field's cap flags (behaviour of iOS `updateCapitalization`; the ID is not in the iOS map yet) | no |
 | `learned-words.learn` | Free | present | no |
 | `learned-words.reset` | Free | present — Réglages → Clavier, with confirmation (#194) | no |
@@ -278,7 +282,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `sys.settings.ime` | Free | present | yes |
 | `sys.notification.recording` | Free | present | yes |
 
-**Count** (208 IDs: 185 iOS + 23 Android-only): present **102**, partial **17**, absent **38**, iOS-only (N/A) **27**, retired **1**, Android-only **23**.
+**Count** (211 IDs: 188 iOS + 23 Android-only): present **104**, partial **17**, absent **39**, iOS-only (N/A) **27**, retired **1**, Android-only **23**.
 
 Of the 157 iOS IDs that apply to Android: 102 present, 17 partial, 38 absent. 23 of these absent IDs are iOS Pro features (Smart Modes, history, vocabulary, voice notes, subscription, with their screens); the other 15 are free on iOS.
 

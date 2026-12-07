@@ -49,12 +49,17 @@ interface DeleteSwipeEditor {
  * @param step how far one word is: a letter key's width. Floored at one pixel.
  * @param touchDownDeletion the one character the touch-down's own deletion removed, when known
  *   for certain ([Companion.touchDownDeletion]).
+ * @param touchDownWord the whole word the touch-down removed, when it took back a word swipe typing
+ *   had just typed (#432), with the space the swipe added ([Companion.touchDownWord]). It counts as
+ *   the slide's first word: the first step deletes nothing more, and sliding all the way back types
+ *   it back (iOS `touchDownWord`).
  */
 class DeleteWordSwipe(
     private val editor: DeleteSwipeEditor,
     private val startX: Float,
     step: Float,
     private var touchDownDeletion: String? = null,
+    touchDownWord: String? = null,
 ) {
     /** What one move did, for the caller's haptic tick per word and its suggestion refresh. */
     data class Change(val deletedWords: Int = 0, val restoredWords: Int = 0) {
@@ -65,6 +70,13 @@ class DeleteWordSwipe(
 
     /** What each step deleted, oldest first; a slide back types the last one back. */
     private val deleted = ArrayDeque<String>()
+
+    init {
+        if (!touchDownWord.isNullOrEmpty()) {
+            deleted.addLast(touchDownWord)
+            touchDownDeletion = null
+        }
+    }
 
     /**
      * The last step ran into the start of the context the editor shared: its word may go on before
@@ -119,6 +131,9 @@ class DeleteWordSwipe(
      */
     fun forgetTouchDownDeletion() {
         touchDownDeletion = null
+        // The same for a whole word the touch-down took back: the cursor has moved on, so typing
+        // it back would put it in the wrong place.
+        if (!isActive) deleted.clear()
     }
 
     /** The finger lifted, or the touch was cancelled: what is deleted stays deleted. */
@@ -238,6 +253,19 @@ class DeleteWordSwipe(
             val exact = after == rest
             val shiftedWindow = after != before && after.length == before.length && after.endsWith(rest)
             return last.takeIf { exact || shiftedWindow }
+        }
+
+        /**
+         * The [count] units a backspace that took back a swiped word removed (#432), read off the
+         * context before and after it: null unless the text after is the text before less exactly
+         * those, or the same bounded read shifted by them. One unit is [touchDownDeletion]'s.
+         */
+        fun touchDownWord(before: String?, after: String?, count: Int): String? {
+            if (count <= 1 || before == null || after == null || before.length < count) return null
+            val rest = before.dropLast(count)
+            val exact = after == rest
+            val shiftedWindow = after != before && after.length == before.length && after.endsWith(rest)
+            return before.takeLast(count).takeIf { exact || shiftedWindow }
         }
     }
 }

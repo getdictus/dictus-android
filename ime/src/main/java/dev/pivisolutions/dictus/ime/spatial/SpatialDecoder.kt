@@ -94,8 +94,14 @@ internal class SpatialDecoder(val model: TypingModel) {
     }
 
     /** [typed] is the letters, one per tap, apostrophes left out; [literal] is the word as the
-     * document has it ("aujourd'hui"). [literalIsValid] is the dictionary's word on it. */
-    fun decide(typed: String, literal: String, taps: List<Tap>, previous: Int, literalIsValid: Boolean): Decision {
+     * document has it ("aujourd'hui"). [literalIsValid] is the dictionary's word on it.
+     *
+     * [context] (#438, iOS #1126): the previous word's followers are read too and the readings are
+     * ranked by [contextRank]; see `SpatialDecoderContext.kt`. False is Hex's decision. */
+    fun decide(
+        typed: String, literal: String, taps: List<Tap>, previous: Int, literalIsValid: Boolean,
+        context: Boolean = false,
+    ): Decision {
         val none = Decision(null, emptyList())
         if (typed.length !in 2..32 || taps.size != typed.length || typed.any { model.code(it) == 0 || it == '\'' }) return none
         val literalWord = model.index(literal)
@@ -131,8 +137,15 @@ internal class SpatialDecoder(val model: TypingModel) {
             }
         }
         readings.removeAll { it.text == literal }
-        readings.sortWith(compareBy<Reading> { it.cost }.thenBy { it.text })
-        val best = readings.firstOrNull() ?: return none
+        if (context && previous >= 0) {
+            readings += followerReadings(previous, taps, literal, literalWord)
+            readings.sortWith(compareBy<Reading> { contextRank(it, previous) }.thenBy { it.text })
+        } else {
+            readings.sortWith(compareBy<Reading> { it.cost }.thenBy { it.text })
+        }
+        // The best reading that costs less than what was typed: without context the cheapest, so
+        // the same as Hex's first reading (one that costs more never clears the margin).
+        val best = readings.firstOrNull { it.cost < cost } ?: return none
         val margin = if (!knownLiteral || foldAccents(best.text) == foldAccents(literal)) 2.0 else 7.0
         return Decision(if (cost - best.cost >= margin) best.text else null, readings.asSequence().filter { it.cost < cost }.distinctBy { it.text }.take(3).toList())
     }
@@ -142,8 +155,15 @@ internal class SpatialDecoder(val model: TypingModel) {
      * the word or no alignment fits. The question Hex's iOS `replaces(with:)` asks. */
     fun cost(reading: String, taps: List<Tap>, previous: Int): Double? {
         val word = model.index(reading)
-        if (word < 0 || taps.isEmpty()) return null
-        val spatial = search(OneWord(IntArray(reading.length) { model.code(reading[it]) }), taps, 0, taps.size, 1)
+        if (word < 0) return null
+        return cost(word, taps, previous)
+    }
+
+    /** [cost] for the model's word [word]. */
+    fun cost(word: Int, taps: List<Tap>, previous: Int): Double? {
+        if (taps.isEmpty()) return null
+        val text = model.text(word)
+        val spatial = search(OneWord(IntArray(text.length) { model.code(text[it]) }), taps, 0, taps.size, 1)
             .minOfOrNull { it.cost } ?: return null
         return spatial + lmWeight * model.languageCost(previous, word)
     }

@@ -10,7 +10,7 @@ import org.junit.Test
  * 40 x 54 px keys, as the iOS tests (getdictus/dictus-ios#1013, `SpatialDecoderTests`).
  */
 class SpatialDecoderTest {
-    private companion object {
+    internal companion object {
         val decoders = mapOf(
             "fr" to SpatialDecoder(TypingModel.file(File("src/main/assets/spatial/fr.hextm"), "fr")),
             "en" to SpatialDecoder(TypingModel.file(File("src/main/assets/spatial/en.hextm"), "en")),
@@ -52,11 +52,12 @@ class SpatialDecoderTest {
             isLearned: Boolean = false,
             trie: String? = null,
             taps: List<KeyPoint?>? = null,
+            context: Boolean = false,
         ): String? {
             val grid = grid(rows)
             return SpatialCorrection.correct(
                 word, previous, taps ?: taps(word, grid, offsets), grid, decoders.getValue(language),
-                SpatialCorrection.Facts(isKnown, isLearned, trie),
+                SpatialCorrection.Facts(isKnown, isLearned, trie), context,
             )
         }
 

@@ -47,7 +47,16 @@ import dev.pivisolutions.dictus.ime.input.AutocorrectUndoOffer
 import dev.pivisolutions.dictus.ime.input.NextWordPredictionToken
 import kotlinx.coroutines.delay
 
-enum class SuggestionPresentationMode { COMPLETION, PREDICTION }
+enum class SuggestionPresentationMode {
+    COMPLETION,
+    PREDICTION,
+
+    /** While swiping (#432): what the path reads as so far, alone and bold in the centre slot (iOS `swipePreview`). */
+    SWIPE_PREVIEW,
+
+    /** After a swipe (#432): its other readings in slot order, a tap puts one in the word's place (iOS `swipeAlternatives`). */
+    SWIPE_ALTERNATIVES,
+}
 
 /**
  * Three suggestion slots with distinct completion and next-word prediction presentation. Drawn in
@@ -58,6 +67,10 @@ enum class SuggestionPresentationMode { COMPLETION, PREDICTION }
  *
  * [keepsTypedWord]: Space keeps the typed word, and the two other slots are corrections offered
  * for a tap only, so none is bold (iOS `.candidates`, #388).
+ *
+ * With [LocalSuggestionCapsules] on (#434), the bar is drawn as iOS 2.1's ([CapsuleSuggestionBar]):
+ * the same slots and taps, the bold slot in a neutral capsule, the undo chip a blue capsule, and
+ * the typed word in quotes beside corrections ([correctsTypedWord] or [keepsTypedWord], #458).
  */
 @Composable
 fun SuggestionBar(
@@ -71,9 +84,32 @@ fun SuggestionBar(
     undoOffer: AutocorrectUndoOffer? = null,
     onUndoAutocorrect: () -> Unit = {},
     keepsTypedWord: Boolean = false,
+    correctsTypedWord: Boolean = false,
 ) {
-    val bold = boldSlot(mode, undoOffer, keepsTypedWord)
+    val capsules = LocalSuggestionCapsules.current
+    val bold = boldSlot(mode, undoOffer, keepsTypedWord, suggestions.size)
     val slots = suggestionSlots(currentWord, suggestions, mode, undoOffer)
+    val onSlotTap: (Int, String) -> Unit = { index, text ->
+        if (mode == SuggestionPresentationMode.SWIPE_PREVIEW) {
+            // The word so far goes in on lift; a tap on it does nothing, as on iOS.
+        } else if (undoOffer == null && mode == SuggestionPresentationMode.COMPLETION && index == 0) {
+            onCurrentWordSelected()
+        } else {
+            onSuggestionSelected(text, predictionToken.takeIf { mode == SuggestionPresentationMode.PREDICTION })
+        }
+    }
+
+    if (capsules) {
+        val shown = if (typedWordQuoted(mode, undoOffer, keepsTypedWord, correctsTypedWord)) {
+            quoteTypedWord(slots)
+        } else {
+            slots
+        }
+        // A swipe's other readings are offered for a tap only: none sits in the capsule (iOS `capsuleKind`).
+        val pending = bold.takeIf { mode != SuggestionPresentationMode.SWIPE_ALTERNATIVES }
+        CapsuleSuggestionBar(shown, pendingSlot = pending, undoOffer, onSlotTap, onUndoAutocorrect, modifier)
+        return
+    }
 
     Row(
         modifier = modifier
@@ -85,25 +121,13 @@ fun SuggestionBar(
             if (undoOffer != null && index == 0) {
                 AutocorrectUndoChip(undoOffer, onUndoAutocorrect, Modifier.weight(1f))
             } else {
-                val isRawInput = undoOffer == null && mode == SuggestionPresentationMode.COMPLETION && index == 0
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .height(36.dp)
                         .then(
-                            if (text.isNotEmpty()) {
-                                Modifier.clickable(role = Role.Button) {
-                                    if (isRawInput) {
-                                        onCurrentWordSelected()
-                                    } else {
-                                        onSuggestionSelected(
-                                            text,
-                                            predictionToken.takeIf {
-                                                mode == SuggestionPresentationMode.PREDICTION
-                                            },
-                                        )
-                                    }
-                                }
+                            if (text.isNotEmpty() && mode != SuggestionPresentationMode.SWIPE_PREVIEW) {
+                                Modifier.clickable(role = Role.Button) { onSlotTap(index, text) }
                             } else {
                                 Modifier
                             },
@@ -119,20 +143,45 @@ fun SuggestionBar(
                     }
                 }
             }
-            if (index < 2) SlotDivider()
+            // The word so far stands alone, without dividers beside it (iOS shows it as the only word).
+            if (index < 2 && mode != SuggestionPresentationMode.SWIPE_PREVIEW) SlotDivider()
         }
     }
 }
 
 /**
  * The slot drawn bold, the word Space writes: the first completion or correction, or none when an
- * undo chip, predictions, or corrections Space does not apply fill the bar.
+ * undo chip, predictions, or corrections Space does not apply fill the bar. A swipe's word so far
+ * and its likeliest other reading sit bold in the centre slot, as iOS draws them (#432); a swipe's
+ * only other reading ([suggestionCount] 1) is centred but not bold, as iOS's slot 0.
  */
 internal fun boldSlot(
     mode: SuggestionPresentationMode,
     undoOffer: AutocorrectUndoOffer?,
     keepsTypedWord: Boolean,
-): Int? = if (undoOffer == null && mode == SuggestionPresentationMode.COMPLETION && !keepsTypedWord) 1 else null
+    suggestionCount: Int = 0,
+): Int? = when (mode) {
+    SuggestionPresentationMode.COMPLETION -> if (undoOffer == null && !keepsTypedWord) 1 else null
+    SuggestionPresentationMode.PREDICTION -> null
+    SuggestionPresentationMode.SWIPE_PREVIEW -> 1
+    SuggestionPresentationMode.SWIPE_ALTERNATIVES -> if (suggestionCount >= 2) 1 else null
+}
+
+/**
+ * Whether slot 0, the typed word, is drawn in quotes: beside corrections, whether Space applies
+ * one ([correctsTypedWord]) or keeps the word ([keepsTypedWord]), iOS `SuggestionBarView.displayText`
+ * in `.corrections` and `.candidates` (#458). It reads "keep what I typed".
+ */
+internal fun typedWordQuoted(
+    mode: SuggestionPresentationMode,
+    undoOffer: AutocorrectUndoOffer?,
+    keepsTypedWord: Boolean,
+    correctsTypedWord: Boolean,
+): Boolean = undoOffer == null && mode == SuggestionPresentationMode.COMPLETION && (keepsTypedWord || correctsTypedWord)
+
+/** [slots] with slot 0 in “ ”, as drawn only: a tap on it still writes the typed word, unquoted. */
+internal fun quoteTypedWord(slots: List<String>): List<String> =
+    slots.mapIndexed { index, text -> if (index == 0 && text.isNotEmpty()) "\u201C$text\u201D" else text }
 
 /** The three slot texts, "" for an empty slot; slot 0 is the undo chip when [undoOffer] is set. */
 internal fun suggestionSlots(
@@ -143,6 +192,9 @@ internal fun suggestionSlots(
 ): List<String> = when {
     undoOffer != null -> listOf(undoOffer.original) + suggestions.take(2)
     mode == SuggestionPresentationMode.COMPLETION -> listOf(currentWord) + suggestions.take(2)
+    mode == SuggestionPresentationMode.SWIPE_PREVIEW -> listOf("", suggestions.firstOrNull().orEmpty())
+    // A swipe's only other reading stands in the middle of the bar, as iOS lays out a lone word.
+    mode == SuggestionPresentationMode.SWIPE_ALTERNATIVES && suggestions.size == 1 -> listOf("", suggestions[0])
     else -> suggestions.take(3)
 }.let { it + List(3 - it.size) { "" } }
 
@@ -185,14 +237,20 @@ private fun SuggestionText(text: String, fontWeight: FontWeight) {
 /**
  * The size factor of a suggestion in a slot [available] px wide, given its width at a factor
  * ([widthAt]): 1 when it fits, otherwise the largest factor that fits, but never below its size
- * at the default font (1 / [fontScale]); past that floor the text is ellipsized. At the default
- * font it is always 1 (#350).
+ * at the default font (1 / [fontScale]) times [minScale]; past that floor the text is ellipsized.
+ * At the default font and a [minScale] of 1 it is always 1 (#350); the capsule bar shrinks a word
+ * to 15/17 first, as iOS does (#434).
  *
  * Text width does not scale exactly with the font size (glyph positions are rounded), so each
  * candidate is measured rather than derived from the full-size width.
  */
-internal fun suggestionTextScale(available: Int, fontScale: Float, widthAt: (Float) -> Int): Float {
-    val floor = minOf(1f, 1f / fontScale)
+internal fun suggestionTextScale(
+    available: Int,
+    fontScale: Float,
+    minScale: Float = 1f,
+    widthAt: (Float) -> Int,
+): Float {
+    val floor = minOf(1f, 1f / fontScale) * minScale
     val fullWidth = widthAt(1f)
     if (fullWidth <= available || floor >= 1f) return 1f
     var scale = maxOf(floor, available.toFloat() / fullWidth)
@@ -283,8 +341,8 @@ private fun AutocorrectUndoChip(
 }
 
 // iOS SuggestionBarView.undoChip and triggerUndoPulse.
-private const val UNDO_REST_ALPHA = 0.12f
-private const val UNDO_PULSE_ALPHA = 0.35f
-private const val UNDO_PULSE_SCALE = 1.05f
-private const val UNDO_PULSE_HOLD_MS = 80L
-private const val UNDO_PULSE_EASE_MS = 450
+internal const val UNDO_REST_ALPHA = 0.12f
+internal const val UNDO_PULSE_ALPHA = 0.35f
+internal const val UNDO_PULSE_SCALE = 1.05f
+internal const val UNDO_PULSE_HOLD_MS = 80L
+internal const val UNDO_PULSE_EASE_MS = 450

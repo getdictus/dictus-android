@@ -1,11 +1,14 @@
 package dev.pivisolutions.dictus.keyboardbench
 
 import android.app.Activity
+import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
 import android.view.Gravity
+import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -36,6 +39,20 @@ class FieldActivity : Activity() {
             imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI or EditorInfo.IME_FLAG_NO_FULLSCREEN
             gravity = Gravity.TOP
             textSize = 18f
+            // Captures of the field (#437): black on white whatever the theme, and the first line
+            // below the bars, since the window draws edge to edge from API 35.
+            setTextColor(Color.BLACK)
+            setBackgroundColor(Color.WHITE)
+            setOnApplyWindowInsetsListener { view, insets ->
+                val bars = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    insets.getInsets(WindowInsets.Type.systemBars()).top
+                } else {
+                    @Suppress("DEPRECATION") insets.systemWindowInsetTop
+                }
+                val top = bars + (actionBar?.height ?: 0)
+                view.setPadding(view.paddingLeft, top + view.paddingLeft, view.paddingRight, view.paddingBottom)
+                insets
+            }
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
