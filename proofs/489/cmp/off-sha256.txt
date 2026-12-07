@@ -1,0 +1,12 @@
+2b9b245dff4163bc9f887de8d3be68d39bd9a348d762799e34dd76879aec9dae  develop-off-A/dictus-fr/commits.tsv
+2b9b245dff4163bc9f887de8d3be68d39bd9a348d762799e34dd76879aec9dae  develop-off-B/dictus-fr/commits.tsv
+2b9b245dff4163bc9f887de8d3be68d39bd9a348d762799e34dd76879aec9dae  branch-off/dictus-fr/commits.tsv
+d85fdcebad29e3b79bb3a19e4b3b08ec9e2d829b8bd6d233617a4b9c53fc7bfc  develop-off-A/dictus-fr/texts.tsv
+d85fdcebad29e3b79bb3a19e4b3b08ec9e2d829b8bd6d233617a4b9c53fc7bfc  develop-off-B/dictus-fr/texts.tsv
+d85fdcebad29e3b79bb3a19e4b3b08ec9e2d829b8bd6d233617a4b9c53fc7bfc  branch-off/dictus-fr/texts.tsv
+6c2c8dc2e646cd95faec2ca46dda2eb3fe18f5f9e4d06e632ced56325ccc7235  develop-off-A/dictus-en/commits.tsv
+6c2c8dc2e646cd95faec2ca46dda2eb3fe18f5f9e4d06e632ced56325ccc7235  develop-off-B/dictus-en/commits.tsv
+6c2c8dc2e646cd95faec2ca46dda2eb3fe18f5f9e4d06e632ced56325ccc7235  branch-off/dictus-en/commits.tsv
+b6ec7c4acc830f70086d4581620a160d37c77f40a276fd089a6e8a341941d17b  develop-off-A/dictus-en/texts.tsv
+b6ec7c4acc830f70086d4581620a160d37c77f40a276fd089a6e8a341941d17b  develop-off-B/dictus-en/texts.tsv
+b6ec7c4acc830f70086d4581620a160d37c77f40a276fd089a6e8a341941d17b  branch-off/dictus-en/texts.tsv
