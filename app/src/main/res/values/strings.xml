@@ -79,6 +79,14 @@
     <string name="settings_autocorrect">Autocorrect</string>
     <string name="settings_toolbar_paste">Paste button in the toolbar</string>
     <string name="settings_text_replacements">Personal dictionary shortcuts</string>
+    <!-- Swipe typing (#432), iOS Localizable.xcstrings at 36049b92 -->
+    <string name="settings_swipe_typing">Swipe typing</string>
+    <string name="settings_swipe_trail">Show swipe trail</string>
+    <string name="settings_swipe_typing_footer">Slide your finger from letter to letter to type a word, then lift it. The trail draws the path under your finger.</string>
+    <string name="settings_section_corrections">Corrections</string>
+    <string name="settings_bilingual_autocorrect">Bilingual autocorrect</string>
+    <string name="settings_bilingual_autocorrect_footer">Corrects and suggests in your keyboard language and a second one at the same time, without switching keyboards. French and English only for now.</string>
+    <string name="settings_bilingual_autocorrect_unavailable">Not available for this keyboard language: switch the keyboard to French or English to use it.</string>
     <string name="settings_sounds">Sounds</string>
     <string name="settings_reset_learned_words">Reset learned words</string>
     <string name="settings_reset_learned_words_title">Reset learned words?</string>

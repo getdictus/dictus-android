@@ -8,9 +8,13 @@ import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.pivisolutions.dictus.BuildConfig
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
+import dev.pivisolutions.dictus.core.preferences.SwipeTypingSettings
 import dev.pivisolutions.dictus.core.premium.ProStatus
 import dev.pivisolutions.dictus.core.preferences.TranscriptionLanguage
+import dev.pivisolutions.dictus.ime.bilingual.BilingualAutocorrectSetting
+import dev.pivisolutions.dictus.ime.bilingual.KeyboardLanguagePair
 import dev.pivisolutions.dictus.ime.input.AutocorrectRuntimePolicy
 import dev.pivisolutions.dictus.ime.language.KeyboardLayoutPreference
 import dev.pivisolutions.dictus.ime.language.KeyboardPreferenceResolver
@@ -91,10 +95,43 @@ class SettingsViewModel @Inject constructor(
         .map { it[PreferenceKeys.KEYBOARD_PASTE_OFFER_ENABLED] == true }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    /**
+     * Whether Réglages › Clavier shows swipe typing's two rows (#432): only while the debug switch
+     * `debug_swipe_setting_visible` is on, in a debug build ([SwipeTypingSettings.settingVisible]).
+     */
+    val swipeSettingVisible: StateFlow<Boolean> = dataStore.data
+        .map { SwipeTypingSettings.settingVisible(it, BuildConfig.DEBUG) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** « Saisie par glissement » as stored: on when unset, as on iOS. */
+    val swipeTypingEnabled: StateFlow<Boolean> = dataStore.data
+        .map { SwipeTypingSettings.swipeTypingSetting(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, SwipeTypingSettings.DEFAULT_SWIPE_TYPING)
+
+    /** « Afficher la trace » as stored: on when unset, as on iOS. */
+    val swipeTrailEnabled: StateFlow<Boolean> = dataStore.data
+        .map { SwipeTypingSettings.swipeTrailSetting(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, SwipeTypingSettings.DEFAULT_SWIPE_TRAIL)
+
     /** Whether the personal dictionary shortcuts expand while typing (#424). Off by default. */
     val textReplacementsEnabled: StateFlow<Boolean> = dataStore.data
         .map { it[PreferenceKeys.TEXT_REPLACEMENTS_ENABLED] ?: false }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /**
+     * The « Correction bilingue » switch (#433), null while hidden: shown in debug builds behind
+     * `debug_bilingual_setting_visible` until Pierre has tested it on his phone.
+     */
+    val bilingualRow: StateFlow<BilingualRowState?> = dataStore.data
+        .map { preferences ->
+            if (!BilingualAutocorrectSetting.isRowVisible(preferences, BuildConfig.DEBUG)) return@map null
+            val keyboard = KeyboardPreferenceResolver.language(preferences[PreferenceKeys.KEYBOARD_LANGUAGE])
+            BilingualRowState(
+                offered = KeyboardLanguagePair.of(keyboard) != null,
+                checked = BilingualAutocorrectSetting.isEffective(preferences, keyboard),
+            )
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** Whether haptic feedback is enabled on dictation actions. */
     val hapticsEnabled: StateFlow<Boolean> = dataStore.data
@@ -201,11 +238,40 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /** Flips the bilingual switch as it shows on the current keyboard language (#433). */
+    fun toggleBilingualAutocorrect() {
+        viewModelScope.launch {
+            dataStore.edit { prefs ->
+                val keyboard = KeyboardPreferenceResolver.language(prefs[PreferenceKeys.KEYBOARD_LANGUAGE])
+                if (KeyboardLanguagePair.of(keyboard) == null) return@edit
+                BilingualAutocorrectSetting.set(prefs, !BilingualAutocorrectSetting.isEffective(prefs, keyboard), keyboard)
+            }
+        }
+    }
+
     /** Toggle the personal dictionary shortcuts on/off and persist the new value. */
     fun toggleTextReplacements() {
         viewModelScope.launch {
             dataStore.edit { prefs ->
                 prefs[PreferenceKeys.TEXT_REPLACEMENTS_ENABLED] = !(prefs[PreferenceKeys.TEXT_REPLACEMENTS_ENABLED] ?: false)
+            }
+        }
+    }
+
+    /** Flip « Saisie par glissement » and persist it (an unset value reads as on). */
+    fun toggleSwipeTyping() {
+        viewModelScope.launch {
+            dataStore.edit { prefs ->
+                prefs[PreferenceKeys.KEYBOARD_SWIPE_TYPING] = !SwipeTypingSettings.swipeTypingSetting(prefs)
+            }
+        }
+    }
+
+    /** Flip « Afficher la trace » and persist it (an unset value reads as on). */
+    fun toggleSwipeTrail() {
+        viewModelScope.launch {
+            dataStore.edit { prefs ->
+                prefs[PreferenceKeys.KEYBOARD_SWIPE_TRAIL] = !SwipeTypingSettings.swipeTrailSetting(prefs)
             }
         }
     }
@@ -331,3 +397,12 @@ class SettingsViewModel @Inject constructor(
         return locales.toLanguageTags().ifEmpty { "system" }
     }
 }
+
+/**
+ * What the « Correction bilingue » row shows (#433).
+ *
+ * @property offered whether the keyboard language has a pair: French or English. Spanish and German
+ *   show the switch off and disabled, as on iOS.
+ * @property checked the setting as the keyboard acts on it (`BilingualAutocorrectSetting.isEffective`).
+ */
+data class BilingualRowState(val offered: Boolean, val checked: Boolean)
