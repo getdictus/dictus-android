@@ -1,0 +1,71 @@
+What's new in 1.6.0
+
+## Highlights
+
+Swipe to delete words
+Slide left from the delete key to erase word by word.
+
+Every accent
+Long-press for œ, æ and each language's accents, in Apple's order.
+
+Write to us from the app
+Settings > About > Send feedback.
+
+## All changes
+
+Swipe to delete words
+Slide left from the delete key to erase word by word, and slide back right to bring them back.
+
+Every accent
+Long-press for œ, æ and each language's accents, in Apple's order, and « cœur » is no longer corrected.
+
+Write to us from the app
+Settings > About > Send feedback, with the debug log if you want.
+
+Brand names with their capitals
+WhatsApp, iPhone, Gmail or Dictus are no longer corrected and get their capitals, even when mistyped.
+
+The letter before the apostrophe
+In French, « k'expérience » becomes « l'expérience », « c'c'est » becomes « c'est », and « L'IA » stays as typed.
+
+Il m'a dit, je vais à Paris
+In French, « il ma dit » becomes « il m'a dit » and « je vais a Paris » becomes « je vais à Paris ».
+
+Fewer random corrections
+When two words fit just as well, the keyboard keeps what you typed and lets you choose.
+
+A Return key that says what it does
+Send, go, search or done, the key shows the field's icon, as on iOS.
+
+The next word in more apps
+The bar suggests the next word in more fields, and next to the undo of a correction too.
+
+The next word in English
+The English keyboard suggests the next word again.
+
+The accent key
+On AZERTY, after the accent key, suggestions follow the word and Space corrects it.
+
+Keys that are easier to hit
+Every point of the keyboard types the nearest key, and the bottom row reaches down to the navigation bar.
+
+Steadier typing
+A letter held while the case changes is still typed, and a key's preview always goes away.
+
+A way out of Settings opened from the keyboard
+An arrow takes you back to the app you were typing in.
+
+One-tap paste
+An option in Settings > Keyboard adds a Paste button to the bar after you copy something.
+
+Personal dictionary shortcuts
+An option in Settings > Keyboard expands your shortcuts, « qqc » becomes « quelque chose ».
+
+Smoother screens
+Screens change without showing through each other, and the tab bar slides instead of jumping.
+
+Your first try
+« Try it now » opens the keyboard, and the « Add the keyboard » step names the one you picked.
+
+An icon like on iOS
+The icon and the logo take the proportions of the iPhone app.
