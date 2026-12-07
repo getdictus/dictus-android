@@ -56,6 +56,7 @@ import dev.pivisolutions.dictus.core.navigation.SettingsLaunchAuthorization
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.core.theme.ThemeMode
 import dev.pivisolutions.dictus.ime.audio.KeyboardSoundPlayer
+import dev.pivisolutions.dictus.ime.bilingual.BilingualAutocorrectSetting
 import dev.pivisolutions.dictus.ime.bilingual.KeyboardLanguagePair
 import dev.pivisolutions.dictus.ime.bilingual.WordLanguageVote
 import dev.pivisolutions.dictus.ime.bilingual.contractionAcrossSpace
@@ -374,7 +375,8 @@ class DictusImeService : LifecycleInputMethodService() {
     }
     // English rules from iOS 2.1 (#437): off unless their debug switch is on in a debuggable build.
     @Volatile private var englishRulesEnabled = false
-    // Bilingual autocorrect from iOS 2.1 (#433): off unless its debug switch is on in a debuggable build.
+    // Bilingual autocorrect from iOS 2.1 (#433): on while it is asked for in a debuggable build and
+    // the keyboard language has a partner (`BilingualAutocorrectSetting`).
     @Volatile private var bilingualEnabled = false
     // The bilingual path of the last word whose suggestions were published, and that word, for the
     // debug line at its Space (#433). Main thread.
@@ -602,11 +604,16 @@ class DictusImeService : LifecycleInputMethodService() {
         bindingScope.launch {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
             entryPoint.dataStore().data
-                .map { debuggable && it[PreferenceKeys.DEBUG_BILINGUAL_AUTOCORRECT] == true }
+                .map { preferences ->
+                    val requested = BilingualAutocorrectSetting.isRequested(preferences, debuggable)
+                    val language = KeyboardPreferenceResolver.language(preferences[PreferenceKeys.KEYBOARD_LANGUAGE])
+                    // The engine applies the partner rule itself, on the language it activates.
+                    requested to (requested && BilingualAutocorrectSetting.partnerLanguage(preferences, language) != null)
+                }
                 .distinctUntilChanged()
-                .collect { enabled ->
+                .collect { (requested, enabled) ->
                     bilingualEnabled = enabled
-                    dictionaryEngine.setBilingualAutocorrect(enabled)
+                    dictionaryEngine.setBilingualAutocorrect(requested)
                     if (debuggable) Timber.d("Bilingual autocorrect: %s", if (enabled) "on" else "off")
                 }
         }

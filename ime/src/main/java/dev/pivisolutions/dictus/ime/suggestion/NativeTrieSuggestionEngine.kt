@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
+import dev.pivisolutions.dictus.ime.bilingual.BilingualAutocorrectSetting
 import dev.pivisolutions.dictus.ime.bilingual.BilingualCheck
 import dev.pivisolutions.dictus.ime.bilingual.KeyboardLanguagePair
 import dev.pivisolutions.dictus.ime.bilingual.LanguageEvidenceSource
@@ -228,9 +229,9 @@ class NativeTrieSuggestionEngine(
     )
 
     /**
-     * The bilingual check's dictionaries (#433): the other language of the pair, opened while its
-     * debug switch is on ([setBilingualAutocorrect]). [active] is the keyboard language's evidence,
-     * [other] the partner's, null when its trie takes any letters for a word
+     * The bilingual check's dictionaries (#433): the other language of the pair, opened while the
+     * check is on ([setBilingualAutocorrect]) and the keyboard has a partner. [active] is the keyboard
+     * language's evidence, [other] the partner's, null when its trie takes any letters for a word
      * ([BilingualCheck.isWorking]); the keyboard's language then decides alone.
      */
     internal class Partner(
@@ -325,10 +326,14 @@ class NativeTrieSuggestionEngine(
                     val language = KeyboardPreferenceResolver.language(
                         preferences[PreferenceKeys.KEYBOARD_LANGUAGE],
                     )
-                    language to KeyboardLayoutPreference.layout(preferences, language)
+                    Triple(
+                        language,
+                        KeyboardLayoutPreference.layout(preferences, language),
+                        BilingualAutocorrectSetting.partnerLanguage(preferences, language) != null,
+                    )
                 }
-                .combine(bilingualRequested) { (language, layout), bilingual ->
-                    RequestedActivation(language, layout, bilingual)
+                .combine(bilingualRequested) { (language, layout, partnered), bilingual ->
+                    RequestedActivation(language, layout, bilingual && partnered)
                 }
                 .distinctUntilChanged()
                 .collect(::requestActivation)
@@ -336,10 +341,10 @@ class NativeTrieSuggestionEngine(
     }
 
     /**
-     * Turns the bilingual check on or off (#433): on, a French or English keyboard also opens the
-     * other language's dictionary, and Space keeps a word that language has rather than correcting
-     * it into the keyboard language's. The service passes its debug switch
-     * ([PreferenceKeys.DEBUG_BILINGUAL_AUTOCORRECT]). Off, no second dictionary is opened.
+     * Turns the bilingual check on or off (#433): on, a keyboard with a partner
+     * ([BilingualAutocorrectSetting.partnerLanguage]) also opens the other language's dictionary, and
+     * Space keeps a word that language has rather than correcting it into the keyboard language's.
+     * The service passes [BilingualAutocorrectSetting.isRequested]. Off, no second dictionary is opened.
      */
     fun setBilingualAutocorrect(enabled: Boolean) {
         bilingualRequested.value = enabled
