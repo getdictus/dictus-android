@@ -17,6 +17,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,17 +56,35 @@ import dev.pivisolutions.dictus.core.navigation.SettingsLaunchAuthorization
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.core.theme.ThemeMode
 import dev.pivisolutions.dictus.ime.audio.KeyboardSoundPlayer
+import dev.pivisolutions.dictus.ime.bilingual.KeyboardLanguagePair
+import dev.pivisolutions.dictus.ime.bilingual.WordLanguageVote
+import dev.pivisolutions.dictus.ime.bilingual.contractionAcrossSpace
 import dev.pivisolutions.dictus.ime.di.DictusImeEntryPoint
 import dev.pivisolutions.dictus.ime.haptics.HapticHelper
 import dev.pivisolutions.dictus.ime.haptics.InsertHaptic
 import dev.pivisolutions.dictus.ime.spatial.LocalKeyTouches
+import dev.pivisolutions.dictus.ime.spatial.LocalSwipeTrail
+import dev.pivisolutions.dictus.ime.spatial.LocalSwipeTyping
+import dev.pivisolutions.dictus.ime.spatial.SwipeLexicon
+import dev.pivisolutions.dictus.ime.spatial.SwipeTrail
+import dev.pivisolutions.dictus.ime.spatial.SwipedWord
+import dev.pivisolutions.dictus.ime.spatial.SwipeTyping
+import dev.pivisolutions.dictus.ime.spatial.SwipeTypingText
 import dev.pivisolutions.dictus.ime.spatial.SpatialAutocorrect
 import dev.pivisolutions.dictus.ime.spatial.TypingModel
 import dev.pivisolutions.dictus.ime.suggestion.AndroidNativeTrieOpener
+import dev.pivisolutions.dictus.ime.suggestion.AndroidSystemSpellChecker
+import dev.pivisolutions.dictus.ime.suggestion.EnglishContextChoice
 import dev.pivisolutions.dictus.ime.suggestion.NativeTrieSuggestionEngine
+import dev.pivisolutions.dictus.ime.suggestion.TypedWordRow
+import dev.pivisolutions.dictus.ime.suggestion.SystemSpellingCache
 import dev.pivisolutions.dictus.ime.suggestion.TextReplacements
 import dev.pivisolutions.dictus.ime.suggestion.UserDictionaryShortcuts
+import dev.pivisolutions.dictus.ime.ui.ApostropheReturnTaps
 import dev.pivisolutions.dictus.ime.ui.KeyboardScreen
+import dev.pivisolutions.dictus.ime.ui.LocalApostropheReturnTaps
+import dev.pivisolutions.dictus.ime.ui.LocalIosTypingFixes
+import dev.pivisolutions.dictus.ime.ui.LocalSuggestionCapsules
 import dev.pivisolutions.dictus.ime.ui.LocalKeyboardSizing
 import dev.pivisolutions.dictus.ime.ui.keyboardSizing
 import dev.pivisolutions.dictus.ime.ui.usesFullscreenMode
@@ -112,6 +131,7 @@ import dev.pivisolutions.dictus.ime.input.InputConnectionDeleteSwipeEditor
 import dev.pivisolutions.dictus.ime.input.deletePrecedingWord
 import dev.pivisolutions.dictus.ime.input.sendBackspaceKey
 import dev.pivisolutions.dictus.ime.input.moveCursorBy
+import dev.pivisolutions.dictus.ime.input.afterFrenchAdaptiveText
 import dev.pivisolutions.dictus.ime.input.applyFrenchAdaptiveKey
 import dev.pivisolutions.dictus.ime.input.applyFrenchAdaptiveVariant
 import dev.pivisolutions.dictus.ime.input.readFrenchAdaptiveKeyState
@@ -157,6 +177,8 @@ class DictusImeService : LifecycleInputMethodService() {
     companion object {
         /** How much text before the cursor the delete slide reads: words are short. */
         private const val DELETE_SWIPE_CONTEXT = 256
+        /** How much text before the cursor a swiped word reads: the word before and the spacing. */
+        private const val SWIPE_CONTEXT = 64
         /** Fully-qualified class name of DictationService in the app module. */
         private const val DICTATION_SERVICE_CLASS =
             "dev.pivisolutions.dictus.service.DictationService"
@@ -166,6 +188,8 @@ class DictusImeService : LifecycleInputMethodService() {
 
         /** Text read before the cursor for the spatial decoder's word before: the word, a space, the one before. */
         private const val SPATIAL_CONTEXT_CHARS = 80
+        /** Text read before the cursor for an elision at the apostrophe/Return border: the longest is 7 letters (#443). */
+        private const val APOSTROPHE_RETURN_CONTEXT = 8
         // The expiry refresh lands just past the window, as iOS adds 0.5 s.
         private const val PASTE_EXPIRY_SLACK_MS = 500L
 
@@ -234,6 +258,16 @@ class DictusImeService : LifecycleInputMethodService() {
 
     /** The text before the cursor right before the last delete tap, for the slide to give back. */
     private var contextBeforeBackspace: String? = null
+
+    /**
+     * The word the last swipe typed (#432), read by the next key that edits the text and then
+     * gone, as iOS `swipedWord`: Delete takes it back whole, Space, punctuation and Return leave
+     * it uncorrected, a letter goes in after a space. Only ever set while swipe typing is on.
+     */
+    private var swipedWord: SwipedWord? = null
+
+    /** What the last delete tap took back of a swiped word, for the slide that may follow it. */
+    private var backspaceSwipedWord: String? = null
     private var isAutoFullStopAllowed = false
     private val transcriptionRetentionSession = ImeTranscriptionRetentionSession()
     // Last dictation insertion, offered for undo in the keyboard toolbar (#132, #139).
@@ -278,8 +312,9 @@ class DictusImeService : LifecycleInputMethodService() {
     private val _currentWord = MutableStateFlow("")
     private val _suggestions = MutableStateFlow<List<String>>(emptyList())
     private val _suggestionMode = MutableStateFlow(SuggestionPresentationMode.COMPLETION)
-    // The bar offers corrections for a word Space keeps: no slot is bold (#388, iOS #997).
-    private val _keepsTypedWord = MutableStateFlow(false)
+    // The bar offers corrections for a word Space keeps, no slot bold (#388, iOS #997), or Space
+    // replaces the typed word; the capsule bar quotes it in both cases (#458).
+    private val typedWordRow = TypedWordRow()
     private var latestSuggestionRequestId: Long? = null
     // Whether the completions of _currentWord are still being looked up: the bar keeps the word
     // until the lookup answers, rather than falling back to ☰ at every key.
@@ -315,6 +350,48 @@ class DictusImeService : LifecycleInputMethodService() {
                     currentInputConnection?.getTextBeforeCursor(SPATIAL_CONTEXT_CHARS, 0)
                 }
             }
+            repairAcrossSpace = repair@{ word ->
+                if (!bilingualEnabled) return@repair null
+                val pair = KeyboardLanguagePair.of(_activeKeyboardState.value.language) ?: return@repair null
+                val before = englishContextBeforeCursor()?.takeIf { it.endsWith(word) } ?: return@repair null
+                // One space between the two words, as iOS's span (`DictusKeyboardBridge.swift:1531-1534`).
+                val head = before.dropLast(word.length).removeSuffix(" ")
+                if (head.length == before.length - word.length || head.endsWith(' ')) return@repair null
+                val previous = head.takeLastWhile { it.isLetter() || it == '\'' || it == '’' }
+                if (previous.isEmpty()) return@repair null
+                pair.contractionAcrossSpace(previous, word) { dictionaryEngine.personalDictionary.isLearned(it) }
+                    ?.let { "$previous $word" to it }
+                    .also { lastAcrossSpaceRepair = it?.second }
+            }
+            contextRevision = revision@{ word, anchor ->
+                val rules = englishRules() ?: return@revision null
+                val pairs = rules.pairs ?: return@revision null
+                val context = englishContextBeforeCursor() ?: return@revision null
+                EnglishContextChoice.revision(context, word, anchor, pairs, rules.hostAddsCapitals) {
+                    !dictionaryEngine.personalDictionary.isLearned(it)
+                }?.let { it.span to it.replacement }
+            }
+            revisionAnchorAfterSpace = { englishRules()?.pairs?.let { englishContextBeforeCursor() } }
+        }
+    }
+    // English rules from iOS 2.1 (#437): off unless their debug switch is on in a debuggable build.
+    @Volatile private var englishRulesEnabled = false
+    // Bilingual autocorrect from iOS 2.1 (#433): off unless its debug switch is on in a debuggable build.
+    @Volatile private var bilingualEnabled = false
+    // The bilingual path of the last word whose suggestions were published, and that word, for the
+    // debug line at its Space (#433). Main thread.
+    private var bilingualTrace: Pair<String, NativeTrieSuggestionEngine.BilingualTrace>? = null
+    // The two words the last repair across the space wrote (`it's raining`, #433). Main thread.
+    private var lastAcrossSpaceRepair: String? = null
+    // The system spell checker's answers (#456), only while the English rules are on: off, no
+    // session is ever opened. Created and closed on the main thread.
+    @Volatile private var systemSpelling: SystemSpellingCache? = null
+    private val englishPairs: TypingModel? by lazy {
+        try {
+            TypingModel.asset(assets, "en")
+        } catch (error: Exception) {
+            Timber.w(error, "English typing model not loaded")
+            null
         }
     }
     // Personal dictionary shortcuts (#424): off by default; read again at each keyboard opening.
@@ -324,6 +401,55 @@ class DictusImeService : LifecycleInputMethodService() {
     // Spatial autocorrect (#385): off unless its debug switch is on in a debuggable build.
     private val spatialAutocorrect by lazy { SpatialAutocorrect { TypingModel.asset(assets, it) } }
     private val _spatialEnabled = MutableStateFlow(false)
+    // Swipe typing (#432): off unless its debug switch is on in a debuggable build.
+    private val swipeTyping by lazy {
+        SwipeTyping(openModel = { TypingModel.asset(assets, it) }).apply {
+            language = { _activeKeyboardState.value.language.code }
+            allowsSwipes = { isCurrentEditorSuggestionEligible }
+            contextBefore = { currentInputConnection?.getTextBeforeCursor(SWIPE_CONTEXT, 0)?.toString() }
+            onSwipeBegan = {
+                swipePreviewContext = contextBefore()
+                showSwipeBar(SuggestionPresentationMode.SWIPE_PREVIEW, emptyList())
+            }
+            onPreview = { readings, shifted, capsLock ->
+                // A path that reads as nothing yet leaves the last preview, as on iOS.
+                readings.firstOrNull()?.let { first ->
+                    val word = swipeCasing(swipePreviewContext, shifted).cased(written(listOf(first)).first(), capsLock)
+                    showSwipeBar(SuggestionPresentationMode.SWIPE_PREVIEW, listOf(word))
+                }
+            }
+            onDropped = { restoreBarAfterDroppedSwipe() }
+            lexicon = { swipeLexicon() }
+        }
+    }
+
+    /** The swipe's lexicon (#432), built from [textReplacements] when a swipe first needs it after they change. */
+    private var swipeLexiconSource: TextReplacements? = null
+    private var swipeLexiconBuilt = SwipeLexicon.EMPTY
+
+    private fun swipeLexicon(): SwipeLexicon {
+        val replacements = textReplacements
+        if (replacements !== swipeLexiconSource) {
+            swipeLexiconSource = replacements
+            swipeLexiconBuilt = SwipeLexicon(replacements.rows)
+        }
+        return swipeLexiconBuilt
+    }
+
+    /** The text before the cursor when the swipe under way began, for its preview's casing (#432). */
+    private var swipePreviewContext: String? = null
+    private val _swipeTypingEnabled = MutableStateFlow(false)
+    // Its trail (#432): off unless its own debug switch is on too.
+    private val swipeTrail by lazy { SwipeTrail() }
+    private val _swipeTrailEnabled = MutableStateFlow(false)
+    // iOS 2.1 typing fixes (#443): off unless their debug switch is on in a debuggable build.
+    private val _iosTypingFixesEnabled = MutableStateFlow(false)
+
+    // iOS 2.1 suggestion bar (#434): off unless its debug switch is on in a debuggable build.
+    private val _suggestionCapsulesEnabled = MutableStateFlow(false)
+    private val apostropheReturnTaps = ApostropheReturnTaps {
+        currentInputConnection?.getTextBeforeCursor(APOSTROPHE_RETURN_CONTEXT, 0) ?: ""
+    }
 
     // One-tap Paste (#420): off unless its setting is on. Only markers and a time are kept, in
     // [clipboardOffer]; the clip's text is read on the tap alone, and never logged.
@@ -440,6 +566,83 @@ class DictusImeService : LifecycleInputMethodService() {
                 }
         }
         bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_SPATIAL_CONTEXT] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    spatialAutocorrect.context = enabled
+                    if (debuggable) Timber.d("Spatial context: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_IOS_TYPING_FIXES] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    _iosTypingFixesEnabled.value = enabled
+                    if (debuggable) Timber.d("iOS typing fixes: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_ENGLISH_RULES] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    englishRulesEnabled = enabled
+                    systemSpelling?.close()
+                    systemSpelling = if (enabled) {
+                        SystemSpellingCache(AndroidSystemSpellChecker(this@DictusImeService), ::systemSpellingAnswered)
+                    } else {
+                        null
+                    }
+                    if (debuggable) Timber.d("English rules: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_BILINGUAL_AUTOCORRECT] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    bilingualEnabled = enabled
+                    dictionaryEngine.setBilingualAutocorrect(enabled)
+                    if (debuggable) Timber.d("Bilingual autocorrect: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_SUGGESTION_CAPSULES] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    _suggestionCapsulesEnabled.value = enabled
+                    if (debuggable) Timber.d("Suggestion capsules: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_SWIPE_TYPING] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    _swipeTypingEnabled.value = enabled
+                    if (debuggable) Timber.d("Swipe typing: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_SWIPE_TRAIL] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    _swipeTrailEnabled.value = enabled
+                    if (debuggable) Timber.d("Swipe trail: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
             entryPoint.dataStore().data
                 .map { it[PreferenceKeys.KEEP_AUTOCORRECT_MID_FIELD_ENABLED] == true }
                 .distinctUntilChanged()
@@ -495,6 +698,7 @@ class DictusImeService : LifecycleInputMethodService() {
                     )
                 ) {
                     if (result.mode == NativeTrieSuggestionEngine.SuggestionMode.COMPLETION) {
+                        bilingualTrace = result.bilingual?.let { result.input to it }
                         autocorrectCoordinator.suggestionPublished(
                             AutocorrectSuggestionSnapshot(
                                 requestId = result.requestId,
@@ -504,6 +708,8 @@ class DictusImeService : LifecycleInputMethodService() {
                                 primaryCorrection = result.primaryCorrection,
                                 isLearnedWord = dictionaryEngine.personalDictionary.isLearned(result.input),
                                 ruleCorrection = result.ruleCorrection,
+                                language = result.bilingual?.language?.code,
+                                otherLanguageKnowsWord = result.bilingual?.otherKnowsWord == true,
                             ),
                         )
                     }
@@ -512,7 +718,11 @@ class DictusImeService : LifecycleInputMethodService() {
                     } else {
                         emptyList()
                     }
-                    _keepsTypedWord.value = predictionPublication == null && result.keepsTypedWord
+                    typedWordRow.published(
+                        keepsTypedWord = predictionPublication == null && result.keepsTypedWord,
+                        correctsTypedWord = predictionPublication == null && result.correctsTypedWord &&
+                            !dictionaryEngine.personalDictionary.isLearned(result.input),
+                    )
                     _completionPending.value = false
                     _suggestionTrace.value = SuggestionTrace(
                         computed = result.suggestions.size,
@@ -558,6 +768,8 @@ class DictusImeService : LifecycleInputMethodService() {
             isBound = false
         }
         dictionaryEngine.close()
+        systemSpelling?.close()
+        systemSpelling = null
         bindingScope.cancel()
         super.onDestroy()
     }
@@ -624,6 +836,7 @@ class DictusImeService : LifecycleInputMethodService() {
             return
         }
         val ic = currentInputConnection ?: return
+        if (keepsSwipeBar(ic)) return
         if (_suggestionMode.value == SuggestionPresentationMode.PREDICTION) {
             predictionCoordinator.editorChanged(InputConnectionAutocorrectEditor(ic))
             if (predictionCoordinator.currentPublication != null || predictionCoordinator.latestToken != null) {
@@ -640,6 +853,18 @@ class DictusImeService : LifecycleInputMethodService() {
         } else {
             clearSuggestionState(reason = if (currentWord.isEmpty()) "no word" else "suggestions off")
         }
+    }
+
+    /**
+     * Whether the bar keeps a swipe's word so far, or its readings while the swiped word is still
+     * right before the cursor (#432): the selection moves when the word goes in, and its completions
+     * would replace them. Never true while swipe typing is off, as the bar is then never a swipe's.
+     */
+    private fun keepsSwipeBar(ic: InputConnection): Boolean = when (_suggestionMode.value) {
+        SuggestionPresentationMode.SWIPE_PREVIEW -> true
+        SuggestionPresentationMode.SWIPE_ALTERNATIVES -> isEditorSelectionCollapsed &&
+            swipedWord?.isBeforeCursor(ic.getTextBeforeCursor(SWIPE_CONTEXT, 0)?.toString()) == true
+        else -> false
     }
 
     /**
@@ -675,6 +900,7 @@ class DictusImeService : LifecycleInputMethodService() {
     /** Starts a request-identified lookup and immediately invalidates the previous snapshot. */
     private fun requestSuggestionsForCurrentWord() {
         _suggestions.value = emptyList()
+        typedWordRow.clear()
         _suggestionTrace.value = SuggestionTrace(computed = null, reason = "pending")
         _suggestionMode.value = SuggestionPresentationMode.COMPLETION
         _completionPending.value = _suggestionsEnabled.value
@@ -695,10 +921,15 @@ class DictusImeService : LifecycleInputMethodService() {
                 )
             }
         }
-        // The `a` / `à` and `il ma` rules read the clause before the word (dictus-ios #1017).
-        // Only languages that have such rules pay for the extra editor read.
+        // The `a` / `à` and `il ma` rules read the clause before the word (dictus-ios #1017), the
+        // English rules the word before (#437), and the bilingual check the sentence (#433). Only
+        // languages that have such rules pay for the extra editor read.
+        val english = englishRules()
         val textBeforeCursor = activation?.profile
-            ?.takeIf { it.contextualHomographs.isNotEmpty() || it.contextOverrides.isNotEmpty() }
+            ?.takeIf {
+                it.contextualHomographs.isNotEmpty() || it.contextOverrides.isNotEmpty() || english != null ||
+                    bilingualEnabled
+            }
             ?.let {
                 ImeServicePrivacyPolicy.readEditorContextIfEligible(isCurrentEditorSuggestionEligible, null) {
                     currentInputConnection?.getTextBeforeCursor(CONTEXTUAL_SPELLING_WINDOW, 0)?.toString()
@@ -708,9 +939,80 @@ class DictusImeService : LifecycleInputMethodService() {
             _currentWord.value,
             context = context,
             textBeforeCursor = textBeforeCursor,
+            englishRules = english,
         )
         autocorrectCoordinator.suggestionRequested(latestSuggestionRequestId, _currentWord.value)
     }
+
+    /**
+     * The word Space, a punctuation mark or Return is about to end, as typed, and the word before it,
+     * for the bilingual language window (#433); null while the check is off or no word ends here.
+     * Read before the commit, within the suggestion privacy policy.
+     */
+    private fun bilingualWordEnding(): Pair<String, String?>? {
+        if (!bilingualEnabled) return null
+        val word = _currentWord.value.takeIf { it.isNotBlank() } ?: return null
+        val before = ImeServicePrivacyPolicy.readEditorContextIfEligible(isCurrentEditorSuggestionEligible, null) {
+            currentInputConnection?.getTextBeforeCursor(SPATIAL_CONTEXT_CHARS, 0)?.toString()
+        }?.takeIf { it.endsWith(word) } ?: return null
+        return word to WordLanguageVote.previousWord(before.dropLast(word.length))
+    }
+
+    /**
+     * Whether a word end was written: a correction, or the plain space or mark the editor took. A
+     * refused plain commit leaves the word open, and a retry must not vote it twice (CodeRabbit on #468).
+     */
+    private fun wordEnded(result: AutocorrectSpaceResult, plainCommitted: Boolean): Boolean = when (result) {
+        AutocorrectSpaceResult.CORRECTED -> true
+        AutocorrectSpaceResult.PLAIN_SPACE -> plainCommitted
+        AutocorrectSpaceResult.INDETERMINATE -> false
+    }
+
+    /**
+     * The word [ending] read was committed: it votes in the language window before the next lookup.
+     * The debug log says which language read it and which bilingual rule decided, never the word.
+     */
+    private fun bilingualWordEnded(ending: Pair<String, String?>?) {
+        val (word, typedPrevious) = ending ?: return
+        // After `its raining` → `it's raining`, the word votes after the contraction, as iOS's
+        // `commitAcrossSpace` (`BilingualAutocorrect.swift:283-293`).
+        val repaired = lastAcrossSpaceRepair?.takeIf { autocorrectCoordinator.lastSpaceRepairedAcrossSpace }
+        val previous = repaired?.let { WordLanguageVote.previousWord(it.dropLast(word.length)) } ?: typedPrevious
+        if (repaired != null) {
+            Timber.d("Bilingual Space: contraction across the space")
+        } else {
+            bilingualTrace?.takeIf { it.first == word }?.second?.let {
+                Timber.d("Bilingual Space: read in %s, rule %s", it.language.code, it.rule?.name ?: "none")
+            }
+        }
+        dictionaryEngine.wordCommitted(word, previous)
+    }
+
+    /**
+     * The English rules (#437) for the focused field, or null when their switch is off or the
+     * keyboard is not English. A field with no cap flag gets no capital the user did not type.
+     */
+    private fun englishRules(): NativeTrieSuggestionEngine.EnglishRules? {
+        if (!englishRulesEnabled || _activeKeyboardState.value.language != SupportedLanguage.ENGLISH) return null
+        return NativeTrieSuggestionEngine.EnglishRules(autoCapMode != AutoCapMode.NONE, englishPairs, systemSpelling)
+    }
+
+    /**
+     * The system spell checker answered [words] with a word among them (#456): when the word being
+     * typed is one, its suggestions are asked again, so the bar and Space read the answer. Space
+     * never waits for it: a Space before the answer finds the word as develop does.
+     */
+    private fun systemSpellingAnswered(words: List<String>) {
+        bindingScope.launch {
+            if (shouldRequestSuggestions() && _currentWord.value in words) requestSuggestionsForCurrentWord()
+        }
+    }
+
+    /** The text before the cursor the English revision reads (#437), within the suggestion privacy policy. */
+    private fun englishContextBeforeCursor(): String? =
+        ImeServicePrivacyPolicy.readEditorContextIfEligible(isCurrentEditorSuggestionEligible, null) {
+            currentInputConnection?.getTextBeforeCursor(SPATIAL_CONTEXT_CHARS, 0)?.toString()
+        }
 
     private fun currentCorrectionLanguage(): CorrectionLanguageIdentity {
         val active = _activeKeyboardState.value
@@ -758,6 +1060,7 @@ class DictusImeService : LifecycleInputMethodService() {
         latestSuggestionRequestId = null
         _predictionToken.value = null
         _suggestions.value = emptyList()
+        typedWordRow.clear()
         _suggestionMode.value = SuggestionPresentationMode.COMPLETION
     }
 
@@ -836,6 +1139,7 @@ class DictusImeService : LifecycleInputMethodService() {
     ) {
         super.onStartInput(attribute, restarting)
         correctionSessionId++
+        swipedWord = null
         val resolution = attribute?.let {
             editorPolicyTracker.resolve(it.inputType, it.imeOptions, restarting, it.packageName, it.fieldId)
         }
@@ -1004,6 +1308,7 @@ class DictusImeService : LifecycleInputMethodService() {
 
     override fun onFinishInputView(finishingInput: Boolean) {
         Timber.d("Keyboard hidden: finishingInput=%b", finishingInput)
+        systemSpelling?.latencySummary()?.let { Timber.d("System spell checker: %s", it) }
         cancelActiveTouch()
         dictationFeedback.onKeyboardHidden()
         // The next opening starts without a run of symbols (#286).
@@ -1029,6 +1334,7 @@ class DictusImeService : LifecycleInputMethodService() {
 
     override fun onFinishInput() {
         correctionSessionId++
+        swipedWord = null
         editorPolicyTracker.reset()
         autocorrectCoordinator.finishSession()
         predictionCoordinator.finishSession()
@@ -1118,7 +1424,8 @@ class DictusImeService : LifecycleInputMethodService() {
         val isDictationUndoAvailable by dictationUndo.isAvailable.collectAsState()
         val dictationNoticeMessage by dictationNotice.message.collectAsState()
         val suggestionMode by _suggestionMode.collectAsState()
-        val keepsTypedWord by _keepsTypedWord.collectAsState()
+        val keepsTypedWord by typedWordRow.keepsTypedWord.collectAsState()
+        val correctsTypedWord by typedWordRow.correctsTypedWord.collectAsState()
         val predictionToken by _predictionToken.collectAsState()
         val suggestionTrace by _suggestionTrace.collectAsState()
         val isCompletionPending by _completionPending.collectAsState()
@@ -1222,10 +1529,19 @@ class DictusImeService : LifecycleInputMethodService() {
 
         // Nothing covers the keyboard while the model loads, fails or is missing (#247).
         val spatialEnabled by _spatialEnabled.collectAsState()
+        val iosTypingFixesEnabled by _iosTypingFixesEnabled.collectAsState()
+        val suggestionCapsulesEnabled by _suggestionCapsulesEnabled.collectAsState()
+        val swipeTypingEnabled by _swipeTypingEnabled.collectAsState()
+        val swipeTrailEnabled by _swipeTrailEnabled.collectAsState()
         CompositionLocalProvider(
             LocalKeyboardSizing provides sizing,
             LocalDensity provides labelDensity,
             LocalKeyTouches provides spatialAutocorrect.keyTouches.takeIf { spatialEnabled },
+            LocalIosTypingFixes provides iosTypingFixesEnabled,
+            LocalApostropheReturnTaps provides apostropheReturnTaps.takeIf { iosTypingFixesEnabled },
+            LocalSuggestionCapsules provides suggestionCapsulesEnabled,
+            LocalSwipeTyping provides swipeTyping.takeIf { swipeTypingEnabled },
+            LocalSwipeTrail provides if (swipeTypingEnabled && swipeTrailEnabled) swipeTrail else null,
         ) {
         Column(modifier = Modifier.fillMaxWidth()) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -1270,11 +1586,15 @@ class DictusImeService : LifecycleInputMethodService() {
                         autocorrectCoordinator.onOtherInput()
                         _isEmojiPickerOpen.value = !_isEmojiPickerOpen.value
                     },
-                    onEmojiSelected = { emoji -> commitText(emoji) },
+                    onEmojiSelected = { emoji ->
+                        swipedWord = null
+                        commitText(emoji)
+                    },
                     currentWord = currentWord,
                     suggestions = suggestions,
                     suggestionMode = suggestionMode,
                     keepsTypedWord = keepsTypedWord,
+                    correctsTypedWord = correctsTypedWord,
                     isCompletionPending = isCompletionPending,
                     predictionToken = predictionToken,
                     isDictationUndoAvailable = isDictationUndoAvailable,
@@ -1290,6 +1610,15 @@ class DictusImeService : LifecycleInputMethodService() {
                     offersPaste = offersPaste,
                     onPaste = { pasteClipboard() },
                     onSuggestionSelected = { suggestion, renderedPredictionToken ->
+                        // A tap drawn as a prediction keeps its guarded path, even if a swipe's
+                        // readings replaced the bar since: only a tap without a token is a reading.
+                        if (renderedPredictionToken == null &&
+                            _suggestionMode.value == SuggestionPresentationMode.SWIPE_ALTERNATIVES
+                        ) {
+                            replaceSwipedWord(suggestion)
+                            return@KeyboardScreen
+                        }
+                        swipedWord = null
                         autocorrectCoordinator.onOtherInput()
                         dictationFeedback.withdraw()
                         val ic = currentInputConnection ?: return@KeyboardScreen
@@ -1395,6 +1724,7 @@ class DictusImeService : LifecycleInputMethodService() {
                     autoCapSignal = autoCapSignal,
                     keyboardSession = keyboardSession,
                     returnKeyStyle = returnKeyStyle,
+                    onSwipedWord = { readings, shifted, capsLock -> commitSwipedWord(readings, shifted, capsLock) },
                 )
             }
             is DictationState.Recording -> {
@@ -1536,6 +1866,7 @@ class DictusImeService : LifecycleInputMethodService() {
     fun commitText(text: String): Boolean {
         val inputConnection = currentInputConnection ?: return false
         dictationFeedback.withdraw()
+        val swiped = takeSwipedWordBeforeCursor(inputConnection)
         val committed = if (
             text == " " && isAutoFullStopAllowed &&
             autoFullStop.onSpace(inputConnection, isEditorSelectionCollapsed)
@@ -1545,10 +1876,26 @@ class DictusImeService : LifecycleInputMethodService() {
             autocorrectCoordinator.onOtherInput()
             requestNextWordPredictions()
             true
-        } else if (text == " ") {
-            val result = autocorrectCoordinator.onSpace(InputConnectionAutocorrectEditor(inputConnection)) {
-                inputConnection.commitText(" ", 1)
+        } else if (swiped != null && (text == " " || AutocorrectTrigger.commitsWord(text))) {
+            // A swiped word is a word the decoder read in the dictionary: space and punctuation
+            // never correct it (iOS `autocorrectBeforeCursor`, #432).
+            autocorrectCoordinator.onOtherInput()
+            val plainCommitted = inputConnection.commitText(text, 1)
+            if (text == " ") {
+                requestNextWordPredictions()
+            } else {
+                autoFullStop.clear()
+                spatialAutocorrect.clear()
+                clearSuggestionState()
             }
+            plainCommitted
+        } else if (text == " ") {
+            val ending = bilingualWordEnding()
+            var plainCommitted = true
+            val result = autocorrectCoordinator.onSpace(InputConnectionAutocorrectEditor(inputConnection)) {
+                plainCommitted = inputConnection.commitText(" ", 1)
+            }
+            if (wordEnded(result, plainCommitted)) bilingualWordEnded(ending)
             recordAutocorrectOutcome(
                 autocorrectCoordinator.lastSpaceDiagnosis,
                 autocorrectCoordinator.lastSpaceDetail,
@@ -1564,12 +1911,14 @@ class DictusImeService : LifecycleInputMethodService() {
             // corrected there, and the mark follows it with no space.
             autoFullStop.clear()
             var plainCommitted = true
+            val ending = bilingualWordEnding()
             val result = autocorrectCoordinator.onWordEnd(
                 InputConnectionAutocorrectEditor(inputConnection),
                 trailing = text,
             ) {
                 plainCommitted = inputConnection.commitText(text, 1)
             }
+            if (wordEnded(result, plainCommitted)) bilingualWordEnded(ending)
             recordAutocorrectOutcome(
                 autocorrectCoordinator.lastSpaceDiagnosis,
                 autocorrectCoordinator.lastSpaceDetail,
@@ -1595,6 +1944,9 @@ class DictusImeService : LifecycleInputMethodService() {
                 _completionPending.value = false
                 false
             } else {
+                // Right after a swiped word, a letter starts the next word after a space (iOS
+                // `spaceAfterSwipedWord`, #432).
+                if (swiped != null && SwipeTypingText.startsNextWord(text)) inputConnection.commitText(" ", 1)
                 val typed = inputConnection.commitText(text, 1)
                 if (typed) {
                     spatialAutocorrect.typed(text)
@@ -1612,6 +1964,121 @@ class DictusImeService : LifecycleInputMethodService() {
     }
 
     /**
+     * A swipe read [readings], best first (#432): the best goes in after a space unless the text
+     * before ends in one or in opening punctuation, with a capital when [shifted] or when that space
+     * starts a sentence, in capitals with [capsLock] (iOS `swipeTypingDidEnd`). Written as one
+     * insertion, as iOS's `insertText`: the word before is not autocorrected by the swipe's space.
+     * The word and its other readings are kept as [swipedWord] for the next key.
+     */
+    private fun commitSwipedWord(readings: List<String>, shifted: Boolean, capsLock: Boolean) {
+        val inputConnection = currentInputConnection ?: return
+        dictationFeedback.withdraw()
+        val casing = swipeCasing(inputConnection.getTextBeforeCursor(SWIPE_CONTEXT, 0)?.toString(), shifted)
+        // As the user writes them: a curated name, a text replacement's word or a brand in its casing (#432).
+        val cased = SwipeTypingText.unique(swipeTyping.written(readings).map { casing.cased(it, capsLock) })
+        val record = SwipedWord(cased.first(), casing.addsSpace, cased.drop(1))
+        // Not typing: the autocorrect undo and the taps of the word before no longer apply.
+        autocorrectCoordinator.onOtherInput()
+        autoFullStop.clear()
+        spatialAutocorrect.clear()
+        clearSuggestionState(reason = "swipe")
+        inputConnection.commitText(record.inserted, 1)
+        swipedWord = record
+        refreshFrenchAdaptiveKeyState()
+        refreshAutoCapitalization()
+        // The next three readings wait in the bar, the likeliest in the centre (iOS `swipeTypingDidEnd`).
+        showSwipeBar(SuggestionPresentationMode.SWIPE_ALTERNATIVES, SwipeTypingText.barOrder(record.alternatives))
+    }
+
+    /** How a swiped word goes in after [before]: whether it needs a space, and its capital (iOS `swipeCasing`). */
+    private class SwipeCasing(val addsSpace: Boolean, private val capital: Boolean) {
+        fun cased(word: String, capsLock: Boolean) = SwipeTypingText.cased(word, capital, capsLock)
+    }
+
+    private fun swipeCasing(before: String?, shifted: Boolean): SwipeCasing {
+        val addsSpace = SwipeTypingText.needsSpace(before)
+        return SwipeCasing(addsSpace, SwipeTypingText.startsWithCapital(shifted, before, addsSpace, autoCapMode))
+    }
+
+    /**
+     * The bar of a swipe (#432): its word so far ([SuggestionPresentationMode.SWIPE_PREVIEW]) or its
+     * other readings in slot order ([SuggestionPresentationMode.SWIPE_ALTERNATIVES]). Any completion
+     * or prediction still being computed is dropped (iOS `showSwipePreview`, `showSwipeAlternatives`).
+     * With no other reading, the bar empties.
+     */
+    private fun showSwipeBar(mode: SuggestionPresentationMode, words: List<String>) {
+        clearSuggestionState(reason = "swipe")
+        if (!_suggestionsEnabled.value) return
+        _currentWord.value = ""
+        _suggestions.value = words
+        if (mode == SuggestionPresentationMode.SWIPE_PREVIEW || words.isNotEmpty()) _suggestionMode.value = mode
+    }
+
+    /**
+     * A swipe that typed nothing gives the bar back: the readings of the word a swipe typed before
+     * it, while that word is still before the cursor, else the usual suggestions (iOS
+     * `restoreBarAfterDroppedSwipe`).
+     */
+    private fun restoreBarAfterDroppedSwipe() {
+        val record = swipedWord
+        val before = currentInputConnection?.getTextBeforeCursor(SWIPE_CONTEXT, 0)?.toString()
+        if (record != null && isEditorSelectionCollapsed && record.isBeforeCursor(before)) {
+            showSwipeBar(SuggestionPresentationMode.SWIPE_ALTERNATIVES, SwipeTypingText.barOrder(record.alternatives))
+        } else {
+            clearSuggestionState(reason = "swipe dropped")
+            refreshSuggestionsFromEditor()
+        }
+    }
+
+    /**
+     * A tap on one of the bar's readings after a swipe: it takes the swiped word's place, and the
+     * word joins the readings offered (iOS `replaceSwipedWord`). When the text moved under the bar,
+     * nothing is glued on: the bar empties.
+     */
+    private fun replaceSwipedWord(reading: String) {
+        val inputConnection = currentInputConnection
+        val record = swipedWord
+        val change = record?.takeIf { inputConnection != null && isEditorSelectionCollapsed }
+            ?.replacing(reading, inputConnection?.getTextBeforeCursor(SWIPE_CONTEXT, 0)?.toString())
+        if (inputConnection == null || change == null) {
+            swipedWord = null
+            clearSuggestionState(reason = "swipe reading stale")
+            return
+        }
+        dictationFeedback.withdraw()
+        inputConnection.beginBatchEdit()
+        val written = try {
+            inputConnection.deleteSurroundingText(change.deleteCount, 0) &&
+                inputConnection.commitText(change.insert, 1)
+        } finally {
+            inputConnection.endBatchEdit()
+        }
+        if (!written) {
+            // The editor refused the edit (it is going away): no record of a word that may not be there.
+            swipedWord = null
+            clearSuggestionState(reason = "swipe reading refused")
+            return
+        }
+        swipedWord = change.record
+        refreshFrenchAdaptiveKeyState()
+        refreshAutoCapitalization()
+        showSwipeBar(SuggestionPresentationMode.SWIPE_ALTERNATIVES, SwipeTypingText.barOrder(change.record.alternatives))
+    }
+
+    /**
+     * The swiped word right before the cursor, consumed: only the very next edit acts on it (iOS
+     * `didTriggerKey`). Null without one, and then nothing is read from the editor; null too with
+     * swipe typing off, text selected, or the text no longer ending with what the swipe put in.
+     */
+    private fun takeSwipedWordBeforeCursor(inputConnection: InputConnection, before: String? = null): SwipedWord? {
+        val record = swipedWord ?: return null
+        swipedWord = null
+        if (!_swipeTypingEnabled.value || !isEditorSelectionCollapsed) return null
+        val context = before ?: inputConnection.getTextBeforeCursor(SWIPE_CONTEXT, 0)?.toString()
+        return record.takeIf { it.isBeforeCursor(context) }
+    }
+
+    /**
      * Commits a transcription and offers it for undo.
      *
      * The caret is expected right after the inserted text; a non-empty selection is replaced, so
@@ -1623,8 +2090,9 @@ class DictusImeService : LifecycleInputMethodService() {
         val selectionStart = minOf(editorSelStart, editorSelEnd)
         val cursorAfter = if (selectionStart >= 0) selectionStart + text.length else null
         // A dictation is not typing: like iOS, an insertion the keyboard did not type closes the
-        // autocorrect undo.
+        // autocorrect undo, and gets no space after a swiped word.
         autocorrectCoordinator.onOtherInput()
+        swipedWord = null
         val committed = commitText(text)
         dictationUndo.recordInsertion(text, cursorAfter)
         return committed
@@ -1718,7 +2186,23 @@ class DictusImeService : LifecycleInputMethodService() {
         dictationFeedback.withdraw()
         contextBeforeBackspace = inputConnection.getTextBeforeCursor(DELETE_SWIPE_CONTEXT, 0)?.toString()
         clearSuggestionState()
-        if (autoFullStop.onBackspace(inputConnection, isEditorSelectionCollapsed)) {
+        backspaceSwipedWord = null
+        val swiped = takeSwipedWordBeforeCursor(inputConnection, contextBeforeBackspace)
+        if (swiped != null) {
+            // Right after a swipe, Delete takes back its whole word and the space it added (iOS
+            // `handleBackspace`, #432).
+            val count = swiped.inserted.length
+            autoFullStop.clear()
+            autocorrectCoordinator.onOtherInput()
+            inputConnection.deleteSurroundingText(count, 0)
+            spatialAutocorrect.clear()
+            backspaceSwipedWord = DeleteWordSwipe.touchDownWord(
+                before = contextBeforeBackspace,
+                after = inputConnection.getTextBeforeCursor(DELETE_SWIPE_CONTEXT, 0)?.toString(),
+                count = count,
+            )
+            Timber.d("Backspace: swiped word taken back, length=%d", count)
+        } else if (autoFullStop.onBackspace(inputConnection, isEditorSelectionCollapsed)) {
             autocorrectCoordinator.onOtherInput()
             Timber.d("Backspace: full stop undone")
         } else {
@@ -1754,6 +2238,7 @@ class DictusImeService : LifecycleInputMethodService() {
     /** Deletes the preceding token during accelerated backspace repetition. */
     fun deleteWordBackward() {
         val inputConnection = currentInputConnection ?: return
+        swipedWord = null
         dictationFeedback.withdraw()
         autoFullStop.clear()
         autocorrectCoordinator.onOtherInput()
@@ -1777,7 +2262,11 @@ class DictusImeService : LifecycleInputMethodService() {
                 before = contextBeforeBackspace,
                 after = inputConnection.getTextBeforeCursor(DELETE_SWIPE_CONTEXT, 0)?.toString(),
             ),
-        ).also { deleteSwipe = it }
+            touchDownWord = backspaceSwipedWord,
+        ).also {
+            deleteSwipe = it
+            backspaceSwipedWord = null
+        }
         if (move.repeatRan) swipe.forgetTouchDownDeletion()
         val wasActive = swipe.isActive
         val change = swipe.move(move.x) ?: return null
@@ -1816,14 +2305,22 @@ class DictusImeService : LifecycleInputMethodService() {
         }
         val inputConnection = currentInputConnection
         if (inputConnection == null) {
+            swipedWord = null
+            autocorrectCoordinator.onOtherInput()
+            clearSuggestionState()
+            sendEnter()
+        } else if (takeSwipedWordBeforeCursor(inputConnection) != null) {
+            // A swiped word is never corrected by the return after it either (#432).
             autocorrectCoordinator.onOtherInput()
             clearSuggestionState()
             sendEnter()
         } else {
-            autocorrectCoordinator.onReturn(InputConnectionAutocorrectEditor(inputConnection)) {
+            val ending = bilingualWordEnding()
+            val result = autocorrectCoordinator.onReturn(InputConnectionAutocorrectEditor(inputConnection)) {
                 clearSuggestionState()
                 sendEnter()
             }
+            if (result != AutocorrectSpaceResult.INDETERMINATE) bilingualWordEnded(ending)
             recordAutocorrectOutcome(
                 autocorrectCoordinator.lastSpaceDiagnosis,
                 autocorrectCoordinator.lastSpaceDetail,
@@ -1881,6 +2378,7 @@ class DictusImeService : LifecycleInputMethodService() {
 
     private fun handleFrenchAdaptiveKey() {
         val inputConnection = currentInputConnection ?: return
+        swipedWord = null
         dictationFeedback.withdraw()
         if (!isCurrentEditorSuggestionEligible) {
             autocorrectCoordinator.onOtherInput()
@@ -1894,18 +2392,22 @@ class DictusImeService : LifecycleInputMethodService() {
         refreshFrenchAdaptiveKeyState()
     }
 
-    /** Typing, as far as the autocorrect undo chip goes, as on iOS `handleAdaptiveAccentKey`. */
     private fun onFrenchAdaptiveText(applied: Boolean, state: FrenchAdaptiveKey.State, text: String) {
-        if (applied) {
-            if (state.replacesPrevious) spatialAutocorrect.replacedLast(text) else spatialAutocorrect.typed(text)
-            autocorrectCoordinator.onTextTyped(text, replacingCodePoints = if (state.replacesPrevious) 1 else 0)
-        } else {
-            autocorrectCoordinator.onOtherInput()
-        }
+        afterFrenchAdaptiveText(
+            applied,
+            state,
+            text,
+            autocorrectCoordinator,
+            spatialTyped = { typed, replacesPrevious ->
+                if (replacesPrevious) spatialAutocorrect.replacedLast(typed) else spatialAutocorrect.typed(typed)
+            },
+            refreshSuggestions = ::refreshSuggestionsFromEditor,
+        )
     }
 
     private fun handleFrenchAdaptiveVariant(variant: String) {
         val inputConnection = currentInputConnection ?: return
+        swipedWord = null
         dictationFeedback.withdraw()
         if (!isCurrentEditorSuggestionEligible) {
             autocorrectCoordinator.onOtherInput()

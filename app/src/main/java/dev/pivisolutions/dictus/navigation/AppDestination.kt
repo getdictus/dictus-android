@@ -58,6 +58,9 @@ sealed class AppDestination(val route: String) {
     /** Custom vocabulary (#208), from the Dictus Pro hub, as on iOS. */
     data object Vocabulary : AppDestination("vocabulary")
 
+    /** « Suggestions depuis l’historique » (#211), from the Vocabulary screen's « Analyser mes transcriptions ». */
+    data object VocabularySuggestions : AppDestination("vocabulary_suggestions")
+
     /** Shared voice notes (#204): from the share target, and the Dictus Pro hub as on iOS. */
     data object VoiceNotes : AppDestination("voice_notes")
 
