@@ -1,6 +1,7 @@
 import bz2
 import importlib.util
 import hashlib
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -98,6 +99,16 @@ class NgramAssetBuilderTest(unittest.TestCase):
 
         self.assertEqual(2, collisions["bigramKeysDroppedToCollision"])
         self.assertEqual(1, BUILDER.inspect(binary)["bigramKeys"])
+
+    def test_a_section_above_the_native_key_limit_is_rejected(self):
+        limit = BUILDER.MAX_SECTION_ENTRIES
+        for bigrams, trigrams in ((limit + 1, 0), (0, limit + 1)):
+            with self.subTest(bigrams=bigrams, trigrams=trigrams):
+                header = b"NGRM" + struct.pack("<HHIIIIII", 1, 0, bigrams, trigrams, 32, 32, 32, 0)
+                with self.assertRaisesRegex(ValueError, "key limit"):
+                    BUILDER.inspect(header)
+        header = b"NGRM" + struct.pack("<HHIIIIII", 1, 0, limit, limit, 32, 32, 32, 0)
+        self.assertEqual(limit, BUILDER.inspect(header)["trigramKeys"])
 
     def test_source_hash_mismatch_is_rejected_before_build(self):
         for language in sorted(BUILDER.SOURCE_SHA256):
