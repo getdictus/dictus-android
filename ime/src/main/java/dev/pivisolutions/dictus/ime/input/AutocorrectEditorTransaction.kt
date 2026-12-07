@@ -49,6 +49,18 @@ interface AutocorrectEditor {
      * the old text inside it.
      */
     fun tailMatches(expected: String): Boolean? = null
+
+    /**
+     * The text before a collapsed cursor, for an editor whose [snapshot] is null, or null.
+     *
+     * WHY (#460): a Compose text field reports its whole text with `partialEndOffset` set, which
+     * [snapshot] refuses, so next-word predictions had no context there and never came. Offsets
+     * are the window's, not the document's: [AutocorrectEditorSnapshot.startOffset] is 0.
+     */
+    fun cursorSnapshot(): AutocorrectEditorSnapshot? = null
+
+    /** Writes [text] at the cursor; false when the editor refused it. */
+    fun commitAtCursor(text: String): Boolean = false
 }
 
 /**
@@ -342,7 +354,8 @@ object AutocorrectEditorTransaction {
             original == correction -> rejected(AutocorrectRejection.SAME_CORRECTION)
             else -> null
         }
-        !AutocorrectToken.isLetterToken(original) || !AutocorrectToken.isLetterWords(correction) -> rejected(AutocorrectRejection.INVALID_TOKEN)
+        // Two words only for the English revision (#437): `well see` → `we'll see`.
+        !AutocorrectToken.isLetterWords(original) || !AutocorrectToken.isLetterWords(correction) -> rejected(AutocorrectRejection.INVALID_TOKEN)
         original == correction -> rejected(AutocorrectRejection.SAME_CORRECTION)
         else -> null
     }
@@ -357,6 +370,15 @@ object AutocorrectEditorTransaction {
         if (!snapshot.hasValidCollapsedSelection()) return null
         val cursor = snapshot.selectionStart
         if (!snapshot.hasProvenRightTokenBoundary(cursor, textReplacement)) return null
+        if (!textReplacement && ' ' in expectedNfc) {
+            // Two words, the English revision (#437): found by their length, as the spatial
+            // decoder's two words are found for an undo.
+            val start = cursor - expectedNfc.length
+            if (start < 0 || !snapshot.hasProvenLeftTokenBoundary(start)) return null
+            val editorText = snapshot.text.substring(start, cursor)
+            if (!AutocorrectToken.isLetterWords(editorText) || editorText.nfc() != expectedNfc) return null
+            return snapshot.match(editorText, start, cursor)
+        }
         var start = cursor
         while (start > 0) {
             val codePoint = snapshot.text.codePointBefore(start)

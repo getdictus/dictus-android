@@ -46,7 +46,23 @@ class VocabularyScreenTest {
             if (pro) ProStatus(dataStore, debugBuild = true).setDebugProEntitlementForced(true)
             stored.reversed().forEach { store.add(it) }
         }
-        composeRule.setContent { DictusTheme { VocabularyRoute(onBack = {}, viewModel = VocabularyViewModel(store, switches)) } }
+        composeRule.setContent { DictusTheme { VocabularyRoute(onBack = {}, onAnalyze = { analyzed += 1 }, viewModel = VocabularyViewModel(store, switches)) } }
+    }
+
+    private var analyzed = 0
+
+    @Test
+    fun `with Pro « Analyze my transcriptions » opens the suggestions`() {
+        show(pro = true)
+        composeRule.onNodeWithTag("vocabulary_analyze").performScrollTo().performClick()
+        assertEquals(1, analyzed)
+    }
+
+    @Test
+    fun `without Pro « Analyze my transcriptions » does nothing`() {
+        show(pro = false)
+        composeRule.onNodeWithTag("vocabulary_analyze").performScrollTo().performClick()
+        assertEquals(0, analyzed)
     }
 
     private fun entry(term: String, vararg variants: String) = requireNotNull(VocabularyEntry.create(term, variants.toList()))

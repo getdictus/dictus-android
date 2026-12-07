@@ -16,7 +16,8 @@ namespace {
 constexpr size_t MAX_CONTEXT_BYTES = 255;
 constexpr size_t MAX_PREDICTION_BYTES = 255;
 constexpr size_t MAX_FILE_BYTES = 64U * 1024U * 1024U;
-constexpr uint32_t MAX_SECTION_ENTRIES = 250000U;
+// Keep in sync with MAX_SECTION_ENTRIES in tools/build_ngram_assets.py (#469).
+constexpr uint32_t MAX_SECTION_ENTRIES = 500000U;
 constexpr uint32_t BACKOFF_NUMERATOR = 4;
 constexpr uint32_t BACKOFF_DENOMINATOR = 10;
 

@@ -64,6 +64,7 @@ fun KeyboardScreen(
     suggestions: List<String> = emptyList(),
     suggestionMode: SuggestionPresentationMode = SuggestionPresentationMode.COMPLETION,
     keepsTypedWord: Boolean = false,
+    correctsTypedWord: Boolean = false,
     isCompletionPending: Boolean = false,
     onSuggestionSelected: (String, NextWordPredictionToken?) -> Unit = { _, _ -> },
     predictionToken: NextWordPredictionToken? = null,
@@ -90,6 +91,8 @@ fun KeyboardScreen(
     // Bumped by the service each time the keyboard is hidden, so the next opening starts afresh.
     keyboardSession: Int = 0,
     returnKeyStyle: ReturnKeyStyle = ReturnKeyStyle.NEWLINE,
+    // A swipe read [readings], best first (#432): the best goes in with the shift as the finger lifted.
+    onSwipedWord: (readings: List<String>, shifted: Boolean, capsLock: Boolean) -> Unit = { _, _, _ -> },
 ) {
     // Keyboard state — the keyboard always opens on letters (#288, no "open on 123" setting).
     var currentLayer by remember { mutableStateOf(KeyboardLayer.LETTERS) }
@@ -134,6 +137,7 @@ fun KeyboardScreen(
                 suggestions = suggestions,
                 suggestionMode = suggestionMode,
                 keepsTypedWord = keepsTypedWord,
+                correctsTypedWord = correctsTypedWord,
                 isCompletionPending = isCompletionPending,
                 onSuggestionSelected = onSuggestionSelected,
                 onCurrentWordSelected = onCurrentWordSelected,
@@ -230,6 +234,11 @@ fun KeyboardScreen(
                     },
                     onFrenchAdaptiveVariant = { accent ->
                         onFrenchAdaptiveVariant(accent)
+                        shiftState = shiftState.afterLetterTyped()
+                    },
+                    onSwipedWord = { readings ->
+                        onSwipedWord(readings, isShifted, isCapsLock)
+                        // Shift is one-shot, as after a typed letter.
                         shiftState = shiftState.afterLetterTyped()
                     },
                     modifier = Modifier.height(LocalKeyboardSizing.current.keyAreaHeight),

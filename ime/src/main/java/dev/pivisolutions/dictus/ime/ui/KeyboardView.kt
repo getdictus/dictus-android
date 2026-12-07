@@ -49,6 +49,7 @@ fun KeyboardView(
     frenchAdaptiveKeyState: FrenchAdaptiveKey.State = FrenchAdaptiveKey.DEFAULT,
     onFrenchAdaptiveVariant: (String) -> Unit = {},
     returnKeyStyle: ReturnKeyStyle = ReturnKeyStyle.NEWLINE,
+    onSwipedWord: (readings: List<String>) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val baseRows = when (layer) {
@@ -73,7 +74,8 @@ fun KeyboardView(
         modifier = modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
-            .padding(vertical = GRID_VERTICAL_PADDING),
+            .padding(vertical = GRID_VERTICAL_PADDING)
+            .then(swipeTrailModifier()),
     ) {
         rows.forEachIndexed { rowIndex, rowKeys ->
             KeyRow(
@@ -95,6 +97,7 @@ fun KeyboardView(
                 rowIndex = rowIndex,
                 rowCount = rows.size,
                 returnKeyRole = returnKeyStyle.role,
+                onSwipedWord = onSwipedWord,
             )
         }
     }
