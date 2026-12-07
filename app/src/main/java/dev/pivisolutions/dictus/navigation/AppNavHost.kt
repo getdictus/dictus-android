@@ -19,11 +19,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -31,7 +38,10 @@ import androidx.core.content.ContextCompat
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -46,6 +56,7 @@ import dev.pivisolutions.dictus.home.HomeScreen
 import dev.pivisolutions.dictus.core.premium.HistoryAvailability
 import dev.pivisolutions.dictus.core.premium.HistoryEntryPoint
 import dev.pivisolutions.dictus.core.premium.ProFeature
+import dev.pivisolutions.dictus.core.releasenotes.WhatsNew
 import dev.pivisolutions.dictus.feedback.FeedbackLogScreen
 import dev.pivisolutions.dictus.feedback.FeedbackScreen
 import dev.pivisolutions.dictus.history.HistoryClearViewModel
@@ -79,6 +90,9 @@ import dev.pivisolutions.dictus.ui.settings.TranscriptionDebugScreen
 import dev.pivisolutions.dictus.vocabulary.VocabularyRoute
 import dev.pivisolutions.dictus.vocabulary.VocabularySuggestionsRoute
 import dev.pivisolutions.dictus.voicenotes.VoiceNotesRoute
+import dev.pivisolutions.dictus.whatsnew.ReleaseNotesScreen
+import dev.pivisolutions.dictus.whatsnew.WhatsNewSheet
+import dev.pivisolutions.dictus.whatsnew.WhatsNewViewModel
 import kotlinx.coroutines.flow.map
 
 /**
@@ -179,6 +193,9 @@ fun AppNavHost(
                     else -> AppDestination.Home.route
                 },
                 microphoneRequested = microphoneRequested,
+                // These launches ask for a screen of their own: What's new waits for the next
+                // activation, as iOS does for a URL (#442).
+                activationOpenedByIntent = openModelsRequested || microphoneRequested || openVoiceNotesRequested,
             )
         }
     }
@@ -326,6 +343,7 @@ private fun MainTabsScreen(
     showMainNavigation: Boolean = true,
     onCloseSettings: (() -> Unit)? = null,
     microphoneRequested: Boolean = false,
+    activationOpenedByIntent: Boolean = false,
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -339,6 +357,15 @@ private fun MainTabsScreen(
     val historyClearViewModel: HistoryClearViewModel = hiltViewModel(activityViewModelOwner)
     val historyCount by historyClearViewModel.count.collectAsState()
     val hasSomethingToClear by historyClearViewModel.hasSomethingToDelete.collectAsState()
+    // What's new after an update, and the notes of Settings' « Nouveautés » row (#442). Both need
+    // the debug switch: off, the view model reads and writes nothing.
+    val whatsNewViewModel: WhatsNewViewModel = hiltViewModel(activityViewModelOwner)
+    val whatsNewVisible by whatsNewViewModel.visible.collectAsState()
+    val whatsNewSheet by whatsNewViewModel.sheet.collectAsState()
+    val language = LocalConfiguration.current.locales[0].language
+    val releaseNotes = remember(whatsNewVisible, language) {
+        if (whatsNewVisible) whatsNewViewModel.notes(language) else null
+    }
 
     ActiveDictationRedirect(
         dictationController = dictationController,
@@ -353,6 +380,7 @@ private fun MainTabsScreen(
         currentRoute != AppDestination.History.route &&
         currentRoute != AppDestination.ProHub.route &&
         currentRoute != AppDestination.Licences.route &&
+        currentRoute != AppDestination.WhatsNew.route &&
         currentRoute != AppDestination.DebugLogs.route &&
         currentRoute != AppDestination.Feedback.route &&
         currentRoute != AppDestination.FeedbackLog.route &&
@@ -362,6 +390,15 @@ private fun MainTabsScreen(
         currentRoute != AppDestination.VocabularySuggestions.route &&
         currentRoute != AppDestination.VoiceNotes.route &&
         !currentRoute.startsWith("sound_picker")
+
+    // What's new may take the screen over a tab only: no dictation, no pushed screen (#442).
+    val whatsNewDisplayIsFree = showMainNavigation && currentRoute in WHATS_NEW_ROUTES
+    WhatsNewActivation(
+        viewModel = whatsNewViewModel,
+        displayIsFree = whatsNewDisplayIsFree,
+        openedByIntent = activationOpenedByIntent,
+        language = language,
+    )
 
     // The tab screens end above the bar, which is drawn over them.
     val barHeight = bottomNavBarHeight()
@@ -487,6 +524,10 @@ private fun MainTabsScreen(
                         onNavigateToFeedback = {
                             navController.navigate(AppDestination.Feedback.route)
                         },
+                        whatsNewRowVisible = releaseNotes != null,
+                        onNavigateToWhatsNew = {
+                            navController.navigate(AppDestination.WhatsNew.route) { launchSingleTop = true }
+                        },
                         onClose = onCloseSettings,
                         clearHistoryVisible = HistoryAvailability.clearRowIsVisible(
                             isEntitled = proState.isAvailable(ProFeature.HISTORY),
@@ -522,6 +563,15 @@ private fun MainTabsScreen(
                 LicencesScreen(
                     onBack = { navController.popBackStack() },
                 )
+            }
+            composable(AppDestination.WhatsNew.route) {
+                val notes = releaseNotes
+                if (notes != null) {
+                    ReleaseNotesScreen(notes = notes, onBack = { navController.popBackStack() })
+                } else {
+                    // The debug switch went off under the screen: nothing left to show.
+                    LaunchedEffect(Unit) { navController.popBackStack() }
+                }
             }
             composable(AppDestination.DebugLogs.route) {
                 DebugLogsScreen(
@@ -602,5 +652,56 @@ private fun MainTabsScreen(
                 },
             )
         }
+        // Over the tabs only: a dictation redirected to Recording keeps the sheet for later.
+        whatsNewSheet?.takeIf { whatsNewDisplayIsFree }?.let { notes ->
+            WhatsNewSheet(
+                notes = notes,
+                onShown = whatsNewViewModel::sheetShown,
+                onFinish = whatsNewViewModel::sheetFinished,
+            )
+        }
+    }
+}
+
+/** The routes What's new may come up over: the three tabs. */
+private val WHATS_NEW_ROUTES = setOf(
+    AppDestination.Home.route,
+    AppDestination.Models.route,
+    AppDestination.Settings.route,
+)
+
+/**
+ * Asks for What's new each time the app comes to the front (iOS `presentWhatsNewIfDue` on
+ * activation, #442), and forgets the launch's intent once the app leaves the screen.
+ *
+ * WHY ON EVERY RESUME: an existing user's first launch of an update is often a dictation from the
+ * keyboard, which What's new must not interrupt. It then waits for the next time the app comes to
+ * the front on its own.
+ */
+@Composable
+private fun WhatsNewActivation(
+    viewModel: WhatsNewViewModel,
+    displayIsFree: Boolean,
+    openedByIntent: Boolean,
+    language: String,
+) {
+    // A launch by intent defers What's new until the app has been in the background once.
+    var deferredByIntent by rememberSaveable { mutableStateOf(openedByIntent) }
+    val currentDisplayIsFree by rememberUpdatedState(displayIsFree)
+    val currentLanguage by rememberUpdatedState(language)
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> viewModel.presentIfDue(
+                    mayAppear = WhatsNew.mayAppear(currentDisplayIsFree, deferredByIntent),
+                    language = currentLanguage,
+                )
+                Lifecycle.Event.ON_STOP -> deferredByIntent = false
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 }

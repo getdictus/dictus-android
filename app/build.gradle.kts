@@ -163,6 +163,26 @@ abstract class CheckNativePageAlignment : DefaultTask() {
     }
 }
 
+/**
+ * Puts the repository's `ReleaseNotes/` folder in the APK's assets, under `ReleaseNotes/`, where
+ * What's new reads the running version's notes (#442). iOS bundles the same folder whole.
+ */
+abstract class CopyReleaseNotes : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val notes: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val root = output.get().asFile
+        root.deleteRecursively()
+        notes.get().asFile.copyRecursively(root.resolve("ReleaseNotes"))
+    }
+}
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -350,6 +370,12 @@ androidComponents {
         }
 
         variant.sources.assets?.addStaticSourceDirectory(outputDir.get().asFile.absolutePath)
+
+        // What's new's release notes (#442), see CopyReleaseNotes.
+        val releaseNotes = tasks.register<CopyReleaseNotes>("copyReleaseNotes$capitalizedVariant") {
+            notes.set(rootProject.layout.projectDirectory.dir("ReleaseNotes"))
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(releaseNotes, CopyReleaseNotes::output)
 
         // 16 KB page-size guard on the packaged APK and AAB (#218), see CheckNativePageAlignment.
         val apkAlignment = tasks.register<CheckNativePageAlignment>("check${capitalizedVariant}ApkNativeAlignment") {
