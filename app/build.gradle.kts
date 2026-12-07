@@ -327,7 +327,7 @@ licensee {
 tasks.matching { it.name == "packageLibreRelease" || it.name == "packagePlaystoreRelease" }.configureEach {
     doFirst {
         if (System.getenv("UPLOAD_KEYSTORE_PATH") != null) {
-            throw GradleException("UPLOAD_KEYSTORE_PATH is for bundleRelease only: unset it to build the release APK")
+            throw GradleException("UPLOAD_KEYSTORE_PATH is for bundlePlaystoreRelease only: unset it to build the release APK")
         }
     }
 }

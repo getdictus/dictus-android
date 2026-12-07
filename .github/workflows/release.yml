@@ -42,13 +42,18 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           VERSION_CODE: ${{ steps.version.outputs.version_code }}
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
-        run: ./gradlew assembleRelease
+        run: ./gradlew assembleLibreRelease
+
+      # The libre flavor is the GitHub build (#2); its asset keeps the name users already know.
+      - name: Name the APK app-release.apk
+        run: mv app/build/outputs/apk/libre/release/app-libre-release.apk app/build/outputs/apk/libre/release/app-release.apk
 
       - name: Upload to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           name: Dictus ${{ steps.version.outputs.version_name }}
-          files: app/build/outputs/apk/release/app-release.apk
+          files: app/build/outputs/apk/libre/release/app-release.apk
+          fail_on_unmatched_files: true
 
   bundle:
     name: Build Signed AAB
@@ -88,7 +93,7 @@ jobs:
           UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
           VERSION_CODE: ${{ steps.version.outputs.version_code }}
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
-        run: ./gradlew bundleRelease
+        run: ./gradlew bundlePlaystoreRelease
 
       # actions/checkout turns an annotated tag into a lightweight one, losing its message.
       - name: Write the Play release notes
@@ -96,7 +101,7 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           git fetch --force origin "refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
-          .github/scripts/play-release-notes.sh "$RELEASE_TAG" > app/build/outputs/bundle/release/release-notes.json
+          .github/scripts/play-release-notes.sh "$RELEASE_TAG" > app/build/outputs/bundle/playstoreRelease/release-notes.json
 
       - name: Keep the AAB as a workflow artifact
         uses: actions/upload-artifact@v4
@@ -105,8 +110,8 @@ jobs:
           if-no-files-found: error
           retention-days: 30
           path: |
-            app/build/outputs/bundle/release/app-release.aab
-            app/build/outputs/bundle/release/release-notes.json
+            app/build/outputs/bundle/playstoreRelease/app-playstore-release.aab
+            app/build/outputs/bundle/playstoreRelease/release-notes.json
 
   # Internal track only: promotion is a manual command, see docs/release-play.md. The Play API
   # refuses an app with no build yet, so this stays off until PLAY_INTERNAL_UPLOAD is 'true'.
@@ -135,7 +140,7 @@ jobs:
           chmod +x gplay
 
       - name: Check the AAB offline
-        run: ./gplay preflight --file app-release.aab --fail-on error
+        run: ./gplay preflight --file app-playstore-release.aab --fail-on error
 
       - name: Upload to the internal track
         env:
@@ -147,5 +152,5 @@ jobs:
           ./gplay release \
             --package dev.pivisolutions.dictus \
             --track internal \
-            --bundle app-release.aab \
+            --bundle app-playstore-release.aab \
             --release-notes @release-notes.json

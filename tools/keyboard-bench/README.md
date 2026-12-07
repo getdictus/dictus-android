@@ -28,7 +28,7 @@ numbers, what each run can and cannot show) is
 
 ```bash
 ./gradlew -p tools/keyboard-bench/harness assembleDebug assembleDebugAndroidTest
-./gradlew :app:assembleDebug -Pdictus.emulatorAbi=true      # Dictus with its x86_64 libraries
+./gradlew :app:assembleLibreDebug -Pdictus.emulatorAbi=true # Dictus with its x86_64 libraries
 # boot the emulator (docs/keyboard-measurement.md), install Dictus, then:
 tools/keyboard-bench/run.sh --serial emulator-5554 --keyboard dictus > dictus.md
 tools/keyboard-bench/run.sh --serial emulator-5554 --keyboard gboard --langs en > gboard-en.md
