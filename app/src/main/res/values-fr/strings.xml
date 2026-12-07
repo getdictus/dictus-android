@@ -205,6 +205,7 @@
     <!-- LicencesScreen -->
     <string name="licences_title">Licences</string>
     <string name="licences_back_cd">Retour</string>
+    <string name="licences_frequencywords_notice">CC BY-SA 4.0\n\nLes mots familiers du clavier français (kiffer, chelou, relou, wesh…) viennent de la liste française 2018 de FrequencyWords (OpenSubtitles 2018, révision 525f9b56). Dictus n’a gardé que ces mots, sans les fréquences, en minuscules. Cette liste adaptée est partagée sous la même licence.\n\nhttps://creativecommons.org/licenses/by-sa/4.0/</string>
 
     <!-- ImeStatusCard -->
     <string name="ime_status_active">Clavier Dictus actif</string>
