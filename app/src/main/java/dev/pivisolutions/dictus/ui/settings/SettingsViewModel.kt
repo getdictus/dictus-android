@@ -8,9 +8,12 @@ import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.pivisolutions.dictus.BuildConfig
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import dev.pivisolutions.dictus.core.premium.ProStatus
 import dev.pivisolutions.dictus.core.preferences.TranscriptionLanguage
+import dev.pivisolutions.dictus.ime.bilingual.BilingualAutocorrectSetting
+import dev.pivisolutions.dictus.ime.bilingual.KeyboardLanguagePair
 import dev.pivisolutions.dictus.ime.input.AutocorrectRuntimePolicy
 import dev.pivisolutions.dictus.ime.language.KeyboardLayoutPreference
 import dev.pivisolutions.dictus.ime.language.KeyboardPreferenceResolver
@@ -95,6 +98,21 @@ class SettingsViewModel @Inject constructor(
     val textReplacementsEnabled: StateFlow<Boolean> = dataStore.data
         .map { it[PreferenceKeys.TEXT_REPLACEMENTS_ENABLED] ?: false }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /**
+     * The « Correction bilingue » switch (#433), null while hidden: shown in debug builds behind
+     * `debug_bilingual_setting_visible` until Pierre has tested it on his phone.
+     */
+    val bilingualRow: StateFlow<BilingualRowState?> = dataStore.data
+        .map { preferences ->
+            if (!BilingualAutocorrectSetting.isRowVisible(preferences, BuildConfig.DEBUG)) return@map null
+            val keyboard = KeyboardPreferenceResolver.language(preferences[PreferenceKeys.KEYBOARD_LANGUAGE])
+            BilingualRowState(
+                offered = KeyboardLanguagePair.of(keyboard) != null,
+                checked = BilingualAutocorrectSetting.isEffective(preferences, keyboard),
+            )
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** Whether haptic feedback is enabled on dictation actions. */
     val hapticsEnabled: StateFlow<Boolean> = dataStore.data
@@ -197,6 +215,17 @@ class SettingsViewModel @Inject constructor(
             dataStore.edit { prefs ->
                 prefs[PreferenceKeys.KEYBOARD_PASTE_OFFER_ENABLED] =
                     prefs[PreferenceKeys.KEYBOARD_PASTE_OFFER_ENABLED] != true
+            }
+        }
+    }
+
+    /** Flips the bilingual switch as it shows on the current keyboard language (#433). */
+    fun toggleBilingualAutocorrect() {
+        viewModelScope.launch {
+            dataStore.edit { prefs ->
+                val keyboard = KeyboardPreferenceResolver.language(prefs[PreferenceKeys.KEYBOARD_LANGUAGE])
+                if (KeyboardLanguagePair.of(keyboard) == null) return@edit
+                BilingualAutocorrectSetting.set(prefs, !BilingualAutocorrectSetting.isEffective(prefs, keyboard), keyboard)
             }
         }
     }
@@ -331,3 +360,12 @@ class SettingsViewModel @Inject constructor(
         return locales.toLanguageTags().ifEmpty { "system" }
     }
 }
+
+/**
+ * What the « Correction bilingue » row shows (#433).
+ *
+ * @property offered whether the keyboard language has a pair: French or English. Spanish and German
+ *   show the switch off and disabled, as on iOS.
+ * @property checked the setting as the keyboard acts on it (`BilingualAutocorrectSetting.isEffective`).
+ */
+data class BilingualRowState(val offered: Boolean, val checked: Boolean)

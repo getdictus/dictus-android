@@ -79,6 +79,10 @@
     <string name="settings_autocorrect">Correction automatique</string>
     <string name="settings_toolbar_paste">Bouton Coller dans la barre</string>
     <string name="settings_text_replacements">Raccourcis du dictionnaire personnel</string>
+    <string name="settings_section_corrections">Corrections</string>
+    <string name="settings_bilingual_autocorrect">Correction bilingue</string>
+    <string name="settings_bilingual_autocorrect_footer">Corrige et suggère dans la langue du clavier et dans une deuxième en même temps, sans changer de clavier. Français et anglais uniquement pour l’instant.</string>
+    <string name="settings_bilingual_autocorrect_unavailable">Indisponible pour la langue de ce clavier : passez le clavier en français ou en anglais pour l’utiliser.</string>
     <string name="settings_sounds">Sons</string>
     <string name="settings_reset_learned_words">R\u00e9initialiser les mots appris</string>
     <string name="settings_reset_learned_words_title">R\u00e9initialiser les mots appris\u00a0?</string>
