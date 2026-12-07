@@ -79,6 +79,10 @@
     <string name="settings_autocorrect">Correction automatique</string>
     <string name="settings_toolbar_paste">Bouton Coller dans la barre</string>
     <string name="settings_text_replacements">Raccourcis du dictionnaire personnel</string>
+    <!-- Swipe typing (#432), iOS Localizable.xcstrings at 36049b92 -->
+    <string name="settings_swipe_typing">Saisie par glissement</string>
+    <string name="settings_swipe_trail">Afficher la trace</string>
+    <string name="settings_swipe_typing_footer">Faites glisser votre doigt de lettre en lettre pour taper un mot, puis levez-le. La trace dessine le chemin sous votre doigt.</string>
     <string name="settings_sounds">Sons</string>
     <string name="settings_reset_learned_words">R\u00e9initialiser les mots appris</string>
     <string name="settings_reset_learned_words_title">R\u00e9initialiser les mots appris\u00a0?</string>

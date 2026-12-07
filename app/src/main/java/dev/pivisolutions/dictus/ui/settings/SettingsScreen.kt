@@ -50,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -118,6 +119,9 @@ fun SettingsScreen(
     val autocorrectEnabled by viewModel.autocorrectEnabled.collectAsState()
     val pasteOfferEnabled by viewModel.pasteOfferEnabled.collectAsState()
     val textReplacementsEnabled by viewModel.textReplacementsEnabled.collectAsState()
+    val swipeSettingVisible by viewModel.swipeSettingVisible.collectAsState()
+    val swipeTypingEnabled by viewModel.swipeTypingEnabled.collectAsState()
+    val swipeTrailEnabled by viewModel.swipeTrailEnabled.collectAsState()
     val hapticsEnabled by viewModel.hapticsEnabled.collectAsState()
     val keySoundsEnabled by viewModel.keySoundsEnabled.collectAsState()
     val learnedWordCount by viewModel.learnedWordCount.collectAsState()
@@ -294,6 +298,37 @@ fun SettingsScreen(
                 label = stringResource(R.string.settings_reset_learned_words),
                 onClick = { showResetLearnedWords = true },
                 labelColor = DictusColors.Destructive,
+            )
+        }
+
+        // ---------- Swipe typing (#432) ----------
+        // iOS KeyboardSettingsView `swipeTypingSection` (KeyboardSettingsView.swift:215-226 at
+        // 36049b92): its own section with no header, the trail greyed while swipe typing is off,
+        // and a footer. Hidden until the debug switch `debug_swipe_setting_visible` is on.
+        if (swipeSettingVisible) {
+            Spacer(modifier = Modifier.height(16.dp))
+            SettingsCard {
+                SettingToggleRow(
+                    label = stringResource(R.string.settings_swipe_typing),
+                    checked = swipeTypingEnabled,
+                    onToggle = { viewModel.toggleSwipeTyping() },
+                    modifier = Modifier.testTag("settings.keyboard.swipeTyping"),
+                )
+                SettingDivider()
+                // The trail only ever draws while swipe typing is on.
+                SettingToggleRow(
+                    label = stringResource(R.string.settings_swipe_trail),
+                    checked = swipeTrailEnabled,
+                    onToggle = { viewModel.toggleSwipeTrail() },
+                    enabled = swipeTypingEnabled,
+                    modifier = Modifier.testTag("settings.keyboard.swipeTrail"),
+                )
+            }
+            Text(
+                text = stringResource(R.string.settings_swipe_typing_footer),
+                color = LocalDictusColors.current.textSecondary,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(start = 32.dp, top = 8.dp, end = 32.dp),
             )
         }
 
@@ -616,21 +651,29 @@ private fun SettingInfoRow(
 }
 
 /**
- * Row with label + custom toggle switch.
+ * Row with label + custom toggle switch. A row not [enabled] is greyed and ignores taps, as a
+ * disabled iOS Toggle.
  */
 @Composable
 private fun SettingToggleRow(
     label: String,
     checked: Boolean,
     onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     SettingRow(
         label = { SettingLabel(label) },
-        modifier = Modifier.clickable(onClick = onToggle),
+        modifier = modifier
+            .clickable(enabled = enabled, onClick = onToggle)
+            .alpha(if (enabled) 1f else DisabledAlpha),
     ) {
-        DictusToggle(checked = checked, onToggle = onToggle)
+        DictusToggle(checked = checked, onToggle = onToggle, enabled = enabled)
     }
 }
+
+/** A disabled row's opacity. */
+private const val DisabledAlpha = 0.4f
 
 /**
  * Row that fires an action on tap (no secondary text, no chevron icon).
@@ -738,6 +781,7 @@ fun DictusToggle(
     checked: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     val toggleWidth = 51.dp
     val toggleHeight = 31.dp
@@ -757,7 +801,7 @@ fun DictusToggle(
             .size(width = toggleWidth, height = toggleHeight)
             .clip(RoundedCornerShape(cornerRadius))
             .background(trackColor)
-            .clickable(onClick = onToggle),
+            .clickable(enabled = enabled, onClick = onToggle),
     ) {
         Box(
             modifier = Modifier
