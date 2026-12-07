@@ -44,6 +44,7 @@ object NextWordPredictionEditorTransaction {
         } catch (_: Exception) {
             null
         }
+        if (fresh == null) return insertAtCursor(editor, expectedSnapshot, prediction)
         if (fresh != expectedSnapshot) return NextWordPredictionInsertResult.REJECTED_UNCHANGED
 
         val absoluteCursor = expectedSnapshot.startOffset + cursor
@@ -81,6 +82,42 @@ object NextWordPredictionEditorTransaction {
                 NextWordPredictionInsertResult.REJECTED_UNCHANGED
             outcome == AutocorrectReplacementOutcome.FailedUnchanged ->
                 NextWordPredictionInsertResult.FAILED_UNCHANGED
+            else -> NextWordPredictionInsertResult.INDETERMINATE
+        }
+    }
+
+    /**
+     * The insertion for an editor with no exact snapshot (#460): the text before the cursor must
+     * still be the one the prediction was shown for, and is read again once the batch has ended,
+     * since a Compose field applies a batch only then (#193).
+     */
+    private fun insertAtCursor(
+        editor: AutocorrectEditor,
+        expectedSnapshot: AutocorrectEditorSnapshot,
+        prediction: String,
+    ): NextWordPredictionInsertResult {
+        val current = try {
+            editor.cursorSnapshot()
+        } catch (_: Exception) {
+            null
+        }
+        if (current != expectedSnapshot) return NextWordPredictionInsertResult.REJECTED_UNCHANGED
+        val began = try {
+            editor.beginBatchEdit()
+        } catch (_: Exception) {
+            false
+        }
+        val committed = began && editor.commitAtCursor("$prediction ")
+        try {
+            editor.endBatchEdit()
+        } catch (_: Exception) {
+            // The read-back below is authoritative.
+        }
+        if (!began) return NextWordPredictionInsertResult.FAILED_UNCHANGED
+        val before = expectedSnapshot.text.takeLast(MAX_PREDICTION_LENGTH)
+        return when {
+            editor.tailMatches("$before$prediction ") == true -> NextWordPredictionInsertResult.APPLIED
+            !committed && editor.tailMatches(before) == true -> NextWordPredictionInsertResult.FAILED_UNCHANGED
             else -> NextWordPredictionInsertResult.INDETERMINATE
         }
     }
@@ -224,7 +261,7 @@ class NextWordPredictionCoordinator {
         sessionActive && editorEligible && suggestionsEnabled && hasNgram && languageIdentity != null
 
     private fun safeSnapshot(editor: AutocorrectEditor): AutocorrectEditorSnapshot? = try {
-        editor.snapshot()
+        editor.snapshot() ?: editor.cursorSnapshot()
     } catch (_: Exception) {
         null
     }

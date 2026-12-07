@@ -153,6 +153,8 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `typing.contacts-and-replacements` | Free | partial — app and brand names (#397); personal dictionary shortcuts, behind « Raccourcis du dictionnaire personnel », off by default (#424); no contact names (no `READ_CONTACTS`) | no |
 | `typing.delete-swipe` | Free | present — slide left from ⌫, one word per letter-key width, back right gives them back (#408, iOS #1047) | no |
 | `typing.spatial-autocorrect` | Free | present — debug builds only, off by default (#385) | no |
+| `typing.elision-letter` | Free | present — always on, as on iOS (#436); iOS sub-feature of `typing.autocorrect` (#1079), not in its « All IDs » table | no |
+| `typing.acronym-after-elision` | Free | present — always on, with `typing.elision-letter` (#436); iOS #1108, not in its « All IDs » table | no |
 | `typing.english-capital-i` | Free | present — debug builds only, off by default (#437) | no |
 | `typing.english-contractions` | Free | present — debug builds only, off by default (#437) | no |
 | `typing.apple-dictionary` | Free | partial — debug builds only, off by default; the system spell checker instead of `UITextChecker` keeps the words it knows, but Gboard's never gives a capital (#456) | no |
