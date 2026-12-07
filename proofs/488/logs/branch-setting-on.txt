@@ -1,0 +1,5 @@
+16:00:24.549 DictusImeService$onCreate: Swipe typing: on
+16:00:24.551 DictusImeService$onCreate: Swipe trail: on
+16:01:23.356 DictusImeService$onCreate: Swipe typing: on
+16:01:23.364 DictusImeService$onCreate: Swipe trail: on
+16:01:51.164 SwipeTyping: Swipe ended: points=6 decodeMs=186 readings=8 outcome=Word
