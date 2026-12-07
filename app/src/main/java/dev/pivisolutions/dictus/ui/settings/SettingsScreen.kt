@@ -651,8 +651,9 @@ private fun SettingInfoRow(
 }
 
 /**
- * Row with label + custom toggle switch. A row not [enabled] is greyed and ignores taps, as a
- * disabled iOS Toggle.
+ * Row with label + custom toggle switch. A row not [enabled] ignores taps and greys its switch only,
+ * as a disabled iOS Toggle in a settings list: the label keeps its colour (iOS « Afficher la
+ * trace » with swipe typing off, #432).
  */
 @Composable
 private fun SettingToggleRow(
@@ -664,15 +665,18 @@ private fun SettingToggleRow(
 ) {
     SettingRow(
         label = { SettingLabel(label) },
-        modifier = modifier
-            .clickable(enabled = enabled, onClick = onToggle)
-            .alpha(if (enabled) 1f else DisabledAlpha),
+        modifier = modifier.clickable(enabled = enabled, onClick = onToggle),
     ) {
-        DictusToggle(checked = checked, onToggle = onToggle, enabled = enabled)
+        DictusToggle(
+            checked = checked,
+            onToggle = onToggle,
+            enabled = enabled,
+            modifier = Modifier.alpha(if (enabled) 1f else DisabledAlpha),
+        )
     }
 }
 
-/** A disabled row's opacity. */
+/** A disabled switch's opacity. */
 private const val DisabledAlpha = 0.4f
 
 /**
