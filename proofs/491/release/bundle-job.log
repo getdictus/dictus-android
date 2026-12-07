@@ -1,0 +1,305 @@
+> Task :app:preBuild UP-TO-DATE
+> Task :app:prePlaystoreReleaseBuild UP-TO-DATE
+> Task :app:generatePlaystoreReleaseResValues UP-TO-DATE
+> Task :asr:preBuild UP-TO-DATE
+> Task :asr:preReleaseBuild UP-TO-DATE
+> Task :asr:generateReleaseResValues UP-TO-DATE
+> Task :asr:generateReleaseResources UP-TO-DATE
+> Task :asr:packageReleaseResources UP-TO-DATE
+> Task :core:preBuild UP-TO-DATE
+> Task :core:preReleaseBuild UP-TO-DATE
+> Task :core:generateReleaseResValues UP-TO-DATE
+> Task :core:generateReleaseResources UP-TO-DATE
+> Task :core:packageReleaseResources UP-TO-DATE
+> Task :ime:preBuild UP-TO-DATE
+> Task :ime:preReleaseBuild UP-TO-DATE
+> Task :ime:generateReleaseResValues UP-TO-DATE
+> Task :ime:generateReleaseResources UP-TO-DATE
+> Task :ime:packageReleaseResources UP-TO-DATE
+> Task :trie:preBuild UP-TO-DATE
+> Task :trie:preReleaseBuild UP-TO-DATE
+> Task :trie:generateReleaseResValues UP-TO-DATE
+> Task :trie:generateReleaseResources UP-TO-DATE
+> Task :trie:packageReleaseResources UP-TO-DATE
+> Task :whisper:preBuild UP-TO-DATE
+> Task :whisper:preReleaseBuild UP-TO-DATE
+> Task :whisper:generateReleaseResValues UP-TO-DATE
+> Task :whisper:generateReleaseResources UP-TO-DATE
+> Task :whisper:packageReleaseResources UP-TO-DATE
+> Task :app:mapPlaystoreReleaseSourceSetPaths
+> Task :app:extractPlaystoreReleaseSupportedLocales
+> Task :asr:extractReleaseSupportedLocales UP-TO-DATE
+> Task :core:extractReleaseSupportedLocales UP-TO-DATE
+> Task :ime:extractReleaseSupportedLocales UP-TO-DATE
+> Task :trie:extractReleaseSupportedLocales UP-TO-DATE
+> Task :whisper:extractReleaseSupportedLocales UP-TO-DATE
+> Task :app:generatePlaystoreReleaseLocaleConfig UP-TO-DATE
+> Task :app:generatePlaystoreReleaseResources
+> Task :app:createPlaystoreReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksPlaystoreRelease UP-TO-DATE
+> Task :asr:extractDeepLinksRelease UP-TO-DATE
+> Task :asr:processReleaseManifest UP-TO-DATE
+> Task :core:extractDeepLinksRelease UP-TO-DATE
+> Task :core:processReleaseManifest UP-TO-DATE
+> Task :ime:extractDeepLinksRelease UP-TO-DATE
+> Task :ime:processReleaseManifest UP-TO-DATE
+> Task :trie:extractDeepLinksRelease UP-TO-DATE
+> Task :trie:processReleaseManifest UP-TO-DATE
+> Task :whisper:extractDeepLinksRelease UP-TO-DATE
+> Task :whisper:processReleaseManifest UP-TO-DATE
+> Task :app:mergePlaystoreReleaseResources
+> Task :app:processPlaystoreReleaseMainManifest
+> Task :app:processPlaystoreReleaseManifest
+> Task :app:processApplicationManifestPlaystoreReleaseForBundle
+> Task :asr:writeReleaseAarMetadata UP-TO-DATE
+> Task :core:writeReleaseAarMetadata UP-TO-DATE
+> Task :ime:writeReleaseAarMetadata UP-TO-DATE
+> Task :trie:writeReleaseAarMetadata UP-TO-DATE
+> Task :whisper:writeReleaseAarMetadata UP-TO-DATE
+> Task :app:checkPlaystoreReleaseAarMetadata UP-TO-DATE
+> Task :app:packagePlaystoreReleaseResources
+> Task :asr:compileReleaseLibraryResources UP-TO-DATE
+> Task :asr:parseReleaseLocalResources UP-TO-DATE
+> Task :asr:generateReleaseRFile UP-TO-DATE
+> Task :core:compileReleaseLibraryResources UP-TO-DATE
+> Task :core:parseReleaseLocalResources UP-TO-DATE
+> Task :core:generateReleaseRFile UP-TO-DATE
+> Task :app:parsePlaystoreReleaseLocalResources
+> Task :ime:compileReleaseLibraryResources UP-TO-DATE
+> Task :ime:parseReleaseLocalResources UP-TO-DATE
+> Task :ime:generateReleaseRFile UP-TO-DATE
+> Task :trie:compileReleaseLibraryResources UP-TO-DATE
+> Task :trie:parseReleaseLocalResources UP-TO-DATE
+> Task :trie:generateReleaseRFile UP-TO-DATE
+> Task :whisper:compileReleaseLibraryResources UP-TO-DATE
+> Task :whisper:parseReleaseLocalResources UP-TO-DATE
+> Task :whisper:generateReleaseRFile UP-TO-DATE
+> Task :app:extractPlaystoreReleaseVersionControlInfo UP-TO-DATE
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:compileReleaseKotlin UP-TO-DATE
+> Task :core:javaPreCompileRelease UP-TO-DATE
+> Task :core:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :core:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :ime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :trie:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:processPlaystoreReleaseManifestForPackage
+> Task :trie:compileReleaseKotlin UP-TO-DATE
+> Task :trie:javaPreCompileRelease UP-TO-DATE
+> Task :trie:compileReleaseJavaWithJavac NO-SOURCE
+> Task :trie:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :ime:kspReleaseKotlin UP-TO-DATE
+> Task :ime:compileReleaseKotlin UP-TO-DATE
+> Task :ime:javaPreCompileRelease UP-TO-DATE
+> Task :ime:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :trie:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :ime:transformReleaseClassesWithAsm UP-TO-DATE
+> Task :ime:bundleLibRuntimeToDirRelease UP-TO-DATE
+> Task :whisper:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :whisper:compileReleaseKotlin UP-TO-DATE
+> Task :whisper:javaPreCompileRelease UP-TO-DATE
+> Task :whisper:compileReleaseJavaWithJavac NO-SOURCE
+> Task :whisper:bundleLibRuntimeToDirRelease UP-TO-DATE
+> Task :asr:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :asr:compileReleaseKotlin UP-TO-DATE
+> Task :asr:javaPreCompileRelease UP-TO-DATE
+> Task :asr:compileReleaseJavaWithJavac NO-SOURCE
+> Task :asr:bundleLibRuntimeToDirRelease UP-TO-DATE
+> Task :core:bundleLibRuntimeToDirRelease UP-TO-DATE
+> Task :trie:bundleLibRuntimeToDirRelease UP-TO-DATE
+> Task :app:checkPlaystoreReleaseDuplicateClasses UP-TO-DATE
+> Task :app:buildKotlinToolingMetadata UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generatePlaystoreReleaseBuildConfig
+> Task :asr:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :ime:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :whisper:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :app:javaPreCompilePlaystoreRelease UP-TO-DATE
+> Task :ime:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :whisper:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :asr:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :app:desugarPlaystoreReleaseFileDependencies UP-TO-DATE
+> Task :app:mergePlaystoreReleaseStartupProfile UP-TO-DATE
+> Task :app:mergeExtDexPlaystoreRelease UP-TO-DATE
+> Task :app:mergePlaystoreReleaseShaders UP-TO-DATE
+> Task :app:compilePlaystoreReleaseShaders NO-SOURCE
+> Task :app:licenseeAndroidPlaystoreRelease UP-TO-DATE
+> Task :app:copyLicenseeAssetsPlaystoreRelease
+> Task :app:generatePlaystoreReleaseAssets UP-TO-DATE
+> Task :asr:mergeReleaseShaders UP-TO-DATE
+> Task :asr:compileReleaseShaders NO-SOURCE
+> Task :asr:generateReleaseAssets UP-TO-DATE
+> Task :asr:mergeReleaseAssets UP-TO-DATE
+> Task :core:mergeReleaseShaders UP-TO-DATE
+> Task :core:compileReleaseShaders NO-SOURCE
+> Task :core:generateReleaseAssets UP-TO-DATE
+> Task :core:mergeReleaseAssets UP-TO-DATE
+> Task :ime:mergeReleaseShaders UP-TO-DATE
+> Task :ime:compileReleaseShaders NO-SOURCE
+> Task :ime:generateReleaseAssets UP-TO-DATE
+> Task :ime:mergeReleaseAssets UP-TO-DATE
+> Task :trie:mergeReleaseShaders UP-TO-DATE
+> Task :trie:compileReleaseShaders NO-SOURCE
+> Task :trie:generateReleaseAssets UP-TO-DATE
+> Task :trie:mergeReleaseAssets UP-TO-DATE
+> Task :whisper:mergeReleaseShaders UP-TO-DATE
+> Task :whisper:compileReleaseShaders NO-SOURCE
+> Task :whisper:generateReleaseAssets UP-TO-DATE
+> Task :whisper:mergeReleaseAssets UP-TO-DATE
+> Task :app:mergePlaystoreReleaseAssets UP-TO-DATE
+> Task :asr:processReleaseJavaRes UP-TO-DATE
+> Task :core:processReleaseJavaRes UP-TO-DATE
+> Task :ime:processReleaseJavaRes UP-TO-DATE
+> Task :trie:processReleaseJavaRes UP-TO-DATE
+> Task :whisper:processReleaseJavaRes UP-TO-DATE
+> Task :app:mergePlaystoreReleaseJniLibFolders UP-TO-DATE
+> Task :asr:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :asr:mergeReleaseNativeLibs UP-TO-DATE
+> Task :asr:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :core:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :core:mergeReleaseNativeLibs NO-SOURCE
+> Task :core:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :ime:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :ime:mergeReleaseNativeLibs NO-SOURCE
+> Task :ime:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :trie:configureCMakeRelease[arm64-v8a]
+> Task :trie:buildCMakeRelease[arm64-v8a]
+> Task :trie:configureCMakeRelease[armeabi-v7a]
+> Task :trie:buildCMakeRelease[armeabi-v7a]
+> Task :trie:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :trie:mergeReleaseNativeLibs UP-TO-DATE
+> Task :trie:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :whisper:configureCMakeRelease[arm64-v8a]
+> Task :whisper:buildCMakeRelease[arm64-v8a]
+> Task :whisper:configureCMakeRelease[armeabi-v7a]
+> Task :whisper:buildCMakeRelease[armeabi-v7a]
+> Task :whisper:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :whisper:mergeReleaseNativeLibs UP-TO-DATE
+> Task :whisper:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :app:mergePlaystoreReleaseNativeLibs UP-TO-DATE
+> Task :app:stripPlaystoreReleaseDebugSymbols UP-TO-DATE
+> Task :app:writePlaystoreReleaseAppMetadata UP-TO-DATE
+> Task :asr:prepareReleaseArtProfile UP-TO-DATE
+> Task :core:prepareReleaseArtProfile UP-TO-DATE
+> Task :ime:prepareReleaseArtProfile UP-TO-DATE
+> Task :trie:prepareReleaseArtProfile UP-TO-DATE
+> Task :whisper:prepareReleaseArtProfile UP-TO-DATE
+> Task :app:mergePlaystoreReleaseArtProfile UP-TO-DATE
+> Task :app:collectPlaystoreReleaseDependencies UP-TO-DATE
+> Task :app:configurePlaystoreReleaseDependencies UP-TO-DATE
+> Task :app:extractPlaystoreReleaseNativeSymbolTables UP-TO-DATE
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :asr:createFullJarRelease UP-TO-DATE
+> Task :asr:extractProguardFiles UP-TO-DATE
+> Task :core:createFullJarRelease UP-TO-DATE
+> Task :core:extractProguardFiles UP-TO-DATE
+> Task :core:generateReleaseLintModel UP-TO-DATE
+> Task :core:prepareLintJarForPublish UP-TO-DATE
+> Task :asr:generateReleaseLintModel UP-TO-DATE
+> Task :asr:prepareLintJarForPublish UP-TO-DATE
+> Task :ime:createFullJarRelease UP-TO-DATE
+> Task :ime:extractProguardFiles UP-TO-DATE
+> Task :trie:createFullJarRelease UP-TO-DATE
+> Task :trie:extractProguardFiles UP-TO-DATE
+> Task :trie:generateReleaseLintModel UP-TO-DATE
+> Task :trie:prepareLintJarForPublish UP-TO-DATE
+> Task :ime:generateReleaseLintModel UP-TO-DATE
+> Task :ime:prepareLintJarForPublish UP-TO-DATE
+> Task :whisper:createFullJarRelease UP-TO-DATE
+> Task :whisper:extractProguardFiles UP-TO-DATE
+> Task :whisper:generateReleaseLintModel UP-TO-DATE
+> Task :whisper:prepareLintJarForPublish UP-TO-DATE
+> Task :ime:stripReleaseDebugSymbols NO-SOURCE
+> Task :ime:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :ime:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :ime:extractReleaseAnnotations UP-TO-DATE
+> Task :ime:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :ime:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :ime:mergeReleaseJavaResource UP-TO-DATE
+> Task :ime:syncReleaseLibJars UP-TO-DATE
+> Task :ime:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :whisper:stripReleaseDebugSymbols UP-TO-DATE
+> Task :whisper:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :whisper:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :whisper:extractReleaseAnnotations UP-TO-DATE
+> Task :whisper:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :whisper:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :whisper:mergeReleaseJavaResource UP-TO-DATE
+> Task :whisper:syncReleaseLibJars UP-TO-DATE
+> Task :whisper:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :asr:stripReleaseDebugSymbols UP-TO-DATE
+> Task :asr:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :asr:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :asr:extractReleaseAnnotations UP-TO-DATE
+> Task :asr:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :asr:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :asr:mergeReleaseJavaResource UP-TO-DATE
+> Task :asr:syncReleaseLibJars UP-TO-DATE
+> Task :asr:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :core:stripReleaseDebugSymbols NO-SOURCE
+> Task :core:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :core:extractReleaseAnnotations UP-TO-DATE
+> Task :core:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :core:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :core:mergeReleaseJavaResource UP-TO-DATE
+> Task :core:syncReleaseLibJars UP-TO-DATE
+> Task :core:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :trie:stripReleaseDebugSymbols UP-TO-DATE
+> Task :trie:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :trie:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :trie:extractReleaseAnnotations UP-TO-DATE
+> Task :trie:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :trie:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :trie:mergeReleaseJavaResource UP-TO-DATE
+> Task :trie:syncReleaseLibJars UP-TO-DATE
+> Task :trie:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :core:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :asr:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :asr:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :core:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :trie:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :ime:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :ime:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :trie:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :whisper:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :whisper:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :asr:generateReleaseLintVitalModel UP-TO-DATE
+> Task :core:generateReleaseLintVitalModel UP-TO-DATE
+> Task :ime:generateReleaseLintVitalModel UP-TO-DATE
+> Task :trie:generateReleaseLintVitalModel UP-TO-DATE
+> Task :whisper:generateReleaseLintVitalModel UP-TO-DATE
+> Task :app:parsePlaystoreReleaseIntegrityConfig UP-TO-DATE
+> Task :app:validateSigningPlaystoreRelease UP-TO-DATE
+> Task :app:processPlaystoreReleaseResources
+> Task :app:bundlePlaystoreReleaseResources
+> Task :app:kspPlaystoreReleaseKotlin
+
+> Task :app:compilePlaystoreReleaseKotlin
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/src/main/java/dev/pivisolutions/dictus/history/HistoryScreen.kt:415:17 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/src/main/java/dev/pivisolutions/dictus/history/HistoryScreen.kt:543:17 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+
+> Task :app:compilePlaystoreReleaseJavaWithJavac
+> Task :app:hiltAggregateDepsPlaystoreRelease UP-TO-DATE
+> Task :app:hiltJavaCompilePlaystoreRelease
+> Task :app:processPlaystoreReleaseJavaRes
+> Task :app:generatePlaystoreReleaseLintVitalReportModel
+> Task :app:transformPlaystoreReleaseClassesWithAsm
+> Task :app:mergePlaystoreReleaseJavaResource
+> Task :app:dexBuilderPlaystoreRelease
+> Task :app:mergePlaystoreReleaseGlobalSynthetics UP-TO-DATE
+> Task :app:mergeDexPlaystoreRelease
+> Task :app:buildPlaystoreReleasePreBundle
+> Task :app:lintVitalAnalyzePlaystoreRelease
+> Task :app:compilePlaystoreReleaseArtProfile
+> Task :app:lintVitalReportPlaystoreRelease
+> Task :app:lintVitalPlaystoreRelease
+> Task :app:packagePlaystoreReleaseBundle
+> Task :app:signPlaystoreReleaseBundle
+> Task :app:checkPlaystoreReleaseBundleNativeAlignment
+> Task :app:producePlaystoreReleaseBundleIdeListingFile
+> Task :app:createPlaystoreReleaseBundleListingFileRedirect UP-TO-DATE
+> Task :app:bundlePlaystoreRelease
+
+BUILD SUCCESSFUL in 25s
+259 actionable tasks: 42 executed, 217 up-to-date

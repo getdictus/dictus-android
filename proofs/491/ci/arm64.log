@@ -1,0 +1,8 @@
+ok   libroot.so: ARMv8.0 only
+ok   libbase.so: ARMv8.0 only
+check-arm64-baseline.sh: controls ok
+ok   libwhisper.so: ARMv8.0 only
+ok   libggml.so: ARMv8.0 only
+ok   libggml-cpu.so: ARMv8.0 only
+ok   libggml-base.so: ARMv8.0 only
+ok   libomp.so: ARMv8.0 only

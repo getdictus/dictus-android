@@ -1,0 +1,6 @@
+-rw-rw-r-- 1 pierre pierre 172202583 déc.   7 19:21 app/build/outputs/apk/libre/release/app-release.apk
+-rw-rw-r-- 1 pierre pierre     11292 déc.   7 19:21 app/build/outputs/apk/libre/release/baselineProfiles/0/app-libre-release.dm
+-rw-rw-r-- 1 pierre pierre     11217 déc.   7 19:21 app/build/outputs/apk/libre/release/baselineProfiles/1/app-libre-release.dm
+-rw-rw-r-- 1 pierre pierre       744 déc.   7 19:21 app/build/outputs/apk/libre/release/output-metadata.json
+-rw-rw-r-- 1 pierre pierre  68593459 déc.   7 19:21 app/build/outputs/bundle/playstoreRelease/app-playstore-release.aab
+-rw-rw-r-- 1 pierre pierre      1109 déc.   7 19:21 app/build/outputs/bundle/playstoreRelease/release-notes.json

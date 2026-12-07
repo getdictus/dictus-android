@@ -1,0 +1,339 @@
+> Task :app:licenseeAndroidLibreDebug UP-TO-DATE
+> Task :app:copyLicenseeAssetsLibreDebug UP-TO-DATE
+> Task :core:preBuild UP-TO-DATE
+> Task :core:preDebugBuild UP-TO-DATE
+> Task :core:mergeDebugJniLibFolders UP-TO-DATE
+> Task :core:mergeDebugNativeLibs NO-SOURCE
+> Task :core:stripDebugDebugSymbols NO-SOURCE
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:generateDebugResValues UP-TO-DATE
+> Task :core:generateDebugResources UP-TO-DATE
+> Task :core:packageDebugResources UP-TO-DATE
+> Task :core:copyDebugJniLibsProjectAndLocalJars
+> Task :core:parseDebugLocalResources UP-TO-DATE
+> Task :core:generateDebugRFile UP-TO-DATE
+> Task :core:compileDebugKotlin UP-TO-DATE
+> Task :core:extractDebugAnnotations
+> Task :core:extractDeepLinksForAarDebug
+> Task :core:mergeDebugShaders UP-TO-DATE
+> Task :core:compileDebugShaders NO-SOURCE
+> Task :core:generateDebugAssets UP-TO-DATE
+> Task :core:mergeDebugAssets UP-TO-DATE
+> Task :core:javaPreCompileDebug UP-TO-DATE
+> Task :core:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:mergeDebugGeneratedProguardFiles
+> Task :core:mergeDebugConsumerProguardFiles
+> Task :core:prepareDebugArtProfile
+> Task :core:prepareLintJarForPublish UP-TO-DATE
+> Task :core:processDebugManifest UP-TO-DATE
+> Task :core:processDebugJavaRes UP-TO-DATE
+> Task :core:writeDebugAarMetadata UP-TO-DATE
+> Task :ime:preBuild UP-TO-DATE
+> Task :ime:preDebugBuild UP-TO-DATE
+> Task :ime:mergeDebugJniLibFolders UP-TO-DATE
+> Task :ime:mergeDebugNativeLibs NO-SOURCE
+> Task :ime:stripDebugDebugSymbols NO-SOURCE
+> Task :ime:copyDebugJniLibsProjectAndLocalJars
+> Task :core:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :ime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ime:generateDebugResValues UP-TO-DATE
+> Task :ime:generateDebugResources UP-TO-DATE
+> Task :ime:packageDebugResources UP-TO-DATE
+> Task :ime:parseDebugLocalResources UP-TO-DATE
+> Task :ime:generateDebugRFile UP-TO-DATE
+> Task :trie:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :trie:preBuild UP-TO-DATE
+> Task :trie:preDebugBuild UP-TO-DATE
+> Task :trie:generateDebugResValues UP-TO-DATE
+> Task :trie:generateDebugResources UP-TO-DATE
+> Task :trie:packageDebugResources UP-TO-DATE
+> Task :trie:parseDebugLocalResources UP-TO-DATE
+> Task :trie:generateDebugRFile UP-TO-DATE
+> Task :trie:compileDebugKotlin UP-TO-DATE
+> Task :trie:javaPreCompileDebug UP-TO-DATE
+> Task :trie:compileDebugJavaWithJavac NO-SOURCE
+> Task :trie:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :ime:kspDebugKotlin UP-TO-DATE
+> Task :ime:compileDebugKotlin UP-TO-DATE
+> Task :ime:extractDebugAnnotations
+> Task :ime:extractDeepLinksForAarDebug
+> Task :ime:mergeDebugShaders UP-TO-DATE
+> Task :ime:compileDebugShaders NO-SOURCE
+> Task :ime:generateDebugAssets UP-TO-DATE
+> Task :ime:mergeDebugAssets UP-TO-DATE
+> Task :core:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :ime:javaPreCompileDebug UP-TO-DATE
+> Task :ime:compileDebugJavaWithJavac UP-TO-DATE
+> Task :trie:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :ime:transformDebugClassesWithAsm UP-TO-DATE
+> Task :ime:mergeDebugGeneratedProguardFiles
+> Task :ime:mergeDebugConsumerProguardFiles
+> Task :ime:prepareDebugArtProfile
+> Task :ime:prepareLintJarForPublish UP-TO-DATE
+> Task :ime:processDebugManifest UP-TO-DATE
+> Task :ime:processDebugJavaRes UP-TO-DATE
+> Task :ime:writeDebugAarMetadata UP-TO-DATE
+> Task :whisper:preBuild UP-TO-DATE
+> Task :whisper:preDebugBuild UP-TO-DATE
+> Task :whisper:preReleaseBuild UP-TO-DATE
+> Task :core:mergeDebugJavaResource
+> Task :ime:mergeDebugJavaResource
+> Task :whisper:configureCMakeRelease[arm64-v8a]
+> Task :core:syncDebugLibJars
+> Task :core:bundleDebugLocalLintAar
+> Task :ime:syncDebugLibJars
+> Task :ime:bundleDebugLocalLintAar
+> Task :whisper:buildCMakeRelease[arm64-v8a]
+> Task :whisper:configureCMakeRelease[armeabi-v7a]
+> Task :whisper:buildCMakeRelease[armeabi-v7a]
+> Task :whisper:mergeDebugJniLibFolders UP-TO-DATE
+> Task :whisper:mergeDebugNativeLibs UP-TO-DATE
+> Task :whisper:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :whisper:generateDebugResValues UP-TO-DATE
+> Task :whisper:generateDebugResources UP-TO-DATE
+> Task :whisper:packageDebugResources UP-TO-DATE
+> Task :whisper:parseDebugLocalResources UP-TO-DATE
+> Task :whisper:generateDebugRFile UP-TO-DATE
+> Task :whisper:compileDebugKotlin UP-TO-DATE
+> Task :whisper:extractDebugAnnotations
+> Task :whisper:extractDeepLinksForAarDebug
+> Task :whisper:mergeDebugShaders UP-TO-DATE
+> Task :whisper:compileDebugShaders NO-SOURCE
+> Task :whisper:generateDebugAssets UP-TO-DATE
+> Task :whisper:mergeDebugAssets UP-TO-DATE
+> Task :whisper:javaPreCompileDebug UP-TO-DATE
+> Task :whisper:compileDebugJavaWithJavac NO-SOURCE
+> Task :whisper:mergeDebugGeneratedProguardFiles
+> Task :whisper:mergeDebugConsumerProguardFiles
+> Task :whisper:prepareDebugArtProfile
+> Task :whisper:prepareLintJarForPublish UP-TO-DATE
+> Task :whisper:processDebugManifest UP-TO-DATE
+> Task :whisper:processDebugJavaRes UP-TO-DATE
+> Task :whisper:writeDebugAarMetadata UP-TO-DATE
+> Task :asr:preBuild UP-TO-DATE
+> Task :asr:preDebugBuild UP-TO-DATE
+> Task :asr:mergeDebugJniLibFolders UP-TO-DATE
+> Task :asr:mergeDebugNativeLibs UP-TO-DATE
+> Task :asr:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :asr:generateDebugResValues UP-TO-DATE
+> Task :whisper:mergeDebugJavaResource
+> Task :asr:generateDebugResources UP-TO-DATE
+> Task :whisper:stripDebugDebugSymbols
+> Task :whisper:syncDebugLibJars
+> Task :asr:packageDebugResources UP-TO-DATE
+> Task :asr:parseDebugLocalResources UP-TO-DATE
+> Task :asr:generateDebugRFile UP-TO-DATE
+> Task :asr:compileDebugKotlin UP-TO-DATE
+> Task :whisper:copyDebugJniLibsProjectAndLocalJars
+> Task :asr:extractDebugAnnotations
+> Task :whisper:bundleDebugLocalLintAar
+> Task :asr:extractDeepLinksForAarDebug
+> Task :asr:mergeDebugShaders UP-TO-DATE
+> Task :asr:compileDebugShaders NO-SOURCE
+> Task :asr:generateDebugAssets UP-TO-DATE
+> Task :asr:mergeDebugAssets UP-TO-DATE
+> Task :asr:javaPreCompileDebug UP-TO-DATE
+> Task :asr:compileDebugJavaWithJavac NO-SOURCE
+> Task :asr:mergeDebugGeneratedProguardFiles
+> Task :asr:mergeDebugConsumerProguardFiles
+> Task :asr:prepareDebugArtProfile
+> Task :asr:prepareLintJarForPublish UP-TO-DATE
+> Task :asr:processDebugManifest UP-TO-DATE
+> Task :asr:processDebugJavaRes UP-TO-DATE
+> Task :asr:mergeDebugJavaResource
+
+> Task :asr:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libonnxruntime.so, libsherpa-onnx-jni.so.
+
+> Task :asr:syncDebugLibJars
+> Task :asr:writeDebugAarMetadata UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preLibreDebugBuild UP-TO-DATE
+
+> Task :app:generateLibreDebugBuildConfig UP-TO-DATE
+Dictus version from git: 1.5.0-276-g78a9ffc6 (10501000)
+
+> Task :trie:writeDebugAarMetadata UP-TO-DATE
+> Task :app:checkLibreDebugAarMetadata UP-TO-DATE
+> Task :app:generateLibreDebugResValues UP-TO-DATE
+> Task :app:mapLibreDebugSourceSetPaths UP-TO-DATE
+> Task :app:extractLibreDebugSupportedLocales UP-TO-DATE
+> Task :asr:extractDebugSupportedLocales UP-TO-DATE
+> Task :core:extractDebugSupportedLocales UP-TO-DATE
+> Task :ime:extractDebugSupportedLocales UP-TO-DATE
+> Task :trie:extractDebugSupportedLocales UP-TO-DATE
+> Task :whisper:extractDebugSupportedLocales UP-TO-DATE
+> Task :app:generateLibreDebugLocaleConfig UP-TO-DATE
+> Task :app:generateLibreDebugResources UP-TO-DATE
+> Task :app:mergeLibreDebugResources UP-TO-DATE
+> Task :app:packageLibreDebugResources UP-TO-DATE
+> Task :app:parseLibreDebugLocalResources UP-TO-DATE
+> Task :app:createLibreDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksLibreDebug UP-TO-DATE
+> Task :asr:extractDeepLinksDebug UP-TO-DATE
+> Task :core:extractDeepLinksDebug UP-TO-DATE
+> Task :ime:extractDeepLinksDebug UP-TO-DATE
+> Task :trie:extractDeepLinksDebug UP-TO-DATE
+> Task :trie:processDebugManifest UP-TO-DATE
+> Task :whisper:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processLibreDebugMainManifest UP-TO-DATE
+> Task :app:processLibreDebugManifest UP-TO-DATE
+> Task :app:processLibreDebugManifestForPackage UP-TO-DATE
+> Task :asr:compileDebugLibraryResources UP-TO-DATE
+> Task :core:compileDebugLibraryResources UP-TO-DATE
+> Task :ime:compileDebugLibraryResources UP-TO-DATE
+> Task :trie:compileDebugLibraryResources UP-TO-DATE
+> Task :whisper:compileDebugLibraryResources UP-TO-DATE
+> Task :asr:copyDebugJniLibsProjectAndLocalJars
+> Task :app:processLibreDebugResources UP-TO-DATE
+> Task :asr:bundleDebugLocalLintAar
+> Task :asr:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :ime:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :whisper:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:kspLibreDebugKotlin UP-TO-DATE
+> Task :app:compileLibreDebugKotlin UP-TO-DATE
+> Task :app:javaPreCompileLibreDebug UP-TO-DATE
+> Task :app:compileLibreDebugJavaWithJavac UP-TO-DATE
+> Task :ime:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :whisper:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :asr:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :app:preLibreDebugAndroidTestBuild SKIPPED
+> Task :app:hiltAggregateDepsLibreDebug UP-TO-DATE
+> Task :app:hiltJavaCompileLibreDebug UP-TO-DATE
+> Task :app:bundleLibreDebugClassesToCompileJar UP-TO-DATE
+> Task :app:generateLibreDebugAndroidTestResValues
+> Task :asr:createFullJarDebug
+> Task :asr:writeDebugLintModelMetadata
+> Task :core:createFullJarDebug
+> Task :core:writeDebugLintModelMetadata
+> Task :ime:createFullJarDebug
+> Task :ime:writeDebugLintModelMetadata
+> Task :whisper:createFullJarDebug
+> Task :whisper:writeDebugLintModelMetadata
+> Task :app:generateLibreDebugAndroidTestLintModel
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :asr:extractProguardFiles UP-TO-DATE
+> Task :core:extractProguardFiles UP-TO-DATE
+> Task :core:generateDebugLintModel
+> Task :asr:generateDebugLintModel
+> Task :ime:extractProguardFiles UP-TO-DATE
+> Task :trie:processDebugJavaRes UP-TO-DATE
+> Task :trie:createFullJarDebug
+> Task :trie:extractProguardFiles UP-TO-DATE
+> Task :trie:generateDebugLintModel
+> Task :trie:prepareLintJarForPublish UP-TO-DATE
+> Task :ime:generateDebugLintModel
+> Task :whisper:extractProguardFiles UP-TO-DATE
+> Task :whisper:generateDebugLintModel
+> Task :app:generateLibreDebugLintReportModel
+> Task :trie:preReleaseBuild UP-TO-DATE
+> Task :trie:configureCMakeRelease[arm64-v8a]
+> Task :trie:buildCMakeRelease[arm64-v8a]
+> Task :trie:configureCMakeRelease[armeabi-v7a]
+> Task :trie:buildCMakeRelease[armeabi-v7a]
+> Task :trie:mergeDebugJniLibFolders UP-TO-DATE
+> Task :trie:mergeDebugNativeLibs UP-TO-DATE
+> Task :trie:extractDebugAnnotations
+> Task :trie:extractDeepLinksForAarDebug
+> Task :trie:mergeDebugShaders UP-TO-DATE
+> Task :trie:compileDebugShaders NO-SOURCE
+> Task :trie:generateDebugAssets UP-TO-DATE
+> Task :trie:mergeDebugAssets UP-TO-DATE
+> Task :trie:stripDebugDebugSymbols
+> Task :trie:mergeDebugGeneratedProguardFiles
+> Task :trie:copyDebugJniLibsProjectAndLocalJars
+> Task :trie:mergeDebugConsumerProguardFiles
+> Task :trie:prepareDebugArtProfile
+> Task :app:preLibreDebugUnitTestBuild UP-TO-DATE
+> Task :trie:writeDebugLintModelMetadata
+> Task :trie:mergeDebugJavaResource
+> Task :trie:syncDebugLibJars
+> Task :trie:bundleDebugLocalLintAar
+> Task :app:generateLibreDebugUnitTestLintModel
+> Task :asr:preDebugAndroidTestBuild UP-TO-DATE
+> Task :asr:generateDebugAndroidTestResValues
+> Task :asr:generateDebugAndroidTestLintModel
+> Task :asr:preDebugUnitTestBuild UP-TO-DATE
+> Task :asr:generateDebugUnitTestLintModel
+> Task :core:preDebugAndroidTestBuild UP-TO-DATE
+> Task :core:generateDebugAndroidTestResValues
+> Task :core:generateDebugAndroidTestLintModel
+> Task :core:preDebugUnitTestBuild UP-TO-DATE
+> Task :core:generateDebugUnitTestLintModel
+> Task :ime:preDebugAndroidTestBuild UP-TO-DATE
+> Task :ime:generateDebugAndroidTestResValues
+> Task :ime:generateDebugAndroidTestLintModel
+> Task :ime:preDebugUnitTestBuild UP-TO-DATE
+> Task :ime:generateDebugUnitTestLintModel
+> Task :trie:preDebugAndroidTestBuild UP-TO-DATE
+> Task :trie:generateDebugAndroidTestResValues
+> Task :trie:generateDebugAndroidTestLintModel
+> Task :trie:preDebugUnitTestBuild UP-TO-DATE
+> Task :trie:generateDebugUnitTestLintModel
+> Task :whisper:preDebugAndroidTestBuild UP-TO-DATE
+> Task :whisper:generateDebugAndroidTestResValues
+> Task :whisper:generateDebugAndroidTestLintModel
+> Task :whisper:preDebugUnitTestBuild UP-TO-DATE
+> Task :whisper:generateDebugUnitTestLintModel
+> Task :asr:generateDebugLintReportModel
+> Task :core:generateDebugLintReportModel
+> Task :ime:generateDebugLintReportModel
+> Task :trie:generateDebugLintReportModel
+> Task :whisper:generateDebugLintReportModel
+> Task :trie:lintAnalyzeDebug
+> Task :app:lintAnalyzeLibreDebugAndroidTest
+> Task :asr:lintAnalyzeDebugAndroidTest
+> Task :core:lintAnalyzeDebug
+> Task :asr:lintAnalyzeDebugUnitTest
+> Task :asr:lintAnalyzeDebug
+> Task :whisper:lintAnalyzeDebug
+> Task :core:lintAnalyzeDebugAndroidTest
+> Task :core:lintAnalyzeDebugUnitTest
+> Task :ime:lintAnalyzeDebugAndroidTest
+> Task :app:lintAnalyzeLibreDebugUnitTest
+> Task :ime:lintAnalyzeDebug
+> Task :ime:lintAnalyzeDebugUnitTest
+> Task :trie:lintAnalyzeDebugAndroidTest
+> Task :trie:lintAnalyzeDebugUnitTest
+> Task :whisper:lintAnalyzeDebugAndroidTest
+> Task :whisper:lintAnalyzeDebugUnitTest
+
+> Task :core:lintReportDebug
+Wrote HTML report to file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/build/reports/lint-results-debug.html
+
+> Task :asr:lintReportDebug
+Wrote HTML report to file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/asr/build/reports/lint-results-debug.html
+
+> Task :asr:lintDebug
+> Task :asr:lint
+> Task :core:lintDebug
+> Task :core:lint
+
+> Task :trie:lintReportDebug
+Wrote HTML report to file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/trie/build/reports/lint-results-debug.html
+
+> Task :trie:lintDebug
+> Task :trie:lint
+
+> Task :ime:lintReportDebug
+Wrote HTML report to file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/ime/build/reports/lint-results-debug.html
+
+> Task :ime:lintDebug
+> Task :ime:lint
+
+> Task :whisper:lintReportDebug
+Wrote HTML report to file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/whisper/build/reports/lint-results-debug.html
+
+> Task :whisper:lintDebug
+> Task :whisper:lint
+> Task :app:lintAnalyzeLibreDebug
+
+> Task :app:lintReportLibreDebug
+Wrote HTML report to file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/build/reports/lint-results-libreDebug.html
+
+> Task :app:lintLibreDebug
+> Task :app:lint
+
+BUILD SUCCESSFUL in 1m 26s
+257 actionable tasks: 125 executed, 132 up-to-date

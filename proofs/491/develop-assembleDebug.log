@@ -1,0 +1,251 @@
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+
+> Task :app:generateDebugBuildConfig
+Dictus version from git: 1.5.0-260-g43808b93 (10501000)
+
+> Task :asr:preBuild UP-TO-DATE
+> Task :asr:preDebugBuild UP-TO-DATE
+> Task :core:preBuild UP-TO-DATE
+> Task :core:preDebugBuild UP-TO-DATE
+> Task :ime:preBuild UP-TO-DATE
+> Task :ime:preDebugBuild UP-TO-DATE
+> Task :core:writeDebugAarMetadata
+> Task :asr:writeDebugAarMetadata
+> Task :ime:writeDebugAarMetadata
+> Task :trie:preBuild UP-TO-DATE
+> Task :trie:preDebugBuild UP-TO-DATE
+> Task :whisper:preBuild UP-TO-DATE
+> Task :trie:writeDebugAarMetadata
+> Task :whisper:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugResValues
+> Task :whisper:writeDebugAarMetadata
+> Task :asr:generateDebugResValues
+> Task :asr:generateDebugResources
+> Task :app:checkDebugAarMetadata
+> Task :asr:packageDebugResources
+> Task :core:generateDebugResValues
+> Task :core:generateDebugResources
+> Task :core:packageDebugResources
+> Task :ime:generateDebugResValues
+> Task :ime:generateDebugResources
+> Task :ime:packageDebugResources
+> Task :trie:generateDebugResValues
+> Task :trie:generateDebugResources
+> Task :trie:packageDebugResources
+> Task :whisper:generateDebugResValues
+> Task :whisper:generateDebugResources
+> Task :whisper:packageDebugResources
+> Task :app:mapDebugSourceSetPaths
+> Task :app:extractDebugSupportedLocales
+> Task :asr:extractDebugSupportedLocales
+> Task :core:extractDebugSupportedLocales
+> Task :ime:extractDebugSupportedLocales
+> Task :trie:extractDebugSupportedLocales
+> Task :whisper:extractDebugSupportedLocales
+> Task :app:generateDebugResources
+> Task :app:generateDebugLocaleConfig
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:packageDebugResources
+> Task :app:extractDeepLinksDebug
+> Task :asr:extractDeepLinksDebug
+> Task :app:mergeDebugResources
+> Task :core:extractDeepLinksDebug
+> Task :ime:extractDeepLinksDebug
+> Task :trie:extractDeepLinksDebug
+> Task :whisper:extractDeepLinksDebug
+> Task :app:parseDebugLocalResources
+> Task :asr:compileDebugLibraryResources
+> Task :trie:processDebugManifest
+> Task :asr:processDebugManifest
+> Task :core:processDebugManifest
+> Task :ime:processDebugManifest
+> Task :whisper:processDebugManifest
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :asr:parseDebugLocalResources
+> Task :core:compileDebugLibraryResources
+> Task :core:parseDebugLocalResources
+> Task :ime:compileDebugLibraryResources
+> Task :ime:parseDebugLocalResources
+> Task :trie:compileDebugLibraryResources
+> Task :core:generateDebugRFile
+> Task :asr:generateDebugRFile
+> Task :ime:generateDebugRFile
+> Task :trie:parseDebugLocalResources
+> Task :whisper:compileDebugLibraryResources
+> Task :trie:generateDebugRFile
+> Task :asr:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :whisper:parseDebugLocalResources
+> Task :whisper:generateDebugRFile
+> Task :core:javaPreCompileDebug
+> Task :ime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :trie:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :asr:javaPreCompileDebug
+> Task :trie:javaPreCompileDebug
+> Task :whisper:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :whisper:javaPreCompileDebug
+> Task :ime:javaPreCompileDebug
+> Task :app:javaPreCompileDebug
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:processDebugResources
+
+> Task :app:licenseeAndroidDebug
+WARNING: Allowed SPDX identifier 'MIT' is unused
+WARNING: Allowed SPDX identifier 'CC-BY-4.0' is unused
+WARNING: Allowed SPDX identifier 'BSD-2-Clause' is unused
+
+
+> Task :app:copyLicenseeAssetsDebug
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :asr:mergeDebugShaders
+> Task :asr:compileDebugShaders NO-SOURCE
+> Task :asr:generateDebugAssets UP-TO-DATE
+> Task :asr:mergeDebugAssets
+> Task :core:mergeDebugShaders
+> Task :core:compileDebugShaders NO-SOURCE
+> Task :core:generateDebugAssets UP-TO-DATE
+> Task :core:mergeDebugAssets
+> Task :ime:mergeDebugShaders
+> Task :ime:compileDebugShaders NO-SOURCE
+> Task :ime:generateDebugAssets UP-TO-DATE
+> Task :ime:mergeDebugAssets
+> Task :trie:mergeDebugShaders
+> Task :trie:compileDebugShaders NO-SOURCE
+> Task :trie:generateDebugAssets UP-TO-DATE
+> Task :trie:mergeDebugAssets
+> Task :whisper:mergeDebugShaders
+> Task :whisper:compileDebugShaders NO-SOURCE
+> Task :whisper:generateDebugAssets UP-TO-DATE
+> Task :whisper:mergeDebugAssets
+> Task :app:mergeDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :app:compressDebugAssets
+> Task :app:mergeDebugJniLibFolders
+> Task :app:checkDebugDuplicateClasses
+> Task :asr:mergeDebugJniLibFolders
+> Task :core:mergeDebugJniLibFolders
+> Task :core:mergeDebugNativeLibs NO-SOURCE
+> Task :core:copyDebugJniLibsProjectOnly
+> Task :ime:mergeDebugJniLibFolders
+> Task :ime:mergeDebugNativeLibs NO-SOURCE
+> Task :trie:preReleaseBuild UP-TO-DATE
+> Task :ime:copyDebugJniLibsProjectOnly
+> Task :asr:mergeDebugNativeLibs
+> Task :trie:configureCMakeRelease[arm64-v8a]
+> Task :asr:copyDebugJniLibsProjectOnly
+> Task :trie:buildCMakeRelease[arm64-v8a]
+> Task :trie:configureCMakeRelease[armeabi-v7a]
+> Task :trie:buildCMakeRelease[armeabi-v7a]
+> Task :trie:mergeDebugJniLibFolders
+> Task :whisper:preReleaseBuild UP-TO-DATE
+> Task :trie:mergeDebugNativeLibs
+> Task :trie:compileDebugKotlin
+
+> Task :whisper:configureCMakeRelease[arm64-v8a]
+C/C++: CMake Warning (dev) at CMakeLists.txt:20 (set):
+C/C++:   Cannot set "WHISPER_VERSION": current scope has no parent.
+C/C++: This warning is for project developers.  Use -Wno-dev to suppress it.
+
+> Task :trie:compileDebugJavaWithJavac NO-SOURCE
+> Task :trie:bundleLibRuntimeToJarDebug
+> Task :trie:bundleLibCompileToJarDebug
+> Task :trie:processDebugJavaRes
+> Task :trie:bundleLibRuntimeToDirDebug
+> Task :trie:copyDebugJniLibsProjectOnly
+> Task :app:mergeExtDexDebug
+> Task :core:compileDebugKotlin
+> Task :whisper:buildCMakeRelease[arm64-v8a]
+> Task :core:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:bundleLibCompileToJarDebug
+> Task :core:processDebugJavaRes
+> Task :core:bundleLibRuntimeToJarDebug
+> Task :core:bundleLibRuntimeToDirDebug
+> Task :whisper:compileDebugKotlin
+
+> Task :whisper:configureCMakeRelease[armeabi-v7a]
+C/C++: CMake Warning (dev) at CMakeLists.txt:20 (set):
+C/C++:   Cannot set "WHISPER_VERSION": current scope has no parent.
+C/C++: This warning is for project developers.  Use -Wno-dev to suppress it.
+
+> Task :whisper:compileDebugJavaWithJavac NO-SOURCE
+> Task :whisper:bundleLibCompileToJarDebug
+> Task :whisper:bundleLibRuntimeToJarDebug
+> Task :whisper:processDebugJavaRes
+> Task :whisper:bundleLibRuntimeToDirDebug
+> Task :asr:compileDebugKotlin
+> Task :ime:kspDebugKotlin
+
+> Task :whisper:buildCMakeRelease[armeabi-v7a]
+C/C++: ninja: Entering directory `/home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/whisper/.cxx/Release/1a72my2e/armeabi-v7a'
+C/C++: /home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/third_party/whisper.cpp/src/whisper.cpp:3437:80: warning: format specifies type 'long' but the argument has type 'size_t' (aka 'unsigned int') [-Wformat]
+C/C++:  3437 |         WHISPER_LOG_INFO("%s: alignment heads masks size = %ld B\n", __func__, memory_size);
+C/C++:       |                                                            ~~~                 ^~~~~~~~~~~
+C/C++:       |                                                            %zu
+C/C++: /home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/third_party/whisper.cpp/src/whisper.cpp:123:75: note: expanded from macro 'WHISPER_LOG_INFO'
+C/C++:   123 | #define WHISPER_LOG_INFO(...)  whisper_log_internal(GGML_LOG_LEVEL_INFO , __VA_ARGS__)
+C/C++:       |                                                                           ^~~~~~~~~~~
+C/C++: 1 warning generated.
+C/C++: /home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/third_party/whisper.cpp/src/whisper.cpp:3437:80: warning: format specifies type 'long' but the argument has type 'size_t' (aka 'unsigned int') [-Wformat]
+C/C++:  3437 |         WHISPER_LOG_INFO("%s: alignment heads masks size = %ld B\n", __func__, memory_size);
+C/C++:       |                                                            ~~~                 ^~~~~~~~~~~
+C/C++:       |                                                            %zu
+C/C++: /home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/third_party/whisper.cpp/src/whisper.cpp:123:75: note: expanded from macro 'WHISPER_LOG_INFO'
+C/C++:   123 | #define WHISPER_LOG_INFO(...)  whisper_log_internal(GGML_LOG_LEVEL_INFO , __VA_ARGS__)
+C/C++:       |                                                                           ^~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :asr:compileDebugJavaWithJavac NO-SOURCE
+> Task :asr:bundleLibCompileToJarDebug
+> Task :asr:bundleLibRuntimeToJarDebug
+> Task :asr:processDebugJavaRes
+> Task :whisper:mergeDebugJniLibFolders
+> Task :asr:bundleLibRuntimeToDirDebug
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :whisper:mergeDebugNativeLibs
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :whisper:copyDebugJniLibsProjectOnly
+> Task :app:mergeDebugNativeLibs
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so, libdictus_trie.so, libggml-base.so, libggml-cpu.so, libggml.so, libomp.so, libonnxruntime.so, libsherpa-onnx-jni.so, libwhisper.so, libwhisper_v8fp16_va.so, libwhisper_vfpv4.so.
+
+> Task :ime:compileDebugKotlin
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/ime/src/main/java/dev/pivisolutions/dictus/ime/input/AutocorrectInputCoordinator.kt:311:34 Condition is always 'false'.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/ime/src/main/java/dev/pivisolutions/dictus/ime/input/AutocorrectInputCoordinator.kt:323:38 Condition is always 'false'.
+
+> Task :ime:compileDebugJavaWithJavac
+> Task :ime:processDebugJavaRes
+> Task :ime:transformDebugClassesWithAsm
+> Task :ime:bundleLibCompileToJarDebug
+> Task :ime:bundleLibRuntimeToJarDebug
+> Task :ime:bundleLibRuntimeToDirDebug
+> Task :app:mergeLibDexDebug
+> Task :app:kspDebugKotlin
+
+> Task :app:compileDebugKotlin
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/src/main/java/dev/pivisolutions/dictus/history/HistoryScreen.kt:415:17 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/src/main/java/dev/pivisolutions/dictus/history/HistoryScreen.kt:543:17 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:hiltAggregateDepsDebug
+> Task :app:hiltJavaCompileDebug
+> Task :app:processDebugJavaRes
+> Task :app:transformDebugClassesWithAsm
+> Task :app:mergeDebugJavaResource
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:mergeProjectDexDebug
+> Task :app:packageDebug
+> Task :app:checkDebugApkNativeAlignment
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 50s
+160 actionable tasks: 160 executed

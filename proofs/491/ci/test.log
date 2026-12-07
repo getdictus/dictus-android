@@ -1,0 +1,491 @@
+Starting a Gradle Daemon, 1 stopped Daemon could not be reused, use --status for details
+
+> Configure project :app
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/build.gradle.kts:25:9: Variable 'output' is never used
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/build.gradle.kts:343:24: 'enableUnitTest: Boolean' is deprecated. Will be removed in AGP 9.0 - Use (variantBuilder as HasHostTestsBuilder).hostTests.get(HostTestBuilder.UNIT_TEST_TYPE).enable
+
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preLibreDebugBuild UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :app:generateLibreDebugBuildConfig
+Dictus version from git: 1.5.0-276-g78a9ffc6 (10501000)
+
+> Task :asr:preBuild UP-TO-DATE
+> Task :asr:preDebugBuild UP-TO-DATE
+> Task :asr:writeDebugAarMetadata UP-TO-DATE
+> Task :core:preBuild UP-TO-DATE
+> Task :core:preDebugBuild UP-TO-DATE
+> Task :core:writeDebugAarMetadata UP-TO-DATE
+> Task :ime:preBuild UP-TO-DATE
+> Task :ime:preDebugBuild UP-TO-DATE
+> Task :ime:writeDebugAarMetadata UP-TO-DATE
+> Task :trie:preBuild UP-TO-DATE
+> Task :trie:preDebugBuild UP-TO-DATE
+> Task :trie:writeDebugAarMetadata UP-TO-DATE
+> Task :whisper:preBuild UP-TO-DATE
+> Task :whisper:preDebugBuild UP-TO-DATE
+> Task :whisper:writeDebugAarMetadata UP-TO-DATE
+> Task :app:checkLibreDebugAarMetadata UP-TO-DATE
+> Task :app:generateLibreDebugResValues UP-TO-DATE
+> Task :asr:generateDebugResValues UP-TO-DATE
+> Task :asr:generateDebugResources UP-TO-DATE
+> Task :asr:packageDebugResources UP-TO-DATE
+> Task :core:generateDebugResValues UP-TO-DATE
+> Task :core:generateDebugResources UP-TO-DATE
+> Task :core:packageDebugResources UP-TO-DATE
+> Task :ime:generateDebugResValues UP-TO-DATE
+> Task :ime:generateDebugResources UP-TO-DATE
+> Task :ime:packageDebugResources UP-TO-DATE
+> Task :trie:generateDebugResValues UP-TO-DATE
+> Task :trie:generateDebugResources UP-TO-DATE
+> Task :trie:packageDebugResources UP-TO-DATE
+> Task :whisper:generateDebugResValues UP-TO-DATE
+> Task :whisper:generateDebugResources UP-TO-DATE
+> Task :whisper:packageDebugResources UP-TO-DATE
+> Task :app:mapLibreDebugSourceSetPaths
+> Task :app:extractLibreDebugSupportedLocales
+> Task :asr:extractDebugSupportedLocales UP-TO-DATE
+> Task :core:extractDebugSupportedLocales UP-TO-DATE
+> Task :ime:extractDebugSupportedLocales UP-TO-DATE
+> Task :trie:extractDebugSupportedLocales UP-TO-DATE
+> Task :whisper:extractDebugSupportedLocales UP-TO-DATE
+> Task :app:generateLibreDebugLocaleConfig UP-TO-DATE
+> Task :app:generateLibreDebugResources
+> Task :app:packageLibreDebugResources
+> Task :app:createLibreDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksLibreDebug UP-TO-DATE
+> Task :asr:extractDeepLinksDebug UP-TO-DATE
+> Task :asr:processDebugManifest UP-TO-DATE
+> Task :core:extractDeepLinksDebug UP-TO-DATE
+> Task :core:processDebugManifest UP-TO-DATE
+> Task :ime:extractDeepLinksDebug UP-TO-DATE
+> Task :ime:processDebugManifest UP-TO-DATE
+> Task :trie:extractDeepLinksDebug UP-TO-DATE
+> Task :trie:processDebugManifest UP-TO-DATE
+> Task :whisper:extractDeepLinksDebug UP-TO-DATE
+> Task :whisper:processDebugManifest UP-TO-DATE
+> Task :app:parseLibreDebugLocalResources
+> Task :app:mergeLibreDebugResources
+> Task :app:processLibreDebugMainManifest
+> Task :app:processLibreDebugManifest
+> Task :asr:compileDebugLibraryResources UP-TO-DATE
+> Task :asr:parseDebugLocalResources UP-TO-DATE
+> Task :asr:generateDebugRFile UP-TO-DATE
+> Task :core:compileDebugLibraryResources UP-TO-DATE
+> Task :core:parseDebugLocalResources UP-TO-DATE
+> Task :core:generateDebugRFile UP-TO-DATE
+> Task :ime:compileDebugLibraryResources UP-TO-DATE
+> Task :ime:parseDebugLocalResources UP-TO-DATE
+> Task :ime:generateDebugRFile UP-TO-DATE
+> Task :trie:compileDebugLibraryResources UP-TO-DATE
+> Task :trie:parseDebugLocalResources UP-TO-DATE
+> Task :trie:generateDebugRFile UP-TO-DATE
+> Task :whisper:compileDebugLibraryResources UP-TO-DATE
+> Task :whisper:parseDebugLocalResources UP-TO-DATE
+> Task :whisper:generateDebugRFile UP-TO-DATE
+> Task :asr:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:javaPreCompileDebug UP-TO-DATE
+> Task :asr:javaPreCompileDebug UP-TO-DATE
+> Task :ime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :trie:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :trie:compileDebugKotlin UP-TO-DATE
+> Task :trie:javaPreCompileDebug UP-TO-DATE
+> Task :trie:compileDebugJavaWithJavac NO-SOURCE
+> Task :trie:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :ime:javaPreCompileDebug UP-TO-DATE
+> Task :trie:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :whisper:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :whisper:javaPreCompileDebug UP-TO-DATE
+> Task :app:javaPreCompileLibreDebug UP-TO-DATE
+> Task :app:mergeLibreDebugShaders UP-TO-DATE
+> Task :app:compileLibreDebugShaders NO-SOURCE
+> Task :app:licenseeAndroidLibreDebug UP-TO-DATE
+> Task :app:copyLicenseeAssetsLibreDebug
+> Task :app:generateLibreDebugAssets UP-TO-DATE
+> Task :asr:mergeDebugShaders UP-TO-DATE
+> Task :asr:compileDebugShaders NO-SOURCE
+> Task :app:processLibreDebugManifestForPackage
+> Task :asr:generateDebugAssets UP-TO-DATE
+> Task :asr:mergeDebugAssets UP-TO-DATE
+> Task :core:mergeDebugShaders UP-TO-DATE
+> Task :core:compileDebugShaders NO-SOURCE
+> Task :core:generateDebugAssets UP-TO-DATE
+> Task :core:mergeDebugAssets UP-TO-DATE
+> Task :ime:mergeDebugShaders UP-TO-DATE
+> Task :ime:compileDebugShaders NO-SOURCE
+> Task :ime:generateDebugAssets UP-TO-DATE
+> Task :ime:mergeDebugAssets UP-TO-DATE
+> Task :trie:mergeDebugShaders UP-TO-DATE
+> Task :trie:compileDebugShaders NO-SOURCE
+> Task :trie:generateDebugAssets UP-TO-DATE
+> Task :trie:mergeDebugAssets UP-TO-DATE
+> Task :whisper:mergeDebugShaders UP-TO-DATE
+> Task :whisper:compileDebugShaders NO-SOURCE
+> Task :whisper:generateDebugAssets UP-TO-DATE
+> Task :whisper:mergeDebugAssets UP-TO-DATE
+> Task :app:mergeLibreDebugAssets UP-TO-DATE
+> Task :app:preLibreDebugUnitTestBuild UP-TO-DATE
+> Task :trie:processDebugJavaRes UP-TO-DATE
+> Task :app:javaPreCompileLibreDebugUnitTest
+> Task :app:prePlaystoreDebugBuild UP-TO-DATE
+> Task :app:generatePlaystoreDebugBuildConfig
+> Task :app:checkPlaystoreDebugAarMetadata UP-TO-DATE
+> Task :app:generatePlaystoreDebugResValues UP-TO-DATE
+> Task :app:mapPlaystoreDebugSourceSetPaths
+> Task :app:extractPlaystoreDebugSupportedLocales
+> Task :app:generatePlaystoreDebugLocaleConfig UP-TO-DATE
+> Task :app:generatePlaystoreDebugResources
+> Task :app:packagePlaystoreDebugResources
+> Task :app:createPlaystoreDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksPlaystoreDebug UP-TO-DATE
+> Task :app:mergePlaystoreDebugResources
+> Task :app:parsePlaystoreDebugLocalResources
+> Task :app:processPlaystoreDebugMainManifest
+> Task :app:processPlaystoreDebugManifest
+> Task :app:javaPreCompilePlaystoreDebug UP-TO-DATE
+> Task :app:mergePlaystoreDebugShaders UP-TO-DATE
+> Task :app:compilePlaystoreDebugShaders NO-SOURCE
+> Task :app:processPlaystoreDebugManifestForPackage
+> Task :app:processLibreDebugResources
+> Task :app:packageLibreDebugUnitTestForUnitTest
+> Task :app:generateLibreDebugUnitTestConfig
+> Task :app:licenseeAndroidPlaystoreDebug UP-TO-DATE
+> Task :app:copyLicenseeAssetsPlaystoreDebug
+> Task :app:generatePlaystoreDebugAssets UP-TO-DATE
+> Task :app:mergePlaystoreDebugAssets UP-TO-DATE
+> Task :app:prePlaystoreDebugUnitTestBuild UP-TO-DATE
+> Task :asr:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompilePlaystoreDebugUnitTest
+> Task :app:processPlaystoreDebugResources
+> Task :asr:generateDebugUnitTestStubRFile
+> Task :app:packagePlaystoreDebugUnitTestForUnitTest
+> Task :app:generatePlaystoreDebugUnitTestConfig
+> Task :asr:preReleaseBuild UP-TO-DATE
+> Task :asr:javaPreCompileDebugUnitTest
+> Task :asr:generateReleaseResValues UP-TO-DATE
+> Task :asr:generateReleaseResources UP-TO-DATE
+> Task :asr:packageReleaseResources UP-TO-DATE
+> Task :asr:parseReleaseLocalResources UP-TO-DATE
+> Task :asr:generateReleaseRFile UP-TO-DATE
+> Task :core:preReleaseBuild UP-TO-DATE
+> Task :core:generateReleaseResValues UP-TO-DATE
+> Task :core:generateReleaseResources UP-TO-DATE
+> Task :core:packageReleaseResources UP-TO-DATE
+> Task :core:parseReleaseLocalResources UP-TO-DATE
+> Task :core:generateReleaseRFile UP-TO-DATE
+> Task :core:javaPreCompileRelease UP-TO-DATE
+> Task :asr:javaPreCompileRelease UP-TO-DATE
+> Task :asr:preReleaseUnitTestBuild UP-TO-DATE
+> Task :core:preDebugUnitTestBuild UP-TO-DATE
+> Task :asr:javaPreCompileReleaseUnitTest
+> Task :asr:generateReleaseUnitTestStubRFile
+> Task :core:generateDebugUnitTestResValues
+> Task :core:checkDebugUnitTestAarMetadata
+> Task :core:mapDebugUnitTestSourceSetPaths
+> Task :core:generateDebugUnitTestResources
+> Task :core:processDebugUnitTestManifest
+> Task :core:generateDebugUnitTestAssets UP-TO-DATE
+> Task :core:javaPreCompileDebugUnitTest
+> Task :core:mergeDebugUnitTestResources
+> Task :core:mergeDebugUnitTestAssets
+> Task :core:preReleaseUnitTestBuild UP-TO-DATE
+> Task :core:writeReleaseAarMetadata UP-TO-DATE
+> Task :core:compileReleaseLibraryResources UP-TO-DATE
+> Task :core:checkReleaseUnitTestAarMetadata
+> Task :core:generateReleaseUnitTestResValues
+> Task :core:mapReleaseUnitTestSourceSetPaths
+> Task :core:generateReleaseUnitTestResources
+> Task :core:processDebugUnitTestResources
+> Task :core:packageDebugUnitTestForUnitTest
+> Task :core:generateDebugUnitTestConfig
+> Task :core:extractDeepLinksRelease UP-TO-DATE
+> Task :core:processReleaseManifest UP-TO-DATE
+> Task :core:processReleaseUnitTestManifest
+> Task :core:generateReleaseUnitTestAssets UP-TO-DATE
+> Task :core:javaPreCompileReleaseUnitTest
+> Task :core:mergeReleaseShaders UP-TO-DATE
+> Task :core:compileReleaseShaders NO-SOURCE
+> Task :core:generateReleaseAssets UP-TO-DATE
+> Task :core:mergeReleaseAssets UP-TO-DATE
+> Task :core:mergeReleaseUnitTestResources
+> Task :core:mergeReleaseUnitTestAssets
+> Task :ime:generateDebugUnitTestAssets UP-TO-DATE
+> Task :ime:preDebugUnitTestBuild UP-TO-DATE
+> Task :ime:mergeDebugUnitTestAssets
+> Task :ime:generateDebugUnitTestResValues
+> Task :ime:checkDebugUnitTestAarMetadata
+> Task :ime:mapDebugUnitTestSourceSetPaths
+> Task :ime:generateDebugUnitTestResources
+> Task :core:processReleaseUnitTestResources
+> Task :core:packageReleaseUnitTestForUnitTest
+> Task :core:generateReleaseUnitTestConfig
+> Task :ime:processDebugUnitTestManifest
+> Task :ime:preReleaseBuild UP-TO-DATE
+> Task :ime:javaPreCompileDebugUnitTest
+> Task :ime:generateReleaseResValues UP-TO-DATE
+> Task :ime:generateReleaseResources UP-TO-DATE
+> Task :ime:packageReleaseResources UP-TO-DATE
+> Task :ime:mergeDebugUnitTestResources
+> Task :ime:parseReleaseLocalResources UP-TO-DATE
+> Task :ime:generateReleaseRFile UP-TO-DATE
+> Task :trie:preReleaseBuild UP-TO-DATE
+> Task :trie:generateReleaseResValues UP-TO-DATE
+> Task :trie:generateReleaseResources UP-TO-DATE
+> Task :trie:packageReleaseResources UP-TO-DATE
+> Task :trie:parseReleaseLocalResources UP-TO-DATE
+> Task :trie:generateReleaseRFile UP-TO-DATE
+> Task :trie:compileReleaseKotlin UP-TO-DATE
+> Task :trie:javaPreCompileRelease UP-TO-DATE
+> Task :trie:compileReleaseJavaWithJavac NO-SOURCE
+> Task :trie:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :ime:javaPreCompileRelease UP-TO-DATE
+> Task :trie:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :ime:generateReleaseUnitTestAssets UP-TO-DATE
+> Task :ime:mergeReleaseShaders UP-TO-DATE
+> Task :ime:compileReleaseShaders NO-SOURCE
+> Task :ime:generateReleaseAssets UP-TO-DATE
+> Task :ime:mergeReleaseAssets UP-TO-DATE
+> Task :ime:preReleaseUnitTestBuild UP-TO-DATE
+> Task :trie:mergeReleaseShaders UP-TO-DATE
+> Task :trie:compileReleaseShaders NO-SOURCE
+> Task :trie:generateReleaseAssets UP-TO-DATE
+> Task :trie:mergeReleaseAssets UP-TO-DATE
+> Task :ime:mergeReleaseUnitTestAssets
+> Task :ime:writeReleaseAarMetadata UP-TO-DATE
+> Task :trie:writeReleaseAarMetadata UP-TO-DATE
+> Task :ime:checkReleaseUnitTestAarMetadata
+> Task :ime:compileReleaseLibraryResources UP-TO-DATE
+> Task :ime:generateReleaseUnitTestResValues
+> Task :ime:mapReleaseUnitTestSourceSetPaths
+> Task :ime:generateReleaseUnitTestResources
+> Task :ime:processDebugUnitTestResources
+> Task :ime:mergeReleaseUnitTestResources
+> Task :ime:packageDebugUnitTestForUnitTest
+> Task :ime:extractDeepLinksRelease UP-TO-DATE
+> Task :ime:generateDebugUnitTestConfig
+> Task :ime:processReleaseManifest UP-TO-DATE
+> Task :trie:extractDeepLinksRelease UP-TO-DATE
+> Task :trie:processReleaseManifest UP-TO-DATE
+> Task :ime:processReleaseUnitTestManifest
+> Task :trie:compileReleaseLibraryResources UP-TO-DATE
+> Task :ime:javaPreCompileReleaseUnitTest
+> Task :trie:processReleaseJavaRes UP-TO-DATE
+> Task :trie:preDebugUnitTestBuild UP-TO-DATE
+> Task :trie:preReleaseUnitTestBuild UP-TO-DATE
+> Task :trie:generateDebugUnitTestStubRFile
+> Task :trie:javaPreCompileDebugUnitTest
+> Task :trie:compileDebugUnitTestKotlin NO-SOURCE
+> Task :trie:generateReleaseUnitTestStubRFile
+> Task :trie:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :trie:processDebugUnitTestJavaRes NO-SOURCE
+> Task :trie:testDebugUnitTest NO-SOURCE
+> Task :trie:compileReleaseUnitTestKotlin NO-SOURCE
+> Task :trie:javaPreCompileReleaseUnitTest
+> Task :trie:processReleaseUnitTestJavaRes NO-SOURCE
+> Task :trie:compileReleaseUnitTestJavaWithJavac NO-SOURCE
+> Task :trie:testReleaseUnitTest NO-SOURCE
+> Task :trie:test UP-TO-DATE
+> Task :whisper:preDebugUnitTestBuild UP-TO-DATE
+> Task :whisper:preReleaseBuild UP-TO-DATE
+> Task :whisper:generateReleaseResValues UP-TO-DATE
+> Task :whisper:javaPreCompileDebugUnitTest
+> Task :core:compileReleaseKotlin
+> Task :core:compileDebugKotlin
+> Task :whisper:generateDebugUnitTestStubRFile
+> Task :whisper:generateReleaseResources UP-TO-DATE
+> Task :core:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:processDebugJavaRes UP-TO-DATE
+> Task :core:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:processReleaseJavaRes UP-TO-DATE
+> Task :whisper:packageReleaseResources UP-TO-DATE
+> Task :whisper:parseReleaseLocalResources UP-TO-DATE
+> Task :whisper:generateReleaseRFile UP-TO-DATE
+> Task :whisper:javaPreCompileRelease UP-TO-DATE
+> Task :whisper:preReleaseUnitTestBuild UP-TO-DATE
+> Task :core:bundleLibRuntimeToJarDebug
+> Task :core:bundleLibRuntimeToJarRelease
+> Task :core:bundleLibCompileToJarDebug
+> Task :core:bundleLibCompileToJarRelease
+> Task :whisper:generateReleaseUnitTestStubRFile
+> Task :ime:processReleaseUnitTestResources
+> Task :asr:compileDebugKotlin
+> Task :asr:compileDebugJavaWithJavac NO-SOURCE
+> Task :asr:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :asr:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :asr:processDebugJavaRes UP-TO-DATE
+> Task :whisper:compileDebugKotlin
+> Task :whisper:compileDebugJavaWithJavac NO-SOURCE
+> Task :whisper:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :whisper:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :whisper:processDebugJavaRes UP-TO-DATE
+> Task :asr:compileReleaseKotlin
+> Task :asr:compileReleaseJavaWithJavac NO-SOURCE
+> Task :asr:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :asr:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :asr:processReleaseJavaRes UP-TO-DATE
+> Task :ime:kspReleaseKotlin
+> Task :ime:kspDebugKotlin
+
+> Task :asr:compileDebugUnitTestKotlin
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/asr/src/test/java/dev/pivisolutions/dictus/asr/ParakeetProviderTest.kt:134:26 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/asr/src/test/java/dev/pivisolutions/dictus/asr/ParakeetProviderTest.kt:142:14 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+
+> Task :asr:compileReleaseUnitTestKotlin
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/asr/src/test/java/dev/pivisolutions/dictus/asr/ParakeetProviderTest.kt:134:26 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/asr/src/test/java/dev/pivisolutions/dictus/asr/ParakeetProviderTest.kt:142:14 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+
+> Task :asr:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :asr:processDebugUnitTestJavaRes
+> Task :asr:testDebugUnitTest
+> Task :asr:compileReleaseUnitTestJavaWithJavac NO-SOURCE
+> Task :asr:processReleaseUnitTestJavaRes
+> Task :asr:testReleaseUnitTest
+> Task :asr:test
+> Task :ime:packageReleaseUnitTestForUnitTest
+> Task :ime:generateReleaseUnitTestConfig
+> Task :whisper:compileReleaseKotlin
+> Task :whisper:compileReleaseJavaWithJavac NO-SOURCE
+> Task :whisper:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :whisper:bundleLibCompileToJarRelease UP-TO-DATE
+
+> Task :core:compileDebugUnitTestKotlin
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/releasenotes/ReleaseNotesTest.kt:120:60 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/stt/RealtimeTimeoutTest.kt:25:54 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/stt/RealtimeTimeoutTest.kt:35:38 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/stt/RealtimeTimeoutTest.kt:51:69 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/stt/RealtimeTimeoutTest.kt:66:28 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/stt/RealtimeTimeoutTest.kt:67:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/stt/RealtimeTimeoutTest.kt:78:26 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/stt/RealtimeTimeoutTest.kt:85:44 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/stt/RealtimeTimeoutTest.kt:111:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/stt/RealtimeTimeoutTest.kt:124:30 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :core:compileDebugUnitTestJavaWithJavac NO-SOURCE
+
+> Task :core:compileReleaseUnitTestKotlin
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/releasenotes/ReleaseNotesTest.kt:120:60 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/stt/RealtimeTimeoutTest.kt:25:54 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/stt/RealtimeTimeoutTest.kt:35:38 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/stt/RealtimeTimeoutTest.kt:51:69 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/stt/RealtimeTimeoutTest.kt:66:28 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/stt/RealtimeTimeoutTest.kt:67:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/stt/RealtimeTimeoutTest.kt:78:26 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/stt/RealtimeTimeoutTest.kt:85:44 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/stt/RealtimeTimeoutTest.kt:111:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/core/src/test/java/dev/pivisolutions/dictus/core/stt/RealtimeTimeoutTest.kt:124:30 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :core:processDebugUnitTestJavaRes
+> Task :whisper:compileDebugUnitTestKotlin
+> Task :whisper:compileReleaseUnitTestKotlin
+> Task :ime:compileDebugKotlin
+> Task :ime:compileReleaseKotlin
+> Task :core:testDebugUnitTest
+> Task :ime:compileDebugJavaWithJavac UP-TO-DATE
+> Task :ime:processDebugJavaRes UP-TO-DATE
+> Task :core:compileReleaseUnitTestJavaWithJavac NO-SOURCE
+> Task :core:processReleaseUnitTestJavaRes
+> Task :ime:transformDebugClassesWithAsm
+> Task :core:testReleaseUnitTest
+> Task :core:test
+> Task :ime:bundleLibCompileToJarDebug
+> Task :ime:bundleLibRuntimeToJarDebug
+> Task :ime:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :ime:processReleaseJavaRes UP-TO-DATE
+> Task :whisper:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :whisper:processDebugUnitTestJavaRes
+> Task :ime:transformReleaseClassesWithAsm
+> Task :ime:kspDebugUnitTestKotlin
+> Task :whisper:testDebugUnitTest
+> Task :whisper:javaPreCompileReleaseUnitTest
+> Task :whisper:compileReleaseUnitTestJavaWithJavac NO-SOURCE
+> Task :whisper:processReleaseJavaRes UP-TO-DATE
+> Task :whisper:processReleaseUnitTestJavaRes
+> Task :ime:bundleLibRuntimeToJarRelease
+> Task :ime:bundleLibCompileToJarRelease
+> Task :app:kspPlaystoreDebugKotlin
+> Task :app:kspLibreDebugKotlin
+> Task :whisper:testReleaseUnitTest
+> Task :whisper:test
+> Task :ime:kspReleaseUnitTestKotlin
+
+> Task :app:compileLibreDebugKotlin
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/src/main/java/dev/pivisolutions/dictus/history/HistoryScreen.kt:415:17 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/src/main/java/dev/pivisolutions/dictus/history/HistoryScreen.kt:543:17 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+
+> Task :app:compilePlaystoreDebugKotlin
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/src/main/java/dev/pivisolutions/dictus/history/HistoryScreen.kt:415:17 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/src/main/java/dev/pivisolutions/dictus/history/HistoryScreen.kt:543:17 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+
+> Task :app:compileLibreDebugJavaWithJavac
+> Task :app:hiltAggregateDepsLibreDebug UP-TO-DATE
+
+> Task :ime:compileDebugUnitTestKotlin
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/ime/src/test/java/dev/pivisolutions/dictus/ime/ImeDeclarationTest.kt:42:31 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/ime/src/test/java/dev/pivisolutions/dictus/ime/suggestion/DictionaryEngineTest.kt:173:53 Check for instance is always 'true'.
+
+> Task :app:hiltJavaCompileLibreDebug
+
+> Task :ime:compileReleaseUnitTestKotlin
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/ime/src/test/java/dev/pivisolutions/dictus/ime/ImeDeclarationTest.kt:42:31 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/ime/src/test/java/dev/pivisolutions/dictus/ime/suggestion/DictionaryEngineTest.kt:173:53 Check for instance is always 'true'.
+
+> Task :app:processLibreDebugJavaRes
+> Task :app:bundleLibreDebugClassesToCompileJar
+> Task :app:transformLibreDebugClassesWithAsm
+> Task :app:compilePlaystoreDebugJavaWithJavac
+> Task :app:bundleLibreDebugClassesToRuntimeJar
+> Task :app:hiltAggregateDepsPlaystoreDebug UP-TO-DATE
+> Task :app:kspLibreDebugUnitTestKotlin
+> Task :app:hiltJavaCompilePlaystoreDebug
+> Task :app:processPlaystoreDebugJavaRes
+> Task :ime:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :ime:compileReleaseUnitTestJavaWithJavac NO-SOURCE
+> Task :ime:hiltAggregateDepsDebugUnitTest
+> Task :ime:hiltJavaCompileDebugUnitTest NO-SOURCE
+> Task :ime:hiltAggregateDepsReleaseUnitTest
+> Task :ime:processDebugUnitTestJavaRes
+> Task :ime:hiltJavaCompileReleaseUnitTest NO-SOURCE
+> Task :ime:processReleaseUnitTestJavaRes
+> Task :app:bundlePlaystoreDebugClassesToCompileJar
+> Task :app:transformPlaystoreDebugClassesWithAsm
+> Task :ime:transformDebugUnitTestClassesWithAsm
+> Task :ime:transformReleaseUnitTestClassesWithAsm
+> Task :app:bundlePlaystoreDebugClassesToRuntimeJar
+> Task :app:kspPlaystoreDebugUnitTestKotlin
+
+> Task :app:compileLibreDebugUnitTestKotlin
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/src/test/java/dev/pivisolutions/dictus/FrenchStringsAccentTest.kt:48:31 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/src/test/java/dev/pivisolutions/dictus/history/HistoryActionsTest.kt:41:30 'fun <T : Parcelable!> getParcelableExtra(p0: String!): T?' is deprecated. Deprecated in Java.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/src/test/java/dev/pivisolutions/dictus/service/DictationServiceStartGuardTest.kt:64:20 'fun withIntent(p0: Intent!): ServiceController<DictationService!>!' is deprecated. Deprecated in Java.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/src/test/java/dev/pivisolutions/dictus/service/DictationServiceTest.kt:46:20 Check for instance is always 'true'.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/src/test/java/dev/pivisolutions/dictus/service/DictationServiceTest.kt:60:20 Check for instance is always 'true'.
+
+> Task :ime:testDebugUnitTest
+> Task :app:compileLibreDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:hiltAggregateDepsLibreDebugUnitTest
+> Task :app:hiltJavaCompileLibreDebugUnitTest NO-SOURCE
+> Task :app:processLibreDebugUnitTestJavaRes
+> Task :app:transformLibreDebugUnitTestClassesWithAsm
+
+> Task :app:compilePlaystoreDebugUnitTestKotlin
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/src/test/java/dev/pivisolutions/dictus/FrenchStringsAccentTest.kt:48:31 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/src/test/java/dev/pivisolutions/dictus/history/HistoryActionsTest.kt:41:30 'fun <T : Parcelable!> getParcelableExtra(p0: String!): T?' is deprecated. Deprecated in Java.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/src/test/java/dev/pivisolutions/dictus/service/DictationServiceStartGuardTest.kt:64:20 'fun withIntent(p0: Intent!): ServiceController<DictationService!>!' is deprecated. Deprecated in Java.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/src/test/java/dev/pivisolutions/dictus/service/DictationServiceTest.kt:46:20 Check for instance is always 'true'.
+w: file:///home/pierre/.t3/worktrees/dictus-android/feat-2-distribution-flavors/app/src/test/java/dev/pivisolutions/dictus/service/DictationServiceTest.kt:60:20 Check for instance is always 'true'.
+
+> Task :ime:testReleaseUnitTest
+> Task :app:testLibreDebugUnitTest
+> Task :app:compilePlaystoreDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :ime:test
+> Task :app:hiltAggregateDepsPlaystoreDebugUnitTest
+> Task :app:hiltJavaCompilePlaystoreDebugUnitTest NO-SOURCE
+> Task :app:processPlaystoreDebugUnitTestJavaRes
+> Task :app:transformPlaystoreDebugUnitTestClassesWithAsm
+> Task :app:testPlaystoreDebugUnitTest
+> Task :app:test
+
+BUILD SUCCESSFUL in 4m 3s
+323 actionable tasks: 166 executed, 157 up-to-date
