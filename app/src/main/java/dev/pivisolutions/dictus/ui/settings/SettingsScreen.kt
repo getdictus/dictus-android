@@ -119,6 +119,9 @@ fun SettingsScreen(
     val autocorrectEnabled by viewModel.autocorrectEnabled.collectAsState()
     val pasteOfferEnabled by viewModel.pasteOfferEnabled.collectAsState()
     val textReplacementsEnabled by viewModel.textReplacementsEnabled.collectAsState()
+    val swipeSettingVisible by viewModel.swipeSettingVisible.collectAsState()
+    val swipeTypingEnabled by viewModel.swipeTypingEnabled.collectAsState()
+    val swipeTrailEnabled by viewModel.swipeTrailEnabled.collectAsState()
     val bilingualRow by viewModel.bilingualRow.collectAsState()
     val hapticsEnabled by viewModel.hapticsEnabled.collectAsState()
     val keySoundsEnabled by viewModel.keySoundsEnabled.collectAsState()
@@ -299,6 +302,37 @@ fun SettingsScreen(
             )
         }
 
+        // ---------- Swipe typing (#432) ----------
+        // iOS KeyboardSettingsView `swipeTypingSection` (KeyboardSettingsView.swift:215-226 at
+        // 36049b92): its own section with no header, the trail greyed while swipe typing is off,
+        // and a footer. Hidden until the debug switch `debug_swipe_setting_visible` is on.
+        if (swipeSettingVisible) {
+            Spacer(modifier = Modifier.height(16.dp))
+            SettingsCard {
+                SettingToggleRow(
+                    label = stringResource(R.string.settings_swipe_typing),
+                    checked = swipeTypingEnabled,
+                    onToggle = { viewModel.toggleSwipeTyping() },
+                    modifier = Modifier.testTag("settings.keyboard.swipeTyping"),
+                )
+                SettingDivider()
+                // The trail only ever draws while swipe typing is on.
+                SettingToggleRow(
+                    label = stringResource(R.string.settings_swipe_trail),
+                    checked = swipeTrailEnabled,
+                    onToggle = { viewModel.toggleSwipeTrail() },
+                    enabled = swipeTypingEnabled,
+                    modifier = Modifier.testTag("settings.keyboard.swipeTrail"),
+                )
+            }
+            Text(
+                text = stringResource(R.string.settings_swipe_typing_footer),
+                color = LocalDictusColors.current.textSecondary,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(start = 32.dp, top = 8.dp, end = 32.dp),
+            )
+        }
+
         // ---------- SECTION: Corrections ----------
         // iOS KeyboardSettingsView's `correctionsSection` (#433): one switch and its footer. Hidden
         // until Pierre has tested it on his phone (`debug_bilingual_setting_visible`).
@@ -310,6 +344,7 @@ fun SettingsScreen(
                     checked = row.checked,
                     onToggle = { viewModel.toggleBilingualAutocorrect() },
                     enabled = row.offered,
+                    modifier = Modifier.testTag("settings.keyboard.bilingualAutocorrect"),
                 )
             }
             if (!row.offered) SettingFooter(stringResource(R.string.settings_bilingual_autocorrect_unavailable))
@@ -632,20 +667,22 @@ private fun SettingInfoRow(
 }
 
 /**
- * Row with label + custom toggle switch. Disabled, it is dimmed and ignores taps.
+ * Row with label + custom toggle switch. A row not [enabled] is greyed and ignores taps, as a
+ * disabled iOS Toggle.
  */
 @Composable
 private fun SettingToggleRow(
     label: String,
     checked: Boolean,
     onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
     SettingRow(
         label = { SettingLabel(label) },
-        modifier = Modifier
+        modifier = modifier
             .clickable(enabled = enabled, onClick = onToggle)
-            .alpha(if (enabled) 1f else DISABLED_ALPHA),
+            .alpha(if (enabled) 1f else DisabledAlpha),
     ) {
         DictusToggle(checked = checked, onToggle = onToggle, enabled = enabled)
     }
@@ -662,7 +699,8 @@ private fun SettingFooter(text: String) {
     )
 }
 
-private const val DISABLED_ALPHA = 0.4f
+/** A disabled row's opacity. */
+private const val DisabledAlpha = 0.4f
 
 /**
  * Row that fires an action on tap (no secondary text, no chevron icon).

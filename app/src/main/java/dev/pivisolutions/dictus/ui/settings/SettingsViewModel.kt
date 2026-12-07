@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.pivisolutions.dictus.BuildConfig
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
+import dev.pivisolutions.dictus.core.preferences.SwipeTypingSettings
 import dev.pivisolutions.dictus.core.premium.ProStatus
 import dev.pivisolutions.dictus.core.preferences.TranscriptionLanguage
 import dev.pivisolutions.dictus.ime.bilingual.BilingualAutocorrectSetting
@@ -93,6 +94,24 @@ class SettingsViewModel @Inject constructor(
     val pasteOfferEnabled: StateFlow<Boolean> = dataStore.data
         .map { it[PreferenceKeys.KEYBOARD_PASTE_OFFER_ENABLED] == true }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /**
+     * Whether Réglages › Clavier shows swipe typing's two rows (#432): only while the debug switch
+     * `debug_swipe_setting_visible` is on, in a debug build ([SwipeTypingSettings.settingVisible]).
+     */
+    val swipeSettingVisible: StateFlow<Boolean> = dataStore.data
+        .map { SwipeTypingSettings.settingVisible(it, BuildConfig.DEBUG) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** « Saisie par glissement » as stored: on when unset, as on iOS. */
+    val swipeTypingEnabled: StateFlow<Boolean> = dataStore.data
+        .map { SwipeTypingSettings.swipeTypingSetting(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, SwipeTypingSettings.DEFAULT_SWIPE_TYPING)
+
+    /** « Afficher la trace » as stored: on when unset, as on iOS. */
+    val swipeTrailEnabled: StateFlow<Boolean> = dataStore.data
+        .map { SwipeTypingSettings.swipeTrailSetting(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, SwipeTypingSettings.DEFAULT_SWIPE_TRAIL)
 
     /** Whether the personal dictionary shortcuts expand while typing (#424). Off by default. */
     val textReplacementsEnabled: StateFlow<Boolean> = dataStore.data
@@ -235,6 +254,24 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             dataStore.edit { prefs ->
                 prefs[PreferenceKeys.TEXT_REPLACEMENTS_ENABLED] = !(prefs[PreferenceKeys.TEXT_REPLACEMENTS_ENABLED] ?: false)
+            }
+        }
+    }
+
+    /** Flip « Saisie par glissement » and persist it (an unset value reads as on). */
+    fun toggleSwipeTyping() {
+        viewModelScope.launch {
+            dataStore.edit { prefs ->
+                prefs[PreferenceKeys.KEYBOARD_SWIPE_TYPING] = !SwipeTypingSettings.swipeTypingSetting(prefs)
+            }
+        }
+    }
+
+    /** Flip « Afficher la trace » and persist it (an unset value reads as on). */
+    fun toggleSwipeTrail() {
+        viewModelScope.launch {
+            dataStore.edit { prefs ->
+                prefs[PreferenceKeys.KEYBOARD_SWIPE_TRAIL] = !SwipeTypingSettings.swipeTrailSetting(prefs)
             }
         }
     }

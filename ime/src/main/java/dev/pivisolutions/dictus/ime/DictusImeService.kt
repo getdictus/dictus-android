@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.Density
 import androidx.core.view.WindowInsetsCompat
 import dagger.hilt.android.EntryPointAccessors
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
+import dev.pivisolutions.dictus.core.preferences.SwipeTypingSettings
 import dev.pivisolutions.dictus.core.service.DictationController
 import dev.pivisolutions.dictus.core.service.DictationSource
 import dev.pivisolutions.dictus.core.service.DictationStartGuard
@@ -401,7 +402,7 @@ class DictusImeService : LifecycleInputMethodService() {
     // Spatial autocorrect (#385): off unless its debug switch is on in a debuggable build.
     private val spatialAutocorrect by lazy { SpatialAutocorrect { TypingModel.asset(assets, it) } }
     private val _spatialEnabled = MutableStateFlow(false)
-    // Swipe typing (#432): off unless its debug switch is on in a debuggable build.
+    // Swipe typing (#432): off unless SwipeTypingSettings says on (debuggable builds only for now).
     private val swipeTyping by lazy {
         SwipeTyping(openModel = { TypingModel.asset(assets, it) }).apply {
             language = { _activeKeyboardState.value.language.code }
@@ -439,7 +440,7 @@ class DictusImeService : LifecycleInputMethodService() {
     /** The text before the cursor when the swipe under way began, for its preview's casing (#432). */
     private var swipePreviewContext: String? = null
     private val _swipeTypingEnabled = MutableStateFlow(false)
-    // Its trail (#432): off unless its own debug switch is on too.
+    // Its trail (#432): drawn only while swipe typing is on and its own switch is on too.
     private val swipeTrail by lazy { SwipeTrail() }
     private val _swipeTrailEnabled = MutableStateFlow(false)
     // iOS 2.1 typing fixes (#443): off unless their debug switch is on in a debuggable build.
@@ -630,7 +631,7 @@ class DictusImeService : LifecycleInputMethodService() {
         bindingScope.launch {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
             entryPoint.dataStore().data
-                .map { debuggable && it[PreferenceKeys.DEBUG_SWIPE_TYPING] == true }
+                .map { SwipeTypingSettings.swipeTyping(it, debuggable) }
                 .distinctUntilChanged()
                 .collect { enabled ->
                     _swipeTypingEnabled.value = enabled
@@ -640,7 +641,7 @@ class DictusImeService : LifecycleInputMethodService() {
         bindingScope.launch {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
             entryPoint.dataStore().data
-                .map { debuggable && it[PreferenceKeys.DEBUG_SWIPE_TRAIL] == true }
+                .map { SwipeTypingSettings.swipeTrail(it, debuggable) }
                 .distinctUntilChanged()
                 .collect { enabled ->
                     _swipeTrailEnabled.value = enabled
