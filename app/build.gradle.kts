@@ -220,6 +220,22 @@ android {
         )
     }
 
+    // Two distribution channels with their own purchase channel, the rest shared (#2): libre
+    // for GitHub Releases and F-Droid, playstore for Google Play. Same applicationId, so one
+    // install updates from the other's APK when both carry the same signature. Each source
+    // set binds its ProUnlocker (di/ProUnlockerModule.kt); a Google Play library may only be
+    // a playstoreImplementation dependency, never in libre.
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("libre") {
+            dimension = "distribution"
+            isDefault = true
+        }
+        create("playstore") {
+            dimension = "distribution"
+        }
+    }
+
     buildTypes {
         // Parakeet 0.6B v3 RAM gate: 6 GB, like iOS (#148, measured on a 6 GB Pixel 4).
         // Release always keeps 6; a debug build can move it to test another tier:
@@ -308,7 +324,7 @@ licensee {
 }
 
 // An APK signed with the upload key could not update the GitHub installs (#219).
-tasks.matching { it.name == "packageRelease" }.configureEach {
+tasks.matching { it.name == "packageLibreRelease" || it.name == "packagePlaystoreRelease" }.configureEach {
     doFirst {
         if (System.getenv("UPLOAD_KEYSTORE_PATH") != null) {
             throw GradleException("UPLOAD_KEYSTORE_PATH is for bundleRelease only: unset it to build the release APK")
