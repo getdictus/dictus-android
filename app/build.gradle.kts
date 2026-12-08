@@ -321,6 +321,11 @@ licensee {
     allow("CC-BY-4.0")
     allow("BSD-2-Clause")
     allow("BSD-3-Clause")
+    // Play Billing and the Play services it pulls in (#5), playstore flavor only: the libre
+    // flavor has no Google library, so this never applies to the F-Droid build.
+    allowUrl("https://developer.android.com/studio/terms.html") {
+        because("Android Software Development Kit License, Google Play Billing (#5), playstore only")
+    }
 }
 
 // An APK signed with the upload key could not update the GitHub installs (#219).
@@ -421,6 +426,9 @@ dependencies {
     implementation(libs.room.ktx)
     implementation(libs.work.runtime)
     ksp(libs.room.compiler)
+
+    // Google Play Billing (#5): the playstore flavor's purchase channel, never in libre (F-Droid).
+    "playstoreImplementation"(libs.play.billing)
 
     debugImplementation(libs.compose.ui.tooling)
 
