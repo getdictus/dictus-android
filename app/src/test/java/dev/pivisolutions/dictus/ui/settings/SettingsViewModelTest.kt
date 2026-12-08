@@ -172,6 +172,43 @@ class SettingsViewModelTest {
         assertEquals(KeyboardLayout.AZERTY, KeyboardLayoutPreference.activeLayout(fakeDataStore.data.first()))
     }
 
+    /** #486: « Langues actives » hides until its debug switch, and then lists every language. */
+    @Test
+    fun `active languages row hides until the debug switch and lists each language's layout`() =
+        testScope.runTest {
+            assertFalse(viewModel.activeLanguagesVisible.value)
+
+            fakeDataStore.edit {
+                it[PreferenceKeys.DEBUG_LAYOUT_PICKER_VISIBLE] = true
+                it[PreferenceKeys.HAS_COMPLETED_ONBOARDING] = true
+                KeyboardLayoutPreference.setLayout(it, KeyboardLayout.AZERTY, SupportedLanguage.ENGLISH)
+            }
+            advanceUntilIdle()
+
+            assertTrue(viewModel.activeLanguagesVisible.value)
+            val options = viewModel.activeLanguageOptions.value
+            assertEquals(listOf("fr", "en", "es", "de"), options.map { it.code })
+            assertTrue(options.all { it.checked && !it.locked })
+            // The layout the language really types on: English's stored AZERTY, German's default.
+            assertEquals(
+                listOf("AZERTY", "AZERTY", "QWERTY", "QWERTZ"),
+                options.map { it.layout },
+            )
+        }
+
+    @Test
+    fun `unchecking active languages keeps the last one and moves the keyboard`() = testScope.runTest {
+        fakeDataStore.edit { it[PreferenceKeys.DEBUG_LAYOUT_PICKER_VISIBLE] = true }
+        viewModel.setKeyboardLanguage("fr")
+        listOf("fr", "en", "es", "de").forEach { viewModel.setKeyboardLanguageActive(it, active = false) }
+        advanceUntilIdle()
+
+        val options = viewModel.activeLanguageOptions.value
+        assertEquals(listOf("de"), options.filter { it.checked }.map { it.code })
+        assertTrue(options.single { it.code == "de" }.locked)
+        assertEquals("de", viewModel.keyboardLanguage.value)
+    }
+
     @Test
     fun `activeModel defaults to tiny`() = testScope.runTest {
         assertEquals(ModelCatalog.DEFAULT_KEY, viewModel.activeModel.value)

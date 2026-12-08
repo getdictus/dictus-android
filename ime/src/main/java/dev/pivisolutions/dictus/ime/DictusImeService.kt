@@ -141,6 +141,7 @@ import dev.pivisolutions.dictus.ime.input.applyFrenchAdaptiveKey
 import dev.pivisolutions.dictus.ime.input.applyFrenchAdaptiveVariant
 import dev.pivisolutions.dictus.ime.input.readFrenchAdaptiveKeyState
 import dev.pivisolutions.dictus.ime.model.FrenchAdaptiveKey
+import dev.pivisolutions.dictus.ime.language.ActiveKeyboardLanguages
 import dev.pivisolutions.dictus.ime.language.KeyboardLayout
 import dev.pivisolutions.dictus.ime.language.KeyboardPreferenceResolver
 import dev.pivisolutions.dictus.ime.language.SupportedLanguage
@@ -454,6 +455,9 @@ class DictusImeService : LifecycleInputMethodService() {
     private val _iosTypingFixesEnabled = MutableStateFlow(false)
     // « Coller la transcription » (#439): off unless its debug switch is on in a debuggable build.
     private var pasteTranscriptionEnabled = false
+    // « Langues actives » (#486): true when ☰ has no other language to move to. Never true while
+    // its debug switch is off, since ☰ then cycles every language.
+    private var keyboardLanguageCycleIdle = false
     private val recoveredTranscription = RecoveredTranscription()
     private var recoveredTranscriptionExpiryJob: Job? = null
     // A new field focus starts a new session; a restart of the same field does not. The session a
@@ -600,6 +604,13 @@ class DictusImeService : LifecycleInputMethodService() {
                     _iosTypingFixesEnabled.value = enabled
                     if (debuggable) Timber.d("iOS typing fixes: %s", if (enabled) "on" else "off")
                 }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { ActiveKeyboardLanguages.next(it, debuggable) == null }
+                .distinctUntilChanged()
+                .collect { idle -> keyboardLanguageCycleIdle = idle }
         }
         bindingScope.launch {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
@@ -1543,11 +1554,15 @@ class DictusImeService : LifecycleInputMethodService() {
             imm.showInputMethodPicker()
         }
         val cycleKeyboardLanguage = {
-            autocorrectCoordinator.onOtherInput()
-            clearSuggestionState()
-            dictionaryEngine.invalidateSuggestions()
-            bindingScope.launch {
-                cycleKeyboardLanguage(entryPoint.dataStore())
+            // A single active language (#486): the tap does nothing, the word in progress included.
+            if (!keyboardLanguageCycleIdle) {
+                autocorrectCoordinator.onOtherInput()
+                clearSuggestionState()
+                dictionaryEngine.invalidateSuggestions()
+                val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+                bindingScope.launch {
+                    cycleKeyboardLanguage(entryPoint.dataStore(), debuggable)
+                }
             }
             Unit
         }
