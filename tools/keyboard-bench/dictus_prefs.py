@@ -17,7 +17,8 @@ suggestion bar (#434), `debug_suggestion_capsules`, bilingual autocorrect (#433)
 `debug_bilingual_setting_visible`, swipe typing (#432), `debug_swipe_typing`, and its trail,
 `debug_swipe_trail`, and the switch that shows swipe typing's rows in Réglages and hands the
 choice to them (`keyboard_swipe_typing`, `keyboard_swipe_trail`, on when unset),
-`debug_swipe_setting_visible`.
+`debug_swipe_setting_visible`, and Google Play Billing with its paywall in the playstore flavor
+(#5), `debug_play_billing_enabled`.
 
 Usage:
     python3 -I tools/keyboard-bench/dictus_prefs.py --serial emulator-5554 get keyboard_language
