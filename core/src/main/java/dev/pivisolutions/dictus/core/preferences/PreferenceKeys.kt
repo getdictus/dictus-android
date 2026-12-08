@@ -34,6 +34,12 @@ object PreferenceKeys {
     val KEYBOARD_LAYOUTS_BY_LANGUAGE = stringSetPreferencesKey("keyboard_layouts_by_language")
     /** Keyboard correction language. Deliberately independent from ASR language. */
     val KEYBOARD_LANGUAGE = stringPreferencesKey("keyboard_language")
+    /**
+     * The keyboard languages ☰ cycles through (#486), as language codes ("fr", "en"). Unset means
+     * every language, so an install that never opened « Langues actives » keeps the full cycle.
+     * Read only while [DEBUG_LAYOUT_PICKER_VISIBLE] is on, through `ActiveKeyboardLanguages`.
+     */
+    val KEYBOARD_ACTIVE_LANGUAGES = stringSetPreferencesKey("keyboard_active_languages")
 
     // --- Model settings (Phase 3) ---
     val ACTIVE_MODEL = stringPreferencesKey("active_model")
@@ -255,6 +261,14 @@ object PreferenceKeys {
      * `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
      */
     val DEBUG_WHATS_NEW_VISIBLE = booleanPreferencesKey("debug_whats_new_visible")
+
+    /**
+     * « Langues actives » in Réglages › Clavier (#486) until Pierre has tried it on his phone. On:
+     * the row shows and ☰ cycles only the languages of [KEYBOARD_ACTIVE_LANGUAGES]. Off: no row,
+     * and ☰ cycles every language as before, whatever that key holds. Read in debuggable builds
+     * only, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     */
+    val DEBUG_LAYOUT_PICKER_VISIBLE = booleanPreferencesKey("debug_layout_picker_visible")
 
     // --- Dictus Pro (#3) ---
     /**
