@@ -122,7 +122,7 @@ fun KeyboardScreen(
         symbolsRun = symbolsRun.afterKeyboardShown()
     }
 
-    DictusTheme(themeMode = themeMode) {
+    DictusTheme(themeMode = themeMode, iosLightKeyboard = LocalLightKeyboardIosColors.current) {
         Column(
             modifier = Modifier.fillMaxWidth(),
         ) {

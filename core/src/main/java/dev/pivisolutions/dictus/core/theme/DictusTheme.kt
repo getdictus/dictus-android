@@ -1,6 +1,7 @@
 package dev.pivisolutions.dictus.core.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -64,6 +65,12 @@ private val DictusLightExtraColors = DictusColorScheme(
     returnActionBackground = DictusColors.LightReturnActionBlue,
 )
 
+/** Light variant with the keys of the iOS light keyboard (#498): white keys, darker special keys. */
+private val DictusLightIosKeyboardExtraColors = DictusLightExtraColors.copy(
+    keyBackground = DictusColors.IosLightKeyBackground,
+    keySpecialBackground = DictusColors.IosLightKeySpecialBackground,
+)
+
 /**
  * CompositionLocal providing the current [DictusColorScheme].
  *
@@ -111,6 +118,28 @@ private val DictusLightColorScheme = lightColorScheme(
     tertiary = DictusColors.AccentHighlight,
 )
 
+/** Light scheme on the grey board of the iOS light keyboard (#498), under the white keys. */
+private val DictusLightIosKeyboardColorScheme = DictusLightColorScheme.copy(
+    background = DictusColors.IosLightKeyboardBackground,
+)
+
+/**
+ * The custom colors of a theme. [iosLightKeyboard] changes the light theme only, and only on the
+ * keyboard: its keys and board take the iOS light keyboard's colors (#498).
+ */
+internal fun dictusExtraColors(useDark: Boolean, iosLightKeyboard: Boolean): DictusColorScheme = when {
+    useDark -> DictusDarkExtraColors
+    iosLightKeyboard -> DictusLightIosKeyboardExtraColors
+    else -> DictusLightExtraColors
+}
+
+/** The Material scheme of a theme, with the same [iosLightKeyboard] rule as [dictusExtraColors]. */
+internal fun dictusColorScheme(useDark: Boolean, iosLightKeyboard: Boolean): ColorScheme = when {
+    useDark -> DictusDarkColorScheme
+    iosLightKeyboard -> DictusLightIosKeyboardColorScheme
+    else -> DictusLightColorScheme
+}
+
 /**
  * Dictus application theme.
  *
@@ -119,11 +148,14 @@ private val DictusLightColorScheme = lightColorScheme(
  * custom Dictus color tokens respond to theme changes.
  *
  * @param themeMode The desired theme mode. Defaults to DARK for backward compatibility.
+ * @param iosLightKeyboard The keyboard's debug switch for the iOS light keyboard colors (#498).
+ *   Acts in the light theme only; the app's screens never pass it.
  * @param content The composable content to wrap with the theme.
  */
 @Composable
 fun DictusTheme(
     themeMode: ThemeMode = ThemeMode.DARK,
+    iosLightKeyboard: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val useDark = when (themeMode) {
@@ -132,11 +164,9 @@ fun DictusTheme(
         ThemeMode.AUTO -> isSystemInDarkTheme()
     }
 
-    val extraColors = if (useDark) DictusDarkExtraColors else DictusLightExtraColors
-
-    CompositionLocalProvider(LocalDictusColors provides extraColors) {
+    CompositionLocalProvider(LocalDictusColors provides dictusExtraColors(useDark, iosLightKeyboard)) {
         MaterialTheme(
-            colorScheme = if (useDark) DictusDarkColorScheme else DictusLightColorScheme,
+            colorScheme = dictusColorScheme(useDark, iosLightKeyboard),
             typography = DictusTypography,
             content = content,
         )

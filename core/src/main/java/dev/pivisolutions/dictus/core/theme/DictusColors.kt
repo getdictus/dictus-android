@@ -51,6 +51,13 @@ object DictusColors {
     val LightKeyBackground = Color(0xFFE8E8ED)     // Light key background
     val LightKeySpecialBackground = Color(0xFFD4D4DA) // Light special key background
 
+    // --- Light keyboard of iOS (#498), behind DEBUG_LIGHT_KEYBOARD_IOS_COLORS ---
+    // iOS DictusKeyboard/Vendored/Models/Theme.swift, light colours: white keys on a grey board,
+    // the special keys darker than the board, 1.49:1 between a key and the board.
+    val IosLightKeyboardBackground = Color(0xFFD1D4D9) // Theme.swift background, r 209 g 212 b 217
+    val IosLightKeyBackground = Color.White // Theme.swift regularKey
+    val IosLightKeySpecialBackground = Color(0xFFABB1BA) // Theme.swift specialKeyColor, r 171 g 177 b 186
+
     // The return key of a field that acts (send, go, search, done): Apple's systemBlue, as the
     // iOS key uses it rather than the Dictus accent (iOS #1023, KeyView.returnActionColor).
     val ReturnActionBlue = Color(0xFF0A84FF) // systemBlue, dark appearance
