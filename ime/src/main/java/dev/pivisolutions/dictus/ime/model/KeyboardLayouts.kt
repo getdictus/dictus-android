@@ -148,8 +148,8 @@ object KeyboardLayouts {
      * page's first row, so they type, sound and vibrate as those do, with no long press.
      *
      * Drawn in the system font (Pierre, 08/12): DM Sans's 0 reads as an O, and DM Sans has no
-     * alternate zero. iOS draws every key in the system font (Theme.swift:321-322, develop
-     * f2716582). The 123 page keeps DM Sans until the whole keyboard is decided.
+     * alternate zero. iOS draws every key in the system font (Theme.swift:318-324, develop
+     * 45717ecd). The 123 page keeps DM Sans until the whole keyboard is decided.
      */
     val numberRow: List<KeyDefinition> = numbersRows[0].map { it.copy(systemFont = true) }
 
