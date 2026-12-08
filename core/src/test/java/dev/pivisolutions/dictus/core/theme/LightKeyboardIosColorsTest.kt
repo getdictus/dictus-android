@@ -46,7 +46,14 @@ class LightKeyboardIosColorsTest {
         assertEquals(Color.White, extra.shiftOnBackground)
         assertEquals(Color.White, extra.capsLockBackground)
         assertEquals(Color.Black, extra.shiftOnGlyph)
-        // Labels, the action return key and the other tokens stay those of the light theme.
+        // Black labels, kept under a finger; every pressed key #E7E8EC; no shadow; caps lock
+        // drawn as shift (Theme.swift text, activeKeyColor, keyShadow; KeyView setupShift).
+        assertEquals(Color.Black, extra.keyLabel)
+        assertEquals(Color(0xFFE7E8EC), extra.keyPressedBackground)
+        assertEquals(false, extra.keyShadow)
+        assertEquals(false, extra.capsLockUnderline)
+        // The key text of other surfaces, the action return key and the other tokens stay those of
+        // the light theme.
         assertEquals(
             dictusExtraColors(useDark = false, iosLightKeyboard = false).copy(
                 keyBackground = extra.keyBackground,
@@ -54,6 +61,10 @@ class LightKeyboardIosColorsTest {
                 shiftOnBackground = extra.shiftOnBackground,
                 capsLockBackground = extra.capsLockBackground,
                 shiftOnGlyph = extra.shiftOnGlyph,
+                keyLabel = extra.keyLabel,
+                keyPressedBackground = extra.keyPressedBackground,
+                keyShadow = extra.keyShadow,
+                capsLockUnderline = extra.capsLockUnderline,
             ),
             extra,
         )

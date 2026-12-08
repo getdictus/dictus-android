@@ -100,6 +100,17 @@ internal fun pressedKeyBackground(
 ): Color = if (isPressed) lerp(releasedColor, keyTextColor, 0.18f) else releasedColor
 
 /**
+ * A key's background under a finger: the theme's pressed color when it has one, as iOS turns
+ * every pressed key `activeColor` (#498), else the resting color blended toward the labels.
+ */
+internal fun pressedKeyBackground(
+    releasedColor: Color,
+    colors: DictusColorScheme,
+    isPressed: Boolean,
+): Color = colors.keyPressedBackground?.takeIf { isPressed }
+    ?: pressedKeyBackground(releasedColor, colors.keyText, isPressed)
+
+/**
  * Follows the delete gesture that started with [pointerId] until it ends and returns why: the
  * finger lifted or the system cancelled the pointer (a cancel arrives as an unpressed change), or
  * something else took the pointer. Each move goes to [onMove], also once the finger is off the
@@ -217,10 +228,10 @@ fun KeyButton(
 
     val dictusColors = LocalDictusColors.current
     val releasedBackgroundColor = releasedKeyBackground(key.type, isShifted, isCapsLock, returnKeyRole, dictusColors)
-    val keyTextColor = dictusColors.keyText
+    val keyLabelColor = dictusColors.keyLabel
     // A filled arrow on the shift key while shift or caps lock is on, when the theme asks for one.
     val shiftOnGlyph = dictusColors.shiftOnGlyph.takeIf { key.type == KeyType.SHIFT && isShifted }
-    val backgroundColor = pressedKeyBackground(releasedBackgroundColor, keyTextColor, isPressed)
+    val backgroundColor = pressedKeyBackground(releasedBackgroundColor, dictusColors, isPressed)
 
     val displayLabel = when (key.type) {
         KeyType.CHARACTER -> if (isShifted) key.label.uppercase() else key.label.lowercase()
@@ -574,12 +585,13 @@ fun KeyButton(
         }
     }
 
-    // Draw an underline on the shift key when caps lock is active
-    val capsLockUnderline = if (key.type == KeyType.SHIFT && isCapsLock) {
+    // Draw an underline on the shift key when caps lock is active, unless the theme draws caps
+    // lock as shift (the iOS light keyboard, #498)
+    val capsLockUnderline = if (key.type == KeyType.SHIFT && isCapsLock && dictusColors.capsLockUnderline) {
         Modifier.drawBehind {
             val strokeWidth = 2.dp.toPx()
             drawLine(
-                color = keyTextColor,
+                color = keyLabelColor,
                 start = Offset(size.width * 0.25f, size.height - strokeWidth),
                 end = Offset(size.width * 0.75f, size.height - strokeWidth),
                 strokeWidth = strokeWidth,
@@ -604,7 +616,7 @@ fun KeyButton(
                 keyPositionXPx = coordinates.positionInWindow().x
                 placement.coordinates = coordinates
             }
-            .shadow(elevation = 1.dp, shape = shape)
+            .then(if (dictusColors.keyShadow) Modifier.shadow(elevation = 1.dp, shape = shape) else Modifier)
             .clip(shape)
             .background(backgroundColor)
             .then(capsLockUnderline)
@@ -632,7 +644,7 @@ fun KeyButton(
         } else {
             Text(
                 text = displayLabel,
-                color = LocalDictusColors.current.keyText,
+                color = keyLabelColor,
                 fontSize = fontSize,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.alpha(labelAlpha),
@@ -656,7 +668,7 @@ fun KeyButton(
                 ) {
                     Text(
                         text = previewLabel,
-                        color = LocalDictusColors.current.keyText,
+                        color = keyLabelColor,
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Medium,
                         textAlign = TextAlign.Center,
@@ -708,7 +720,7 @@ internal fun releasedKeyBackground(
 
 /** The return glyph: white on the blue key, the label color on a plain one (iOS `returnGlyphColor`). */
 internal fun returnGlyphColor(role: ReturnKeyRole, colors: DictusColorScheme): Color =
-    if (role.isAction) Color.White else colors.keyText
+    if (role.isAction) Color.White else colors.keyLabel
 
 /** The glyph for each return key role, iOS `ReturnKeyStyle.symbol` in Material icons. */
 internal fun returnKeyIcon(role: ReturnKeyRole): Int = when (role) {

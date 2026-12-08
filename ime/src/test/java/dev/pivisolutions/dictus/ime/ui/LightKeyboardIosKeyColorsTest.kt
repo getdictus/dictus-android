@@ -15,14 +15,17 @@ import org.junit.Test
 /**
  * The return and shift keys of the iOS light keyboard (#498), switch on, light theme: return is
  * blue only for a field that acts (iOS `KeyView.restingColor`, `ReturnKeyStyle.isAction`), white
- * with a dark glyph otherwise; shift and caps lock on are a white key with a filled black arrow
- * (iOS `shiftActive`, `shiftTint`). Off, both keep develop's colors.
+ * with a black glyph otherwise; shift and caps lock on are a white key with a filled black arrow
+ * (iOS `shiftActive`, `shiftTint`), caps lock without Android's underline; labels black, every
+ * pressed key `#E7E8EC` (iOS `activeColor`), no shadow. Off, all keep develop's.
  */
 class LightKeyboardIosKeyColorsTest {
 
     private val on = dictusExtraColors(useDark = false, iosLightKeyboard = true)
     private val off = dictusExtraColors(useDark = false, iosLightKeyboard = false)
     private val labelColor = Color(0xFF1C1C1E)
+    private val iosLabel = Color.Black
+    private val iosPressed = Color(0xFFE7E8EC)
     private val systemBlue = Color(0xFF007AFF)
 
     // The Android actions iOS draws on a plain key: newline (no action, none, unspecified, a
@@ -55,10 +58,10 @@ class LightKeyboardIosKeyColorsTest {
     }
 
     @Test
-    fun `on, return is white with a dark glyph for a field that does not act`() {
+    fun `on, return is white with a black glyph for a field that does not act`() {
         for ((name, options) in plainActions) {
             assertEquals(name, Color.White, returnBackground(options, on))
-            assertEquals(name, labelColor, returnGlyph(options, on))
+            assertEquals(name, iosLabel, returnGlyph(options, on))
         }
     }
 
@@ -78,6 +81,41 @@ class LightKeyboardIosKeyColorsTest {
         assertEquals(Color.Black, on.shiftOnGlyph)
         val ratio = contrast(Color.Black, Color.White)
         assertTrue("arrow/key contrast $ratio", ratio > 20f)
+    }
+
+    @Test
+    fun `on, labels are black and every pressed key is E7E8EC with its label kept black`() {
+        assertEquals(iosLabel, on.keyLabel)
+        val restingOn = listOf(
+            releasedKeyBackground(KeyType.CHARACTER, false, false, ReturnKeyStyle.NEWLINE.role, on),
+            releasedKeyBackground(KeyType.DELETE, false, false, ReturnKeyStyle.NEWLINE.role, on),
+            releasedKeyBackground(KeyType.SHIFT, true, true, ReturnKeyStyle.NEWLINE.role, on),
+            returnBackground(EditorInfo.IME_ACTION_NONE, on),
+            returnBackground(EditorInfo.IME_ACTION_SEND, on),
+        )
+        for (resting in restingOn) {
+            assertEquals(iosPressed, pressedKeyBackground(resting, on, isPressed = true))
+            assertEquals(resting, pressedKeyBackground(resting, on, isPressed = false))
+        }
+        val ratio = contrast(iosLabel, iosPressed)
+        assertTrue("label/pressed key contrast $ratio", ratio > 15f)
+    }
+
+    @Test
+    fun `on, keys cast no shadow and caps lock draws no underline`() {
+        assertEquals(false, on.keyShadow)
+        assertEquals(false, on.capsLockUnderline)
+    }
+
+    @Test
+    fun `off, labels, pressed keys, shadow and caps lock underline keep develop's`() {
+        assertEquals(labelColor, off.keyLabel)
+        val letter = Color(0xFFE8E8ED)
+        assertEquals(pressedKeyBackground(letter, labelColor, isPressed = true), pressedKeyBackground(letter, off, isPressed = true))
+        assertEquals(true, off.keyShadow)
+        assertEquals(true, off.capsLockUnderline)
+        val dark = dictusExtraColors(useDark = true, iosLightKeyboard = true)
+        assertEquals(dictusExtraColors(useDark = true, iosLightKeyboard = false), dark)
     }
 
     @Test

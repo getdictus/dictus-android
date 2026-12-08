@@ -59,6 +59,8 @@ object DictusColors {
     val IosLightKeyboardBackground = Color(0xFFE2E3E8) // system backdrop, measured
     val IosLightKeyBackground = Color.White // Theme.swift regularKey, specialKeyColor, shiftActive
     val IosLightShiftGlyph = Color.Black // Theme.swift shiftTint, on shift.fill
+    val IosLightKeyLabel = Color.Black // Theme.swift text, kept under a finger
+    val IosLightKeyPressedBackground = Color(0xFFE7E8EC) // Theme.swift activeKeyColor, r 231 g 232 b 236
 
     // The return key of a field that acts (send, go, search, done): Apple's systemBlue, as the
     // iOS key uses it rather than the Dictus accent (iOS #1023, KeyView.returnActionColor).

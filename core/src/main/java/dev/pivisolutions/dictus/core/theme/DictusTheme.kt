@@ -49,6 +49,14 @@ data class DictusColorScheme(
      * draws `shift.fill`; null keeps the key's own label.
      */
     val shiftOnGlyph: Color? = null,
+    /** The labels and glyphs on the keys and their popups; [keyText] unless the theme says otherwise. */
+    val keyLabel: Color = keyText,
+    /** A pressed key's background; null blends the resting color toward [keyText]. */
+    val keyPressedBackground: Color? = null,
+    /** Whether the keys cast a shadow. */
+    val keyShadow: Boolean = true,
+    /** Whether caps lock draws a line under the shift arrow. */
+    val capsLockUnderline: Boolean = true,
 )
 
 /** Dark variant of custom Dictus colors. */
@@ -75,7 +83,8 @@ private val DictusLightExtraColors = DictusColorScheme(
 
 /**
  * Light variant with the keys of the iOS light keyboard (#498): every key white, as on iOS, the
- * shift key included while shift or caps lock is on, with a filled black arrow.
+ * shift key included while shift or caps lock is on, with a filled black arrow; black labels;
+ * `#E7E8EC` under a finger; no shadow; caps lock drawn as shift is, as on the iPhone.
  */
 private val DictusLightIosKeyboardExtraColors = DictusLightExtraColors.copy(
     keyBackground = DictusColors.IosLightKeyBackground,
@@ -83,6 +92,10 @@ private val DictusLightIosKeyboardExtraColors = DictusLightExtraColors.copy(
     shiftOnBackground = DictusColors.IosLightKeyBackground,
     capsLockBackground = DictusColors.IosLightKeyBackground,
     shiftOnGlyph = DictusColors.IosLightShiftGlyph,
+    keyLabel = DictusColors.IosLightKeyLabel,
+    keyPressedBackground = DictusColors.IosLightKeyPressedBackground,
+    keyShadow = false,
+    capsLockUnderline = false,
 )
 
 /**
