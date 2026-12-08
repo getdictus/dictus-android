@@ -51,6 +51,13 @@ object PreferenceKeys {
      */
     val NOTIFICATION_PERMISSION_ASKED = booleanPreferencesKey("notification_permission_asked")
 
+    // --- What's new (#442) ---
+    /**
+     * The last version whose release notes the user is up to date with, iOS
+     * `SharedKeys.lastVersionSeen`. Read and written only through `WhatsNew`.
+     */
+    val LAST_VERSION_SEEN = stringPreferencesKey("last_version_seen")
+
     // --- Audio feedback settings (Phase 4 + Phase 5) ---
     val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
     val KEY_SOUNDS_ENABLED = booleanPreferencesKey("key_sounds_enabled")
@@ -240,6 +247,14 @@ object PreferenceKeys {
      * builds only, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
      */
     val DEBUG_SWIPE_SETTING_VISIBLE = booleanPreferencesKey("debug_swipe_setting_visible")
+
+    /**
+     * What's new (#442) until Pierre has tried it on his phone: the sheet after an update and the
+     * « Nouveautés » row of Réglages. Off: neither shows, and [LAST_VERSION_SEEN] is never read or
+     * written, so the real first showing stays intact. Read in debuggable builds only, set with
+     * `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     */
+    val DEBUG_WHATS_NEW_VISIBLE = booleanPreferencesKey("debug_whats_new_visible")
 
     // --- Dictus Pro (#3) ---
     /**

@@ -209,6 +209,10 @@
     <!-- LicencesScreen -->
     <string name="licences_title">Licences</string>
     <string name="licences_back_cd">Back</string>
+    <!-- What's new after an update (#442) -->
+    <string name="settings_whats_new">What\'s new</string>
+    <string name="whats_new_continue">Continue</string>
+    <string name="whats_new_back_cd">Back</string>
     <string name="licences_frequencywords_notice">CC BY-SA 4.0\n\nThe French keyboard’s everyday words (kiffer, chelou, relou, wesh…) are taken from the 2018 French list of FrequencyWords (OpenSubtitles 2018, revision 525f9b56). Dictus kept only those words, dropped the counts and lowercased them. This adapted list is shared under the same licence.\n\nhttps://creativecommons.org/licenses/by-sa/4.0/</string>
 
     <!-- ImeStatusCard -->

@@ -103,6 +103,8 @@ fun SettingsScreen(
     onNavigateToSoundSettings: () -> Unit = {},
     onNavigateToTranscriptionDebug: () -> Unit = {},
     onNavigateToFeedback: () -> Unit = {},
+    whatsNewRowVisible: Boolean = false,
+    onNavigateToWhatsNew: () -> Unit = {},
     onClose: (() -> Unit)? = null,
     proRowVisible: Boolean = false,
     isPro: Boolean = false,
@@ -402,6 +404,15 @@ fun SettingsScreen(
                     if (versionTaps.onTap(SystemClock.uptimeMillis())) onNavigateToTranscriptionDebug()
                 },
             )
+            // Every change of the running version, after Version as on iOS (#442). Only with the
+            // debug switch on and notes for this version.
+            if (whatsNewRowVisible) {
+                SettingDivider()
+                SettingNavRow(
+                    label = stringResource(R.string.settings_whats_new),
+                    onClick = onNavigateToWhatsNew,
+                )
+            }
             SettingDivider()
             SettingNavRow(
                 label = stringResource(R.string.feedback_title),
