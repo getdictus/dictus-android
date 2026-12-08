@@ -303,17 +303,29 @@ class NativeTrieBilingualTest {
     }
 
     @Test
-    fun `the English keyboard pairs with French`() = runTest(dispatcher) {
+    fun `the English keyboard pairs with French once the user chose it`() = runTest(dispatcher) {
+        dataStore.edit { it[PreferenceKeys.KEYBOARD_PARTNER_LANGUAGE] = "fr" }
         start("en", bilingual = true)
         advanceUntilIdle()
         assertEquals(listOf("en_spellcheck.dict", "fr_spellcheck.dict"), lastActivation())
     }
 
+    /** iOS #1144: `tbh` → `Tu`, `idk` → `Ici` on an English keyboard with French behind it. */
     @Test
-    fun `Spanish has no partner`() = runTest(dispatcher) {
+    fun `the English keyboard with no sign of French stays monolingual`() = runTest(dispatcher) {
+        start("en", bilingual = true)
+        advanceUntilIdle()
+        assertEquals(listOf("en_spellcheck.dict"), opened)
+        dataStore.edit { it[PreferenceKeys.TRANSCRIPTION_LANGUAGE] = "fr" }
+        advanceUntilIdle()
+        assertEquals(listOf("en_spellcheck.dict", "fr_spellcheck.dict"), lastActivation())
+    }
+
+    @Test
+    fun `Spanish has no partner, and its dictionary is not opened again`() = runTest(dispatcher) {
         start("es", bilingual = true)
         advanceUntilIdle()
-        assertEquals(listOf("es_spellcheck.dict"), lastActivation())
+        assertEquals(listOf("es_spellcheck.dict"), opened)
     }
 
     @Test

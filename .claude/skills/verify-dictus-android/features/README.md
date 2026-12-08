@@ -81,7 +81,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | [`keyboard.emoji`](keyboard.emoji.md) | Free | partial — the keyboard bar disappears while picking (#139) | no |
 | [`feedback.sounds-haptics`](feedback.sounds-haptics.md) | Free | present | no |
 | `live-activity` | N/A | iOS-only (N/A) | no |
-| [`onboarding`](onboarding.md) | Free | partial — no Pro scenes, no What's new | no |
+| [`onboarding`](onboarding.md) | Free | partial — no Pro scenes; What's new debug only (#442) | no |
 | `pro.subscription` | Pro | partial — entitlement and hub (#3, #207); nothing is sold (no paywall, no purchase, no trial) | no |
 | [`diagnostics.logs`](diagnostics.logs.md) | Free | present | no |
 | `dictation.start` | Free | present | no |
@@ -153,6 +153,8 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `typing.contacts-and-replacements` | Free | partial — app and brand names (#397); personal dictionary shortcuts, behind « Raccourcis du dictionnaire personnel », off by default (#424); no contact names (no `READ_CONTACTS`) | no |
 | `typing.delete-swipe` | Free | present — slide left from ⌫, one word per letter-key width, back right gives them back (#408, iOS #1047) | no |
 | `typing.spatial-autocorrect` | Free | present — debug builds only, off by default (#385) | no |
+| `typing.elision-letter` | Free | present — always on, as on iOS (#436); iOS sub-feature of `typing.autocorrect` (#1079), not in its « All IDs » table | no |
+| `typing.acronym-after-elision` | Free | present — always on, with `typing.elision-letter` (#436); iOS #1108, not in its « All IDs » table | no |
 | `typing.english-capital-i` | Free | present — debug builds only, off by default (#437) | no |
 | `typing.english-contractions` | Free | present — debug builds only, off by default (#437) | no |
 | `typing.apple-dictionary` | Free | partial — debug builds only, off by default; the system spell checker instead of `UITextChecker` keeps the words it knows, but Gboard's never gives a capital (#456) | no |
@@ -192,7 +194,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `onboarding.stop-standby` | N/A | iOS-only (N/A) | no |
 | `onboarding.completion` | Free | present | no |
 | `onboarding.resume` | Free | partial — survives process death, not a force stop | no |
-| `onboarding.whats-new` | Free | absent | no |
+| `onboarding.whats-new` | Free | partial (debug only, #442) — sheet after an update and Réglages › Nouveautés, behind `debug_whats_new_visible` | no |
 | `pro.hub` | Pro | partial — hub for a Pro user: history, vocabulary and voice notes cards (iOS also lists Smart Modes first, absent here, #205), Debug notice, legal links; no membership card or trial block (no purchase channel, no trial) (#207). Reached from Réglages → `Dictus Pro` in a Debug build under « Forcer Dictus Pro » | no |
 | `pro.paywall` | Pro on iOS — absent | absent | no |
 | `pro.restore` | Pro on iOS — absent | absent | no |
@@ -227,6 +229,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `app.models.languages` | Free | absent | no |
 | `app.models.loading` | Free | present — full-screen preparation screen in Models (#181) | no |
 | `app.settings` | Free | present | no |
+| `app.settings.keyboard` | Free | partial — a section of `app.settings`; « Correction bilingue » behind `debug_bilingual_setting_visible` (#433) | no |
 | `app.settings.sounds` | Free | present | no |
 | `app.settings.diagnostic` | N/A | iOS-only (N/A) | no |
 | `app.settings.debug-logs` | Free | present | no |

@@ -214,6 +214,65 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `keeping autocorrect mid-field is off by default and persists once on`() = testScope.runTest {
+        assertEquals("keep_autocorrect_mid_field_enabled", PreferenceKeys.KEEP_AUTOCORRECT_MID_FIELD_ENABLED.name)
+        assertFalse(viewModel.keepAutocorrectMidFieldEnabled.value)
+
+        viewModel.toggleKeepAutocorrectMidField()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.keepAutocorrectMidFieldEnabled.value)
+        val restarted = SettingsViewModel(fakeDataStore, modelManager, ProStatus(fakeDataStore, debugBuild = true))
+        advanceUntilIdle()
+        assertTrue(restarted.keepAutocorrectMidFieldEnabled.value)
+    }
+
+    @Test
+    fun `the bilingual switch is hidden until its debug switch shows it, then on by default`() = testScope.runTest {
+        assertEquals(null, viewModel.bilingualRow.value)
+
+        fakeDataStore.edit { it[PreferenceKeys.DEBUG_BILINGUAL_SETTING_VISIBLE] = true }
+        advanceUntilIdle()
+
+        assertEquals(BilingualRowState(offered = true, checked = true), viewModel.bilingualRow.value)
+        viewModel.toggleBilingualAutocorrect()
+        advanceUntilIdle()
+        assertEquals(BilingualRowState(offered = true, checked = false), viewModel.bilingualRow.value)
+        assertEquals(false, fakeDataStore.data.first()[PreferenceKeys.KEYBOARD_BILINGUAL_AUTOCORRECT])
+    }
+
+    @Test
+    fun `on an English keyboard the bilingual switch shows off until turned on, which chooses French`() = testScope.runTest {
+        fakeDataStore.edit {
+            it[PreferenceKeys.DEBUG_BILINGUAL_SETTING_VISIBLE] = true
+            it[PreferenceKeys.KEYBOARD_LANGUAGE] = "en"
+        }
+        advanceUntilIdle()
+        assertEquals(BilingualRowState(offered = true, checked = false), viewModel.bilingualRow.value)
+
+        viewModel.toggleBilingualAutocorrect()
+        advanceUntilIdle()
+
+        assertEquals(BilingualRowState(offered = true, checked = true), viewModel.bilingualRow.value)
+        assertEquals("fr", fakeDataStore.data.first()[PreferenceKeys.KEYBOARD_PARTNER_LANGUAGE])
+    }
+
+    @Test
+    fun `on a Spanish keyboard the bilingual switch is off, disabled, and keeps the stored choice`() = testScope.runTest {
+        fakeDataStore.edit {
+            it[PreferenceKeys.DEBUG_BILINGUAL_SETTING_VISIBLE] = true
+            it[PreferenceKeys.KEYBOARD_LANGUAGE] = "es"
+        }
+        advanceUntilIdle()
+        assertEquals(BilingualRowState(offered = false, checked = false), viewModel.bilingualRow.value)
+
+        viewModel.toggleBilingualAutocorrect()
+        advanceUntilIdle()
+
+        assertEquals(null, fakeDataStore.data.first()[PreferenceKeys.KEYBOARD_BILINGUAL_AUTOCORRECT])
+    }
+
+    @Test
     fun `personal dictionary shortcuts are off by default and persist once on`() = testScope.runTest {
         assertEquals("text_replacements_enabled", PreferenceKeys.TEXT_REPLACEMENTS_ENABLED.name)
         assertFalse(viewModel.textReplacementsEnabled.value)

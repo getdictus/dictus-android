@@ -77,6 +77,8 @@ fun KeyboardScreen(
     onUndoAutocorrect: () -> Unit = {},
     offersPaste: Boolean = false,
     onPaste: () -> Unit = {},
+    offersPasteTranscription: Boolean = false,
+    onPasteTranscription: () -> Unit = {},
     onCurrentWordSelected: () -> Unit = {},
     themeMode: ThemeMode = ThemeMode.DARK,
     onKeySound: (KeyType) -> Unit = {},
@@ -149,6 +151,8 @@ fun KeyboardScreen(
                 onUndoAutocorrect = onUndoAutocorrect,
                 offersPaste = offersPaste,
                 onPaste = onPaste,
+                offersPasteTranscription = offersPasteTranscription,
+                onPasteTranscription = onPasteTranscription,
             )
 
             // Emoji picker in the key area, under the toolbar, as iOS KeyboardRootView

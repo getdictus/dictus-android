@@ -4,8 +4,10 @@ A `v*` tag builds two signed files. CI only ever reaches the Play **internal** t
 
 | File | Signed with | Goes to |
 | --- | --- | --- |
-| `app-release.apk` | app signing key (`SIGNING_*`, the existing GitHub key) | public GitHub release |
-| `app-release.aab` | upload key (`UPLOAD_*`) | workflow artifact `play-bundle`, then Play internal track |
+| `app-release.apk` (`assembleLibreRelease`) | app signing key (`SIGNING_*`, the existing GitHub key) | public GitHub release |
+| `app-playstore-release.aab` (`bundlePlaystoreRelease`) | upload key (`UPLOAD_*`) | workflow artifact `play-bundle`, then Play internal track |
+
+The APK is the `libre` flavor, with no Google library, and the AAB the `playstore` flavor (#2). Both have the same `applicationId`.
 
 Play checks the upload key, then re-signs what it delivers with the app signing key. Because that is the key of the GitHub APK, a GitHub install can take Play updates without a reinstall. Both files share the `versionCode` of `.github/scripts/derive-android-version.sh`.
 
@@ -51,7 +53,7 @@ Upload `output.zip` and `upload_certificate.pem` where the Console asks, then de
 
 ### 4. Send the first AAB by hand
 
-The Publishing API refuses an app with no build. Push the tag, download `play-bundle` from the workflow run, and upload `app-release.aab` to Internal testing in the Console. Fill in what the Console requires to roll that release out. The notes need the listing to offer `fr-FR` and `en-US`.
+The Publishing API refuses an app with no build. Push the tag, download `play-bundle` from the workflow run, and upload `app-playstore-release.aab` to Internal testing in the Console. Fill in what the Console requires to roll that release out. The notes need the listing to offer `fr-FR` and `en-US`.
 
 The artifact is kept 30 days. On a public repo, any signed-in GitHub user can download it: it holds the same app as the public APK and no key.
 
@@ -108,7 +110,7 @@ Install `gplay` v1.0.2, the version CI pins. Check the [`checksums.txt`](https:/
 ```bash
 gplay auth login --service-account ~/.config/gplay/<file>.json
 gplay auth doctor
-gplay preflight --file app-release.aab
+gplay preflight --file app-playstore-release.aab
 ```
 
 `preflight` is offline and needs no account.

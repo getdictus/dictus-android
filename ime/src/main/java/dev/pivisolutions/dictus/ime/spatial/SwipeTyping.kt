@@ -20,8 +20,8 @@ import timber.log.Timber
  * A stroke that comes back to its key without going further than a tap that slid types its key.
  * Taps, holds for accents and short slides keep working as before.
  *
- * It exists for the keyboard only while its debug switch is on (`PreferenceKeys.DEBUG_SWIPE_TYPING`,
- * debuggable builds): off, [LocalSwipeTyping] is null and the letter keys run as they did.
+ * It exists for the keyboard only while swipe typing is on (`SwipeTypingSettings.swipeTyping`,
+ * debuggable builds for now): off, [LocalSwipeTyping] is null and the letter keys run as they did.
  *
  * WHY the letter key's own gesture feeds it rather than a handler over the whole grid: the key that
  * receives the touch-down already follows its finger off the key until lift (`KeyButton`), so the

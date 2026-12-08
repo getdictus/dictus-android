@@ -1,0 +1,71 @@
+Nouveautés de la 1.6.0
+
+## Highlights
+
+Effacer en glissant
+Glissez vers la gauche depuis la touche Supprimer pour effacer mot par mot.
+
+Tous les accents
+Appui long pour œ, æ et les accents de chaque langue, dans l'ordre d'Apple.
+
+Écrivez-nous depuis l'app
+Réglages > À propos > Envoyer un retour.
+
+## All changes
+
+Effacer en glissant
+Glissez vers la gauche depuis la touche Supprimer pour effacer mot par mot, et revenez vers la droite pour les rendre.
+
+Tous les accents
+Appui long pour œ, æ et les accents de chaque langue, dans l'ordre d'Apple, et « cœur » n'est plus corrigé.
+
+Écrivez-nous depuis l'app
+Réglages > À propos > Envoyer un retour, avec le journal technique si vous le voulez.
+
+Les marques avec leur majuscule
+WhatsApp, iPhone, Gmail ou Dictus ne sont plus corrigés et prennent leur majuscule, même mal tapés.
+
+La lettre avant l'apostrophe
+« k'expérience » devient « l'expérience », « c'c'est » devient « c'est », et « L'IA » reste tel quel.
+
+Il m'a dit, je vais à Paris
+« il ma dit » devient « il m'a dit », et « je vais a Paris » devient « je vais à Paris ».
+
+Moins de corrections au hasard
+Quand deux mots vont aussi bien, le clavier garde ce que vous avez tapé et vous laisse choisir.
+
+Une touche Retour qui dit ce qu'elle fait
+Envoyer, aller, rechercher ou valider, la touche prend l'icône du champ, comme sur iOS.
+
+Le mot suivant dans plus d'apps
+La barre propose le mot suivant dans plus de champs, et aussi à côté de l'annulation d'une correction.
+
+Le mot suivant en anglais
+Le clavier anglais propose de nouveau le mot suivant.
+
+La touche accent
+En AZERTY, après la touche accent, les suggestions suivent le mot et Espace le corrige.
+
+Des touches plus faciles à toucher
+Chaque point du clavier tape la touche la plus proche, et la rangée du bas va jusqu'à la barre de navigation.
+
+Une frappe plus sûre
+Une lettre tenue au passage en majuscule est bien tapée, et l'aperçu d'une touche disparaît toujours.
+
+Sortir des Réglages ouverts par le clavier
+Une flèche ramène à l'app où vous écriviez.
+
+Coller en un tap
+Une option de Réglages > Clavier ajoute un bouton Coller dans la barre après une copie.
+
+Les raccourcis du dictionnaire personnel
+Une option de Réglages > Clavier développe vos raccourcis, « qqc » devient « quelque chose ».
+
+Des écrans plus fluides
+Les écrans s'enchaînent sans transparence, et la barre d'onglets glisse au lieu de sauter.
+
+Votre premier essai
+« Essayez maintenant » ouvre le clavier, et l'étape « Ajouter le clavier » nomme celui que vous avez choisi.
+
+Une icône comme sur iOS
+L'icône et le logo reprennent les proportions de l'app iPhone.

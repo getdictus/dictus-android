@@ -173,4 +173,27 @@ class ToolbarCentreSlotTest {
     fun `the autocorrect undo chip alone counts as a suggestion`() {
         assertTrue(ToolbarCentreSlot.hasSuggestions(emptyList(), AutocorrectUndoOffer("helo", 1)))
     }
+
+    // --- « Coller la transcription » (#439, iOS `ToolbarCentreSlot.resolve` l. 178-182) ---
+
+    @Test
+    fun `the paste transcription pill comes after the error and the app dictation, before everything else`() {
+        forEveryCombination { notice, app, undo, suggestions, paste ->
+            val expected = when {
+                notice != null -> ToolbarCentreSlot.Error(notice)
+                app -> ToolbarCentreSlot.AppDictationInProgress
+                else -> ToolbarCentreSlot.PasteTranscription
+            }
+            assertEquals(
+                "notice=$notice app=$app undo=$undo suggestions=$suggestions paste=$paste",
+                expected,
+                ToolbarCentreSlot.resolve(notice, app, undo, suggestions, paste, offersPasteTranscription = true),
+            )
+        }
+    }
+
+    @Test
+    fun `the paste transcription pill takes the menu's place, as iOS`() {
+        assertTrue(ToolbarCentreSlot.PasteTranscription.evictsHamburger)
+    }
 }

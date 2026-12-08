@@ -1,11 +1,11 @@
 # Swipe typing
 
-Slide from a letter through the letters of a word and lift: the word goes in, as on iOS 2.1 (getdictus/dictus-ios#948). Android ports it in parts (#432, plan in `docs/swipe-typing-plan.md`); the first part is behind a debug switch.
+Slide from a letter through the letters of a word and lift: the word goes in, as on iOS 2.1 (getdictus/dictus-ios#948). Android ports it in parts (#432, plan in `docs/swipe-typing-plan.md`), behind debug switches: the developer's `debug_swipe_typing`, and since part 8 the iOS setting, whose rows wait behind `debug_swipe_setting_visible` until Pierre has tried swipe typing on his phone.
 
 - **ID:** `typing.swipe`
 - **Tier:** Gratuit
 - **Statut Android:** partiel (debug only)
-- **Screens:** `kbd.keys` (no screen of its own) — see [screens.md](screens.md)
+- **Screens:** `kbd.keys`, and its two rows in `app.settings` — see [screens.md](screens.md)
 
 ## Sub-features
 
@@ -16,7 +16,7 @@ Slide from a letter through the letters of a word and lift: the word goes in, as
 - `typing.swipe-own-words`: Debug builds only (#432 part 6, `debug_swipe_typing`). A swipe also reads the app names `CuratedNames` spells (« WhatsApp », « Dictus »), the well-known brands of its language where the model lacks the word (`SwipeBrands`, iOS's Wikidata list: « Apple », « Google », « Samsung » in French; English's « apple » stays the fruit) and the one-word phrases of the phone's personal-dictionary shortcuts (text replacements, read only while their own switch is on), each written in its casing. Not on Android: learned words (Android keeps no usage count or casing, so iOS's adoption rule cannot apply) and contact names (no `READ_CONTACTS`). — partiel (debug only)
 - `typing.swipe-spanish`: Debug builds only (#432 part 7, `debug_swipe_typing`). On the Spanish QWERTY, which has no ñ key, a swipe through n reads a word with ñ (`m-a-n-a-n-a` gives « mañana », `a-n-o` « año ») and an accented vowel is read on its plain key (« también »). Hex's `es.hextm`, unmodified, opened on the first Spanish swipe; the brands of iOS's Spanish list. — partiel (debug only)
 - `typing.swipe-german`: Debug builds only (#432 part 7, `debug_swipe_typing`). On QWERTZ an umlaut is swiped through its own key, ß through s (`s-t-r-a-s-e` gives « Straße »); a noun goes in with its capital, always from 95 % of capitalised uses and from 50 % after an article or a determiner (« das Leben » but « zu leben »), from `de.capitals` (`GermanCapitals`), read on the first German swipe. Dictus's `de.hextm`, opened on the first German swipe; the brands of iOS's German list. — partiel (debug only)
-- `typing.swipe-toggle`: « Saisie par glissement » in Réglages → Clavier (on by default on iOS since 2.1). — absent (#432 part 8)
+- `typing.swipe-toggle`: Debug builds only (#432 part 8). With `debug_swipe_setting_visible` on, Réglages shows, after the « Clavier » card, a card with no header: « Saisie par glissement » (`settings.keyboard.swipeTyping`, DataStore `keyboard_swipe_typing`, iOS `dictus.keyboard.swipeTyping`) and « Afficher la trace » (`settings.keyboard.swipeTrail`, `keyboard_swipe_trail`), inert while swipe typing is off, its switch greyed and its label in the normal colour as on iOS, and iOS's footer under it. Both on when unset, as on iOS 2.1; they then decide alone, the `debug_swipe_*` switches no longer count. Switch off: no row, and swipe typing follows `debug_swipe_typing` and `debug_swipe_trail` as before (off when unset). The test tags are iOS's accessibility identifiers. — partiel (debug only)
 
 ## How to get to it (user POV)
 
@@ -28,6 +28,7 @@ Slide from a letter through the letters of a word and lift: the word goes in, as
 Preconditions: emulator `dictus_api35` (or a test device, never Pierre's Pixel for a switch change), debug build with `-Pdictus.emulatorAbi=true` installed, Dictus the default IME, a text field with suggestions (the keyboard bench's `FieldActivity` or Dictus's feedback message field, see [typing.autocorrect](typing.autocorrect.md) Gotchas).
 
 - **Switch on:** `python3 -I tools/keyboard-bench/dictus_prefs.py --serial <serial> set --bool debug_swipe_typing true` (it stops the app: launch it again and select the IME again). The log prints `Swipe typing: on`; `false` turns it off (`Swipe typing: off`).
+- **The setting:** `set --bool debug_swipe_setting_visible true`, then Réglages → scroll past « Clavier »: the two rows, both on, so swipe typing is on with no `debug_swipe_typing` (`Swipe typing: on`). Turning « Saisie par glissement » off logs `Swipe typing: off` and greys « Afficher la trace »; `set --bool keyboard_swipe_typing false` does the same without the UI. Afterwards, restore the developer's mode before the steps below: `set --bool keyboard_swipe_typing true`, then `set --bool debug_swipe_setting_visible false` (while it is on, `debug_swipe_typing` and `debug_swipe_trail` are ignored).
 - **Key centres:** `tools/keyboard-bench/run.sh --serial <serial> --keyboard dictus --mode keys --langs fr` writes `keys.tsv`, or read them from a screencap.
 - **Swipe:** Argent's `gesture-custom` with a `Down`, one `Move` per letter centre and an `Up`; or `adb shell "input motionevent DOWN x0 y0; input motionevent MOVE x1 y1; …; input motionevent UP xn yn"` in one shell call (each `input` call takes ~150 ms, so the first move lands before the 400 ms accent hold). A straight `adb shell input swipe x0 y0 x1 y1 600` reads a word along one row (AZERTY `pour`: p to r).
 - **Read:** every swipe logs `Swipe ended: points=… decodeMs=… readings=… outcome=Word|Tap|None` (counts only, never the word); the field shows the word (screencap: uiautomator does not return a Compose field's text).

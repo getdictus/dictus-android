@@ -22,8 +22,8 @@ interface ProUnlocker {
 }
 
 /**
- * The only channel today: nothing is sold on Android yet (Play Console pending), so nothing
- * can be bought or restored, and the paid half stays as stored.
+ * The channel of both distribution flavors today (#2): nothing is sold on Android yet (Play
+ * Console pending), so nothing can be bought or restored, and the paid half stays as stored.
  */
 class NoPurchaseProUnlocker : ProUnlocker {
 

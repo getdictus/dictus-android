@@ -41,7 +41,7 @@ import dev.pivisolutions.dictus.core.theme.LocalDictusColors
  * Displays OSS licenses in two sections:
  * 1. Auto-generated Maven dependencies from cashapp/licensee artifacts.json
  * 2. Manual entries for vendored/non-Maven dependencies (whisper.cpp, sherpa-onnx, Parakeet, Hex
- *    and the sources of its spatial autocorrect models, Dictus)
+ *    and the sources of its spatial autocorrect models, FrequencyWords, Dictus)
  *
  * WHY this approach: cashapp/licensee auto-discovers all transitive Maven dependencies at
  * build time and bundles artifacts.json into Android assets. This ensures the license list
@@ -240,6 +240,18 @@ fun LicencesScreen(
             author = "Kevin Atkinson",
             url = "http://wordlist.aspell.net",
             licenceText = scowlNotice,
+            onLinkClick = openLink,
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // The keyboard's everyday French words (#435): CC BY-SA 4.0 asks for the credit. Unlike the
+        // notices above, this one is translated (Pierre, 2026-12-01).
+        LicenceBlock(
+            name = "FrequencyWords",
+            author = "Hermit Dave",
+            url = "https://github.com/hermitdave/FrequencyWords",
+            licenceText = stringResource(R.string.licences_frequencywords_notice),
             onLinkClick = openLink,
         )
 
