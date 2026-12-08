@@ -1,0 +1,11 @@
+11:10:05 waiting: available=2766 MB qemu=1 lock=held load=2.55
+11:15:06 waiting: available=3075 MB qemu=1 lock=held load=3.43
+11:20:07 waiting: available=3989 MB qemu=1 lock=held load=1.29
+11:25:08 waiting: available=3790 MB qemu=1 lock=held load=4.56
+11:30:09 waiting: available=3556 MB qemu=1 lock=held load=2.03
+11:33:10 emulator lock held, available=8118 MB
+booted in 20 s
+Success
+Input method dev.pivisolutions.dictus/.ime.DictusImeService selected for user #0
+locale=fr-FR Physical size: 540x960  Physical density: 240  sdk=29 ime=dev.pivisolutions.dictus/.ime.DictusImeService
+READY

@@ -1,0 +1,104 @@
+clair-kbd-portrait-1-lettres ime=(0, 547, 540, 960) density=240 rot=0
+clair-kbd-portrait-2-bonj ime=(0, 547, 540, 960) density=240 rot=0
+clair-kbd-portrait-3-accents-e ime=(6, 531, 468, 597) density=240 rot=0
+clair-kbd-portrait-4-123 ime=(0, 547, 540, 960) density=240 rot=0
+clair-kbd-portrait-4b-retour-lettres ime=(0, 547, 540, 960) density=240 rot=0
+clair-kbd-portrait-5-emoji ime=(0, 547, 540, 960) density=240 rot=0
+clair-kbd-paysage-1-lettres ime=(0, 216, 888, 540) density=240 rot=1
+clair-kbd-paysage-2-bonj ime=(0, 216, 888, 540) density=240 rot=1
+clair-kbd-paysage-3-accents-e ime=(6, 200, 468, 266) density=240 rot=1
+clair-kbd-paysage-4-123 ime=(0, 216, 888, 540) density=240 rot=1
+clair-kbd-paysage-4b-retour-lettres ime=(0, 216, 888, 540) density=240 rot=1
+clair-kbd-paysage-5-emoji ime=(0, 216, 888, 540) density=240 rot=1
+clair-app-01-welcome ime=None density=240 rot=0
+clair-app-01b-welcome-paysage ime=None density=240 rot=1
+clair-app-02-language ime=None density=240 rot=0
+clair-app-02b-language-paysage ime=None density=240 rot=1
+clair-app-03-keyboardSetup ime=None density=240 rot=0
+clair-app-04-microphone ime=None density=240 rot=0
+clair-app-05-firstDictation ime=(0, 547, 540, 960) density=240 rot=0
+clair-app-05b-firstDictation-paysage ime=(0, 216, 888, 540) density=240 rot=1
+clair-app-06-completion ime=None density=240 rot=0
+clair-app-08-accueil ime=None density=240 rot=0
+clair-app-08b-accueil-paysage ime=None density=240 rot=1
+clair-app-08c-accueil-paysage-defile ime=None density=240 rot=1
+clair-app-09-modeles ime=None density=240 rot=0
+clair-app-09b-modeles-bas ime=None density=240 rot=0
+clair-app-10-reglages ime=None density=240 rot=0
+clair-app-10b-reglages-defile1 ime=None density=240 rot=0
+clair-app-10c-reglages-defile2 ime=None density=240 rot=0
+clair-app-10d-reglages-defile3 ime=None density=240 rot=0
+clair-app-10e-reglages-defile4 ime=None density=240 rot=0
+clair-app-10f-reglages-defile5 ime=None density=240 rot=0
+clair-app-10g-reglages-defile6 ime=None density=240 rot=0
+clair-app-10z-reglages-paysage ime=None density=240 rot=1
+clair-app-01-welcome ime=None density=240 rot=0
+clair-app-01b-welcome-paysage ime=None density=240 rot=1
+clair-app-02-language ime=None density=240 rot=0
+clair-app-02b-language-paysage ime=None density=240 rot=1
+clair-app-03-keyboardSetup ime=None density=240 rot=0
+clair-app-04-firstDictation ime=(0, 547, 540, 960) density=240 rot=0
+clair-app-04b-firstDictation-paysage ime=(0, 216, 888, 540) density=240 rot=1
+clair-app-05-completion ime=None density=240 rot=0
+clair-app-08-accueil ime=None density=240 rot=0
+clair-app-08b-accueil-paysage ime=None density=240 rot=1
+clair-app-08c-accueil-paysage-defile ime=None density=240 rot=1
+clair-app-09-modeles ime=None density=240 rot=0
+clair-app-09b-modeles-bas ime=None density=240 rot=0
+clair-app-10-reglages ime=None density=240 rot=0
+clair-app-10b-reglages-defile1 ime=None density=240 rot=0
+clair-app-10c-reglages-defile2 ime=None density=240 rot=0
+clair-app-10d-reglages-defile3 ime=None density=240 rot=0
+clair-app-10e-reglages-defile4 ime=None density=240 rot=0
+clair-app-10f-reglages-defile5 ime=None density=240 rot=0
+clair-app-10g-reglages-defile6 ime=None density=240 rot=0
+clair-app-10z-reglages-paysage ime=None density=240 rot=1
+clair-app-08d-accueil-paysage-glisse-milieu ime=None density=240 rot=1
+sombre-app-01-welcome ime=None density=240 rot=0
+sombre-app-01b-welcome-paysage ime=None density=240 rot=1
+sombre-app-02-language ime=None density=240 rot=0
+sombre-app-02b-language-paysage ime=None density=240 rot=1
+sombre-app-03-keyboardSetup ime=None density=240 rot=0
+sombre-app-04-firstDictation ime=(0, 547, 540, 960) density=240 rot=0
+sombre-app-04b-firstDictation-paysage ime=(0, 216, 888, 540) density=240 rot=1
+sombre-app-05-completion ime=None density=240 rot=0
+sombre-app-08-accueil ime=None density=240 rot=0
+sombre-app-08b-accueil-paysage ime=None density=240 rot=1
+sombre-app-08c-accueil-paysage-defile ime=None density=240 rot=1
+sombre-app-09-modeles ime=None density=240 rot=0
+sombre-app-09b-modeles-bas ime=None density=240 rot=0
+sombre-app-10-reglages ime=None density=240 rot=0
+sombre-app-10b-reglages-defile1 ime=None density=240 rot=0
+sombre-app-10c-reglages-defile2 ime=None density=240 rot=0
+sombre-app-10d-reglages-defile3 ime=None density=240 rot=0
+sombre-app-10e-reglages-defile4 ime=None density=240 rot=0
+sombre-app-10f-reglages-defile5 ime=None density=240 rot=0
+sombre-app-10g-reglages-defile6 ime=None density=240 rot=0
+sombre-app-10z-reglages-paysage ime=None density=240 rot=1
+sombre-kbd-portrait-1-lettres ime=(0, 547, 540, 960) density=240 rot=0
+sombre-kbd-portrait-2-bonj ime=(0, 547, 540, 960) density=240 rot=0
+sombre-kbd-portrait-3-accents-e ime=(0, 547, 540, 960) density=240 rot=0
+sombre-kbd-portrait-4-123 ime=(0, 547, 540, 960) density=240 rot=0
+sombre-kbd-portrait-4b-retour-lettres ime=(0, 547, 540, 960) density=240 rot=0
+sombre-kbd-portrait-5-emoji ime=(0, 547, 540, 960) density=240 rot=0
+sombre-kbd-paysage-1-lettres ime=(0, 216, 888, 540) density=240 rot=1
+sombre-kbd-paysage-2-bonj ime=(0, 216, 888, 540) density=240 rot=1
+sombre-kbd-paysage-3-accents-e ime=(0, 216, 888, 540) density=240 rot=1
+sombre-kbd-paysage-4-123 ime=(0, 216, 888, 540) density=240 rot=1
+sombre-kbd-paysage-4b-retour-lettres ime=(0, 216, 888, 540) density=240 rot=1
+sombre-kbd-paysage-5-emoji ime=(0, 216, 888, 540) density=240 rot=1
+sombre-kbd-portrait-1-lettres ime=(0, 547, 540, 960) density=240 rot=0
+sombre-kbd-portrait-2-bonj ime=(0, 547, 540, 960) density=240 rot=0
+sombre-kbd-portrait-3-accents-e ime=(6, 531, 468, 597) density=240 rot=0
+sombre-kbd-portrait-4-123 ime=(0, 547, 540, 960) density=240 rot=0
+sombre-kbd-portrait-4b-retour-lettres ime=(0, 547, 540, 960) density=240 rot=0
+sombre-kbd-portrait-5-emoji ime=(0, 547, 540, 960) density=240 rot=0
+sombre-kbd-paysage-1-lettres ime=(0, 216, 888, 540) density=240 rot=1
+sombre-kbd-paysage-2-bonj ime=(0, 216, 888, 540) density=240 rot=1
+sombre-kbd-paysage-3-accents-e ime=(6, 200, 468, 266) density=240 rot=1
+sombre-kbd-paysage-4-123 ime=(0, 216, 888, 540) density=240 rot=1
+sombre-kbd-paysage-4b-retour-lettres ime=(0, 216, 888, 540) density=240 rot=1
+sombre-kbd-paysage-5-emoji ime=(0, 216, 888, 540) density=240 rot=1
+sombre-app-02c-language-defile ime=None density=240 rot=0
+sombre-app-02d-language-paysage-defile ime=None density=240 rot=1
+sombre-app-04c-firstDictation-glisse-bas ime=(0, 547, 540, 960) density=240 rot=0

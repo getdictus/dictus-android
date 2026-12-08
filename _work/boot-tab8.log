@@ -1,0 +1,6 @@
+12:09:00 emulator lock held, available=8488 MB
+booted in 35 s
+Success
+Unknown input method dev.pivisolutions.dictus/.ime.DictusImeService cannot be selected for user #0
+locale=fr-FR Physical size: 800x1280  Physical density: 160  sdk=33 ime=com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+READY
