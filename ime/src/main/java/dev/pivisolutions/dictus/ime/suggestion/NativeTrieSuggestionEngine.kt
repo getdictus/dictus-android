@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
+import dev.pivisolutions.dictus.ime.bilingual.BilingualAutocorrectSetting
 import dev.pivisolutions.dictus.ime.bilingual.BilingualCheck
 import dev.pivisolutions.dictus.ime.bilingual.KeyboardLanguagePair
 import dev.pivisolutions.dictus.ime.bilingual.LanguageEvidenceSource
@@ -228,9 +229,9 @@ class NativeTrieSuggestionEngine(
     )
 
     /**
-     * The bilingual check's dictionaries (#433): the other language of the pair, opened while its
-     * debug switch is on ([setBilingualAutocorrect]). [active] is the keyboard language's evidence,
-     * [other] the partner's, null when its trie takes any letters for a word
+     * The bilingual check's dictionaries (#433): the other language of the pair, opened while the
+     * check is on ([setBilingualAutocorrect]) and the keyboard has a partner. [active] is the keyboard
+     * language's evidence, [other] the partner's, null when its trie takes any letters for a word
      * ([BilingualCheck.isWorking]); the keyboard's language then decides alone.
      */
     internal class Partner(
@@ -325,10 +326,14 @@ class NativeTrieSuggestionEngine(
                     val language = KeyboardPreferenceResolver.language(
                         preferences[PreferenceKeys.KEYBOARD_LANGUAGE],
                     )
-                    language to KeyboardLayoutPreference.layout(preferences, language)
+                    Triple(
+                        language,
+                        KeyboardLayoutPreference.layout(preferences, language),
+                        BilingualAutocorrectSetting.partnerLanguage(preferences, language) != null,
+                    )
                 }
-                .combine(bilingualRequested) { (language, layout), bilingual ->
-                    RequestedActivation(language, layout, bilingual)
+                .combine(bilingualRequested) { (language, layout, partnered), bilingual ->
+                    RequestedActivation(language, layout, bilingual && partnered)
                 }
                 .distinctUntilChanged()
                 .collect(::requestActivation)
@@ -336,10 +341,10 @@ class NativeTrieSuggestionEngine(
     }
 
     /**
-     * Turns the bilingual check on or off (#433): on, a French or English keyboard also opens the
-     * other language's dictionary, and Space keeps a word that language has rather than correcting
-     * it into the keyboard language's. The service passes its debug switch
-     * ([PreferenceKeys.DEBUG_BILINGUAL_AUTOCORRECT]). Off, no second dictionary is opened.
+     * Turns the bilingual check on or off (#433): on, a keyboard with a partner
+     * ([BilingualAutocorrectSetting.partnerLanguage]) also opens the other language's dictionary, and
+     * Space keeps a word that language has rather than correcting it into the keyboard language's.
+     * The service passes [BilingualAutocorrectSetting.isRequested]. Off, no second dictionary is opened.
      */
     fun setBilingualAutocorrect(enabled: Boolean) {
         bilingualRequested.value = enabled
@@ -471,10 +476,9 @@ class NativeTrieSuggestionEngine(
         traceBilingual: (BilingualTrace) -> Unit = {},
     ): QueryResult {
         if (input.isBlank() || maxResults <= 0) return QueryResult(false, false, null, emptyList())
-        // An app or brand name decides before any dictionary rule (dictus-ios #1005).
-        val curated = CuratedNames.decision(input)
-        // The letter before an apostrophe, a doubled elision, an acronym after one (#436).
-        if (curated == null) {
+        // The letter before an apostrophe, a doubled elision, an acronym after one (#436), unless an
+        // app or brand name decides (dictus-ios #1005).
+        if (CuratedNames.decision(input) == null) {
             elisionLetterQuery(input, maxResults, context, textBeforeCursor)?.let { return it }
         }
         val candidateLimit = maxResults
@@ -486,6 +490,10 @@ class NativeTrieSuggestionEngine(
             if (live != null) inFlightQueries++
             live
         }
+        // An app or brand name decides before any dictionary rule (dictus-ios #1005), and French
+        // slang the list lacks is kept the same way (#435).
+        val curated = CuratedNames.decision(input)
+            ?: CuratedNames.Decision.Keep.takeIf { FrenchEverydayWords.keeps(input, live?.language) }
         // #433: the language window's language reads the word, once the word's own vote is in, as
         // iOS's Space decides it (`BilingualAutocorrect.swift:209-214`). The keyboard's otherwise.
         var active: Dictionary? = null
@@ -532,7 +540,7 @@ class NativeTrieSuggestionEngine(
             (CuratedNames.decision(typedCase) as? CuratedNames.Decision.Recase)?.casing ?: typedCase
         }
         val (nativeCandidates, primaryCorrection, offered, ambiguousAccents, replacesKnownInput) =
-            decide(nativeQuery, normalizedInput, learnedKeys)
+            decide(nativeQuery, normalizedInput, learnedKeys, live?.language)
         // #433: the bilingual check, on what Space would write. A word of the pair's other language
         // stays as typed; a typo only the other language fixes, or both fix and the words before are
         // in the other language, takes the other language's fix.
@@ -757,7 +765,12 @@ class NativeTrieSuggestionEngine(
         val replacesKnownInput: Boolean,
     )
 
-    private fun decide(nativeQuery: NativeQuery, normalizedInput: String, learnedKeys: Set<String>): Reading {
+    private fun decide(
+        nativeQuery: NativeQuery,
+        normalizedInput: String,
+        learnedKeys: Set<String>,
+        keyboardLanguage: SupportedLanguage?,
+    ): Reading {
         val (
             isKnownWord, contextualSpelling, profileCorrection, contraction, completions, corrections, contextScores,
         ) = nativeQuery
@@ -765,7 +778,10 @@ class NativeTrieSuggestionEngine(
             val key = it.word.canonicalLookupKey()
             CorrectionCandidate(key, it.cost.toDouble(), it.frequency, contextScores[key]?.coerceAtLeast(0) ?: 0)
         }
-        val trieDecision = CorrectionRanking.decide(rankingCandidates)
+        // A long unknown word is not replaced by a far-fetched correction (#435): `kiffe` stays.
+        val trieDecision = FrenchEverydayWords.applied(
+            CorrectionRanking.decide(rankingCandidates), rankingCandidates, normalizedInput, keyboardLanguage,
+        )
         // Two accented spellings of the same letters, equally likely (#388, iOS #997): `reserve`
         // is `réserve` or `réservé`. Keep what was typed, offer both.
         val ambiguousAccents = profileCorrection?.let {
@@ -845,7 +861,7 @@ class NativeTrieSuggestionEngine(
             other.handle, other.profile, CorrectionLanguageIdentity(live.language, live.layout), input,
             curated, candidateLimit, context, textBeforeCursor, learnedKeys,
         )
-        val reading = decide(nativeQuery, input.canonicalLookupKey(), learnedKeys)
+        val reading = decide(nativeQuery, input.canonicalLookupKey(), learnedKeys, live.language)
         val locale = Locale.forLanguageTag(other.language.code)
         val restoreCase = { word: String ->
             val typedCase = TypedCase.applyTo(word, input, locale)

@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.Density
 import androidx.core.view.WindowInsetsCompat
 import dagger.hilt.android.EntryPointAccessors
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
+import dev.pivisolutions.dictus.core.preferences.SwipeTypingSettings
 import dev.pivisolutions.dictus.core.service.DictationController
 import dev.pivisolutions.dictus.core.service.DictationSource
 import dev.pivisolutions.dictus.core.service.DictationStartGuard
@@ -56,6 +57,7 @@ import dev.pivisolutions.dictus.core.navigation.SettingsLaunchAuthorization
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.core.theme.ThemeMode
 import dev.pivisolutions.dictus.ime.audio.KeyboardSoundPlayer
+import dev.pivisolutions.dictus.ime.bilingual.BilingualAutocorrectSetting
 import dev.pivisolutions.dictus.ime.bilingual.KeyboardLanguagePair
 import dev.pivisolutions.dictus.ime.bilingual.WordLanguageVote
 import dev.pivisolutions.dictus.ime.bilingual.contractionAcrossSpace
@@ -111,6 +113,7 @@ import dev.pivisolutions.dictus.ime.input.AutocorrectTrigger
 import dev.pivisolutions.dictus.ime.input.AutocorrectUndoOffer
 import dev.pivisolutions.dictus.ime.input.CorrectionContextExtractor
 import dev.pivisolutions.dictus.ime.input.CorrectionLanguageIdentity
+import dev.pivisolutions.dictus.ime.input.DictationDelivery
 import dev.pivisolutions.dictus.ime.input.DictationFeedback
 import dev.pivisolutions.dictus.ime.input.DictationUndo
 import dev.pivisolutions.dictus.ime.input.DictationNotice
@@ -125,6 +128,7 @@ import dev.pivisolutions.dictus.ime.input.ImeServicePrivacyPolicy
 import dev.pivisolutions.dictus.ime.input.ImeTranscriptionRetentionSession
 import dev.pivisolutions.dictus.ime.input.KeyboardDictationOwnership
 import dev.pivisolutions.dictus.ime.input.PersonalizedLearningEntryPoint
+import dev.pivisolutions.dictus.ime.input.RecoveredTranscription
 import dev.pivisolutions.dictus.ime.input.DeleteSwipeMove
 import dev.pivisolutions.dictus.ime.input.DeleteWordSwipe
 import dev.pivisolutions.dictus.ime.input.InputConnectionDeleteSwipeEditor
@@ -376,7 +380,8 @@ class DictusImeService : LifecycleInputMethodService() {
     }
     // English rules from iOS 2.1 (#437): off unless their debug switch is on in a debuggable build.
     @Volatile private var englishRulesEnabled = false
-    // Bilingual autocorrect from iOS 2.1 (#433): off unless its debug switch is on in a debuggable build.
+    // Bilingual autocorrect from iOS 2.1 (#433): on while it is asked for in a debuggable build and
+    // the keyboard language has a partner (`BilingualAutocorrectSetting`).
     @Volatile private var bilingualEnabled = false
     // The bilingual path of the last word whose suggestions were published, and that word, for the
     // debug line at its Space (#433). Main thread.
@@ -401,7 +406,7 @@ class DictusImeService : LifecycleInputMethodService() {
     // Spatial autocorrect (#385): off unless its debug switch is on in a debuggable build.
     private val spatialAutocorrect by lazy { SpatialAutocorrect { TypingModel.asset(assets, it) } }
     private val _spatialEnabled = MutableStateFlow(false)
-    // Swipe typing (#432): off unless its debug switch is on in a debuggable build.
+    // Swipe typing (#432): off unless SwipeTypingSettings says on (debuggable builds only for now).
     private val swipeTyping by lazy {
         SwipeTyping(openModel = { TypingModel.asset(assets, it) }).apply {
             language = { _activeKeyboardState.value.language.code }
@@ -439,11 +444,19 @@ class DictusImeService : LifecycleInputMethodService() {
     /** The text before the cursor when the swipe under way began, for its preview's casing (#432). */
     private var swipePreviewContext: String? = null
     private val _swipeTypingEnabled = MutableStateFlow(false)
-    // Its trail (#432): off unless its own debug switch is on too.
+    // Its trail (#432): drawn only while swipe typing is on and its own switch is on too.
     private val swipeTrail by lazy { SwipeTrail() }
     private val _swipeTrailEnabled = MutableStateFlow(false)
     // iOS 2.1 typing fixes (#443): off unless their debug switch is on in a debuggable build.
     private val _iosTypingFixesEnabled = MutableStateFlow(false)
+    // « Coller la transcription » (#439): off unless its debug switch is on in a debuggable build.
+    private var pasteTranscriptionEnabled = false
+    private val recoveredTranscription = RecoveredTranscription()
+    private var recoveredTranscriptionExpiryJob: Job? = null
+    // A new field focus starts a new session; a restart of the same field does not. The session a
+    // keyboard dictation started in is the only one it may be typed into (#439).
+    private var editorSession = 0
+    private var dictationEditorSession = 0
 
     // iOS 2.1 suggestion bar (#434): off unless its debug switch is on in a debuggable build.
     private val _suggestionCapsulesEnabled = MutableStateFlow(false)
@@ -588,6 +601,18 @@ class DictusImeService : LifecycleInputMethodService() {
         bindingScope.launch {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
             entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_PASTE_TRANSCRIPTION] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    pasteTranscriptionEnabled = enabled
+                    // Off, the pill goes with whatever it was holding.
+                    if (!enabled) clearRecoveredTranscription()
+                    if (debuggable) Timber.d("Paste transcription: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
                 .map { debuggable && it[PreferenceKeys.DEBUG_ENGLISH_RULES] == true }
                 .distinctUntilChanged()
                 .collect { enabled ->
@@ -604,11 +629,16 @@ class DictusImeService : LifecycleInputMethodService() {
         bindingScope.launch {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
             entryPoint.dataStore().data
-                .map { debuggable && it[PreferenceKeys.DEBUG_BILINGUAL_AUTOCORRECT] == true }
+                .map { preferences ->
+                    val requested = BilingualAutocorrectSetting.isRequested(preferences, debuggable)
+                    val language = KeyboardPreferenceResolver.language(preferences[PreferenceKeys.KEYBOARD_LANGUAGE])
+                    // The engine applies the partner rule itself, on the language it activates.
+                    requested to (requested && BilingualAutocorrectSetting.partnerLanguage(preferences, language) != null)
+                }
                 .distinctUntilChanged()
-                .collect { enabled ->
+                .collect { (requested, enabled) ->
                     bilingualEnabled = enabled
-                    dictionaryEngine.setBilingualAutocorrect(enabled)
+                    dictionaryEngine.setBilingualAutocorrect(requested)
                     if (debuggable) Timber.d("Bilingual autocorrect: %s", if (enabled) "on" else "off")
                 }
         }
@@ -625,7 +655,7 @@ class DictusImeService : LifecycleInputMethodService() {
         bindingScope.launch {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
             entryPoint.dataStore().data
-                .map { debuggable && it[PreferenceKeys.DEBUG_SWIPE_TYPING] == true }
+                .map { SwipeTypingSettings.swipeTyping(it, debuggable) }
                 .distinctUntilChanged()
                 .collect { enabled ->
                     _swipeTypingEnabled.value = enabled
@@ -635,7 +665,7 @@ class DictusImeService : LifecycleInputMethodService() {
         bindingScope.launch {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
             entryPoint.dataStore().data
-                .map { debuggable && it[PreferenceKeys.DEBUG_SWIPE_TRAIL] == true }
+                .map { SwipeTypingSettings.swipeTrail(it, debuggable) }
                 .distinctUntilChanged()
                 .collect { enabled ->
                     _swipeTrailEnabled.value = enabled
@@ -1139,6 +1169,7 @@ class DictusImeService : LifecycleInputMethodService() {
     ) {
         super.onStartInput(attribute, restarting)
         correctionSessionId++
+        if (!restarting) editorSession++
         swipedWord = null
         val resolution = attribute?.let {
             editorPolicyTracker.resolve(it.inputType, it.imeOptions, restarting, it.packageName, it.fieldId)
@@ -1233,6 +1264,8 @@ class DictusImeService : LifecycleInputMethodService() {
         refreshSuggestionsFromEditor()
         // Another app, or another field: a copy made there is offered here (#420).
         refreshPasteOffer()
+        // A pill that expired while the keyboard was hidden goes before it is drawn (#439).
+        refreshRecoveredTranscription()
         // A shortcut added in the system settings since the last opening expands from now on.
         if (!restarting) reloadTextReplacements()
         // WHY (#112): "did the user ever open the Dictus keyboard?" was unanswerable from an export.
@@ -1435,6 +1468,7 @@ class DictusImeService : LifecycleInputMethodService() {
         val keyboardSession by _keyboardSession.collectAsState()
         val activeKeyboardState by _activeKeyboardState.collectAsState()
         val offersPaste by _offersPaste.collectAsState()
+        val offersPasteTranscription by recoveredTranscription.isOffered.collectAsState()
         val activeLanguage = activeKeyboardState.language
         val activeLayout = activeKeyboardState.layout
         val usesFrenchAdaptiveKey = KeyboardPreferenceResolver.usesFrenchAdaptiveKey(
@@ -1559,6 +1593,7 @@ class DictusImeService : LifecycleInputMethodService() {
                             ToolbarCentreSlot.pendingWord(isCompletionPending, suggestionMode, currentWord),
                         ),
                         offersPaste = offersPaste,
+                        offersPasteTranscription = offersPasteTranscription,
                     ),
                     trace = suggestionTrace,
                     mode = suggestionMode,
@@ -1609,6 +1644,8 @@ class DictusImeService : LifecycleInputMethodService() {
                     onUndoAutocorrect = { undoAutocorrect() },
                     offersPaste = offersPaste,
                     onPaste = { pasteClipboard() },
+                    offersPasteTranscription = offersPasteTranscription,
+                    onPasteTranscription = { pasteRecoveredTranscription() },
                     onSuggestionSelected = { suggestion, renderedPredictionToken ->
                         // A tap drawn as a prediction keeps its guarded path, even if a swipe's
                         // readings replaced the bar since: only a tap without a token is a reading.
@@ -1752,6 +1789,17 @@ class DictusImeService : LifecycleInputMethodService() {
                                 bindingScope.launch {
                                     val outcome = controller.confirmAndTranscribe(retention)
                                     dictationFeedback.onOutcome(outcome) { text ->
+                                        val delivery = DictationDelivery.decide(
+                                            enabled = pasteTranscriptionEnabled,
+                                            hasEditor = currentInputConnection != null,
+                                            isKeyboardShown = isInputViewShown,
+                                            editorSessionAtStart = dictationEditorSession,
+                                            editorSession = editorSession,
+                                        )
+                                        if (delivery is DictationDelivery.Decision.Offer) {
+                                            offerRecoveredTranscription(text, delivery.reason)
+                                            return@onOutcome
+                                        }
                                         val committed = insertDictation(text)
                                         insertHaptic.onInserted(committed)
                                         Timber.tag(LogCategory.INSERT.name).i(
@@ -1842,6 +1890,12 @@ class DictusImeService : LifecycleInputMethodService() {
             isCurrentEditorSuggestionEligible,
             isPersonalizedLearningAllowed,
         )
+        // A new dictation is the user moving on: the pill describes the previous one (#439).
+        if (recoveredTranscription.isOffered.value) {
+            clearRecoveredTranscription()
+            Timber.d("Recovered transcription cleared: reason=new-dictation")
+        }
+        dictationEditorSession = editorSession
         controller.startRecording(DictationSource.KEYBOARD)
     }
 
@@ -2096,6 +2150,68 @@ class DictusImeService : LifecycleInputMethodService() {
         val committed = commitText(text)
         dictationUndo.recordInsertion(text, cursorAfter)
         return committed
+    }
+
+    /**
+     * Keeps a dictation the field could not take for the « Coller la transcription » pill (#439,
+     * iOS `KeyboardPolishCoordinator` l. 307-321 then `RecoveredTranscriptionChannel.note`). Logs
+     * the reason and the length, never the text.
+     */
+    private fun offerRecoveredTranscription(text: String, reason: DictationDelivery.Reason) {
+        recoveredTranscription.store(text)
+        scheduleRecoveredTranscriptionExpiry()
+        Timber.tag(LogCategory.INSERT.name).i(
+            "Dictation not typed, offered as the paste pill: reason=%s chars=%d trace=%s",
+            reason.logName,
+            text.length,
+            DictationTrace.lastId(),
+        )
+    }
+
+    /**
+     * The pill was tapped (#439, iOS `pasteRecoveredTranscription`, KeyboardState+RecoveredTranscription
+     * l. 27-37): types the text here through [insertDictation], so the undo arms as after a
+     * dictation. Past its window the tap types nothing and the pill goes.
+     */
+    private fun pasteRecoveredTranscription() {
+        val text = recoveredTranscription.take()
+        scheduleRecoveredTranscriptionExpiry()
+        if (text == null) {
+            Timber.d("Recovered transcription pasted: outcome=expired")
+            return
+        }
+        dictationFeedback.withdraw()
+        autoFullStop.clear()
+        clearSuggestionState()
+        val committed = insertDictation(text)
+        insertHaptic.onInserted(committed)
+        Timber.d("Recovered transcription pasted: outcome=%s chars=%d", if (committed) "inserted" else "refused", text.length)
+        refreshFrenchAdaptiveKeyState()
+        refreshAutoCapitalization()
+    }
+
+    private fun clearRecoveredTranscription() {
+        recoveredTranscription.clear()
+        scheduleRecoveredTranscriptionExpiry()
+    }
+
+    private fun refreshRecoveredTranscription() {
+        recoveredTranscription.refresh()
+        scheduleRecoveredTranscriptionExpiry()
+    }
+
+    /** One re-read queued for the pill's expiry, replacing any queued one (iOS l. 45-52). */
+    private fun scheduleRecoveredTranscriptionExpiry() {
+        recoveredTranscriptionExpiryJob?.cancel()
+        val remaining = recoveredTranscription.remainingMs()
+        recoveredTranscriptionExpiryJob = if (remaining != null && remaining > 0) {
+            bindingScope.launch {
+                delay(remaining + PASTE_EXPIRY_SLACK_MS)
+                refreshRecoveredTranscription()
+            }
+        } else {
+            null
+        }
     }
 
     /**

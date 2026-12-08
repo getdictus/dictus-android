@@ -24,3 +24,18 @@ formats. N-gram results were capped and score-normalized. French and English inc
 Dictus-authored seed pairs; Spanish and German have no authored seeds. Exact revisions,
 hashes, transformations, and reproduction commands are documented in
 docs/ngram-assets-provenance.md.
+
+Everyday French words (the 31 slang words of FrenchEverydayWords.kt in the ime module,
+kept as typed by the French keyboard) are taken from HermitDave FrequencyWords, 2018
+French list.
+
+Name: FrequencyWords, content/2018/fr/fr_full.txt (OpenSubtitles 2018)
+Author: Hermit Dave
+Source: https://github.com/hermitdave/FrequencyWords (revision 525f9b56)
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+License text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+Dictus kept only the words: every form of "kiffer" the list counts, and the forms of
+"chelou", "relou", "wesh", "galérer", "teuf" and "fringues" counted 20 times or more.
+Counts and ranks were dropped and the words lowercased. The same 31 words as Dictus iOS
+(getdictus/dictus-ios #1118). This adapted list is shared under CC BY-SA 4.0.

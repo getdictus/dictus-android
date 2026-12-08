@@ -80,6 +80,14 @@
     <string name="settings_toolbar_paste">Bouton Coller dans la barre</string>
     <string name="settings_keep_autocorrect_mid_field">Garder la correction si l\'app la coupe</string>
     <string name="settings_text_replacements">Raccourcis du dictionnaire personnel</string>
+    <!-- Swipe typing (#432), iOS Localizable.xcstrings at 36049b92 -->
+    <string name="settings_swipe_typing">Saisie par glissement</string>
+    <string name="settings_swipe_trail">Afficher la trace</string>
+    <string name="settings_swipe_typing_footer">Faites glisser votre doigt de lettre en lettre pour taper un mot, puis levez-le. La trace dessine le chemin sous votre doigt.</string>
+    <string name="settings_section_corrections">Corrections</string>
+    <string name="settings_bilingual_autocorrect">Correction bilingue</string>
+    <string name="settings_bilingual_autocorrect_footer">Corrige et suggère dans la langue du clavier et dans une deuxième en même temps, sans changer de clavier. Français et anglais uniquement pour l’instant.</string>
+    <string name="settings_bilingual_autocorrect_unavailable">Indisponible pour la langue de ce clavier : passez le clavier en français ou en anglais pour l’utiliser.</string>
     <string name="settings_sounds">Sons</string>
     <string name="settings_reset_learned_words">R\u00e9initialiser les mots appris</string>
     <string name="settings_reset_learned_words_title">R\u00e9initialiser les mots appris\u00a0?</string>
@@ -202,6 +210,7 @@
     <!-- LicencesScreen -->
     <string name="licences_title">Licences</string>
     <string name="licences_back_cd">Retour</string>
+    <string name="licences_frequencywords_notice">CC BY-SA 4.0\n\nLes mots familiers du clavier français (kiffer, chelou, relou, wesh…) viennent de la liste française 2018 de FrequencyWords (OpenSubtitles 2018, révision 525f9b56). Dictus n’a gardé que ces mots, sans les fréquences, en minuscules. Cette liste adaptée est partagée sous la même licence.\n\nhttps://creativecommons.org/licenses/by-sa/4.0/</string>
 
     <!-- ImeStatusCard -->
     <string name="ime_status_active">Clavier Dictus actif</string>
