@@ -159,7 +159,8 @@ private fun IntroScenePage(scene: OnboardingIntroScene, isCurrent: Boolean) {
             }
             val captionY = if (art != null) sceneHeight + captionGap else maxOf(0, (pageHeight - caption.height) / 2)
             layout(width, maxOf(pageHeight, captionY + caption.height)) {
-                art?.placeRelative((width - art.width) / 2, 0)
+                // Centred as the column before #497 centred it, to the pixel.
+                art?.place(Alignment.CenterHorizontally.align(art.width, width, layoutDirection), 0)
                 caption.placeRelative(0, captionY)
             }
         }
