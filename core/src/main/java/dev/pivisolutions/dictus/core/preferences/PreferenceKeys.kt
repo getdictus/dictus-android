@@ -107,6 +107,13 @@ object PreferenceKeys {
     val KEYBOARD_SWIPE_TRAIL = booleanPreferencesKey("keyboard_swipe_trail")
 
     /**
+     * The number row (#135): `1 2 3 4 5 6 7 8 9 0` above the letters, iOS
+     * `SharedKeys.numberRowEnabled` (SharedKeys.swift:44-51). Off when unset, as on iOS, and read
+     * only while [DEBUG_NUMBER_ROW_VISIBLE] is on: read it through [NumberRowSetting].
+     */
+    val KEYBOARD_NUMBER_ROW = booleanPreferencesKey("keyboard_number_row")
+
+    /**
      * Bilingual autocorrect (#433), iOS `SharedKeys.keyboardBilingualAutocorrect`: a French or English
      * keyboard also corrects and suggests in the other language. On when unset, as on iOS, but read
      * only while [DEBUG_BILINGUAL_SETTING_VISIBLE] is on. Read and written through
@@ -234,6 +241,13 @@ object PreferenceKeys {
      * builds only, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
      */
     val DEBUG_SWIPE_SETTING_VISIBLE = booleanPreferencesKey("debug_swipe_setting_visible")
+
+    /**
+     * Shows the « Rangée de chiffres » switch in Réglages › Clavier and lets [KEYBOARD_NUMBER_ROW]
+     * act (#135), until Pierre has tried the row on his phone. Read in debuggable builds only, set
+     * with `tools/keyboard-bench/dictus_prefs.py`. Off when unset: no switch and no row.
+     */
+    val DEBUG_NUMBER_ROW_VISIBLE = booleanPreferencesKey("debug_number_row_visible")
 
     // --- Dictus Pro (#3) ---
     /**
