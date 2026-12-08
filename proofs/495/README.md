@@ -40,3 +40,10 @@ Pierre's decision: the number row's digits in the system font (Roboto, `FontFami
 - `roboto-row-light-dark-and-123-page.png`: row on in light and dark, and the 123 page in both.
 - `raw/roboto-*.png`: full-size screencaps.
 - `bench-fontfix/`: debug switch off, develop 194c9290 vs branch 4c9ad1f8, `run.sh --langs fr,en`: fr and en `commits.tsv` / `texts.tsv` identical (`cmp`, `sha256.txt`).
+
+## Preview bubble, 2026-12-09 (head db9e9594)
+
+The bubble of a held number-row digit uses the key's font (`keyLabelFontFamily(key)`): Roboto; letters and the 123 page keep DM Sans.
+
+- `bubble-0-roboto-light-dark-vs-123.png`: the row's `0` held in light and dark (Roboto in the bubble), and the 123 page's `0` held (DM Sans, unchanged).
+- `raw/bubble-0-row-on-light.png`, `raw/bubble-0-row-on-dark.png`, `raw/bubble-0-123-page-dark.png`: full-size screencaps, the key held 2.5 s and captured at 1 s.
