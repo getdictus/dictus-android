@@ -49,6 +49,9 @@ sealed class AppDestination(val route: String) {
     /** Licences screen — navigated from Settings > À propos > Licences. */
     data object Licences : AppDestination("licences")
 
+    /** Every change of the running version (#442) — navigated from Settings > À propos > Nouveautés. */
+    data object WhatsNew : AppDestination("whats_new")
+
     /** Debug Logs viewer — navigated from Settings > À propos > Debug Logs. */
     data object DebugLogs : AppDestination("debug_logs")
 

@@ -4,8 +4,8 @@ A first launch walks through seven steps inside the onboarding shell (#196, iOS 
 
 - **ID:** `onboarding`
 - **Tier:** Gratuit
-- **Statut Android:** partiel (no Pro scenes, no What's new)
-- **Screens:** `app.onboarding.welcome`, `app.onboarding.language`, `app.onboarding.ime-setup`, `app.onboarding.model-preparation`, `app.onboarding.microphone`, `app.onboarding.first-dictation`, `app.onboarding.completion`, `sys.settings.ime`, `sys.ime-picker` — see [screens.md](screens.md)
+- **Statut Android:** partiel (no Pro scenes; What's new behind a debug switch, #442)
+- **Screens:** `app.onboarding.welcome`, `app.onboarding.language`, `app.onboarding.ime-setup`, `app.onboarding.model-preparation`, `app.onboarding.microphone`, `app.onboarding.first-dictation`, `app.onboarding.completion`, `sys.settings.ime`, `sys.ime-picker`, `app.whats-new`, `app.settings.whats-new` — see [screens.md](screens.md)
 
 ## Sub-features
 
@@ -21,7 +21,7 @@ A first launch walks through seven steps inside the onboarding shell (#196, iOS 
 - `onboarding.stop-standby`: — Spécifique iOS.
 - `onboarding.completion`: « C'est prêt » (#199, iOS `OnboardingSuccessView`): the app icon with a green check on its corner (springs in), « Dictus vous attend dans le clavier de chaque app. Un appui sur le micro, et parlez. » (the Android gesture where iOS says the globe), « Commencer » fades in and opens Accueil. — présent
 - `onboarding.resume`: the step is written to DataStore by its stable name (`onboarding_step`, #196) on every change and restored on a cold start, after a force-stop or a reboot too; an unknown name starts at the welcome screen, the name of the removed ABC / 123 step (`keyboardLayout`) resumes at the model preparation (#270), `microphone` resumes at the keyboard setup (#200: written by the order before #200, where the microphone came before the keyboard; the name is kept, so a new-order run stopped on the microphone lands there too), and finishing the onboarding writes `welcome` back. — présent
-- `onboarding.whats-new`: — absent.
+- `onboarding.whats-new`: after an update, the running version's notes (`ReleaseNotes/<version>/<fr|en>.txt`, packaged in the APK's assets) in a sheet over the tabs, once (#442, iOS `WhatsNew` and `WhatsNewView`): the Dictus logo, « Nouveautés de la 1.6.0 », the three highlights (bold title, one line) and « Continuer »; Continuer or a drag down closes it. Never on a new install (a launch before the onboarding is complete records the running version), never over a dictation or a screen pushed over the tabs, and not on a launch from the keyboard's Models or microphone request or a shared audio: it waits for the next time the app comes to the front. Recorded as seen (`last_version_seen`) once on screen with the app in front. Réglages › À propos › « Nouveautés », after « Version », opens every change of the running version (`app.settings.whats-new`). A version without notes (every dev build, `1.5.0-N-g…` reads 1.5.0) shows neither. Debug builds only, behind `debug_whats_new_visible` (off: no sheet, no row, nothing written) until Pierre's Pixel test. — partiel (debug only)
 - `onboarding.ime-setup` *(Spécifique Android)*: « Ajouter le clavier »: « Ouvrir les paramètres » (system on-screen keyboards) then « Sélectionner Dictus » (system picker); « Continuer » only once Dictus is enabled and selected. The illustration mimics Android's « Gérer les claviers » list; its Dictus row names the keyboard language and layout saved at `onboarding.language`, with that step's labels (« AZERTY (Français) », « QWERTY (English) », #378), read from DataStore so a process death in the system settings keeps it. iOS's illustration (`KeyboardSetupPage.settingsIllustration`) names no layout.
 - `onboarding.default-page` *(Spécifique Android)*: — retired by #270, as iOS removed its layer-choice step (#213). The Réglages choice is retired too (`keyboard.default-page`, #288): the keyboard always opens on letters.
 
@@ -44,6 +44,8 @@ Preconditions: a phone where Dictus has **never completed onboarding**. Pierre's
 - **Proof.** One capture per step and the final `Accueil` tab in the tree; `has_completed_onboarding` true in `adb shell run-as dev.pivisolutions.dictus cat files/datastore/*.preferences_pb | strings`.
 
 ## Gotchas
+
+- **What's new on the emulator.** It needs a build named after a version with notes: `VERSION_NAME=1.6.0 VERSION_CODE=10600999 ./gradlew :app:assembleDebug` (environment only, release.yml untouched). Install a build named 1.5.0 first, complete or skip to the end of the onboarding, then install the 1.6.0 one over it. Turn the switch on with `python3 -I tools/keyboard-bench/dictus_prefs.py --serial <serial> set --bool debug_whats_new_visible true`; to see the sheet again, `set last_version_seen 1.5.0`. Read the key with `get last_version_seen`.
 
 - To reach the first dictation on the emulator without walking the steps: force-stop the app, write `has_completed_onboarding=false` and `onboarding_step=firstDictation` into `files/datastore/dictus_prefs.preferences_pb` with `run-as`, then `ime set` the keyboard to start on, then launch. Write the file while another keyboard is the current one: the Dictus keyboard runs in the app's process, which would keep the DataStore it read before and land on Welcome. Run `ime set` a few seconds after the force-stop: force-stopping Dictus while its keyboard is the current one makes Android fall back to Gboard.
 - Clearing data to see onboarding again would delete Pierre's models and settings: never on the Pixel.
