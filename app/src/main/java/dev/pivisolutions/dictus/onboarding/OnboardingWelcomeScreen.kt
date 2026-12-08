@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,10 +17,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +31,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -34,11 +39,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.pivisolutions.dictus.R
 import dev.pivisolutions.dictus.core.theme.DictusColors
 import dev.pivisolutions.dictus.core.theme.LocalDictusColors
+import dev.pivisolutions.dictus.ui.onboarding.LocalOnboardingTopBarFold
 import dev.pivisolutions.dictus.ui.onboarding.OnboardingBottomBlock
 import dev.pivisolutions.dictus.ui.onboarding.OnboardingMetrics
 import dev.pivisolutions.dictus.ui.onboarding.OnboardingPrimaryButton
@@ -67,6 +74,12 @@ fun OnboardingWelcomeScreen(
 ) {
     val scenes = OnboardingIntroScene.entries
     val pagerState = rememberPagerState { scenes.size }
+    // The pages fold the shell's top row when they leave out their scene (#497): unfold it
+    // for the next step.
+    val topBarFold = LocalOnboardingTopBarFold.current
+    DisposableEffect(topBarFold) {
+        onDispose { topBarFold?.isFolded = false }
+    }
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -94,29 +107,85 @@ fun OnboardingWelcomeScreen(
     }
 }
 
-/** One page of the carousel: the scene, then its headline and subtitle. */
+/**
+ * One page of the carousel: the scene, then its headline and subtitle.
+ *
+ * WHY A SUBCOMPOSE LAYOUT: the scene takes the height the caption leaves, so the caption is
+ * measured first. When too little is left (landscape with a large font, #497) the scene is
+ * not composed at all, so no video plays behind the text; the caption is then centred
+ * without its gap, the shell's top row (empty on this step) folds to give the page its
+ * height, and the page scrolls if the caption is still taller than it.
+ */
 @Composable
 private fun IntroScenePage(scene: OnboardingIntroScene, isCurrent: Boolean) {
-    Column(
+    val topBarFold = LocalOnboardingTopBarFold.current
+    BoxWithConstraints(
         // One element for TalkBack: the headline and the subtitle, read together.
         modifier = Modifier.fillMaxSize().semantics(mergeDescendants = true) {},
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // The art takes the height the text leaves, and shrinks on a small screen rather
-        // than pushing the text off it. 330 dp wide at most: the art area the scenes were
-        // framed for.
-        IntroVideoView(
-            scene = scene,
-            isCurrent = isCurrent,
-            modifier = Modifier.padding(top = 8.dp).widthIn(max = 330.dp).weight(1f),
-        )
-        IntroCaption(
-            scene = scene,
-            modifier = Modifier
-                .padding(top = 24.dp)
-                .padding(horizontal = OnboardingMetrics.horizontalPadding),
-        )
+        val pageHeight = constraints.maxHeight
+        SubcomposeLayout(
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        ) { constraints ->
+            val width = constraints.maxWidth
+            val caption = subcompose(IntroSlot.Caption) {
+                IntroCaption(
+                    scene = scene,
+                    modifier = Modifier.padding(horizontal = OnboardingMetrics.horizontalPadding),
+                )
+            }.single().measure(Constraints(maxWidth = width))
+            val captionGap = 24.dp.roundToPx()
+            // Decided on the page as it is with the row unfolded, so folding it does not
+            // bring the scene back.
+            val topBarHeight = (OnboardingMetrics.topBarTopPadding + OnboardingMetrics.topBarHeight).roundToPx()
+            val unfoldedPageHeight = pageHeight - if (topBarFold?.isFolded == true) topBarHeight else 0
+            val sceneHeight = introSceneHeight(
+                pageHeight = unfoldedPageHeight,
+                captionHeight = captionGap + caption.height,
+                minSceneHeight = IntroSceneMinHeight.roundToPx(),
+            )
+            if (topBarFold != null && topBarFold.isFolded != (sceneHeight == 0)) topBarFold.isFolded = sceneHeight == 0
+            // 330 dp wide at most: the art area the scenes were framed for.
+            val art = if (sceneHeight > 0) {
+                subcompose(IntroSlot.Scene) {
+                    IntroVideoView(
+                        scene = scene,
+                        isCurrent = isCurrent,
+                        modifier = Modifier.padding(top = 8.dp).widthIn(max = 330.dp),
+                    )
+                }.single().measure(Constraints(maxWidth = width, minHeight = sceneHeight, maxHeight = sceneHeight))
+            } else {
+                null
+            }
+            val captionY = if (art != null) sceneHeight + captionGap else maxOf(0, (pageHeight - caption.height) / 2)
+            layout(width, maxOf(pageHeight, captionY + caption.height)) {
+                art?.placeRelative((width - art.width) / 2, 0)
+                caption.placeRelative(0, captionY)
+            }
+        }
     }
+}
+
+private enum class IntroSlot { Caption, Scene }
+
+/**
+ * Below this, the scene is too small to read and is left out (#497). Low enough to keep it
+ * on a standard phone in landscape (411x914 dp), where it gets 63 dp.
+ */
+private val IntroSceneMinHeight = 32.dp
+
+/**
+ * The height of the scene, its 8 dp top gap included, on a page of [pageHeight] whose
+ * caption takes [captionHeight] with its gap: what the caption leaves, or 0 to leave the
+ * scene out when that is under [minSceneHeight]. All in pixels.
+ *
+ * The scene shrinks rather than pushing the text off the page, as on a standard phone in
+ * landscape; below [minSceneHeight] it would be a smudge, or nothing at all with the
+ * caption drawn over it (#497: landscape at a 1.3 font scale).
+ */
+internal fun introSceneHeight(pageHeight: Int, captionHeight: Int, minSceneHeight: Int): Int {
+    val left = pageHeight - captionHeight
+    return if (left >= minSceneHeight) left else 0
 }
 
 /**
