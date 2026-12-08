@@ -143,6 +143,11 @@ fun AppNavHost(
         .map { it[PreferenceKeys.HAS_COMPLETED_ONBOARDING] ?: false }
         .collectAsState(initial = null)
 
+    // What's new's launch record (#442), before the onboarding gate: the activity's view model,
+    // the one the tabs read, records a launch that has not completed onboarding as up to date, so
+    // a new install's onboarding is never followed by What's new.
+    hiltViewModel<WhatsNewViewModel>()
+
     if (openSettingsRequested) {
         // The IME entry point intentionally has no bottom navigation. This allows Settings and
         // its child screens without exposing Home/Models or mutating onboarding completion.
