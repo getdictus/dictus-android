@@ -1,6 +1,34 @@
 # Preuves de #499 (issue #498) : clavier clair aux couleurs d'iOS
 
-## Version actuelle : head `11656957` (2026-12-08), copie d'iOS 26 et plus
+## Version actuelle : head `70a3ae93` (2026-12-08), Maj active et Retour comme iOS
+
+Pierre veut que le clavier copie iOS à l'identique. Avec l'interrupteur allumé, en thème clair :
+
+- **Maj active et verrouillage des majuscules** : touche blanche `#FFFFFF` et flèche pleine noire `#000000`, comme iOS (`shift.fill` teinté `shiftTint` sur `shiftActive`).
+- **Retour** : bleu `#007AFF` avec glyphe blanc seulement pour un champ qui agit (SEND, GO, SEARCH, DONE). Sinon, touche blanche et glyphe sombre : pas d'action, NONE, UNSPECIFIED, NEXT, PREVIOUS, champ multiligne.
+
+Fichiers :
+
+- `planche-shift-retour-portrait.png` : à gauche la capture d'Iris (iPhone 17, iOS 27.2, dictus-ios `f2716582`), à droite l'émulateur `dictus_api35` en portrait, dans le champ multiligne « Que s'est-il passé ? » du formulaire « Envoyer un retour » de Dictus. Ce champ n'a pas d'action et la Maj y est active (majuscule automatique).
+- `planche-shift-retour-paysage.png` : le même champ en paysage, Maj active puis verrouillage des majuscules.
+- `capture-action-recherche.png` : le champ de recherche des Réglages Android (action SEARCH), Retour bleu.
+- Captures brutes : `shift-retour-normal-portrait.png`, `shift-retour-normal-paysage.png`, `shift-retour-verrouillage-paysage.png`, `action-recherche-portrait.png`.
+
+Mesures au pixel :
+
+| Capture | Fond | Touches (A, Maj, Retour, Supprimer, 123) | Flèche de Maj | Glyphe de Retour |
+|---|---|---|---|---|
+| iOS, portrait | `#E2E3E8` | `#FFFFFF`, 1,28:1 | `#000000` sur blanc, 21:1 | `#000000` sur blanc, 21:1 |
+| Android, portrait, champ sans action | `#E2E3E8` | `#FFFFFF`, 1,28:1 | `#000000` sur blanc, 21:1 | `#1C1C1E` sur blanc, 17:1 |
+| Android, paysage, champ sans action | `#E2E3E8` | `#FFFFFF`, 1,28:1 | `#000000` sur blanc, 21:1 | `#1C1C1E` sur blanc, 17:1 |
+| Android, paysage, verrouillage | `#E2E3E8` | Maj `#FFFFFF`, 1,28:1 | `#000000`, trait `#1C1C1E` dessous | |
+| Android, portrait, recherche | `#E2E3E8` | A et Maj au repos `#FFFFFF`, 1,28:1 ; Retour `#007AFF`, 3,13:1 | contour, Maj au repos | loupe `#FFFFFF` sur bleu, 4,0:1 |
+
+Sur Android, le verrouillage des majuscules garde le trait déjà présent sous la flèche. iOS sur iPhone dessine la même touche pour Maj et pour le verrouillage.
+
+L'APK a été construit sur l'arbre de travail juste avant le commit `70a3ae93`, et le commit n'a rien changé ensuite : l'app affiche donc `1.5.0-290-g11656957-dirty`.
+
+## Version `11656957` : fond et touches d'iOS 26 et plus (Maj et Retour remplacés par `70a3ae93`)
 
 Pierre a décidé de copier iOS à l'identique. Avec l'interrupteur allumé, en thème clair, toutes les touches sont blanches `#FFFFFF`, y compris les spéciales (Maj, Supprimer, 123, Retour, emoji, apostrophe), sur le fond système mesuré sur la capture d'Iris, `#E2E3E8`. C'est la palette `.light` de `Theme.swift`.
 
