@@ -30,3 +30,13 @@ Develop A ran first after boot (warm-up); develop B, after the branch, matches i
 No iOS capture of the number row exists on dictus-ios develop except `docs/agents/screens/iphone-duo/keyboard-number-row__open-landscape.png` (the inner panel of the foldable, a known bug), so there is no side by side with iOS.
 
 `emu-crash/`: a QEMU crash report moved out of `/tmp/android-pierre/emu-crash-37.1.11.db/completed/` (hanging-thread detector under host load ~110) so the next boot did not wait on the hidden consent dialog.
+
+## Font fix, 2026-12-08 (head 4c9ad1f8)
+
+Pierre's decision: the number row's digits in the system font (Roboto, `FontFamily.Default`), same size and weight; the letters and the 123 page keep DM Sans.
+
+- `side-by-side-ios-android-fr-portrait-row-on-roboto.png`: Iris's iOS capture (dictus-ios develop 2419594e, iPhone 17) next to Android light and dark, row on.
+- `digit-row-dm-sans-vs-roboto-zoom.png`: the row before (DM Sans, 0 reads as O), after (Roboto), and the 123 page's DM Sans digits, unchanged.
+- `roboto-row-light-dark-and-123-page.png`: row on in light and dark, and the 123 page in both.
+- `raw/roboto-*.png`: full-size screencaps.
+- `bench-fontfix/`: debug switch off, develop 194c9290 vs branch 4c9ad1f8, `run.sh --langs fr,en`: fr and en `commits.tsv` / `texts.tsv` identical (`cmp`, `sha256.txt`).
