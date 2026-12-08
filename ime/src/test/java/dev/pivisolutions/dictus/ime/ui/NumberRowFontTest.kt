@@ -3,6 +3,7 @@ package dev.pivisolutions.dictus.ime.ui
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.down
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -40,6 +41,40 @@ class NumberRowFontTest {
         composeRule.onAllNodesWithText(label)[index].fetchSemanticsNode()
             .config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
         return results.single().layoutInput.style.fontFamily
+    }
+
+    /** Holds [label]'s key down and returns the fonts of every node then showing it: the key and its bubble. */
+    private fun fontsWhileHeld(label: String, index: Int = 0): List<FontFamily?> {
+        composeRule.onAllNodesWithText(label, useUnmergedTree = true)[index].performTouchInput { down(center) }
+        composeRule.waitForIdle()
+        val nodes = composeRule.onAllNodesWithText(label).fetchSemanticsNodes()
+        return nodes.indices.map { fontOf(label, it) }
+    }
+
+    @Test fun `with the number row a held digit's bubble is in the system font too`() {
+        keyboard(numberRow = true)
+
+        val fonts = fontsWhileHeld("0")
+        assertEquals("the key and its bubble", 2, fonts.size)
+        fonts.forEach { assertEquals(FontFamily.Default, it) }
+    }
+
+    @Test fun `a held letter's bubble keeps DM Sans with the number row on`() {
+        keyboard(numberRow = true)
+
+        val fonts = fontsWhileHeld("a")
+        assertEquals("the key and its bubble", 2, fonts.size)
+        fonts.forEach { assertEquals(DmSans, it) }
+    }
+
+    @Test fun `on the 123 page a held digit's bubble keeps DM Sans with the number row on`() {
+        keyboard(numberRow = true)
+        composeRule.onNodeWithText("123", useUnmergedTree = true).performTouchInput { click() }
+        composeRule.waitForIdle()
+
+        val fonts = fontsWhileHeld("0")
+        assertEquals("the key and its bubble", 2, fonts.size)
+        fonts.forEach { assertEquals(DmSans, it) }
     }
 
     @Test fun `with the number row its digits are in the system font and the letters in DM Sans`() {

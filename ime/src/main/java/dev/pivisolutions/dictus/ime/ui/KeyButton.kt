@@ -656,6 +656,8 @@ fun KeyButton(
                         color = LocalDictusColors.current.keyText,
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Medium,
+                        // The bubble shows the key's own glyph: Roboto for the number row (#135).
+                        fontFamily = keyLabelFontFamily(key),
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -695,8 +697,8 @@ internal fun returnKeyIcon(role: ReturnKeyRole): Int = when (role) {
 }
 
 /**
- * The label's font: the system font for the number row's digits (#135), else null, which leaves
- * the theme's DM Sans as before.
+ * The label's font, on the key and in its preview bubble: the system font for the number row's
+ * digits (#135), else null, which leaves the theme's DM Sans as before.
  */
 internal fun keyLabelFontFamily(key: KeyDefinition): FontFamily? =
     if (key.systemFont) FontFamily.Default else null
