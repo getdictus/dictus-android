@@ -41,6 +41,14 @@ data class DictusColorScheme(
     val keySpecialBackground: Color,
     val iconBackground: Color,
     val returnActionBackground: Color,
+    /** The shift key while shift is on, and while caps lock is on. */
+    val shiftOnBackground: Color = DictusColors.Accent,
+    val capsLockBackground: Color = DictusColors.AccentHighlight,
+    /**
+     * The color of a filled arrow drawn on the shift key while shift or caps lock is on, as iOS
+     * draws `shift.fill`; null keeps the key's own label.
+     */
+    val shiftOnGlyph: Color? = null,
 )
 
 /** Dark variant of custom Dictus colors. */
@@ -65,10 +73,16 @@ private val DictusLightExtraColors = DictusColorScheme(
     returnActionBackground = DictusColors.LightReturnActionBlue,
 )
 
-/** Light variant with the keys of the iOS light keyboard (#498): every key white, as on iOS. */
+/**
+ * Light variant with the keys of the iOS light keyboard (#498): every key white, as on iOS, the
+ * shift key included while shift or caps lock is on, with a filled black arrow.
+ */
 private val DictusLightIosKeyboardExtraColors = DictusLightExtraColors.copy(
     keyBackground = DictusColors.IosLightKeyBackground,
     keySpecialBackground = DictusColors.IosLightKeyBackground,
+    shiftOnBackground = DictusColors.IosLightKeyBackground,
+    capsLockBackground = DictusColors.IosLightKeyBackground,
+    shiftOnGlyph = DictusColors.IosLightShiftGlyph,
 )
 
 /**
@@ -127,7 +141,7 @@ private val DictusLightIosKeyboardColorScheme = DictusLightColorScheme.copy(
  * The custom colors of a theme. [iosLightKeyboard] changes the light theme only, and only on the
  * keyboard: its keys and board take the iOS light keyboard's colors (#498).
  */
-internal fun dictusExtraColors(useDark: Boolean, iosLightKeyboard: Boolean): DictusColorScheme = when {
+fun dictusExtraColors(useDark: Boolean, iosLightKeyboard: Boolean): DictusColorScheme = when {
     useDark -> DictusDarkExtraColors
     iosLightKeyboard -> DictusLightIosKeyboardExtraColors
     else -> DictusLightExtraColors

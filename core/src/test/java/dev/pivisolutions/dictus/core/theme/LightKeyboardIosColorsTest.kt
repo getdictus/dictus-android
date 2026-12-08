@@ -42,11 +42,18 @@ class LightKeyboardIosColorsTest {
         assertEquals(Color.White, extra.keyBackground)
         assertEquals(Color.White, extra.keySpecialBackground)
         assertEquals(Color(0xFFE2E3E8), dictusColorScheme(useDark = false, iosLightKeyboard = true).background)
-        // Labels, the return key and the other tokens stay those of the light theme.
+        // Shift and caps lock on: a white key with a filled black arrow (iOS shiftActive, shiftTint).
+        assertEquals(Color.White, extra.shiftOnBackground)
+        assertEquals(Color.White, extra.capsLockBackground)
+        assertEquals(Color.Black, extra.shiftOnGlyph)
+        // Labels, the action return key and the other tokens stay those of the light theme.
         assertEquals(
             dictusExtraColors(useDark = false, iosLightKeyboard = false).copy(
                 keyBackground = extra.keyBackground,
                 keySpecialBackground = extra.keySpecialBackground,
+                shiftOnBackground = extra.shiftOnBackground,
+                capsLockBackground = extra.capsLockBackground,
+                shiftOnGlyph = extra.shiftOnGlyph,
             ),
             extra,
         )

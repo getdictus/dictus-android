@@ -53,7 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
-import dev.pivisolutions.dictus.core.theme.DictusColors
+import dev.pivisolutions.dictus.core.theme.DictusColorScheme
 import dev.pivisolutions.dictus.core.theme.LocalDictusColors
 import dev.pivisolutions.dictus.ime.R
 import dev.pivisolutions.dictus.ime.haptics.HapticHelper
@@ -215,15 +215,11 @@ fun KeyButton(
         (clampedLeftPx - naturalLeftPx).toInt()
     }
 
-    // Caps lock check must come before isShifted since caps lock also sets isShifted=true
-    val releasedBackgroundColor = when {
-        key.type == KeyType.SHIFT && isCapsLock -> DictusColors.AccentHighlight
-        key.type == KeyType.SHIFT && isShifted -> DictusColors.Accent
-        key.type == KeyType.CHARACTER || key.type == KeyType.SPACE -> LocalDictusColors.current.keyBackground
-        key.type == KeyType.RETURN && returnKeyRole.isAction -> LocalDictusColors.current.returnActionBackground
-        else -> LocalDictusColors.current.keySpecialBackground
-    }
-    val keyTextColor = LocalDictusColors.current.keyText
+    val dictusColors = LocalDictusColors.current
+    val releasedBackgroundColor = releasedKeyBackground(key.type, isShifted, isCapsLock, returnKeyRole, dictusColors)
+    val keyTextColor = dictusColors.keyText
+    // A filled arrow on the shift key while shift or caps lock is on, when the theme asks for one.
+    val shiftOnGlyph = dictusColors.shiftOnGlyph.takeIf { key.type == KeyType.SHIFT && isShifted }
     val backgroundColor = pressedKeyBackground(releasedBackgroundColor, keyTextColor, isPressed)
 
     val displayLabel = when (key.type) {
@@ -621,7 +617,16 @@ fun KeyButton(
             Icon(
                 painter = painterResource(returnKeyIcon(returnKeyRole)),
                 contentDescription = key.label,
-                tint = if (returnKeyRole.isAction) Color.White else LocalDictusColors.current.keyText,
+                tint = returnGlyphColor(returnKeyRole, dictusColors),
+                modifier = Modifier.size(22.dp).alpha(labelAlpha),
+            )
+        } else if (shiftOnGlyph != null) {
+            // The iOS light keyboard's shift on (#498): a filled black arrow on the white key,
+            // iOS `shift.fill` tinted `shiftTint`, the same for shift and caps lock.
+            Icon(
+                painter = painterResource(R.drawable.ic_shift_filled),
+                contentDescription = key.label,
+                tint = shiftOnGlyph,
                 modifier = Modifier.size(22.dp).alpha(labelAlpha),
             )
         } else {
@@ -681,6 +686,29 @@ fun KeyButton(
         }
     }
 }
+
+/**
+ * The color of a key when no finger is on it. Caps lock comes before shift, since caps lock also
+ * sets [isShifted]. The return key is blue only for a field that acts, as on iOS
+ * (`KeyView.restingColor`); otherwise it is a special key.
+ */
+internal fun releasedKeyBackground(
+    type: KeyType,
+    isShifted: Boolean,
+    isCapsLock: Boolean,
+    returnKeyRole: ReturnKeyRole,
+    colors: DictusColorScheme,
+): Color = when {
+    type == KeyType.SHIFT && isCapsLock -> colors.capsLockBackground
+    type == KeyType.SHIFT && isShifted -> colors.shiftOnBackground
+    type == KeyType.CHARACTER || type == KeyType.SPACE -> colors.keyBackground
+    type == KeyType.RETURN && returnKeyRole.isAction -> colors.returnActionBackground
+    else -> colors.keySpecialBackground
+}
+
+/** The return glyph: white on the blue key, the label color on a plain one (iOS `returnGlyphColor`). */
+internal fun returnGlyphColor(role: ReturnKeyRole, colors: DictusColorScheme): Color =
+    if (role.isAction) Color.White else colors.keyText
 
 /** The glyph for each return key role, iOS `ReturnKeyStyle.symbol` in Material icons. */
 internal fun returnKeyIcon(role: ReturnKeyRole): Int = when (role) {
