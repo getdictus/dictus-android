@@ -51,6 +51,13 @@ object PreferenceKeys {
      */
     val NOTIFICATION_PERMISSION_ASKED = booleanPreferencesKey("notification_permission_asked")
 
+    // --- What's new (#442) ---
+    /**
+     * The last version whose release notes the user is up to date with, iOS
+     * `SharedKeys.lastVersionSeen`. Read and written only through `WhatsNew`.
+     */
+    val LAST_VERSION_SEEN = stringPreferencesKey("last_version_seen")
+
     // --- Audio feedback settings (Phase 4 + Phase 5) ---
     val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
     val KEY_SOUNDS_ENABLED = booleanPreferencesKey("key_sounds_enabled")
@@ -91,6 +98,12 @@ object PreferenceKeys {
      * `qqc` + Space gives « quelque chose », with autocorrect on or off. Off when unset.
      */
     val TEXT_REPLACEMENTS_ENABLED = booleanPreferencesKey("text_replacements_enabled")
+
+    /**
+     * Whether autocorrect and suggestions stay on when the host app turns its field's suggestions
+     * off mid-field, after a paste or a mention (#441, iOS #1127). Off when unset.
+     */
+    val KEEP_AUTOCORRECT_MID_FIELD_ENABLED = booleanPreferencesKey("keep_autocorrect_mid_field_enabled")
 
     /**
      * Swipe typing (#432): slide from letter to letter to type a word, iOS
@@ -234,6 +247,14 @@ object PreferenceKeys {
      * builds only, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
      */
     val DEBUG_SWIPE_SETTING_VISIBLE = booleanPreferencesKey("debug_swipe_setting_visible")
+
+    /**
+     * What's new (#442) until Pierre has tried it on his phone: the sheet after an update and the
+     * « Nouveautés » row of Réglages. Off: neither shows, and [LAST_VERSION_SEEN] is never read or
+     * written, so the real first showing stays intact. Read in debuggable builds only, set with
+     * `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     */
+    val DEBUG_WHATS_NEW_VISIBLE = booleanPreferencesKey("debug_whats_new_visible")
 
     /**
      * Other apps' audio lowered while a dictation records (#25), as iOS `.duckOthers` does: transient

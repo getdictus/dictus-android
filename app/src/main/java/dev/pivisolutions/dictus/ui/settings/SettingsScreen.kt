@@ -103,6 +103,8 @@ fun SettingsScreen(
     onNavigateToSoundSettings: () -> Unit = {},
     onNavigateToTranscriptionDebug: () -> Unit = {},
     onNavigateToFeedback: () -> Unit = {},
+    whatsNewRowVisible: Boolean = false,
+    onNavigateToWhatsNew: () -> Unit = {},
     onClose: (() -> Unit)? = null,
     proRowVisible: Boolean = false,
     isPro: Boolean = false,
@@ -118,6 +120,7 @@ fun SettingsScreen(
     val suggestionsEnabled by viewModel.suggestionsEnabled.collectAsState()
     val autocorrectEnabled by viewModel.autocorrectEnabled.collectAsState()
     val pasteOfferEnabled by viewModel.pasteOfferEnabled.collectAsState()
+    val keepAutocorrectMidFieldEnabled by viewModel.keepAutocorrectMidFieldEnabled.collectAsState()
     val textReplacementsEnabled by viewModel.textReplacementsEnabled.collectAsState()
     val swipeSettingVisible by viewModel.swipeSettingVisible.collectAsState()
     val swipeTypingEnabled by viewModel.swipeTypingEnabled.collectAsState()
@@ -282,6 +285,13 @@ fun SettingsScreen(
                 onToggle = { viewModel.toggleAutocorrect() },
             )
             SettingDivider()
+            // iOS 2.1 always keeps it (#1127); here it waits for this switch (#441).
+            SettingToggleRow(
+                label = stringResource(R.string.settings_keep_autocorrect_mid_field),
+                checked = keepAutocorrectMidFieldEnabled,
+                onToggle = { viewModel.toggleKeepAutocorrectMidField() },
+            )
+            SettingDivider()
             // iOS shows Paste whenever Full Access is on; here it waits for this switch (#420).
             SettingToggleRow(
                 label = stringResource(R.string.settings_toolbar_paste),
@@ -394,6 +404,15 @@ fun SettingsScreen(
                     if (versionTaps.onTap(SystemClock.uptimeMillis())) onNavigateToTranscriptionDebug()
                 },
             )
+            // Every change of the running version, after Version as on iOS (#442). Only with the
+            // debug switch on and notes for this version.
+            if (whatsNewRowVisible) {
+                SettingDivider()
+                SettingNavRow(
+                    label = stringResource(R.string.settings_whats_new),
+                    onClick = onNavigateToWhatsNew,
+                )
+            }
             SettingDivider()
             SettingNavRow(
                 label = stringResource(R.string.feedback_title),

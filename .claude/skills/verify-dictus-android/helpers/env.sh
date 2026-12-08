@@ -17,7 +17,8 @@ case "$DICTUS_LOCK_NAME" in pixel|emulator) ;; *) echo "error: DICTUS_LOCK_NAME 
 DICTUS_LOCK="$DICTUS_PROOFS/.$DICTUS_LOCK_NAME-lock"
 DICTUS_PREFS_REMOTE="files/datastore/dictus_prefs.preferences_pb"
 REPO_ROOT="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
-DICTUS_APK="$REPO_ROOT/app/build/outputs/apk/debug/app-debug.apk"
+# The libre flavor is the GitHub build, the one users have (#2).
+DICTUS_APK="$REPO_ROOT/app/build/outputs/apk/libre/debug/app-libre-debug.apk"
 # Gradle property that adds the x86_64 native libs to the debug APK (emulator builds only);
 # the only place that names it.
 DICTUS_EMULATOR_GRADLE_PROP="${DICTUS_EMULATOR_GRADLE_PROP:--Pdictus.emulatorAbi=true}"

@@ -39,7 +39,7 @@ Never post to www.getdictus.com from a test. A debug build takes the route from 
 ```bash
 git clone -q --depth 1 -b develop https://github.com/getdictus/dictus-website.git /tmp/dictus-website
 node .claude/skills/verify-dictus-android/helpers/feedback-stub.mjs /tmp/dictus-website 8787 <run-dir>/feedback.jsonl &
-./gradlew assembleDebug -Pdictus.feedbackEndpoint=http://10.0.2.2:8787/api/feedback   # emulator
+./gradlew assembleLibreDebug -Pdictus.feedbackEndpoint=http://10.0.2.2:8787/api/feedback   # emulator
 curl -s localhost:8787/__mode/429     # next POSTs: ok | 429 (Retry-After 600) | 429-bare (no header) | 502 | 503
 ```
 

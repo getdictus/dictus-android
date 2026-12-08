@@ -163,6 +163,26 @@ abstract class CheckNativePageAlignment : DefaultTask() {
     }
 }
 
+/**
+ * Puts the repository's `ReleaseNotes/` folder in the APK's assets, under `ReleaseNotes/`, where
+ * What's new reads the running version's notes (#442). iOS bundles the same folder whole.
+ */
+abstract class CopyReleaseNotes : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val notes: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val root = output.get().asFile
+        root.deleteRecursively()
+        notes.get().asFile.copyRecursively(root.resolve("ReleaseNotes"))
+    }
+}
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -218,6 +238,22 @@ android {
             "GIT_DIRTY",
             (gitOutput("git", "status", "--porcelain").let { it != "unknown" && it.isNotEmpty() }).toString(),
         )
+    }
+
+    // Two distribution channels with their own purchase channel, the rest shared (#2): libre
+    // for GitHub Releases and F-Droid, playstore for Google Play. Same applicationId, so one
+    // install updates from the other's APK when both carry the same signature. Each source
+    // set binds its ProUnlocker (di/ProUnlockerModule.kt); a Google Play library may only be
+    // a playstoreImplementation dependency, never in libre.
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("libre") {
+            dimension = "distribution"
+            isDefault = true
+        }
+        create("playstore") {
+            dimension = "distribution"
+        }
     }
 
     buildTypes {
@@ -308,10 +344,10 @@ licensee {
 }
 
 // An APK signed with the upload key could not update the GitHub installs (#219).
-tasks.matching { it.name == "packageRelease" }.configureEach {
+tasks.matching { it.name == "packageLibreRelease" || it.name == "packagePlaystoreRelease" }.configureEach {
     doFirst {
         if (System.getenv("UPLOAD_KEYSTORE_PATH") != null) {
-            throw GradleException("UPLOAD_KEYSTORE_PATH is for bundleRelease only: unset it to build the release APK")
+            throw GradleException("UPLOAD_KEYSTORE_PATH is for bundlePlaystoreRelease only: unset it to build the release APK")
         }
     }
 }
@@ -350,6 +386,12 @@ androidComponents {
         }
 
         variant.sources.assets?.addStaticSourceDirectory(outputDir.get().asFile.absolutePath)
+
+        // What's new's release notes (#442), see CopyReleaseNotes.
+        val releaseNotes = tasks.register<CopyReleaseNotes>("copyReleaseNotes$capitalizedVariant") {
+            notes.set(rootProject.layout.projectDirectory.dir("ReleaseNotes"))
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(releaseNotes, CopyReleaseNotes::output)
 
         // 16 KB page-size guard on the packaged APK and AAB (#218), see CheckNativePageAlignment.
         val apkAlignment = tasks.register<CheckNativePageAlignment>("check${capitalizedVariant}ApkNativeAlignment") {
