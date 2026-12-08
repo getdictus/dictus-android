@@ -1,0 +1,9 @@
+cmp fr/commits.tsv : identique
+cmp fr/texts.tsv : identique
+cmp fr/keys.tsv : identique
+cmp fr/taps.tsv colonnes 1-7,10 : identique (821 appuis)
+cmp en/commits.tsv : identique
+cmp en/texts.tsv : identique
+cmp en/keys.tsv : identique
+cmp en/taps.tsv colonnes 1-7,10 : identique (786 appuis)
+cmp branch-on-dark.png branch-off-dark.png : identique
