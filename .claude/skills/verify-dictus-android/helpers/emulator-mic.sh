@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Android emulator with a virtual microphone fed from a WAV file, under the emulator lock.
-#   emulator-mic.sh build            ./gradlew assembleDebug $DICTUS_EMULATOR_GRADLE_PROP (x86_64
+#   emulator-mic.sh build            ./gradlew assembleLibreDebug $DICTUS_EMULATOR_GRADLE_PROP (x86_64
 #                                    libs), then ./gradlew --stop; refused while an emulator runs
 #   emulator-mic.sh start [N]        take the emulator lock, create the PipeWire virtual mic N
 #                                    (sink dictus_feed_N -> source dictus_mic_N), boot the AVD
@@ -75,8 +75,8 @@ wait_machine_idle() {
 
 build() {
   if [ -n "$(running_emulators)" ]; then die "an emulator runs: stop it before building (12 GB RAM)"; fi
-  echo "building: ./gradlew assembleDebug $DICTUS_EMULATOR_GRADLE_PROP"
-  (cd "$REPO_ROOT" && ./gradlew assembleDebug "$DICTUS_EMULATOR_GRADLE_PROP" && ./gradlew --stop)
+  echo "building: ./gradlew assembleLibreDebug $DICTUS_EMULATOR_GRADLE_PROP"
+  (cd "$REPO_ROOT" && ./gradlew assembleLibreDebug "$DICTUS_EMULATOR_GRADLE_PROP" && ./gradlew --stop)
   echo "BUILT $DICTUS_APK"
 }
 

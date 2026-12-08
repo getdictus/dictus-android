@@ -113,6 +113,21 @@ object PreferenceKeys {
      */
     val KEYBOARD_SWIPE_TRAIL = booleanPreferencesKey("keyboard_swipe_trail")
 
+    /**
+     * Bilingual autocorrect (#433), iOS `SharedKeys.keyboardBilingualAutocorrect`: a French or English
+     * keyboard also corrects and suggests in the other language. On when unset, as on iOS, but read
+     * only while [DEBUG_BILINGUAL_SETTING_VISIBLE] is on. Read and written through
+     * `BilingualAutocorrectSetting`.
+     */
+    val KEYBOARD_BILINGUAL_AUTOCORRECT = booleanPreferencesKey("keyboard_bilingual_autocorrect")
+
+    /**
+     * The bilingual check's second language, as a language code (#433, iOS
+     * `SharedKeys.keyboardPartnerLanguage`, #1144). Written by the settings switch when it is turned
+     * on from an English keyboard; unset means no choice. Read through `BilingualAutocorrectSetting`.
+     */
+    val KEYBOARD_PARTNER_LANGUAGE = stringPreferencesKey("keyboard_partner_language")
+
     // --- Personal dictionary (Phase 8) ---
     /** Set of words the user has typed at least twice, persisted across restarts. */
     val PERSONAL_DICTIONARY = stringSetPreferencesKey("personal_dictionary")
@@ -153,6 +168,14 @@ object PreferenceKeys {
     val DEBUG_IOS_TYPING_FIXES = booleanPreferencesKey("debug_ios_typing_fixes")
 
     /**
+     * « Coller la transcription » from iOS 2.1 (#439): a keyboard dictation that finishes after the
+     * user left the field, or with the keyboard hidden, is never typed on its own; the keyboard
+     * offers it for ten minutes as a pill. Read in debuggable builds only, shown in no settings
+     * screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     */
+    val DEBUG_PASTE_TRANSCRIPTION = booleanPreferencesKey("debug_paste_transcription")
+
+    /**
      * English rules from iOS 2.1 (#437): on an English keyboard, `i` and `im` take the pronoun's
      * capital mid-sentence, `wont` becomes `won't`, and `its`/`it's`, `id`/`I'd`, `well`/`we'll`…
      * are chosen from the words around them. Read in debuggable builds only, shown in no settings
@@ -161,7 +184,7 @@ object PreferenceKeys {
     val DEBUG_ENGLISH_RULES = booleanPreferencesKey("debug_english_rules")
 
     /**
-     * Bilingual autocorrect from iOS 2.1 (#433), parts 1 to 3: a French keyboard also reads the
+     * Bilingual autocorrect from iOS 2.1 (#433), parts 1 to 4: a French keyboard also reads the
      * English dictionary and an English keyboard the French one. Space keeps a word of that language
      * rather than correcting it (`call` is no `camp`, `Its` starting a sentence no `Ils`), and takes
      * its fix of a typo the keyboard's language cannot fix (`teh` → `the`) or, after words of that
@@ -172,8 +195,19 @@ object PreferenceKeys {
      * decoder reads a word in the window's language, never splitting one the other language has. Read in
      * debuggable builds only, shown in no settings screen, set with
      * `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     *
+     * Since part 5 an alias of [KEYBOARD_BILINGUAL_AUTOCORRECT] turned on, for the bench and earlier
+     * proofs: on, the check acts whatever the settings switch says, with the same partner rule.
      */
     val DEBUG_BILINGUAL_AUTOCORRECT = booleanPreferencesKey("debug_bilingual_autocorrect")
+
+    /**
+     * Shows the « Correction bilingue » switch in Settings › Keyboard and lets
+     * [KEYBOARD_BILINGUAL_AUTOCORRECT] act, on by default (#433, part 5), until Pierre has tested it on
+     * his phone. Read in debuggable builds only, set with `tools/keyboard-bench/dictus_prefs.py`. Off
+     * when unset: no switch, and the check off unless [DEBUG_BILINGUAL_AUTOCORRECT] is on.
+     */
+    val DEBUG_BILINGUAL_SETTING_VISIBLE = booleanPreferencesKey("debug_bilingual_setting_visible")
 
     /**
      * The suggestion bar of iOS 2.1 (#434): the word Space writes in a neutral capsule rather than

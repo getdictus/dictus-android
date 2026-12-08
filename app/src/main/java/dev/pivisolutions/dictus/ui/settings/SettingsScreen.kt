@@ -124,6 +124,7 @@ fun SettingsScreen(
     val swipeSettingVisible by viewModel.swipeSettingVisible.collectAsState()
     val swipeTypingEnabled by viewModel.swipeTypingEnabled.collectAsState()
     val swipeTrailEnabled by viewModel.swipeTrailEnabled.collectAsState()
+    val bilingualRow by viewModel.bilingualRow.collectAsState()
     val hapticsEnabled by viewModel.hapticsEnabled.collectAsState()
     val keySoundsEnabled by viewModel.keySoundsEnabled.collectAsState()
     val learnedWordCount by viewModel.learnedWordCount.collectAsState()
@@ -334,6 +335,24 @@ fun SettingsScreen(
             )
         }
 
+        // ---------- SECTION: Corrections ----------
+        // iOS KeyboardSettingsView's `correctionsSection` (#433): one switch and its footer. Hidden
+        // until Pierre has tested it on his phone (`debug_bilingual_setting_visible`).
+        bilingualRow?.let { row ->
+            SectionHeader(text = stringResource(R.string.settings_section_corrections))
+            SettingsCard {
+                SettingToggleRow(
+                    label = stringResource(R.string.settings_bilingual_autocorrect),
+                    checked = row.checked,
+                    onToggle = { viewModel.toggleBilingualAutocorrect() },
+                    enabled = row.offered,
+                    modifier = Modifier.testTag("settings.keyboard.bilingualAutocorrect"),
+                )
+            }
+            if (!row.offered) SettingFooter(stringResource(R.string.settings_bilingual_autocorrect_unavailable))
+            SettingFooter(stringResource(R.string.settings_bilingual_autocorrect_footer))
+        }
+
         // ---------- SECTION: Apparence (Android-only) ----------
         SectionHeader(text = stringResource(R.string.settings_section_appearance))
         SettingsCard {
@@ -463,13 +482,10 @@ fun SettingsScreen(
                     onToggle = { viewModel.toggleDebugProEntitlementForced() },
                 )
             }
-            Text(
-                text = stringResource(
+            SettingFooter(
+                stringResource(
                     if (debugProForced) R.string.settings_debug_force_pro_on else R.string.settings_debug_force_pro_off,
                 ),
-                color = LocalDictusColors.current.textSecondary,
-                fontSize = 13.sp,
-                modifier = Modifier.padding(start = 32.dp, top = 8.dp, end = 32.dp),
             )
         }
 
@@ -685,6 +701,17 @@ private fun SettingToggleRow(
             modifier = Modifier.alpha(if (enabled) 1f else DisabledAlpha),
         )
     }
+}
+
+/** Muted text under a card, the Android counterpart of an iOS section footer. */
+@Composable
+private fun SettingFooter(text: String) {
+    Text(
+        text = text,
+        color = LocalDictusColors.current.textSecondary,
+        fontSize = 13.sp,
+        modifier = Modifier.padding(start = 32.dp, top = 8.dp, end = 32.dp),
+    )
 }
 
 /** A disabled switch's opacity. */

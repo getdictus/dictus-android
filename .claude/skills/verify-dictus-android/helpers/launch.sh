@@ -27,7 +27,7 @@ echo "$(session_token) $run" > "$DICTUS_SESSION_PTR"
 report "$run" "launch commit=$(git -C "$REPO_ROOT" rev-parse HEAD) branch=$(git -C "$REPO_ROOT" branch --show-current)"
 
 if [ "$build" = 1 ]; then
-  (cd "$REPO_ROOT" && git submodule update --init >/dev/null && ./gradlew assembleDebug) > "$run/build.log" 2>&1 \
+  (cd "$REPO_ROOT" && git submodule update --init >/dev/null && ./gradlew assembleLibreDebug) > "$run/build.log" 2>&1 \
     || { echo "error: build failed, see $run/build.log"; exit 1; }
 fi
 [ -f "$DICTUS_APK" ] || { echo "error: no APK at $DICTUS_APK"; exit 1; }
