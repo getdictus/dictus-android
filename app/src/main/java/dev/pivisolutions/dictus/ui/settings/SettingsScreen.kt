@@ -119,6 +119,8 @@ fun SettingsScreen(
     val autocorrectEnabled by viewModel.autocorrectEnabled.collectAsState()
     val pasteOfferEnabled by viewModel.pasteOfferEnabled.collectAsState()
     val textReplacementsEnabled by viewModel.textReplacementsEnabled.collectAsState()
+    val numberRowSettingVisible by viewModel.numberRowSettingVisible.collectAsState()
+    val numberRowEnabled by viewModel.numberRowEnabled.collectAsState()
     val swipeSettingVisible by viewModel.swipeSettingVisible.collectAsState()
     val swipeTypingEnabled by viewModel.swipeTypingEnabled.collectAsState()
     val swipeTrailEnabled by viewModel.swipeTrailEnabled.collectAsState()
@@ -253,6 +255,18 @@ fun SettingsScreen(
                 onSelect = { viewModel.setKeyboardLanguage(it) },
             )
             SettingDivider()
+            // iOS `layoutSection` (KeyboardSettingsView.swift:184-186): the number row comes right
+            // after the language and layout, for every language. Hidden until the debug switch
+            // `debug_number_row_visible` is on (#135).
+            if (numberRowSettingVisible) {
+                SettingToggleRow(
+                    label = stringResource(R.string.settings_number_row),
+                    checked = numberRowEnabled,
+                    onToggle = { viewModel.toggleNumberRow() },
+                    modifier = Modifier.testTag("settings.keyboard.numberRow"),
+                )
+                SettingDivider()
+            }
             SettingToggleRow(
                 label = stringResource(R.string.settings_haptic_feedback),
                 checked = hapticsEnabled,
@@ -300,6 +314,11 @@ fun SettingsScreen(
                 onClick = { showResetLearnedWords = true },
                 labelColor = DictusColors.Destructive,
             )
+        }
+        // iOS's footer while the row is on (KeyboardSettingsView.swift:189-195): without it, the row
+        // missing in landscape reads as a bug.
+        if (numberRowSettingVisible && numberRowEnabled) {
+            SettingFooter(stringResource(R.string.settings_number_row_footer))
         }
 
         // ---------- Swipe typing (#432) ----------
