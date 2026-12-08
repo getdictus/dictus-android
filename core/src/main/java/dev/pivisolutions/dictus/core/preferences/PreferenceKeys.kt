@@ -93,6 +93,12 @@ object PreferenceKeys {
     val TEXT_REPLACEMENTS_ENABLED = booleanPreferencesKey("text_replacements_enabled")
 
     /**
+     * Whether autocorrect and suggestions stay on when the host app turns its field's suggestions
+     * off mid-field, after a paste or a mention (#441, iOS #1127). Off when unset.
+     */
+    val KEEP_AUTOCORRECT_MID_FIELD_ENABLED = booleanPreferencesKey("keep_autocorrect_mid_field_enabled")
+
+    /**
      * Swipe typing (#432): slide from letter to letter to type a word, iOS
      * `SharedKeys.keyboardSwipeTyping` (SharedKeys.swift:86-87). On when unset, as on iOS
      * ([SwipeTypingSettings.DEFAULT_SWIPE_TYPING]), but read only while

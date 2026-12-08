@@ -118,6 +118,7 @@ fun SettingsScreen(
     val suggestionsEnabled by viewModel.suggestionsEnabled.collectAsState()
     val autocorrectEnabled by viewModel.autocorrectEnabled.collectAsState()
     val pasteOfferEnabled by viewModel.pasteOfferEnabled.collectAsState()
+    val keepAutocorrectMidFieldEnabled by viewModel.keepAutocorrectMidFieldEnabled.collectAsState()
     val textReplacementsEnabled by viewModel.textReplacementsEnabled.collectAsState()
     val swipeSettingVisible by viewModel.swipeSettingVisible.collectAsState()
     val swipeTypingEnabled by viewModel.swipeTypingEnabled.collectAsState()
@@ -280,6 +281,13 @@ fun SettingsScreen(
                 label = stringResource(R.string.settings_autocorrect),
                 checked = autocorrectEnabled,
                 onToggle = { viewModel.toggleAutocorrect() },
+            )
+            SettingDivider()
+            // iOS 2.1 always keeps it (#1127); here it waits for this switch (#441).
+            SettingToggleRow(
+                label = stringResource(R.string.settings_keep_autocorrect_mid_field),
+                checked = keepAutocorrectMidFieldEnabled,
+                onToggle = { viewModel.toggleKeepAutocorrectMidField() },
             )
             SettingDivider()
             // iOS shows Paste whenever Full Access is on; here it waits for this switch (#420).
