@@ -65,10 +65,10 @@ private val DictusLightExtraColors = DictusColorScheme(
     returnActionBackground = DictusColors.LightReturnActionBlue,
 )
 
-/** Light variant with the keys of the iOS light keyboard (#498): white keys, darker special keys. */
+/** Light variant with the keys of the iOS light keyboard (#498): every key white, as on iOS. */
 private val DictusLightIosKeyboardExtraColors = DictusLightExtraColors.copy(
     keyBackground = DictusColors.IosLightKeyBackground,
-    keySpecialBackground = DictusColors.IosLightKeySpecialBackground,
+    keySpecialBackground = DictusColors.IosLightKeyBackground,
 )
 
 /**
@@ -118,7 +118,7 @@ private val DictusLightColorScheme = lightColorScheme(
     tertiary = DictusColors.AccentHighlight,
 )
 
-/** Light scheme on the grey board of the iOS light keyboard (#498), under the white keys. */
+/** Light scheme on the board of the iOS light keyboard (#498), under the white keys. */
 private val DictusLightIosKeyboardColorScheme = DictusLightColorScheme.copy(
     background = DictusColors.IosLightKeyboardBackground,
 )

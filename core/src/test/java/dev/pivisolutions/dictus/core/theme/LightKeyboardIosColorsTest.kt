@@ -8,7 +8,7 @@ import org.junit.Test
 
 /**
  * The iOS light keyboard colors (#498): off, every theme keeps the colors of develop; on, the
- * light theme's keys and board take the iOS values, about 1.5:1 between a letter key and the board.
+ * light theme's keys and board take the iOS 26+ values, about 1.28:1 between a key and the board.
  */
 class LightKeyboardIosColorsTest {
 
@@ -40,8 +40,8 @@ class LightKeyboardIosColorsTest {
     fun `on, the light theme takes the iOS light keyboard colors`() {
         val extra = dictusExtraColors(useDark = false, iosLightKeyboard = true)
         assertEquals(Color.White, extra.keyBackground)
-        assertEquals(Color(0xFFABB1BA), extra.keySpecialBackground)
-        assertEquals(Color(0xFFD1D4D9), dictusColorScheme(useDark = false, iosLightKeyboard = true).background)
+        assertEquals(Color.White, extra.keySpecialBackground)
+        assertEquals(Color(0xFFE2E3E8), dictusColorScheme(useDark = false, iosLightKeyboard = true).background)
         // Labels, the return key and the other tokens stay those of the light theme.
         assertEquals(
             dictusExtraColors(useDark = false, iosLightKeyboard = false).copy(
@@ -53,11 +53,11 @@ class LightKeyboardIosColorsTest {
     }
 
     @Test
-    fun `on, a letter key stands out from the board at about 1_5 to 1`() {
+    fun `on, a letter key stands out from the board at about 1_28 to 1`() {
         val key = dictusExtraColors(useDark = false, iosLightKeyboard = true).keyBackground
         val board = dictusColorScheme(useDark = false, iosLightKeyboard = true).background
         val ratio = contrast(key, board)
-        assertTrue("key/board contrast $ratio", ratio in 1.45f..1.55f)
+        assertTrue("key/board contrast $ratio", ratio in 1.25f..1.31f)
         val before = contrast(Color(0xFFE8E8ED), Color(0xFFF2F2F7))
         assertTrue("develop's key/board contrast $before", before < 1.1f)
     }
@@ -67,7 +67,7 @@ class LightKeyboardIosColorsTest {
         val special = dictusExtraColors(useDark = false, iosLightKeyboard = true).keySpecialBackground
         val board = dictusColorScheme(useDark = false, iosLightKeyboard = true).background
         val ratio = contrast(special, board)
-        assertTrue("special key/board contrast $ratio", ratio in 1.4f..1.55f)
+        assertTrue("special key/board contrast $ratio", ratio in 1.25f..1.31f)
     }
 
     @Test

@@ -258,7 +258,7 @@ object PreferenceKeys {
 
     /**
      * The colors of the iOS light keyboard (#498) until Pierre has tried them on his phone: in the
-     * light theme, white keys and darker special keys on a darker board (1.49:1 between a letter key
+     * light theme, every key white, special keys included, on a darker board (1.28:1 between a key
      * and the board, 1.09:1 off). Display only; the dark theme and the app's screens never change.
      * Read in debuggable builds only, shown in no settings screen, set with
      * `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
