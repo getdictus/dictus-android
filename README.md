@@ -1,6 +1,35 @@
 # Preuves de #499 (issue #498) : clavier clair aux couleurs d'iOS
 
-## Version actuelle : head `70a3ae93` (2026-12-08), Maj active et Retour comme iOS
+## Version actuelle : head `eb7ee87e` (2026-12-08), libellés, appui, ombre et verrouillage comme iOS
+
+Interrupteur allumé, thème clair : libellés et glyphes des touches en `#000000` ; toute touche appuyée en `#E7E8EC`, libellé noir gardé ; pas d'ombre ; verrouillage des majuscules dessiné comme Maj active, sans trait. L'APK vient du commit exact `eb7ee87e` (l'app affiche `1.5.0-292-geb7ee87e`, sans `-dirty`).
+
+Fichiers :
+
+- `planche-ios-identique-portrait.png` : capture d'Iris (iPhone 17, iOS 27.2, dictus-ios `f2716582`) ; Android avec Maj active ; Android avec verrouillage. Champ multiligne « Que s'est-il passé ? » du formulaire « Envoyer un retour » de Dictus, sans action.
+- `planche-ios-identique-paysage.png` : Maj active, verrouillage, puis appui sur X, en paysage.
+- `capture-action-recherche-v2.png` : champ de recherche des Réglages (action SEARCH), au repos puis pendant l'appui sur Retour.
+- `capture-appui-portrait.png` : pendant l'appui sur X, puis sur Supprimer.
+- Captures brutes : `v4-*.png`.
+
+Verrouillage vérifié : le journal de l'IME affiche `Shift toggled: true, CapsLock: true` après le double appui. Une lettre tapée ensuite sort en majuscule (« X »), et la flèche reste pleine.
+
+Mesures au pixel :
+
+| Capture | Fond | Touche | Libellé ou glyphe |
+|---|---|---|---|
+| iOS, portrait | `#E2E3E8` | A, Maj, Retour `#FFFFFF`, 1,28:1 | A, Maj, ↵ `#000000`, 21:1 |
+| Android, portrait, Maj active | `#E2E3E8` | A, Maj, Retour, Supprimer, 123 `#FFFFFF`, 1,28:1 | tous `#000000`, 21:1 |
+| Android, portrait et paysage, verrouillage | `#E2E3E8` | Maj `#FFFFFF`, 1,28:1 | flèche `#000000`, 21:1 ; sous la flèche `#FFFFFF`, aucun trait |
+| Android, appui sur X ou Supprimer (portrait et paysage) | `#E2E3E8` | `#E7E8EC`, 1,05:1 | `#000000`, 17,2:1 |
+| Android, recherche, au repos | `#E2E3E8` | Retour `#007AFF`, 3,13:1 | loupe `#FFFFFF`, 4,0:1 |
+| Android, recherche, Retour appuyé | `#E2E3E8` | `#E7E8EC`, 1,05:1 | loupe `#FFFFFF`, 1,2:1 (comme iOS : seul le fond change) |
+
+Ombre : sous une touche, on passe directement du blanc `#FFFFFF` au fond `#E2E3E8`, sans pixel intermédiaire.
+
+TalkBack : la touche Maj ne donne que son libellé (`⇧`), quel que soit l'état. Le trait du verrouillage n'était qu'un dessin (`drawBehind`), sans sémantique, et l'enlever ne retire rien à ce qu'annonce TalkBack.
+
+## Version `70a3ae93` : Maj active et Retour comme iOS (libellés, appui, ombre et verrouillage remplacés par `eb7ee87e`)
 
 Pierre veut que le clavier copie iOS à l'identique. Avec l'interrupteur allumé, en thème clair :
 
