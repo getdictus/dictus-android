@@ -118,7 +118,7 @@ import dev.pivisolutions.dictus.ime.input.DictationDelivery
 import dev.pivisolutions.dictus.ime.input.DictationFeedback
 import dev.pivisolutions.dictus.ime.input.DictationUndo
 import dev.pivisolutions.dictus.ime.input.DictationNotice
-import dev.pivisolutions.dictus.ime.input.EditorEligibilityPolicy
+import dev.pivisolutions.dictus.ime.input.EditorPolicyTracker
 import dev.pivisolutions.dictus.ime.input.InputConnectionAutocorrectEditor
 import dev.pivisolutions.dictus.ime.input.NextWordPredictionCoordinator
 import dev.pivisolutions.dictus.ime.input.NextWordPredictionInsertResult
@@ -246,6 +246,8 @@ class DictusImeService : LifecycleInputMethodService() {
     private var isEditorSelectionCollapsed = false
     private var isCurrentEditorSuggestionEligible = false
     private var isPersonalizedLearningAllowed = false
+    // A host that turns suggestions off mid-field keeps the focus policy, with its switch on (#441).
+    private val editorPolicyTracker = EditorPolicyTracker()
     // Autocapitalization (#213): the mode comes from EditorInfo; the last context read is kept
     // only to skip a repeat decision for an unchanged editor, so a shift the user just tapped off
     // is not re-armed by a late selection update.
@@ -682,6 +684,12 @@ class DictusImeService : LifecycleInputMethodService() {
                     _numberRowEnabled.value = enabled
                     if (debuggable) Timber.d("Number row: %s", if (enabled) "on" else "off")
                 }
+        }
+        bindingScope.launch {
+            entryPoint.dataStore().data
+                .map { it[PreferenceKeys.KEEP_AUTOCORRECT_MID_FIELD_ENABLED] == true }
+                .distinctUntilChanged()
+                .collect { editorPolicyTracker.keepFocusPolicy = it }
         }
         bindingScope.launch {
             entryPoint.dataStore().data
@@ -1176,9 +1184,12 @@ class DictusImeService : LifecycleInputMethodService() {
         correctionSessionId++
         if (!restarting) editorSession++
         swipedWord = null
-        val editorPolicy = attribute?.let {
-            EditorEligibilityPolicy.resolve(it.inputType, it.imeOptions)
+        val resolution = attribute?.let {
+            editorPolicyTracker.resolve(it.inputType, it.imeOptions, restarting, it.packageName, it.fieldId)
         }
+        if (attribute == null) editorPolicyTracker.reset()
+        val editorPolicy = resolution?.policy
+        val wasEligible = isCurrentEditorSuggestionEligible
         isCurrentEditorSuggestionEligible = editorPolicy?.suggestionEligible == true
         isPersonalizedLearningAllowed = editorPolicy?.personalizedLearningAllowed == true
         transcriptionRetentionSession.restrict(
@@ -1211,6 +1222,27 @@ class DictusImeService : LifecycleInputMethodService() {
         autoFullStop.clear()
         isAutoFullStopAllowed = AutoFullStop.allowedFor(attribute?.inputType ?: 0)
         logEditorSession(attribute, restarting)
+        if (restarting) logEditorRestart(attribute, resolution?.decision, wasEligible)
+    }
+
+    /**
+     * A host that changes its field's input type mid-field restarts the input (#441). Logged once
+     * per change of the decision's outcome, and for every reading the tracker ignored, so a
+     * report that autocorrect stopped in one app says whether the host switched it off.
+     */
+    private fun logEditorRestart(
+        attribute: EditorInfo?,
+        decision: EditorPolicyTracker.Decision?,
+        wasEligible: Boolean,
+    ) {
+        if (decision != EditorPolicyTracker.Decision.KEPT && wasEligible == isCurrentEditorSuggestionEligible) return
+        Timber.i(
+            "Editor restart: decision=%s package=%s inputType=0x%08x eligible=%b",
+            decision?.name?.lowercase() ?: "none",
+            attribute?.packageName ?: "unknown",
+            attribute?.inputType ?: 0,
+            isCurrentEditorSuggestionEligible,
+        )
     }
 
     /**
@@ -1350,6 +1382,7 @@ class DictusImeService : LifecycleInputMethodService() {
     override fun onFinishInput() {
         correctionSessionId++
         swipedWord = null
+        editorPolicyTracker.reset()
         autocorrectCoordinator.finishSession()
         predictionCoordinator.finishSession()
         isCurrentEditorSuggestionEligible = false

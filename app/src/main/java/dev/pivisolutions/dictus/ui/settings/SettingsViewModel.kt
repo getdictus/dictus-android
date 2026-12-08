@@ -132,6 +132,11 @@ class SettingsViewModel @Inject constructor(
         .map { it[PreferenceKeys.TEXT_REPLACEMENTS_ENABLED] ?: false }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    /** Whether autocorrect survives a host turning it off mid-field (#441). Off by default. */
+    val keepAutocorrectMidFieldEnabled: StateFlow<Boolean> = dataStore.data
+        .map { it[PreferenceKeys.KEEP_AUTOCORRECT_MID_FIELD_ENABLED] == true }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     /**
      * The « Correction bilingue » switch (#433), null while hidden: shown in debug builds behind
      * `debug_bilingual_setting_visible` until Pierre has tested it on his phone.
@@ -248,6 +253,16 @@ class SettingsViewModel @Inject constructor(
             dataStore.edit { prefs ->
                 prefs[PreferenceKeys.KEYBOARD_PASTE_OFFER_ENABLED] =
                     prefs[PreferenceKeys.KEYBOARD_PASTE_OFFER_ENABLED] != true
+            }
+        }
+    }
+
+    /** Toggle keeping autocorrect when a host turns it off mid-field, and persist the new value. */
+    fun toggleKeepAutocorrectMidField() {
+        viewModelScope.launch {
+            dataStore.edit { prefs ->
+                prefs[PreferenceKeys.KEEP_AUTOCORRECT_MID_FIELD_ENABLED] =
+                    prefs[PreferenceKeys.KEEP_AUTOCORRECT_MID_FIELD_ENABLED] != true
             }
         }
     }

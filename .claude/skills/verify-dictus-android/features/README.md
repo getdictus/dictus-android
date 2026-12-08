@@ -81,7 +81,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | [`keyboard.emoji`](keyboard.emoji.md) | Free | partial — the keyboard bar disappears while picking (#139) | no |
 | [`feedback.sounds-haptics`](feedback.sounds-haptics.md) | Free | present | no |
 | `live-activity` | N/A | iOS-only (N/A) | no |
-| [`onboarding`](onboarding.md) | Free | partial — no Pro scenes, no What's new | no |
+| [`onboarding`](onboarding.md) | Free | partial — no Pro scenes; What's new debug only (#442) | no |
 | `pro.subscription` | Pro | partial — entitlement and hub (#3, #207); nothing is sold (no paywall, no purchase, no trial) | no |
 | [`diagnostics.logs`](diagnostics.logs.md) | Free | present | no |
 | `dictation.start` | Free | present | no |
@@ -194,7 +194,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `onboarding.stop-standby` | N/A | iOS-only (N/A) | no |
 | `onboarding.completion` | Free | present | no |
 | `onboarding.resume` | Free | partial — survives process death, not a force stop | no |
-| `onboarding.whats-new` | Free | absent | no |
+| `onboarding.whats-new` | Free | partial (debug only, #442) — sheet after an update and Réglages › Nouveautés, behind `debug_whats_new_visible` | no |
 | `pro.hub` | Pro | partial — hub for a Pro user: history, vocabulary and voice notes cards (iOS also lists Smart Modes first, absent here, #205), Debug notice, legal links; no membership card or trial block (no purchase channel, no trial) (#207). Reached from Réglages → `Dictus Pro` in a Debug build under « Forcer Dictus Pro » | no |
 | `pro.paywall` | Pro on iOS — absent | absent | no |
 | `pro.restore` | Pro on iOS — absent | absent | no |

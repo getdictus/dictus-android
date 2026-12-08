@@ -60,14 +60,14 @@ to it. So build first:
 
 ```bash
 ./gradlew -p tools/keyboard-bench/harness assembleDebug assembleDebugAndroidTest
-./gradlew :app:assembleDebug -Pdictus.emulatorAbi=true
+./gradlew :app:assembleLibreDebug -Pdictus.emulatorAbi=true
 ```
 
 Then boot `dictus_api35` (Pixel 4 screen, 1080 x 2280 at 440 dpi, gesture navigation),
 install Dictus and replay:
 
 ```bash
-adb -s emulator-5554 install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s emulator-5554 install -r app/build/outputs/apk/libre/debug/app-libre-debug.apk
 tools/keyboard-bench/run.sh --serial emulator-5554 --keyboard dictus > dictus.md
 ```
 
