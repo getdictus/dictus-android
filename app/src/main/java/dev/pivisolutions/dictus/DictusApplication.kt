@@ -7,6 +7,7 @@ import dagger.hilt.android.HiltAndroidApp
 import dev.pivisolutions.dictus.core.logging.TimberSetup
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import dev.pivisolutions.dictus.core.premium.ProStatus
+import dev.pivisolutions.dictus.core.premium.ProUnlocker
 import dev.pivisolutions.dictus.ime.haptics.HapticHelper
 import dev.pivisolutions.dictus.ime.language.KeyboardLayoutPreference
 import dev.pivisolutions.dictus.ui.settings.LogExporter
@@ -34,6 +35,9 @@ class DictusApplication : Application() {
 
     @Inject
     lateinit var proStatus: ProStatus
+
+    @Inject
+    lateinit var proUnlocker: ProUnlocker
 
     override fun onCreate() {
         super.onCreate()
@@ -65,5 +69,8 @@ class DictusApplication : Application() {
         scope.launch {
             proStatus.isPro.collect { VoiceNoteShareTarget.setVisible(this@DictusApplication, it) }
         }
+        // Re-reads what the store holds, as iOS scans its entitlements at launch (#5). A no-op
+        // in libre, and in playstore while its debug switch is off.
+        proUnlocker.start()
     }
 }

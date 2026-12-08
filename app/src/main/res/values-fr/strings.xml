@@ -509,4 +509,34 @@
         <item quantity="other">%d fonctionnalités actives</item>
     </plurals>
     <string name="pro_home_card_all_off">Toutes les fonctionnalités Pro sont désactivées</string>
+    <!-- Paywall Dictus Pro (#5), la mise en page de vente de PaywallView sur iOS -->
+    <string name="paywall_headline">Toute la puissance de votre voix</string>
+    <string name="paywall_feature_vocabulary">Vocabulaire personnalisé</string>
+    <string name="paywall_feature_voice_notes">Messages vocaux transcrits</string>
+    <string name="paywall_plan_yearly">Annuel</string>
+    <string name="paywall_plan_monthly">Mensuel</string>
+    <string name="paywall_plan_lifetime">À vie</string>
+    <string name="paywall_one_time_payment">paiement unique</string>
+    <string name="paywall_see_all_plans">Voir toutes les formules</string>
+    <string name="paywall_price_per_year">%1$s/an</string>
+    <string name="paywall_price_per_month">%1$s/mois</string>
+    <string name="paywall_per_month_equivalent">%1$s / mois</string>
+    <string name="paywall_discount_badge">-%1$d\u00a0%%</string>
+    <string name="paywall_cta">Continuer avec Dictus Pro</string>
+    <string name="paywall_billing_subscription">%1$s, renouvellement auto, sans engagement</string>
+    <string name="paywall_billing_one_time">%1$s, paiement unique</string>
+    <string name="paywall_restore">Restaurer les achats</string>
+    <string name="paywall_restore_cd">Restaurer les achats précédents</string>
+    <string name="paywall_redeem">Saisir un code</string>
+    <string name="paywall_lifetime_scope">Toutes les fonctions Pro, actuelles et futures, sauf celles des serveurs Dictus.</string>
+    <string name="paywall_lifetime_terms">L’achat à vie couvre toutes les fonctionnalités Pro, actuelles et futures, qui s’exécutent sur votre appareil ou sur un serveur que vous fournissez. Toute fonctionnalité reposant sur l’infrastructure Dictus relève d’une offre distincte.</string>
+    <string name="paywall_lifetime_terms_cd">Ce que couvre l’achat à vie</string>
+    <string name="paywall_unavailable">Les formules ne sont pas disponibles pour le moment. Vérifiez que le Play Store est connecté à un compte, puis réessayez.</string>
+    <string name="paywall_pending">Votre paiement est en attente. Dictus Pro s’active dès que Google Play le confirme.</string>
+    <string name="paywall_error_title">Erreur d’achat</string>
+    <string name="paywall_error_body">L’achat n’a pas abouti (code %1$d). Réessayez dans un instant.</string>
+    <string name="paywall_ok">OK</string>
+    <string name="paywall_success_title">Bienvenue dans Dictus Pro</string>
+    <string name="paywall_success_body">Toutes les fonctionnalités Pro sont débloquées. Merci pour votre soutien.</string>
+    <string name="paywall_success_continue">Continuer</string>
 </resources>

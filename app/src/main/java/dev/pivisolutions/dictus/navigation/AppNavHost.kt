@@ -65,6 +65,7 @@ import dev.pivisolutions.dictus.onboarding.OnboardingTestRecordingScreen
 import dev.pivisolutions.dictus.onboarding.OnboardingViewModel
 import dev.pivisolutions.dictus.onboarding.OnboardingWelcomeScreen
 import dev.pivisolutions.dictus.permission.KeyboardMicRequest
+import dev.pivisolutions.dictus.pro.PaywallRoute
 import dev.pivisolutions.dictus.pro.ProHubRoute
 import dev.pivisolutions.dictus.pro.ProViewModel
 import dev.pivisolutions.dictus.ui.onboarding.OnboardingShell
@@ -352,6 +353,7 @@ private fun MainTabsScreen(
         currentRoute != AppDestination.Recording.route &&
         currentRoute != AppDestination.History.route &&
         currentRoute != AppDestination.ProHub.route &&
+        currentRoute != AppDestination.Paywall.route &&
         currentRoute != AppDestination.Licences.route &&
         currentRoute != AppDestination.DebugLogs.route &&
         currentRoute != AppDestination.Feedback.route &&
@@ -458,6 +460,11 @@ private fun MainTabsScreen(
                     viewModel = proViewModel,
                 )
             }
+            // Reached only while the flavor's channel sells (#5): playstore with its debug
+            // switch on. Elsewhere no row leads here.
+            composable(AppDestination.Paywall.route) {
+                PaywallRoute(onClose = { navController.popBackStack() }, viewModel = hiltViewModel())
+            }
             composable(AppDestination.Models.route) {
                 Box(Modifier.padding(bottom = tabBottomPadding)) {
                     ModelsScreen(dictationController = dictationController)
@@ -498,7 +505,13 @@ private fun MainTabsScreen(
                         proRowVisible = proState.settingsRowVisible,
                         isPro = proState.isPro,
                         onNavigateToProHub = {
-                            navController.navigate(AppDestination.ProHub.route) { launchSingleTop = true }
+                            // iOS opens the paywall for a user without Pro, the hub for Pro.
+                            val route = if (proState.settingsRowOpensPaywall) {
+                                AppDestination.Paywall.route
+                            } else {
+                                AppDestination.ProHub.route
+                            }
+                            navController.navigate(route) { launchSingleTop = true }
                         },
                     )
                 }

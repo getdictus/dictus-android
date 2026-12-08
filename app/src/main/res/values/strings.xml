@@ -507,4 +507,35 @@
         <item quantity="other">%d features on</item>
     </plurals>
     <string name="pro_home_card_all_off">All Pro features are off</string>
+    <!-- Dictus Pro paywall (#5), iOS PaywallView's sales layout -->
+    <string name="paywall_headline">All the power of your voice</string>
+    <string name="paywall_feature_vocabulary">Custom vocabulary</string>
+    <string name="paywall_feature_voice_notes">Transcribed voice messages</string>
+    <string name="paywall_plan_yearly">Yearly</string>
+    <string name="paywall_plan_monthly">Monthly</string>
+    <string name="paywall_plan_lifetime">Lifetime</string>
+    <string name="paywall_one_time_payment">one-time payment</string>
+    <string name="paywall_see_all_plans">See all plans</string>
+    <string name="paywall_price_per_year">%1$s/year</string>
+    <string name="paywall_price_per_month">%1$s/month</string>
+    <string name="paywall_per_month_equivalent">%1$s / month</string>
+    <string name="paywall_discount_badge">-%1$d%%</string>
+    <string name="paywall_cta">Continue with Dictus Pro</string>
+    <string name="paywall_billing_subscription">%1$s, auto-renews, cancel anytime</string>
+    <string name="paywall_billing_one_time">%1$s, one-time payment</string>
+    <string name="paywall_restore">Restore purchases</string>
+    <string name="paywall_restore_cd">Restore previous purchases</string>
+    <string name="paywall_redeem">Redeem a code</string>
+    <string name="paywall_redeem_url" translatable="false">https://play.google.com/redeem</string>
+    <string name="paywall_lifetime_scope">Every Pro feature, current and future, except those on Dictus servers.</string>
+    <string name="paywall_lifetime_terms">The lifetime purchase covers every current and future Pro feature that runs on your device or on a server you provide. Any feature relying on Dictus infrastructure is a separate offering.</string>
+    <string name="paywall_lifetime_terms_cd">What the lifetime purchase covers</string>
+    <string name="paywall_unavailable">Plans are not available right now. Check that the Play Store is signed in to an account, then try again.</string>
+    <string name="paywall_pending">Your payment is pending. Dictus Pro unlocks as soon as Google Play confirms it.</string>
+    <string name="paywall_error_title">Purchase Error</string>
+    <string name="paywall_error_body">The purchase could not be completed (code %1$d). Try again in a moment.</string>
+    <string name="paywall_ok">OK</string>
+    <string name="paywall_success_title">Welcome to Dictus Pro</string>
+    <string name="paywall_success_body">All Pro features are now unlocked. Thank you for your support.</string>
+    <string name="paywall_success_continue">Continue</string>
 </resources>
