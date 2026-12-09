@@ -388,11 +388,9 @@ class DictusImeService : LifecycleInputMethodService() {
     private var bilingualTrace: Pair<String, NativeTrieSuggestionEngine.BilingualTrace>? = null
     // The two words the last repair across the space wrote (`it's raining`, #433). Main thread.
     private var lastAcrossSpaceRepair: String? = null
-    // The system spell checker's answers (#456), for the English rules: its session opens at the
-    // first English word asked, so a French, Spanish or German keyboard never opens one. Closed on
-    // the main thread.
-    @Volatile private var systemSpelling: SystemSpellingCache? =
-        SystemSpellingCache(AndroidSystemSpellChecker(this), ::systemSpellingAnswered)
+    // The system spell checker's answers (#456), only while its debug switch is on in a debuggable
+    // build: off, no session is ever opened. Created and closed on the main thread.
+    @Volatile private var systemSpelling: SystemSpellingCache? = null
     private val englishPairs: TypingModel? by lazy {
         try {
             TypingModel.asset(assets, "en")
@@ -611,6 +609,21 @@ class DictusImeService : LifecycleInputMethodService() {
                 .map { ActiveKeyboardLanguages.next(it, debuggable) == null }
                 .distinctUntilChanged()
                 .collect { idle -> keyboardLanguageCycleIdle = idle }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_SYSTEM_SPELLCHECKER] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    systemSpelling?.close()
+                    systemSpelling = if (enabled) {
+                        SystemSpellingCache(AndroidSystemSpellChecker(this@DictusImeService), ::systemSpellingAnswered)
+                    } else {
+                        null
+                    }
+                    if (debuggable) Timber.d("System spell checker: %s", if (enabled) "on" else "off")
+                }
         }
         bindingScope.launch {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
