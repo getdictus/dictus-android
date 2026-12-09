@@ -9,7 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 
 /**
- * The shipped English trie without the reject list's words (#473), and otherwise unchanged:
+ * The shipped English trie without the reject list's words (#473, #504), and otherwise unchanged:
  * `tools/build_spellcheck_assets.py` drops `tools/spellcheck-reject/en.txt` from the iOS list
  * that built the previous asset, so every other word keeps its stored frequency.
  */
@@ -34,14 +34,40 @@ class EnglishSpellAssetTest {
     }
 
     @Test
+    fun `the misspellings iOS pruned are gone`() {
+        // getdictus/dictus-ios tools/misspellings/removed-en.tsv (#995), the parity of #504.
+        val misspellings = """
+            masterbation accomodation amature amatuer thn ect ther seperate definately teh
+            millenium thier recieve advertisment recieved autor accomodations occured adress
+            cmo continous accesories satelite ukranian carribean independant wierd infomation
+            realy usefull untill rela wich truely withdrawl accomodate managment offical
+            roomate begining trafic heros belive suprise guage movei clas comming goverment
+            becuase tatoo commerical prefered adn beleive pavillion
+        """.trim().split(Regex("\\s+"))
+        assertEquals(56, misspellings.size)
+        assertEquals(emptyList<String>(), misspellings.filter { it in words })
+    }
+
+    @Test
+    fun `their correct spellings keep their frequency`() {
+        // Scores of the previous asset (sha256 ac7154ac…), read from it before the filter.
+        val previous = mapOf(
+            "the" to 65535, "receive" to 50244, "received" to 50297, "definitely" to 45539,
+            "believe" to 49828, "their" to 56236, "which" to 56331, "separate" to 47790,
+            "until" to 50923, "and" to 63951, "heroes" to 44439, "etc" to 48764,
+        )
+        assertEquals(previous, previous.keys.associateWith { words[it] })
+    }
+
+    @Test
     fun `every other word is the previous asset's`() {
-        assertEquals(39_994, words.size)
-        // sha256 of "word\tscore\n" over the previous asset's 40,000 words minus the six,
-        // sorted by UTF-16 code unit: the same lines, the same scores.
+        assertEquals(39_938, words.size)
+        // sha256 of "word\tscore\n" over the iOS list's 40,000 words minus the six tokens and
+        // the 56 misspellings, sorted by UTF-16 code unit: the same lines, the same scores.
         val lines = words.keys.sorted().joinToString("") { "$it\t${words.getValue(it)}\n" }
         val digest = MessageDigest.getInstance("SHA-256").digest(lines.toByteArray())
             .joinToString("") { "%02x".format(it) }
-        assertEquals("da648ea3ffc4fa679d05164ab585b00a7e6ff098941c145f0628c075ac7a2c2f", digest)
+        assertEquals("3a2d0a59306b51eb6bbad08deccaf9d57a85459813ec64495e3def80f4e62393", digest)
     }
 
     /** Word to stored 16-bit score, walking the DTRI v1 nodes (`dictus_trie_format.h`). */

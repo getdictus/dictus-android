@@ -73,9 +73,13 @@ The input extracts are not bundled in Git. Their URL revision and hashes are enf
 |---|---|---|
 | getdictus/dictus-ios `DictusKeyboard/Resources/en_frequency.json` | `e8a83934fefa74e25e16c339d27ab2681c483476` | `12a36d706fb784cbd33c3dd08053d5d68165d7a6e7d31bc08c3655d5127c8bbb` |
 
-That revision is the parent of iOS `3c7d265709` (#995), which removed 56 misspellings from the iOS list; Android has never shipped that removal. From this input `build_spellcheck_assets.py --language en` rebuilds the previous Android asset (`2721a68a…`, 40,000 words) byte for byte, then drops the words of the reject list.
+That revision is the parent of iOS `3c7d265709` (#995), which removed 56 misspellings from the iOS list; Android drops the same 56 through its reject list (#504). From this input `build_spellcheck_assets.py --language en` rebuilds the previous Android asset (`2721a68a…`, 40,000 words) byte for byte, then drops the words of the reject list.
 
-**Reject list** (`tools/spellcheck-reject/en.txt`, #473): `yn`, `xine`, `ti`, `een`, `bern`, `s`. The keyboard never corrects a word its trie holds, so each of them kept a typo as typed on the keyboard bench (`un` → `yn`, `wine` → `xine`, `to` → `ti`, `been` → `Een` / `bern`, `is` → `s`). `s` is the `'s` of contractions split by the web counts, at rank 90. A listed word the source lacks fails the build. iOS develop (`dbcdf47b`) ships all six, with the same scores: it filters nothing of the kind. Every other word keeps the stored score it had, `EnglishSpellAssetTest` checks it.
+**Reject list** (`tools/spellcheck-reject/en.txt`, #473): `yn`, `xine`, `ti`, `een`, `bern`, `s`. The keyboard never corrects a word its trie holds, so each of them kept a typo as typed on the keyboard bench (`un` → `yn`, `wine` → `xine`, `to` → `ti`, `been` → `Een` / `bern`, `is` → `s`). `s` is the `'s` of contractions split by the web counts, at rank 90. A listed word the source lacks fails the build. iOS develop (`dbcdf47b`) ships all six, with the same scores: it filters nothing of the kind.
+
+The list then holds the 56 misspellings iOS removed in #995 (#504), copied from iOS `tools/misspellings/removed-en.tsv` at develop `adba3c5219c0f19a44275b8f126317a2f83d71f9`, lines 2–57: `teh`, `recieve`, `definately`, `becuase`, `adn` and 51 more, each with its correct form as a comment. iOS selected them with `tools/misspellings/prune_misspellings.py` from Wikipedia's [Lists of common misspellings/For machines](https://en.wikipedia.org/w/index.php?oldid=1199637275) (revision 1199637275, CC BY-SA 4.0, attribution to its contributors); the shipped trie only loses entries and holds no text from that page. iOS develop's `en_frequency.json` is exactly this source minus those 56, so Android's English trie now differs from iOS's by the six tokens alone. iOS also corrects each of the 56 to its listed target (`KnownMisspellings.swift`, `teh` → `the`); Android has no such table, its keyboard picks a correction from the trie.
+
+Every other word keeps the stored score it had, `EnglishSpellAssetTest` checks it.
 
 ## Exact candidate outputs
 
@@ -91,7 +95,7 @@ Builders: `tools/build_spellcheck_assets.py` (`57fbe94b4fb57ed61b054f4caf5470c04
 | Asset | Words | Nodes | Bytes | SHA-256 |
 |---|---:|---:|---:|---|
 | `de_spellcheck.dict` | 9,999 | 12,420 | 114,612 | `663b8945ac8d94b4c1da322965454e4ae52fc9adac04b4206b41b96b1199a18a` |
-| `en_spellcheck.dict` | 39,994 | 46,726 | 406,702 | `ac7154ac8e652280603c006850207162b2b8f6b2c5667fe73bc3cbc001b3fed7` |
+| `en_spellcheck.dict` | 39,938 | 46,662 | 406,167 | `8ba703de4d65f4a5675db0bbde67545425ab165823f452ec7c27101669d24413` |
 | `es_spellcheck.dict` | 10,000 | 13,049 | 110,654 | `39015e063ea69282ff6ac3099e852fe06b94118f41a69a680f75582899bb9ab4` |
 
 All listed assets are below the 20 MiB target and 64 MiB reader hard limit. The four n-gram assets add about 15.6 MiB to the APK, against 0.17 MiB before. The German unigram source has 10,000 rows but emits 9,999 words because `ma` and `mA` intentionally collide after lowercase normalization. German uses lowercase rather than Unicode case-folding so `ss` and `ß` remain distinct.
