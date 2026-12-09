@@ -73,6 +73,7 @@
     <!-- Settings: Row labels -->
     <string name="settings_language">Langue</string>
     <string name="settings_keyboard_language">Langue du clavier</string>
+    <string name="settings_active_languages">Langues actives</string>
     <string name="settings_haptic_feedback">Retour haptique</string>
     <string name="settings_keyboard_sounds">Sons du clavier</string>
     <string name="settings_suggestions">Suggestions</string>

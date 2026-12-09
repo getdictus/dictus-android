@@ -117,6 +117,8 @@ fun SettingsScreen(
     val language by viewModel.language.collectAsState()
     val activeModel by viewModel.activeModel.collectAsState()
     val keyboardLanguage by viewModel.keyboardLanguage.collectAsState()
+    val activeLanguagesVisible by viewModel.activeLanguagesVisible.collectAsState()
+    val activeLanguageOptions by viewModel.activeLanguageOptions.collectAsState()
     val suggestionsEnabled by viewModel.suggestionsEnabled.collectAsState()
     val autocorrectEnabled by viewModel.autocorrectEnabled.collectAsState()
     val pasteOfferEnabled by viewModel.pasteOfferEnabled.collectAsState()
@@ -137,6 +139,7 @@ fun SettingsScreen(
 
     var showResetLearnedWords by remember { mutableStateOf(false) }
     var showClearHistory by remember { mutableStateOf(false) }
+    var showActiveLanguages by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -256,6 +259,15 @@ fun SettingsScreen(
                 onSelect = { viewModel.setKeyboardLanguage(it) },
             )
             SettingDivider()
+            // The languages ☰ cycles through (#486), hidden until `debug_layout_picker_visible`.
+            if (activeLanguagesVisible) {
+                SettingNavRow(
+                    label = stringResource(R.string.settings_active_languages),
+                    onClick = { showActiveLanguages = true },
+                    modifier = Modifier.testTag("settings.keyboard.activeLanguages"),
+                )
+                SettingDivider()
+            }
             SettingToggleRow(
                 label = stringResource(R.string.settings_haptic_feedback),
                 checked = hapticsEnabled,
@@ -498,6 +510,14 @@ fun SettingsScreen(
         }
 
         Spacer(modifier = Modifier.height(32.dp))
+    }
+
+    if (showActiveLanguages && activeLanguagesVisible) {
+        ActiveLanguagesDialog(
+            options = activeLanguageOptions,
+            onToggle = { code, active -> viewModel.setKeyboardLanguageActive(code, active) },
+            onDismiss = { showActiveLanguages = false },
+        )
     }
 
     if (showClearHistory) {
@@ -747,10 +767,11 @@ private fun SettingActionRow(
 private fun SettingNavRow(
     label: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     SettingRow(
         label = { SettingLabel(label) },
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier = modifier.clickable(onClick = onClick),
     ) {
         SettingChevron()
     }
