@@ -84,7 +84,7 @@ Two notes on the table:
 Dictus, step by step (develop `dc703da5`), with the measured cost:
 
 1. **Dispatch.** The touch reaches the keyboard about 1.5 to 1.8 ms after its event time, on both keyboards.
-2. **Touch-down.** `KeyButton` (`ime/src/main/java/dev/pivisolutions/dictus/ime/ui/KeyButton.kt:451-486`) sets `isPressed` and `previewLabel` (`:474-475`), vibrates (`:478`, `HapticHelper.kt:31-34`, `KEYBOARD_TAP`) and asks for the system key click (`:479`, `KeyboardSoundPlayer.kt:32-35`; on by default, `DictusImeService.kt:1531`, and the system's touch sounds were on). The handler takes 2.6 ms. Of the 29 ms of binder calls made from `AndroidOwner:onTouch` over the run, most are the vibration.
+2. **Touch-down.** `KeyButton` (`ime/src/main/java/dev/pivisolutions/dictus/ime/ui/KeyButton.kt:451-486`) sets `isPressed` and `previewLabel` (`:474-475`), vibrates (`:478`, `HapticHelper.kt:31-34`, `KEYBOARD_TAP`) and asks for the system key click (`:479`, `KeyboardSoundPlayer.kt:32-35`; on by default, `DictusImeService.kt:1531`, and the system's touch sounds were on). The handler takes 2.6 ms. Of the 29 ms of binder calls made from `AndroidOwner:onTouch` over the run (156 calls, about 3 per tap), most go to the vibration and the key click.
 3. **Key animation and preview: the frame after the touch-down, 24.9 ms.**
    - The pressed colour is a plain colour swap with no animation (`KeyButton.kt:96-100`, `:227`).
    - `isPressed` also opens the preview balloon: `showPreviewPopup` (`:193`) composes a Compose `Popup` (`:638-643`).
