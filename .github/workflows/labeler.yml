@@ -2,13 +2,15 @@ name: PR Labeler
 
 # Applies path-based labels from .github/labeler.yml (e.g. needs-physical-test).
 #
-# WHY pull_request_target: on `pull_request`, PRs from forks get a read-only
-# token and cannot be labelled. `pull_request_target` runs in the base branch
-# context with a write token. This is safe here because the job never checks out
-# or runs PR code: labeler only reads the list of changed files through the API,
-# and reads its config from the base branch.
+# WHY pull_request and not pull_request_target: since 2026-12-03 GitHub blocks
+# pull_request_target on public repositories unless an Actions policy allows it,
+# and every run ended in startup_failure (#506). On pull_request, a PR from a
+# branch of this repo gets the write token declared below. A PR from a fork only
+# gets a read-only token and cannot be labelled, so the job skips it: add
+# needs-physical-test by hand there. The job never checks out or runs PR code;
+# labeler only reads the list of changed files through the API.
 on:
-  pull_request_target:
+  pull_request:
     types: [ opened, synchronize, reopened ]
     branches: [ develop, main ]
 
@@ -19,6 +21,7 @@ permissions:
 jobs:
   label:
     name: Label PR
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/labeler@v7
