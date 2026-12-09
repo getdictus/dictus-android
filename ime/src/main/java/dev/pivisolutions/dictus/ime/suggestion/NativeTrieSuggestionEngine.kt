@@ -21,6 +21,7 @@ import dev.pivisolutions.dictus.ime.language.LanguageProfile
 import dev.pivisolutions.dictus.ime.language.SupportedLanguage
 import dev.pivisolutions.dictus.ime.language.allowsElided
 import dev.pivisolutions.dictus.ime.language.contextualSpelling
+import dev.pivisolutions.dictus.ime.language.languageOverride
 import dev.pivisolutions.dictus.ime.language.toNativeTrieLayout
 import dev.pivisolutions.dictus.trie.KeyboardProximity
 import dev.pivisolutions.dictus.trie.NativeTrie
@@ -465,6 +466,8 @@ class NativeTrieSuggestionEngine(
         val corrections: List<TrieCorrection>,
         val contextScores: Map<String, Int>,
         val contextIdentity: CorrectionContextIdentity?,
+        /** The profile's override of the word (#509), written in iOS's case, not the typed case. */
+        val languageOverride: String? = null,
     )
 
     private fun query(
@@ -536,7 +539,7 @@ class NativeTrieSuggestionEngine(
         // A brand among the candidates is written in its casing, not the typed case (#404):
         // `whatsap` gives `WhatsApp`. Capitals stay capitals, as for a typed brand (`IPHONE`).
         val restoreCase = { word: String ->
-            val typedCase = TypedCase.applyTo(word, input, locale)
+            val typedCase = if (word == nativeQuery.languageOverride) word else TypedCase.applyTo(word, input, locale)
             (CuratedNames.decision(typedCase) as? CuratedNames.Decision.Recase)?.casing ?: typedCase
         }
         val (nativeCandidates, primaryCorrection, offered, ambiguousAccents, replacesKnownInput) =
@@ -864,7 +867,7 @@ class NativeTrieSuggestionEngine(
         val reading = decide(nativeQuery, input.canonicalLookupKey(), learnedKeys, live.language)
         val locale = Locale.forLanguageTag(other.language.code)
         val restoreCase = { word: String ->
-            val typedCase = TypedCase.applyTo(word, input, locale)
+            val typedCase = if (word == nativeQuery.languageOverride) word else TypedCase.applyTo(word, input, locale)
             (CuratedNames.decision(typedCase) as? CuratedNames.Decision.Recase)?.casing ?: typedCase
         }
         return when {
@@ -929,7 +932,11 @@ class NativeTrieSuggestionEngine(
             elision?.word?.takeIf(String::isNotEmpty)?.let(handle::knowsWord) == true
         // Both spellings are dictionary words (`a` / `à`, `ma` / `m'a`), so only the words
         // before can choose; the choice is applied although the typed word is known.
+        // Then the profile's overrides, read before the trie and the learned words as iOS
+        // `languageOverride` (#509): `dont` is in the English list, yet it is always `don't`.
+        val languageOverride = profile.languageOverride(input)
         val contextualSpelling = textBeforeCursor?.let { profile.contextualSpelling(input, it) }
+            ?: languageOverride
         val profileCorrection = if (curated != null) null else AccentCollapseCandidateSelector.select(
             input = input,
             profile = profile,
@@ -1014,6 +1021,7 @@ class NativeTrieSuggestionEngine(
             corrections,
             scores,
             usableContext?.identity,
+            languageOverride,
         )
     }
 
