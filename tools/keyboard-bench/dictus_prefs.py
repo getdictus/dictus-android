@@ -17,8 +17,10 @@ suggestion bar (#434), `debug_suggestion_capsules`, bilingual autocorrect (#433)
 `debug_bilingual_setting_visible`, swipe typing (#432), `debug_swipe_typing`, and its trail,
 `debug_swipe_trail`, and the switch that shows swipe typing's rows in Réglages and hands the
 choice to them (`keyboard_swipe_typing`, `keyboard_swipe_trail`, on when unset),
-`debug_swipe_setting_visible`, and What's new after an update (#442), `debug_whats_new_visible`, with
-the version it was last seen for, the string `last_version_seen`.
+`debug_swipe_setting_visible`, What's new after an update (#442), `debug_whats_new_visible`, with
+the version it was last seen for, the string `last_version_seen`, and the switch that shows the
+number row setting in Réglages and lets it act (#135, `keyboard_number_row`, off when unset),
+`debug_number_row_visible`.
 
 Usage:
     python3 -I tools/keyboard-bench/dictus_prefs.py --serial emulator-5554 get keyboard_language

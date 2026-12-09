@@ -142,6 +142,28 @@ object KeyboardLayouts {
         else -> azertyLetters
     }
 
+    /**
+     * The number row (#135), iOS `digitRow()` (KeyboardLayouts.swift:85-87, getdictus/dictus-ios
+     * develop d526f3bf): ten plain digits, 10 units like the letter rows. Its keys are the 123
+     * page's first row, so they type, sound and vibrate as those do, with no long press.
+     *
+     * Drawn in the system font (Pierre, 08/12): DM Sans's 0 reads as an O, and DM Sans has no
+     * alternate zero. iOS draws every key in the system font (Theme.swift:318-324, develop
+     * 45717ecd). The 123 page keeps DM Sans until the whole keyboard is decided.
+     */
+    val numberRow: List<KeyDefinition> = numbersRows[0].map { it.copy(systemFont = true) }
+
+    /**
+     * The letter page as drawn: [lettersForLayout], with [numberRow] above it when [withNumberRow] is
+     * true, as iOS `withDigitRow` (KeyboardLayouts.swift:97-99) does on every letter page.
+     * The 123 and #+= pages never get it: they carry their own digits. Without the row, this is
+     * the same list [lettersForLayout] returns.
+     */
+    fun lettersPage(layout: String, withNumberRow: Boolean): List<List<KeyDefinition>> {
+        val letters = lettersForLayout(layout)
+        return if (withNumberRow) listOf(numberRow) + letters else letters
+    }
+
     /** Applies profile-owned labels without mutating shared layout definitions. */
     fun localizeUtilityLabels(
         rows: List<List<KeyDefinition>>,
