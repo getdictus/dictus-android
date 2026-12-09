@@ -1,0 +1,33 @@
+# Android en_spellcheck.dict, develop (2721a68a) vs branch (ac7154ac)
+before 40000 after 39994
+removed ['bern', 'een', 's', 'ti', 'xine', 'yn'] added []
+score changes 0
+yn 43876 None
+xine 37125 None
+ti 44342 None
+een 41826 None
+bern 39472 None
+s 55341 None
+to 63763 63763
+been 55388 55388
+is 61161 61161
+wine 49112 49112
+un 48606 48606
+yin 39440 39440
+
+# Android develop (2721a68a) vs iOS develop dbcdf47b DictusKeyboard/Resources/en_spellcheck.dict (9f1ad094)
+before 40000 after 39944
+removed ['accesories', 'accomodate', 'accomodation', 'accomodations', 'adn', 'adress', 'advertisment', 'amatuer', 'amature', 'autor', 'becuase', 'begining', 'beleive', 'belive', 'carribean', 'clas', 'cmo', 'commerical', 'comming', 'continous', 'definately', 'ect', 'goverment', 'guage', 'heros', 'independant', 'infomation', 'managment', 'masterbation', 'millenium', 'movei', 'occured', 'offical', 'pavillion', 'prefered', 'realy', 'recieve', 'recieved', 'rela', 'roomate', 'satelite', 'seperate', 'suprise', 'tatoo', 'teh', 'ther', 'thier', 'thn', 'trafic', 'truely', 'ukranian', 'untill', 'usefull', 'wich', 'wierd', 'withdrawl'] added []
+score changes 0
+yn 43876 43876
+xine 37125 37125
+ti 44342 44342
+een 41826 41826
+bern 39472 39472
+s 55341 55341
+to 63763 63763
+been 55388 55388
+is 61161 61161
+wine 49112 49112
+un 48606 48606
+yin 39440 39440

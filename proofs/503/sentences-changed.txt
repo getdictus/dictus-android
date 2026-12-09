@@ -1,0 +1,53 @@
+en#4
+  meant  : the meeting has been moved to thursday morning
+  develop: The meeting has. Een moved to thursdarning y
+  branch : The meeting has. Been moved to thursrning day
+en#5
+  meant  : the weather is really nice today
+  develop: The weather s really nice today
+  branch : The weather is really nice today
+en#13
+  meant  : the kids have been asleep for an hour
+  develop: The kids have bern asleep for an blue
+  branch : The kids have been asleep for an blue
+en-473#0
+  meant  : een there
+  develop: Een there
+  branch : Been there
+en-473#1
+  meant  : i have een there
+  develop: I have een there
+  branch : I have been there
+en-473#2
+  meant  : i have bern there
+  develop: I have bern there
+  branch : I have been there
+en-473#3
+  meant  : this s fine
+  develop: This s fine
+  branch : This is fine
+en-473#5
+  meant  : a glass of xine
+  develop: A glass of xine
+  branch : A glass of fine
+mixed#18
+  meant  : the call is moved to monday
+  develop: The call is moved ti monday
+  branch : The call is moved t'i monday
+mixed-473#1
+  meant  : a glass of xine
+  develop: À glass of xine
+  branch : À glass of wine
+mixed-473#2
+  meant  : i want ti go
+  develop: I want ti go
+  branch : I want t'i go
+mixed-heldout#0
+  meant  : on a un souci avec le build de ce soir
+  develop: On a yn souci avec le build de. E soir
+  branch : On a un souci avec le build de. E soir
+mixed-heldout#14
+  meant  : perfect don't forget the wine
+  develop: Perfect dont forget the xine
+  branch : Perfect dont forget the wine
+identical sentences 120 changed 13

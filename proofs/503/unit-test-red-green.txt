@@ -1,0 +1,21 @@
+# :trie:testDebugUnitTest --tests '*EnglishSpellAssetTest*', under flock /tmp/dictus-gradle.lock (2026-12-09).
+# Copied from the terminal output.
+
+## develop's en_spellcheck.dict (2721a68a…) put back in place, branch test: exit=1
+> Task :trie:testDebugUnitTest FAILED
+EnglishSpellAssetTest > the rejected tokens are gone FAILED
+    java.lang.AssertionError at EnglishSpellAssetTest.kt:22
+EnglishSpellAssetTest > every other word is the previous asset's FAILED
+    java.lang.AssertionError at EnglishSpellAssetTest.kt:38
+3 tests completed, 2 failed
+BUILD FAILED in 2s
+
+(The third test, the neighbours' frequencies, passes on both: those words are unchanged.)
+
+## branch asset (ac7154ac…): exit=0
+> Task :trie:testDebugUnitTest
+BUILD SUCCESSFUL in 1s
+
+## ./gradlew lint test (whole project, branch b9e1e149): exit=0
+BUILD SUCCESSFUL in 3m 20s, 475 actionable tasks; 4,752 unit tests, 0 failed, 2 skipped.
+(A first run failed on :app:compileLibreDebugKotlin with java.lang.OutOfMemoryError while the machine was loaded; rerun unchanged, green.)

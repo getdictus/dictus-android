@@ -1,0 +1,102 @@
+lang	sentence	tap	intended	resolved	x	y	down_us	up_us	after	late
+en-473	0	0	e	e	269.5	1639.3	80801	11410	E	0
+en-473	0	1	e	e	269.5	1639.3	64728	9559	Ee	0
+en-473	0	2	n	n	758.0	1931.3	76550	15900	Een	0
+en-473	0	3	space	space	572.0	2077.3	64204	5881	Been 	0
+en-473	0	4	t	t	485.5	1639.3	90695	4414	Been t	0
+en-473	0	5	h	h	646.5	1785.3	58137	3103	Been th	0
+en-473	0	6	e	e	269.5	1639.3	59905	1949	Been the	0
+en-473	0	7	r	r	377.5	1639.3	55562	2308	Been ther	0
+en-473	0	8	e	e	269.5	1639.3	63436	3862	Been there	0
+en-473	0	9	space	space	572.0	2077.3	62046	2476	Been there 	0
+en-473	1	0	i	i	809.5	1639.3	67294	2404	I	0
+en-473	1	1	space	space	572.0	2077.3	61204	2192	I 	0
+en-473	1	2	h	h	646.5	1785.3	58677	1812	I h	0
+en-473	1	3	a	a	110.0	1785.3	56813	1979	I ha	0
+en-473	1	4	v	v	540.5	1931.3	66325	1912	I hav	0
+en-473	1	5	e	e	269.5	1639.3	51807	2980	I have	0
+en-473	1	6	space	space	572.0	2077.3	50824	2296	I have 	0
+en-473	1	7	e	e	269.5	1639.3	64499	1977	I have e	0
+en-473	1	8	e	e	269.5	1639.3	63255	2085	I have ee	0
+en-473	1	9	n	n	758.0	1931.3	53133	1940	I have een	0
+en-473	1	10	space	space	572.0	2077.3	53005	3471	I have been 	0
+en-473	1	11	t	t	485.5	1639.3	49452	1741	I have been t	0
+en-473	1	12	h	h	646.5	1785.3	51370	2068	I have been th	0
+en-473	1	13	e	e	269.5	1639.3	63123	2309	I have been the	0
+en-473	1	14	r	r	377.5	1639.3	65171	1628	I have been ther	0
+en-473	1	15	e	e	269.5	1639.3	67008	1946	I have been there	0
+en-473	1	16	space	space	572.0	2077.3	54036	2280	I have been there 	0
+en-473	2	0	i	i	809.5	1639.3	60430	8449	I	0
+en-473	2	1	space	space	572.0	2077.3	63668	2297	I 	0
+en-473	2	2	h	h	646.5	1785.3	54315	1640	I h	0
+en-473	2	3	a	a	110.0	1785.3	62344	1871	I ha	0
+en-473	2	4	v	v	540.5	1931.3	56537	1895	I hav	0
+en-473	2	5	e	e	269.5	1639.3	52305	1791	I have	0
+en-473	2	6	space	space	572.0	2077.3	60299	2296	I have 	0
+en-473	2	7	b	b	649.5	1931.3	64088	1883	I have b	0
+en-473	2	8	e	e	269.5	1639.3	53004	1910	I have be	0
+en-473	2	9	r	r	377.5	1639.3	60786	2203	I have ber	0
+en-473	2	10	n	n	758.0	1931.3	63063	1887	I have bern	0
+en-473	2	11	space	space	572.0	2077.3	53964	3831	I have been 	0
+en-473	2	12	t	t	485.5	1639.3	66680	1938	I have been t	0
+en-473	2	13	h	h	646.5	1785.3	57140	4571	I have been th	0
+en-473	2	14	e	e	269.5	1639.3	59332	1587	I have been the	0
+en-473	2	15	r	r	377.5	1639.3	49101	2774	I have been ther	0
+en-473	2	16	e	e	269.5	1639.3	65128	1770	I have been there	0
+en-473	2	17	space	space	572.0	2077.3	57145	2230	I have been there 	0
+en-473	3	0	t	t	485.5	1639.3	55421	1872	T	0
+en-473	3	1	h	h	646.5	1785.3	61617	1992	Th	0
+en-473	3	2	i	i	809.5	1639.3	60356	1936	Thi	0
+en-473	3	3	s	s	218.0	1785.3	57301	1770	This	0
+en-473	3	4	space	space	572.0	2077.3	53992	2375	This 	0
+en-473	3	5	s	s	218.0	1785.3	50014	1732	This s	0
+en-473	3	6	space	space	572.0	2077.3	66154	3362	This is 	0
+en-473	3	7	f	f	432.5	1785.3	60717	1879	This is f	0
+en-473	3	8	i	i	809.5	1639.3	55672	1951	This is fi	0
+en-473	3	9	n	n	758.0	1931.3	52370	1891	This is fin	0
+en-473	3	10	e	e	269.5	1639.3	61827	2096	This is fine	0
+en-473	3	11	space	space	572.0	2077.3	61461	2206	This is fine 	0
+en-473	4	0	i	i	809.5	1639.3	59887	4187	I	0
+en-473	4	1	space	space	572.0	2077.3	50502	2222	I 	0
+en-473	4	2	w	w	161.5	1639.3	57228	1967	I w	0
+en-473	4	3	a	a	110.0	1785.3	55459	1907	I wa	0
+en-473	4	4	n	n	758.0	1931.3	50394	1951	I wan	0
+en-473	4	5	t	t	485.5	1639.3	57113	1860	I want	0
+en-473	4	6	space	space	572.0	2077.3	56669	2242	I want 	0
+en-473	4	7	t	t	485.5	1639.3	58642	1797	I want t	0
+en-473	4	8	i	i	809.5	1639.3	58660	1816	I want ti	0
+en-473	4	9	space	space	572.0	2077.3	60098	2219	I want ti 	0
+en-473	4	10	g	g	539.0	1785.3	58767	1691	I want ti g	0
+en-473	4	11	o	o	917.5	1639.3	54011	1880	I want ti go	0
+en-473	4	12	space	space	572.0	2077.3	61421	2203	I want ti go 	0
+en-473	5	0	a	a	110.0	1785.3	56255	1866	A	0
+en-473	5	1	space	space	572.0	2077.3	64999	2321	A 	0
+en-473	5	2	g	g	539.0	1785.3	50096	1874	A g	0
+en-473	5	3	l	l	968.0	1785.3	61573	1979	A gl	0
+en-473	5	4	a	a	110.0	1785.3	59672	1942	A gla	0
+en-473	5	5	s	s	218.0	1785.3	65467	1912	A glas	0
+en-473	5	6	s	s	218.0	1785.3	60920	1802	A glass	0
+en-473	5	7	space	space	572.0	2077.3	48665	2181	A glass 	0
+en-473	5	8	o	o	917.5	1639.3	52232	1663	A glass o	0
+en-473	5	9	f	f	432.5	1785.3	62645	1947	A glass of	0
+en-473	5	10	space	space	572.0	2077.3	56180	2102	A glass of 	0
+en-473	5	11	x	x	322.5	1931.3	57288	1834	A glass of x	0
+en-473	5	12	i	i	809.5	1639.3	58999	1765	A glass of xi	0
+en-473	5	13	n	n	758.0	1931.3	52191	1627	A glass of xin	0
+en-473	5	14	e	e	269.5	1639.3	64138	1910	A glass of xine	0
+en-473	5	15	space	space	572.0	2077.3	59877	3216	A glass of fine 	0
+en-473	6	0	i	i	809.5	1639.3	58787	1837	I	0
+en-473	6	1	space	space	572.0	2077.3	62324	2259	I 	0
+en-473	6	2	h	h	646.5	1785.3	60316	1646	I h	0
+en-473	6	3	a	a	110.0	1785.3	64269	1842	I ha	0
+en-473	6	4	v	v	540.5	1931.3	63310	1806	I hav	0
+en-473	6	5	e	e	269.5	1639.3	50942	1840	I have	0
+en-473	6	6	space	space	572.0	2077.3	59001	2162	I have 	0
+en-473	6	7	y	y	594.0	1639.3	62181	2155	I have y	0
+en-473	6	8	n	n	758.0	1931.3	64495	1817	I have yn	0
+en-473	6	9	space	space	572.0	2077.3	58957	2293	I have yn 	0
+en-473	6	10	i	i	809.5	1639.3	63809	1608	I have yn i	0
+en-473	6	11	d	d	325.0	1785.3	62694	1952	I have yn id	0
+en-473	6	12	e	e	269.5	1639.3	50677	1902	I have yn ide	0
+en-473	6	13	a	a	110.0	1785.3	62168	2041	I have yn idea	0
+en-473	6	14	space	space	572.0	2077.3	62629	2339	I have yn idea 	0

@@ -1,0 +1,55 @@
+lang	sentence	tap	intended	resolved	x	y	down_us	up_us	after	late
+mixed-473	0	0	i	i	809.5	1639.3	66845	9118	I	0
+mixed-473	0	1	l	l	917.5	1785.3	81161	8302	Il	0
+mixed-473	0	2	space	space	572.0	2077.3	59677	3714	Il 	0
+mixed-473	0	3	a	a	54.0	1639.3	57451	2163	Il a	0
+mixed-473	0	4	space	space	572.0	2077.3	51943	3484	Il a 	0
+mixed-473	0	5	y	y	594.0	1639.3	69241	4696	Il a y	0
+mixed-473	0	6	n	n	757.5	1931.3	66658	2058	Il a yn	0
+mixed-473	0	7	space	space	572.0	2077.3	64736	5189	Il a un 	0
+mixed-473	0	8	c	c	431.5	1931.3	155927	86451	Il a un c	0
+mixed-473	0	9	h	h	593.5	1785.3	68111	6801	Il a un ch	0
+mixed-473	0	10	a	a	54.0	1639.3	69364	11023	Il a un cha	0
+mixed-473	0	11	t	t	485.5	1639.3	59355	2950	Il a un chat	0
+mixed-473	0	12	space	space	572.0	2077.3	48893	2543	Il a un chat 	0
+mixed-473	1	0	a	a	54.0	1639.3	53589	1908	A	0
+mixed-473	1	1	space	space	572.0	2077.3	57086	3705	À 	0
+mixed-473	1	2	g	g	486.0	1785.3	56348	1879	À g	0
+mixed-473	1	3	l	l	917.5	1785.3	56676	3527	À gl	0
+mixed-473	1	4	a	a	54.0	1639.3	58721	8278	À gla	0
+mixed-473	1	5	s	s	162.0	1785.3	54758	1943	À glas	0
+mixed-473	1	6	s	s	162.0	1785.3	51925	1995	À glass	0
+mixed-473	1	7	space	space	572.0	2077.3	53423	2649	À glass 	0
+mixed-473	1	8	o	o	917.5	1639.3	54482	2051	À glass o	0
+mixed-473	1	9	f	f	377.5	1785.3	57982	1949	À glass of	0
+mixed-473	1	10	space	space	572.0	2077.3	49321	2576	À glass of 	0
+mixed-473	1	11	x	x	322.5	1931.3	56790	1925	À glass of x	0
+mixed-473	1	12	i	i	809.5	1639.3	58889	2015	À glass of xi	0
+mixed-473	1	13	n	n	757.5	1931.3	49879	1892	À glass of xin	0
+mixed-473	1	14	e	e	269.5	1639.3	57333	1939	À glass of xine	0
+mixed-473	1	15	space	space	572.0	2077.3	56015	4234	À glass of wine 	0
+mixed-473	2	0	i	i	809.5	1639.3	51743	1658	I	0
+mixed-473	2	1	space	space	572.0	2077.3	58178	2588	I 	0
+mixed-473	2	2	w	w	214.5	1931.3	54781	1787	I w	0
+mixed-473	2	3	a	a	54.0	1639.3	56714	1748	I wa	0
+mixed-473	2	4	n	n	757.5	1931.3	57748	1920	I wan	0
+mixed-473	2	5	t	t	485.5	1639.3	53253	1774	I want	0
+mixed-473	2	6	space	space	572.0	2077.3	57901	2761	I want 	0
+mixed-473	2	7	t	t	485.5	1639.3	65387	1883	I want t	0
+mixed-473	2	8	i	i	809.5	1639.3	57388	1880	I want ti	0
+mixed-473	2	9	space	space	572.0	2077.3	55326	3732	I want t'i 	0
+mixed-473	2	10	g	g	486.0	1785.3	63280	2247	I want t'i g	0
+mixed-473	2	11	o	o	917.5	1639.3	59543	1918	I want t'i go	0
+mixed-473	2	12	space	space	572.0	2077.3	61565	3027	I want t'i go 	0
+mixed-473	3	0	j	j	702.0	1785.3	49571	1911	J	0
+mixed-473	3	1	e	e	269.5	1639.3	53769	1974	Je	0
+mixed-473	3	2	space	space	572.0	2077.3	54671	2783	Je 	0
+mixed-473	3	3	p	p	1025.5	1639.3	59959	6667	Je p	0
+mixed-473	3	4	e	e	269.5	1639.3	53948	1920	Je pe	0
+mixed-473	3	5	n	n	757.5	1931.3	48790	1716	Je pen	0
+mixed-473	3	6	s	s	162.0	1785.3	62898	1888	Je pens	0
+mixed-473	3	7	e	e	269.5	1639.3	58806	1907	Je pense	0
+mixed-473	3	8	space	space	572.0	2077.3	54781	2429	Je pense 	0
+mixed-473	3	9	t	t	485.5	1639.3	57831	1455	Je pense t	0
+mixed-473	3	10	i	i	809.5	1639.3	62717	1932	Je pense ti	0
+mixed-473	3	11	space	space	572.0	2077.3	62628	4384	Je pense t'i 	0

@@ -1,0 +1,779 @@
+lang	sentence	tap	intended	resolved	x	y	down_us	up_us	after	late
+mixed-heldout	0	0	o	o	938.2	1647.4	81356	15279	O	0
+mixed-heldout	0	1	n	n	793.4	1901.2	59733	3067	On	0
+mixed-heldout	0	2	space	space	547.0	2090.4	56457	5514	On 	0
+mixed-heldout	0	3	a	a	70.6	1699.6	54829	2473	On a	0
+mixed-heldout	0	4	space	space	540.6	2068.5	51324	3679	On a 	0
+mixed-heldout	0	5	u	y	622.9	1623.7	52958	2280	On a y	0
+mixed-heldout	0	6	n	n	783.9	1921.9	53840	2012	On a yn	0
+mixed-heldout	0	7	space	space	591.0	2057.2	55256	5339	On a un 	0
+mixed-heldout	0	8	s	s	134.7	1779.3	150172	94065	On a un s	0
+mixed-heldout	0	9	o	o	957.5	1657.6	59607	3282	On a un so	0
+mixed-heldout	0	10	u	u	691.9	1602.6	62540	2258	On a un sou	0
+mixed-heldout	0	11	c	c	455.2	1879.9	61712	1919	On a un souc	0
+mixed-heldout	0	12	i	i	808.9	1611.0	57796	1924	On a un souci	0
+mixed-heldout	0	13	space	space	568.5	2076.3	57611	3440	On a un souci 	0
+mixed-heldout	0	14	a	a	69.1	1638.0	65007	2101	On a un souci a	0
+mixed-heldout	0	15	v	v	548.8	1920.2	67055	1921	On a un souci av	0
+mixed-heldout	0	16	e	e	287.2	1635.2	58354	2006	On a un souci ave	0
+mixed-heldout	0	17	c	c	441.3	1925.5	52944	1870	On a un souci avec	0
+mixed-heldout	0	18	space	space	557.7	2048.8	62258	2958	On a un souci avec 	0
+mixed-heldout	0	19	l	l	936.8	1810.6	56986	1992	On a un souci avec l	0
+mixed-heldout	0	20	e	e	275.9	1592.7	55744	1883	On a un souci avec le	0
+mixed-heldout	0	21	space	space	573.4	2081.7	62542	3516	On a un souci avec le 	0
+mixed-heldout	0	22	b	b	624.5	1930.7	57449	1847	On a un souci avec le b	0
+mixed-heldout	0	23	u	u	662.2	1663.7	59241	1740	On a un souci avec le bu	0
+mixed-heldout	0	24	i	i	808.4	1590.5	55801	2100	On a un souci avec le bui	0
+mixed-heldout	0	25	l	l	923.6	1773.3	57404	5291	On a un souci avec le buil	0
+mixed-heldout	0	26	d	d	273.2	1829.6	64762	1672	On a un souci avec le build	0
+mixed-heldout	0	27	space	space	567.5	2054.4	65784	2573	On a un souci avec le build 	0
+mixed-heldout	0	28	d	d	230.5	1799.4	57620	1786	On a un souci avec le build d	0
+mixed-heldout	0	29	e	e	245.9	1636.2	58164	1724	On a un souci avec le build de	0
+mixed-heldout	0	30	space	space	572.7	2078.1	54344	2764	On a un souci avec le build de 	0
+mixed-heldout	0	31	c	edit	420.1	2001.4	51149	2287	On a un souci avec le build de. 	0
+mixed-heldout	0	32	e	e	275.8	1685.5	55359	1827	On a un souci avec le build de. E	0
+mixed-heldout	0	33	space	space	562.3	2055.8	62369	2620	On a un souci avec le build de. E 	0
+mixed-heldout	0	34	s	s	193.9	1803.7	52159	1636	On a un souci avec le build de. E s	0
+mixed-heldout	0	35	o	o	902.0	1660.6	56576	1798	On a un souci avec le build de. E so	0
+mixed-heldout	0	36	i	i	816.8	1636.4	59921	1861	On a un souci avec le build de. E soi	0
+mixed-heldout	0	37	r	r	377.8	1614.7	56407	1887	On a un souci avec le build de. E soir	0
+mixed-heldout	0	38	space	space	581.1	2051.8	55579	2907	On a un souci avec le build de. E soir 	0
+mixed-heldout	1	0	j	j	703.7	1767.4	65927	7096	J	0
+mixed-heldout	1	1	e	e	323.2	1610.0	54321	1923	Je	0
+mixed-heldout	1	2	space	space	533.8	2070.2	61725	2495	Je 	0
+mixed-heldout	1	3	t	t	444.9	1658.9	63850	1841	Je t	0
+mixed-heldout	1	4	'	'	835.7	1933.3	49237	2636	Je t'	0
+mixed-heldout	1	5	e	e	227.9	1630.8	57283	1912	Je t'e	0
+mixed-heldout	1	6	n	n	787.7	1936.2	49671	2005	Je t'en	0
+mixed-heldout	1	7	v	v	498.4	1926.9	54417	1770	Je t'env	0
+mixed-heldout	1	8	o	o	895.3	1589.9	53064	1905	Je t'envo	0
+mixed-heldout	1	9	i	i	815.8	1616.6	64807	1737	Je t'envoi	0
+mixed-heldout	1	10	e	e	283.7	1624.6	63076	1806	Je t'envoie	0
+mixed-heldout	1	11	space	space	571.0	2073.3	66558	2578	Je t'envoie 	0
+mixed-heldout	1	12	l	l	911.9	1816.1	53367	1844	Je t'envoie l	0
+mixed-heldout	1	13	e	e	240.0	1618.8	63325	1792	Je t'envoie le	0
+mixed-heldout	1	14	space	space	579.7	2040.1	56748	2637	Je t'envoie le 	0
+mixed-heldout	1	15	l	l	899.1	1830.6	59286	1958	Je t'envoie le l	0
+mixed-heldout	1	16	i	i	836.7	1663.0	59554	1949	Je t'envoie le li	0
+mixed-heldout	1	17	e	e	293.0	1639.3	53973	1700	Je t'envoie le lie	0
+mixed-heldout	1	18	n	n	754.5	1950.3	52141	1856	Je t'envoie le lien	0
+mixed-heldout	1	19	space	space	571.9	2055.2	56605	2590	Je t'envoie le lien 	0
+mixed-heldout	1	20	d	d	244.3	1800.8	57840	1764	Je t'envoie le lien d	0
+mixed-heldout	1	21	u	u	701.0	1626.9	54877	1722	Je t'envoie le lien du	0
+mixed-heldout	1	22	space	space	573.3	2098.7	60718	3600	Je t'envoie le lien du 	0
+mixed-heldout	1	23	r	r	360.8	1657.4	50014	1907	Je t'envoie le lien du r	0
+mixed-heldout	1	24	e	e	282.0	1641.7	58865	1635	Je t'envoie le lien du re	0
+mixed-heldout	1	25	p	p	1025.4	1625.4	65986	1620	Je t'envoie le lien du rep	0
+mixed-heldout	1	26	l	l	951.4	1788.6	62162	1852	Je t'envoie le lien du repl	0
+mixed-heldout	1	27	a	a	59.5	1637.6	50902	1718	Je t'envoie le lien du repla	0
+mixed-heldout	1	28	y	y	562.0	1615.8	57189	1816	Je t'envoie le lien du replay	0
+mixed-heldout	1	29	space	space	637.2	2126.9	57018	2544	Je t'envoie le lien du replay 	0
+mixed-heldout	1	30	a	a	58.4	1615.4	55254	1717	Je t'envoie le lien du replay a	0
+mixed-heldout	1	31	p	p	991.2	1574.9	58194	1931	Je t'envoie le lien du replay ap	0
+mixed-heldout	1	32	r	r	400.9	1674.3	62157	1856	Je t'envoie le lien du replay apr	0
+mixed-heldout	1	33	e	e	299.3	1667.0	61588	1968	Je t'envoie le lien du replay apre	0
+mixed-heldout	1	34	s	s	153.4	1756.0	59954	1595	Je t'envoie le lien du replay apres	0
+mixed-heldout	1	35	space	space	547.7	2110.4	59954	3714	Je t'envoie le lien du replay après 	0
+mixed-heldout	1	36	l	l	885.9	1790.0	59132	4092	Je t'envoie le lien du replay après l	0
+mixed-heldout	1	37	a	a	98.7	1632.6	55053	2801	Je t'envoie le lien du replay après la	0
+mixed-heldout	1	38	space	space	584.9	2071.2	50620	2526	Je t'envoie le lien du replay après la 	0
+mixed-heldout	1	39	r	r	344.0	1664.7	55179	1854	Je t'envoie le lien du replay après la r	0
+mixed-heldout	1	40	e	e	271.1	1649.4	59003	1965	Je t'envoie le lien du replay après la re	0
+mixed-heldout	1	41	u	u	738.1	1624.8	52547	2010	Je t'envoie le lien du replay après la reu	0
+mixed-heldout	1	42	n	n	721.8	1911.3	60580	1911	Je t'envoie le lien du replay après la reun	0
+mixed-heldout	1	43	i	i	837.5	1629.8	60486	1747	Je t'envoie le lien du replay après la reuni	0
+mixed-heldout	1	44	o	o	882.2	1574.7	50169	1774	Je t'envoie le lien du replay après la reunio	0
+mixed-heldout	1	45	n	n	771.5	1916.1	54537	1751	Je t'envoie le lien du replay après la reunion	0
+mixed-heldout	1	46	space	space	559.0	2112.4	52582	3667	Je t'envoie le lien du replay après la réunion 	0
+mixed-heldout	2	0	f	f	344.5	1757.8	53581	1745	F	0
+mixed-heldout	2	1	r	r	384.1	1632.0	49397	1862	Fr	0
+mixed-heldout	2	2	a	a	55.3	1646.1	53944	1680	Fra	0
+mixed-heldout	2	3	n	n	735.6	1909.1	64148	1898	Fran	0
+mixed-heldout	2	4	c	c	440.9	1938.3	65361	1805	Franc	0
+mixed-heldout	2	5	h	h	599.6	1761.1	59853	1770	Franch	0
+mixed-heldout	2	6	e	e	280.3	1642.5	62607	1890	Franche	0
+mixed-heldout	2	7	m	m	1040.0	1798.1	62600	1864	Franchem	0
+mixed-heldout	2	8	e	e	236.6	1655.5	61572	2027	Francheme	0
+mixed-heldout	2	9	n	n	722.8	1932.2	60803	1847	Franchemen	0
+mixed-heldout	2	10	t	t	489.3	1598.0	59029	1864	Franchement	0
+mixed-heldout	2	11	space	space	562.4	2107.5	58938	2961	Franchement 	0
+mixed-heldout	2	12	l	l	956.9	1776.6	53601	1617	Franchement l	0
+mixed-heldout	2	13	e	e	251.5	1660.8	59082	1694	Franchement le	0
+mixed-heldout	2	14	space	space	611.6	2097.9	49826	2472	Franchement le 	0
+mixed-heldout	2	15	n	n	748.1	1931.6	55128	1752	Franchement le n	0
+mixed-heldout	2	16	o	o	952.9	1681.5	62849	1692	Franchement le no	0
+mixed-heldout	2	17	u	u	715.7	1615.9	57021	1825	Franchement le nou	0
+mixed-heldout	2	18	v	b	601.8	1933.3	56742	1856	Franchement le noub	0
+mixed-heldout	2	19	e	e	246.7	1584.0	58086	1759	Franchement le noube	0
+mixed-heldout	2	20	a	a	93.8	1667.1	57877	1697	Franchement le noubea	0
+mixed-heldout	2	21	u	u	719.5	1619.5	52360	1903	Franchement le noubeau	0
+mixed-heldout	2	22	space	space	599.4	2032.9	50178	4192	Franchement le nouveau 	0
+mixed-heldout	2	23	d	d	289.6	1821.2	51794	1738	Franchement le nouveau d	0
+mixed-heldout	2	24	e	e	287.2	1622.7	61940	1884	Franchement le nouveau de	0
+mixed-heldout	2	25	s	s	188.6	1804.2	51856	1943	Franchement le nouveau des	0
+mixed-heldout	2	26	i	i	812.6	1641.6	67495	7904	Franchement le nouveau desi	0
+mixed-heldout	2	27	g	g	475.8	1778.5	60181	1774	Franchement le nouveau desig	0
+mixed-heldout	2	28	n	n	801.2	1949.1	61122	1934	Franchement le nouveau design	0
+mixed-heldout	2	29	space	space	551.1	2073.7	58829	2700	Franchement le nouveau design 	0
+mixed-heldout	2	30	e	e	253.3	1654.2	49013	1877	Franchement le nouveau design e	0
+mixed-heldout	2	31	s	s	121.6	1739.4	48291	1661	Franchement le nouveau design es	0
+mixed-heldout	2	32	t	t	479.3	1658.7	51090	1757	Franchement le nouveau design est	0
+mixed-heldout	2	33	space	space	591.4	2124.6	63319	3024	Franchement le nouveau design est 	0
+mixed-heldout	2	34	v	v	537.2	1906.6	67638	4488	Franchement le nouveau design est v	0
+mixed-heldout	2	35	r	r	394.2	1652.6	64794	1821	Franchement le nouveau design est vr	0
+mixed-heldout	2	36	a	a	25.4	1619.2	62951	1861	Franchement le nouveau design est vra	0
+mixed-heldout	2	37	i	i	813.9	1637.6	54796	1714	Franchement le nouveau design est vrai	0
+mixed-heldout	2	38	m	m	1039.9	1742.6	59239	1870	Franchement le nouveau design est vraim	0
+mixed-heldout	2	39	e	e	288.9	1612.2	63378	1702	Franchement le nouveau design est vraime	0
+mixed-heldout	2	40	n	n	747.9	1919.2	54269	1821	Franchement le nouveau design est vraimen	0
+mixed-heldout	2	41	t	t	465.8	1646.4	54301	1759	Franchement le nouveau design est vraiment	0
+mixed-heldout	2	42	space	space	606.1	2070.4	50737	2588	Franchement le nouveau design est vraiment 	0
+mixed-heldout	2	43	n	n	786.1	1963.5	61445	1822	Franchement le nouveau design est vraiment n	0
+mixed-heldout	2	44	i	i	797.9	1657.8	62336	2970	Franchement le nouveau design est vraiment ni	0
+mixed-heldout	2	45	c	c	411.6	1933.6	55119	1776	Franchement le nouveau design est vraiment nic	0
+mixed-heldout	2	46	e	e	289.1	1678.8	61473	1935	Franchement le nouveau design est vraiment nice	0
+mixed-heldout	2	47	space	space	583.3	2110.6	52073	2877	Franchement le nouveau design est vraiment nice 	0
+mixed-heldout	3	0	t	t	483.1	1670.4	56290	1874	T	0
+mixed-heldout	3	1	u	u	671.9	1588.4	51494	1781	Tu	0
+mixed-heldout	3	2	space	space	543.2	2134.3	57857	2657	Tu 	0
+mixed-heldout	3	3	a	a	56.7	1641.2	47409	1902	Tu a	0
+mixed-heldout	3	4	s	s	159.5	1777.8	58688	1951	Tu as	0
+mixed-heldout	3	5	space	space	596.2	2113.0	56973	2836	Tu as 	0
+mixed-heldout	3	6	v	v	574.9	1967.8	50218	1723	Tu as v	0
+mixed-heldout	3	7	u	u	723.9	1579.8	60378	1680	Tu as vu	0
+mixed-heldout	3	8	space	space	564.5	2076.1	54637	2467	Tu as vu 	0
+mixed-heldout	3	9	l	edit	972.5	1852.6	16828	-47383	Tu as vu	0
+mixed-heldout	3	10	e	e	284.6	1590.7	51533	1812	Tu as vue	0
+mixed-heldout	3	11	space	space	628.1	2076.3	55905	2705	Tu as vue 	0
+mixed-heldout	3	12	d	d	240.7	1799.5	49055	1658	Tu as vue d	0
+mixed-heldout	3	13	e	e	280.0	1639.0	53169	1940	Tu as vue de	0
+mixed-heldout	3	14	r	r	374.8	1664.4	65261	1797	Tu as vue der	0
+mixed-heldout	3	15	n	n	770.4	1938.6	53746	2241	Tu as vue dern	0
+mixed-heldout	3	16	i	i	795.0	1676.5	57995	1896	Tu as vue derni	0
+mixed-heldout	3	17	e	e	283.7	1613.0	61664	1890	Tu as vue dernie	0
+mixed-heldout	3	18	r	r	387.2	1643.7	57249	1914	Tu as vue dernier	0
+mixed-heldout	3	19	space	space	615.3	2082.4	61818	2713	Tu as vue dernier 	0
+mixed-heldout	3	20	u	u	715.3	1658.7	63930	1815	Tu as vue dernier u	0
+mixed-heldout	3	21	p	p	1016.2	1632.7	58410	2033	Tu as vue dernier up	0
+mixed-heldout	3	22	d	d	275.9	1778.8	56382	1741	Tu as vue dernier upd	0
+mixed-heldout	3	23	a	a	91.4	1606.2	55235	1945	Tu as vue dernier upda	0
+mixed-heldout	3	24	t	t	495.6	1621.0	62221	1845	Tu as vue dernier updat	0
+mixed-heldout	3	25	e	e	240.5	1632.2	58307	1888	Tu as vue dernier update	0
+mixed-heldout	3	26	space	space	549.8	2089.2	52400	2507	Tu as vue dernier update 	0
+mixed-heldout	3	27	d	d	293.1	1781.7	51642	1554	Tu as vue dernier update d	0
+mixed-heldout	3	28	e	e	260.0	1615.0	57933	1782	Tu as vue dernier update de	0
+mixed-heldout	3	29	space	space	591.4	2110.0	54861	2576	Tu as vue dernier update de 	0
+mixed-heldout	3	30	l	l	935.8	1782.7	62334	1658	Tu as vue dernier update de l	0
+mixed-heldout	3	31	'	'	860.9	1917.3	57316	2552	Tu as vue dernier update de l'	0
+mixed-heldout	3	32	a	a	37.9	1654.4	60818	1719	Tu as vue dernier update de l'a	0
+mixed-heldout	3	33	p	p	1015.4	1622.0	51949	1679	Tu as vue dernier update de l'ap	0
+mixed-heldout	3	34	p	p	1011.7	1606.3	65337	1826	Tu as vue dernier update de l'app	0
+mixed-heldout	3	35	space	space	549.4	2069.6	55655	3713	Tu as vue dernier update de lamp 	0
+mixed-heldout	4	0	j	j	713.1	1817.7	55184	1530	J	0
+mixed-heldout	4	1	e	e	271.7	1617.6	60252	1849	Je	0
+mixed-heldout	4	2	space	space	546.4	2034.3	60045	2563	Je 	0
+mixed-heldout	4	3	s	s	146.9	1774.6	66637	3582	Je s	0
+mixed-heldout	4	4	u	u	669.0	1643.6	65020	1924	Je su	0
+mixed-heldout	4	5	i	i	819.2	1637.5	52690	1873	Je sui	0
+mixed-heldout	4	6	s	s	156.8	1733.9	63812	1523	Je suis	0
+mixed-heldout	4	7	space	space	565.6	2070.5	50049	2553	Je suis 	0
+mixed-heldout	4	8	a	a	59.3	1665.4	61215	1702	Je suis a	0
+mixed-heldout	4	9	space	space	571.3	2096.3	64916	3374	Je suis à 	0
+mixed-heldout	4	10	l	l	887.2	1751.7	63410	1720	Je suis à l	0
+mixed-heldout	4	11	a	none	-7.5	1667.7	-1	-1	Je suis à l	0
+mixed-heldout	4	12	space	space	558.9	2075.0	57125	2393	Je suis à l 	0
+mixed-heldout	4	13	b	b	649.0	1969.8	50740	1595	Je suis à l b	0
+mixed-heldout	4	14	o	o	934.2	1657.9	63912	1931	Je suis à l bo	0
+mixed-heldout	4	15	u	u	697.2	1641.2	57489	1783	Je suis à l bou	0
+mixed-heldout	4	16	r	r	394.0	1656.7	51380	1704	Je suis à l bour	0
+mixed-heldout	4	17	r	r	375.7	1639.9	55169	2822	Je suis à l bourr	0
+mixed-heldout	4	18	e	e	263.0	1639.9	55818	1897	Je suis à l bourre	0
+mixed-heldout	4	19	space	space	565.8	2065.6	58029	2503	Je suis à l bourre 	0
+mixed-heldout	4	20	p	p	1050.4	1636.9	56202	1794	Je suis à l bourre p	0
+mixed-heldout	4	21	o	o	870.4	1659.7	56665	1858	Je suis à l bourre po	0
+mixed-heldout	4	22	u	u	711.0	1670.0	51508	1896	Je suis à l bourre pou	0
+mixed-heldout	4	23	r	r	356.8	1625.5	56889	1637	Je suis à l bourre pour	0
+mixed-heldout	4	24	space	space	518.3	2078.8	50543	2707	Je suis à l bourre pour 	0
+mixed-heldout	4	25	l	l	907.4	1788.8	54615	1941	Je suis à l bourre pour l	0
+mixed-heldout	4	26	e	e	256.5	1651.4	61775	1950	Je suis à l bourre pour le	0
+mixed-heldout	4	27	space	space	601.4	2119.2	57900	2845	Je suis à l bourre pour le 	0
+mixed-heldout	4	28	r	r	356.5	1604.3	61172	1690	Je suis à l bourre pour le r	0
+mixed-heldout	4	29	u	u	712.6	1654.7	57392	1726	Je suis à l bourre pour le ru	0
+mixed-heldout	4	30	s	s	140.6	1791.1	50793	1773	Je suis à l bourre pour le rus	0
+mixed-heldout	4	31	h	h	572.7	1787.2	49050	1965	Je suis à l bourre pour le rush	0
+mixed-heldout	4	32	space	space	578.6	2066.5	58377	2865	Je suis à l bourre pour le rush 	0
+mixed-heldout	4	33	d	d	246.1	1734.3	67365	1982	Je suis à l bourre pour le rush d	0
+mixed-heldout	4	34	e	e	273.3	1652.2	51168	1778	Je suis à l bourre pour le rush de	0
+mixed-heldout	4	35	space	space	583.6	2124.3	61324	2589	Je suis à l bourre pour le rush de 	0
+mixed-heldout	4	36	f	f	372.5	1765.4	60811	1989	Je suis à l bourre pour le rush de f	0
+mixed-heldout	4	37	i	i	824.9	1644.3	49972	1810	Je suis à l bourre pour le rush de fi	0
+mixed-heldout	4	38	n	n	779.6	1952.5	51236	1842	Je suis à l bourre pour le rush de fin	0
+mixed-heldout	4	39	space	space	569.8	2080.0	49506	2490	Je suis à l bourre pour le rush de fin 	0
+mixed-heldout	4	40	d	d	238.6	1772.4	54241	1771	Je suis à l bourre pour le rush de fin d	0
+mixed-heldout	4	41	e	e	256.8	1673.1	60359	1759	Je suis à l bourre pour le rush de fin de	0
+mixed-heldout	4	42	space	space	572.6	2067.1	58301	2481	Je suis à l bourre pour le rush de fin de 	0
+mixed-heldout	4	43	m	m	985.8	1763.3	50160	1918	Je suis à l bourre pour le rush de fin de m	0
+mixed-heldout	4	44	o	o	935.1	1654.3	55173	1756	Je suis à l bourre pour le rush de fin de mo	0
+mixed-heldout	4	45	i	i	798.9	1682.3	60094	1977	Je suis à l bourre pour le rush de fin de moi	0
+mixed-heldout	4	46	s	s	159.4	1785.2	58047	2216	Je suis à l bourre pour le rush de fin de mois	0
+mixed-heldout	4	47	space	space	616.7	2092.9	53536	2634	Je suis à l bourre pour le rush de fin de mois 	0
+mixed-heldout	5	0	e	e	258.8	1662.8	53535	1641	E	0
+mixed-heldout	5	1	l	l	907.7	1786.1	54589	1761	El	0
+mixed-heldout	5	2	l	l	927.5	1777.2	61980	1717	Ell	0
+mixed-heldout	5	3	e	e	263.9	1658.4	53578	1916	Elle	0
+mixed-heldout	5	4	space	space	589.3	2068.8	47842	2262	Elle 	0
+mixed-heldout	5	5	b	b	602.1	1931.7	56839	1617	Elle b	0
+mixed-heldout	5	6	o	o	946.1	1673.7	52208	1776	Elle bo	0
+mixed-heldout	5	7	s	s	202.5	1843.3	65105	1560	Elle bos	0
+mixed-heldout	5	8	s	s	157.9	1828.4	57758	1735	Elle boss	0
+mixed-heldout	5	9	e	e	315.4	1636.0	52837	1773	Elle bosse	0
+mixed-heldout	5	10	space	space	556.7	2057.7	64113	2505	Elle bosse 	0
+mixed-heldout	5	11	e	e	296.9	1617.9	50259	1591	Elle bosse e	0
+mixed-heldout	5	12	n	n	765.5	1954.6	56839	1761	Elle bosse en	0
+mixed-heldout	5	13	space	space	545.7	2107.1	67141	2537	Elle bosse en 	0
+mixed-heldout	5	14	f	f	340.9	1773.6	48388	1740	Elle bosse en f	0
+mixed-heldout	5	15	r	r	332.2	1638.1	53303	1740	Elle bosse en fr	0
+mixed-heldout	5	16	e	e	286.5	1594.4	58612	1928	Elle bosse en fre	0
+mixed-heldout	5	17	e	e	289.6	1617.9	55607	1971	Elle bosse en free	0
+mixed-heldout	5	18	l	l	913.8	1761.5	52836	1692	Elle bosse en freel	0
+mixed-heldout	5	19	a	a	67.8	1644.1	65069	1873	Elle bosse en freela	0
+mixed-heldout	5	20	n	n	773.1	1931.0	51459	1815	Elle bosse en freelan	0
+mixed-heldout	5	21	c	c	444.7	1912.1	65965	1901	Elle bosse en freelanc	0
+mixed-heldout	5	22	e	e	268.6	1640.7	56464	1948	Elle bosse en freelance	0
+mixed-heldout	5	23	space	space	580.1	2112.7	52994	2563	Elle bosse en freelance 	0
+mixed-heldout	5	24	d	d	265.6	1819.5	60750	1681	Elle bosse en freelance d	0
+mixed-heldout	5	25	e	e	298.5	1611.6	54220	1787	Elle bosse en freelance de	0
+mixed-heldout	5	26	p	p	1006.5	1641.7	57139	1793	Elle bosse en freelance dep	0
+mixed-heldout	5	27	u	u	750.3	1626.0	52669	1985	Elle bosse en freelance depu	0
+mixed-heldout	5	28	i	k	812.0	1718.0	56847	1695	Elle bosse en freelance depuk	0
+mixed-heldout	5	29	s	s	178.1	1767.8	57519	1895	Elle bosse en freelance depuks	0
+mixed-heldout	5	30	space	space	546.3	2093.6	59221	3646	Elle bosse en freelance depuis 	0
+mixed-heldout	5	31	j	j	711.1	1755.6	61750	1872	Elle bosse en freelance depuis j	0
+mixed-heldout	5	32	a	a	59.1	1618.8	61269	2429	Elle bosse en freelance depuis ja	0
+mixed-heldout	5	33	n	n	772.0	1907.7	60868	2483	Elle bosse en freelance depuis jan	0
+mixed-heldout	5	34	v	v	567.5	1915.4	65685	7819	Elle bosse en freelance depuis janv	0
+mixed-heldout	5	35	i	i	819.7	1637.6	62397	2023	Elle bosse en freelance depuis janvi	0
+mixed-heldout	5	36	e	z	204.2	1658.1	51675	1769	Elle bosse en freelance depuis janviz	0
+mixed-heldout	5	37	r	r	324.9	1669.0	56031	1807	Elle bosse en freelance depuis janvizr	0
+mixed-heldout	5	38	space	space	569.3	2063.1	56335	4125	Elle bosse en freelance depuis janvier 	0
+mixed-heldout	6	0	o	o	922.9	1640.9	59664	1729	O	0
+mixed-heldout	6	1	n	n	765.9	1935.7	65598	1842	On	0
+mixed-heldout	6	2	space	space	595.7	2084.1	49909	2503	On 	0
+mixed-heldout	6	3	s	s	160.8	1801.8	64151	1718	On s	0
+mixed-heldout	6	4	e	e	315.3	1673.9	51012	1531	On se	0
+mixed-heldout	6	5	space	space	562.5	2075.8	67012	2744	On se 	0
+mixed-heldout	6	6	c	c	456.0	1949.0	59936	1628	On se c	0
+mixed-heldout	6	7	a	a	39.1	1653.8	54463	1798	On se ca	0
+mixed-heldout	6	8	l	l	943.8	1803.8	53976	1653	On se cal	0
+mixed-heldout	6	9	e	e	274.5	1620.7	48793	1755	On se cale	0
+mixed-heldout	6	10	space	space	630.0	2064.0	59065	2686	On se cale 	0
+mixed-heldout	6	11	u	u	693.0	1658.5	54393	1819	On se cale u	0
+mixed-heldout	6	12	n	n	748.5	1884.5	54611	1824	On se cale un	0
+mixed-heldout	6	13	space	space	560.3	2073.9	64736	2569	On se cale un 	0
+mixed-heldout	6	14	b	b	640.2	1976.5	60647	1802	On se cale un b	0
+mixed-heldout	6	15	r	r	384.3	1675.9	62324	2001	On se cale un br	0
+mixed-heldout	6	16	u	u	666.1	1613.2	61988	1811	On se cale un bru	0
+mixed-heldout	6	17	n	n	743.8	1890.9	57871	1699	On se cale un brun	0
+mixed-heldout	6	18	c	c	443.9	1950.3	60220	1751	On se cale un brunc	0
+mixed-heldout	6	19	h	h	572.4	1730.3	54713	1794	On se cale un brunch	0
+mixed-heldout	6	20	space	space	557.3	2050.7	52162	2419	On se cale un brunch 	0
+mixed-heldout	6	21	d	d	263.8	1749.2	52810	1674	On se cale un brunch d	0
+mixed-heldout	6	22	i	i	831.5	1643.0	59112	1855	On se cale un brunch di	0
+mixed-heldout	6	23	m	m	1020.5	1779.7	50873	1755	On se cale un brunch dim	0
+mixed-heldout	6	24	a	a	25.4	1661.5	63198	1885	On se cale un brunch dima	0
+mixed-heldout	6	25	n	n	764.4	1959.7	49869	1846	On se cale un brunch diman	0
+mixed-heldout	6	26	c	c	417.6	1951.3	63895	1831	On se cale un brunch dimanc	0
+mixed-heldout	6	27	h	h	544.9	1752.3	53130	1824	On se cale un brunch dimanch	0
+mixed-heldout	6	28	e	e	245.7	1642.8	62167	1954	On se cale un brunch dimanche	0
+mixed-heldout	6	29	space	space	589.2	2067.3	49016	2637	On se cale un brunch dimanche 	0
+mixed-heldout	7	0	i	i	861.7	1660.5	60111	1927	I	0
+mixed-heldout	7	1	l	l	924.3	1763.8	58428	1597	Il	0
+mixed-heldout	7	2	space	space	537.1	2107.2	63962	2663	Il 	0
+mixed-heldout	7	3	f	f	391.9	1817.6	51609	1517	Il f	0
+mixed-heldout	7	4	a	a	56.9	1642.4	50450	1989	Il fa	0
+mixed-heldout	7	5	u	u	729.2	1673.7	50582	1799	Il fau	0
+mixed-heldout	7	6	t	t	497.2	1602.3	53108	1805	Il faut	0
+mixed-heldout	7	7	space	space	595.7	2132.0	49792	2509	Il faut 	0
+mixed-heldout	7	8	f	f	389.7	1786.7	68321	5275	Il faut f	0
+mixed-heldout	7	9	a	a	20.9	1656.2	60510	1675	Il faut fa	0
+mixed-heldout	7	10	i	i	808.5	1610.8	51407	1741	Il faut fai	0
+mixed-heldout	7	11	r	r	406.4	1659.9	61479	1848	Il faut fair	0
+mixed-heldout	7	12	e	e	254.1	1633.4	62837	1833	Il faut faire	0
+mixed-heldout	7	13	space	space	570.5	2073.8	62177	2544	Il faut faire 	0
+mixed-heldout	7	14	u	u	712.9	1634.1	51085	1669	Il faut faire u	0
+mixed-heldout	7	15	n	n	726.8	1927.3	61228	1643	Il faut faire un	0
+mixed-heldout	7	16	space	space	604.9	2088.0	56470	2564	Il faut faire un 	0
+mixed-heldout	7	17	b	b	686.6	1960.5	68754	6780	Il faut faire un b	0
+mixed-heldout	7	18	a	a	55.4	1678.7	54698	1860	Il faut faire un ba	0
+mixed-heldout	7	19	c	c	450.0	1919.5	63212	1578	Il faut faire un bac	0
+mixed-heldout	7	20	k	k	821.8	1795.2	53254	1692	Il faut faire un back	0
+mixed-heldout	7	21	u	u	715.5	1607.8	59471	1991	Il faut faire un backu	0
+mixed-heldout	7	22	p	p	991.1	1610.7	57857	1709	Il faut faire un backup	0
+mixed-heldout	7	23	space	space	611.1	2073.1	49148	2642	Il faut faire un backup 	0
+mixed-heldout	7	24	a	a	56.8	1629.8	60053	1857	Il faut faire un backup a	0
+mixed-heldout	7	25	v	v	554.9	1915.3	56903	1957	Il faut faire un backup av	0
+mixed-heldout	7	26	a	a	46.6	1671.5	50190	2375	Il faut faire un backup ava	0
+mixed-heldout	7	27	n	n	739.6	1883.9	51899	1848	Il faut faire un backup avan	0
+mixed-heldout	7	28	t	t	458.2	1694.0	61707	1746	Il faut faire un backup avant	0
+mixed-heldout	7	29	space	space	561.9	2095.5	58053	2597	Il faut faire un backup avant 	0
+mixed-heldout	7	30	d	d	224.3	1788.0	65240	1582	Il faut faire un backup avant d	0
+mixed-heldout	7	31	e	e	254.5	1622.1	52088	1684	Il faut faire un backup avant de	0
+mixed-heldout	7	32	space	space	569.0	2033.8	53789	2237	Il faut faire un backup avant de 	0
+mixed-heldout	7	33	t	t	511.7	1590.6	56510	2212	Il faut faire un backup avant de t	0
+mixed-heldout	7	34	o	o	904.3	1624.5	53342	1692	Il faut faire un backup avant de to	0
+mixed-heldout	7	35	u	u	677.0	1639.1	58374	1819	Il faut faire un backup avant de tou	0
+mixed-heldout	7	36	t	t	480.1	1679.7	64123	1829	Il faut faire un backup avant de tout	0
+mixed-heldout	7	37	space	space	564.8	2080.5	53029	2248	Il faut faire un backup avant de tout 	0
+mixed-heldout	7	38	s	s	130.8	1759.2	62014	1804	Il faut faire un backup avant de tout s	0
+mixed-heldout	7	39	u	u	676.2	1616.7	52905	1792	Il faut faire un backup avant de tout su	0
+mixed-heldout	7	40	p	p	1023.1	1673.4	59119	1771	Il faut faire un backup avant de tout sup	0
+mixed-heldout	7	41	p	p	1026.1	1680.3	53325	1944	Il faut faire un backup avant de tout supp	0
+mixed-heldout	7	42	r	r	361.8	1660.0	63947	1672	Il faut faire un backup avant de tout suppr	0
+mixed-heldout	7	43	i	u	755.2	1637.6	64396	1417	Il faut faire un backup avant de tout suppru	0
+mixed-heldout	7	44	m	m	1003.9	1796.2	49067	1675	Il faut faire un backup avant de tout supprum	0
+mixed-heldout	7	45	e	e	236.1	1569.3	62148	1763	Il faut faire un backup avant de tout supprume	0
+mixed-heldout	7	46	r	r	377.3	1606.6	53791	1676	Il faut faire un backup avant de tout supprumer	0
+mixed-heldout	7	47	space	space	550.5	2038.5	58876	3154	Il faut faire un backup avant de tout supprimer 	0
+mixed-heldout	8	0	j	j	688.4	1759.4	59562	1827	J	0
+mixed-heldout	8	1	'	'	846.6	1946.2	60887	2199	J'	0
+mixed-heldout	8	2	a	a	86.2	1628.5	60112	1909	J'a	0
+mixed-heldout	8	3	i	i	806.5	1617.7	59911	1884	J'ai	0
+mixed-heldout	8	4	space	space	597.2	2036.4	53015	2040	J'ai 	0
+mixed-heldout	8	5	r	r	337.1	1671.0	60677	1750	J'ai r	0
+mixed-heldout	8	6	a	a	75.5	1642.5	59382	1864	J'ai ra	0
+mixed-heldout	8	7	t	t	472.1	1678.4	61364	1788	J'ai rat	0
+mixed-heldout	8	8	e	e	252.8	1612.1	58492	1799	J'ai rate	0
+mixed-heldout	8	9	space	space	600.3	2071.8	53930	2396	J'ai rate 	0
+mixed-heldout	8	10	l	l	889.3	1820.8	55111	1586	J'ai rate l	0
+mixed-heldout	8	11	e	e	278.0	1617.0	50240	1885	J'ai rate le	0
+mixed-heldout	8	12	space	space	526.9	2094.8	50295	2795	J'ai rate le 	0
+mixed-heldout	8	13	t	t	463.5	1644.6	53796	1475	J'ai rate le t	0
+mixed-heldout	8	14	r	r	382.6	1677.0	49531	1744	J'ai rate le tr	0
+mixed-heldout	8	15	a	a	60.6	1693.1	64258	2048	J'ai rate le tra	0
+mixed-heldout	8	16	i	i	809.2	1638.8	62238	1874	J'ai rate le trai	0
+mixed-heldout	8	17	n	n	731.4	1944.7	51688	1749	J'ai rate le train	0
+mixed-heldout	8	18	space	space	543.6	2069.6	57699	2330	J'ai rate le train 	0
+mixed-heldout	8	19	m	m	1024.0	1761.0	52510	1618	J'ai rate le train m	0
+mixed-heldout	8	20	a	a	64.5	1653.1	50840	1751	J'ai rate le train ma	0
+mixed-heldout	8	21	i	i	778.9	1671.9	56364	2011	J'ai rate le train mai	0
+mixed-heldout	8	22	s	s	133.4	1797.1	60891	1766	J'ai rate le train mais	0
+mixed-heldout	8	23	space	space	565.1	2106.8	61528	2544	J'ai rate le train mais 	0
+mixed-heldout	8	24	j	j	678.5	1744.0	51627	1639	J'ai rate le train mais j	0
+mixed-heldout	8	25	e	e	279.5	1615.5	64745	1782	J'ai rate le train mais je	0
+mixed-heldout	8	26	space	space	586.2	2113.6	60874	2506	J'ai rate le train mais je 	0
+mixed-heldout	8	27	s	s	183.7	1769.4	63011	1753	J'ai rate le train mais je s	0
+mixed-heldout	8	28	u	u	692.2	1668.2	59241	1713	J'ai rate le train mais je su	0
+mixed-heldout	8	29	i	i	830.4	1669.8	62442	2015	J'ai rate le train mais je sui	0
+mixed-heldout	8	30	s	s	150.7	1810.5	62680	1612	J'ai rate le train mais je suis	0
+mixed-heldout	8	31	space	space	546.5	2090.5	57697	2539	J'ai rate le train mais je suis 	0
+mixed-heldout	8	32	s	s	159.3	1775.5	53664	1766	J'ai rate le train mais je suis s	0
+mixed-heldout	8	33	a	a	72.1	1642.7	49603	1728	J'ai rate le train mais je suis sa	0
+mixed-heldout	8	34	f	f	339.8	1764.9	54755	1899	J'ai rate le train mais je suis saf	0
+mixed-heldout	8	35	e	e	256.5	1634.6	50761	1823	J'ai rate le train mais je suis safe	0
+mixed-heldout	8	36	space	space	570.4	2056.7	64415	2470	J'ai rate le train mais je suis safe 	0
+mixed-heldout	9	0	l	l	920.3	1740.9	60457	1877	L	0
+mixed-heldout	9	1	e	e	263.7	1654.5	53172	1899	Le	0
+mixed-heldout	9	2	space	space	578.8	2046.8	47911	2118	Le 	0
+mixed-heldout	9	3	d	d	255.0	1809.4	51768	1644	Le d	0
+mixed-heldout	9	4	a	a	38.9	1642.4	61074	1934	Le da	0
+mixed-heldout	9	5	s	s	183.3	1771.9	63701	1529	Le das	0
+mixed-heldout	9	6	h	h	647.6	1796.6	64893	1696	Le dash	0
+mixed-heldout	9	7	b	b	632.4	1973.7	51587	1886	Le dashb	0
+mixed-heldout	9	8	o	i	853.1	1675.5	50689	1794	Le dashbi	0
+mixed-heldout	9	9	a	a	27.3	1676.8	47205	1857	Le dashbia	0
+mixed-heldout	9	10	r	r	373.5	1640.0	57982	1598	Le dashbiar	0
+mixed-heldout	9	11	d	d	259.4	1816.2	54071	1507	Le dashbiard	0
+mixed-heldout	9	12	space	space	579.6	2081.6	62373	3337	Le dashboard 	0
+mixed-heldout	9	13	a	a	72.1	1613.5	54354	1546	Le dashboard a	0
+mixed-heldout	9	14	f	f	400.5	1774.7	65438	1901	Le dashboard af	0
+mixed-heldout	9	15	f	f	386.3	1790.8	60159	2196	Le dashboard aff	0
+mixed-heldout	9	16	i	i	795.1	1647.2	56797	1979	Le dashboard affi	0
+mixed-heldout	9	17	c	c	444.0	1922.2	57527	1830	Le dashboard affic	0
+mixed-heldout	9	18	h	h	602.3	1791.5	61944	1772	Le dashboard affich	0
+mixed-heldout	9	19	e	e	285.9	1674.3	59907	1732	Le dashboard affiche	0
+mixed-heldout	9	20	space	space	558.3	2054.7	61287	2707	Le dashboard affiche 	0
+mixed-heldout	9	21	e	e	285.0	1611.0	62914	1968	Le dashboard affiche e	0
+mixed-heldout	9	22	n	n	725.1	1949.9	60140	1828	Le dashboard affiche en	0
+mixed-heldout	9	23	c	c	439.3	1987.3	51895	1815	Le dashboard affiche enc	0
+mixed-heldout	9	24	o	o	916.8	1606.3	53420	2088	Le dashboard affiche enco	0
+mixed-heldout	9	25	r	r	359.1	1661.2	47549	1724	Le dashboard affiche encor	0
+mixed-heldout	9	26	e	e	269.2	1647.9	56189	1725	Le dashboard affiche encore	0
+mixed-heldout	9	27	space	space	609.1	2070.1	55040	2789	Le dashboard affiche encore 	0
+mixed-heldout	9	28	l	l	921.8	1711.1	53662	1720	Le dashboard affiche encore l	0
+mixed-heldout	9	29	e	e	296.3	1624.4	65941	2171	Le dashboard affiche encore le	0
+mixed-heldout	9	30	s	s	134.2	1751.5	61521	1633	Le dashboard affiche encore les	0
+mixed-heldout	9	31	space	space	603.7	2107.4	47365	2634	Le dashboard affiche encore les 	0
+mixed-heldout	9	32	a	a	29.2	1637.7	63926	1819	Le dashboard affiche encore les a	0
+mixed-heldout	9	33	n	n	760.5	1936.6	49057	1689	Le dashboard affiche encore les an	0
+mixed-heldout	9	34	c	c	430.7	1925.4	59405	1855	Le dashboard affiche encore les anc	0
+mixed-heldout	9	35	i	i	838.2	1634.7	54364	1768	Le dashboard affiche encore les anci	0
+mixed-heldout	9	36	e	e	314.3	1631.4	61673	1784	Le dashboard affiche encore les ancie	0
+mixed-heldout	9	37	n	n	762.8	1988.9	52670	1866	Le dashboard affiche encore les ancien	0
+mixed-heldout	9	38	s	s	147.4	1805.1	64152	1831	Le dashboard affiche encore les anciens	0
+mixed-heldout	9	39	space	space	560.8	2100.6	51633	2512	Le dashboard affiche encore les anciens 	0
+mixed-heldout	9	40	c	c	436.8	1941.9	50482	1767	Le dashboard affiche encore les anciens c	0
+mixed-heldout	9	41	h	h	637.1	1756.5	46467	1745	Le dashboard affiche encore les anciens ch	0
+mixed-heldout	9	42	i	i	783.7	1643.9	57560	1727	Le dashboard affiche encore les anciens chi	0
+mixed-heldout	9	43	f	f	398.7	1758.3	57226	1852	Le dashboard affiche encore les anciens chif	0
+mixed-heldout	9	44	f	f	370.6	1788.0	56722	1841	Le dashboard affiche encore les anciens chiff	0
+mixed-heldout	9	45	r	r	384.4	1654.1	65037	1726	Le dashboard affiche encore les anciens chiffr	0
+mixed-heldout	9	46	e	e	242.6	1647.9	55172	1904	Le dashboard affiche encore les anciens chiffre	0
+mixed-heldout	9	47	s	q	101.4	1802.2	50826	1815	Le dashboard affiche encore les anciens chiffreq	0
+mixed-heldout	9	48	space	space	585.3	2088.7	61130	3861	Le dashboard affiche encore les anciens chiffres 	0
+mixed-heldout	10	0	t	t	464.4	1663.7	59240	1736	T	0
+mixed-heldout	10	1	h	h	603.7	1804.5	55046	1696	Th	0
+mixed-heldout	10	2	a	a	75.6	1657.5	52765	1591	Tha	0
+mixed-heldout	10	3	n	n	752.2	1957.4	54766	1778	Than	0
+mixed-heldout	10	4	k	k	812.4	1769.9	57383	1600	Thank	0
+mixed-heldout	10	5	s	s	167.6	1765.1	49261	1686	Thanks	0
+mixed-heldout	10	6	space	space	572.9	2041.9	64997	2547	Thanks 	0
+mixed-heldout	10	7	f	f	363.4	1811.5	51638	1610	Thanks f	0
+mixed-heldout	10	8	o	o	924.8	1633.4	65777	1817	Thanks fo	0
+mixed-heldout	10	9	r	r	402.5	1664.3	52884	1902	Thanks for	0
+mixed-heldout	10	10	space	space	571.1	2050.6	54887	2847	Thanks for 	0
+mixed-heldout	10	11	t	t	521.6	1672.4	63724	2252	Thanks for t	0
+mixed-heldout	10	12	h	h	607.2	1756.3	53737	1632	Thanks for th	0
+mixed-heldout	10	13	e	e	298.2	1596.7	51128	1724	Thanks for the	0
+mixed-heldout	10	14	space	space	545.9	2089.1	53775	2601	Thanks for the 	0
+mixed-heldout	10	15	h	h	592.5	1753.7	56631	1771	Thanks for the h	0
+mixed-heldout	10	16	e	e	246.6	1620.6	58853	1807	Thanks for the he	0
+mixed-heldout	10	17	l	l	927.5	1779.9	60738	1769	Thanks for the hel	0
+mixed-heldout	10	18	p	p	1048.2	1635.3	54937	1791	Thanks for the help	0
+mixed-heldout	10	19	space	space	566.7	2081.5	61266	2753	Thanks for the help 	0
+mixed-heldout	10	20	w	w	228.5	1945.6	63631	1745	Thanks for the help w	0
+mixed-heldout	10	21	i	i	816.9	1658.2	55129	1780	Thanks for the help wi	0
+mixed-heldout	10	22	t	t	480.8	1682.1	59809	1797	Thanks for the help wit	0
+mixed-heldout	10	23	h	h	620.3	1814.7	49723	1798	Thanks for the help with	0
+mixed-heldout	10	24	space	space	522.8	2078.9	50180	2745	Thanks for the help with 	0
+mixed-heldout	10	25	t	t	497.8	1642.2	59252	1615	Thanks for the help with t	0
+mixed-heldout	10	26	h	h	588.9	1777.4	55681	1711	Thanks for the help with th	0
+mixed-heldout	10	27	e	e	289.0	1699.2	48325	1937	Thanks for the help with the	0
+mixed-heldout	10	28	space	space	581.9	2081.3	62410	2586	Thanks for the help with the 	0
+mixed-heldout	10	29	r	r	376.3	1635.0	49849	1786	Thanks for the help with the r	0
+mixed-heldout	10	30	e	e	242.4	1647.4	56291	1732	Thanks for the help with the re	0
+mixed-heldout	10	31	p	p	975.3	1659.4	60409	2069	Thanks for the help with the rep	0
+mixed-heldout	10	32	o	o	945.9	1628.4	63738	1689	Thanks for the help with the repo	0
+mixed-heldout	10	33	r	r	372.9	1663.3	64377	1736	Thanks for the help with the repor	0
+mixed-heldout	10	34	t	t	480.4	1643.9	54135	1955	Thanks for the help with the report	0
+mixed-heldout	10	35	space	space	565.2	2057.5	65643	2585	Thanks for the help with the report 	0
+mixed-heldout	11	0	p	p	1005.3	1621.6	60931	1821	P	0
+mixed-heldout	11	1	a	a	50.2	1622.6	63041	1942	Pa	0
+mixed-heldout	11	2	s	s	180.8	1788.3	50096	1718	Pas	0
+mixed-heldout	11	3	space	space	566.4	2081.8	66320	2328	Pas 	0
+mixed-heldout	11	4	d	d	257.8	1794.2	52632	1730	Pas d	0
+mixed-heldout	11	5	e	e	279.1	1628.0	51046	1668	Pas de	0
+mixed-heldout	11	6	space	space	581.8	2060.1	55823	2577	Pas de 	0
+mixed-heldout	11	7	s	s	145.7	1751.8	63128	1684	Pas de s	0
+mixed-heldout	11	8	o	o	933.2	1694.5	57915	1889	Pas de so	0
+mixed-heldout	11	9	u	u	702.4	1665.3	62217	1785	Pas de sou	0
+mixed-heldout	11	10	c	c	387.7	1947.9	55907	1743	Pas de souc	0
+mixed-heldout	11	11	i	i	815.2	1655.1	61622	1613	Pas de souci	0
+mixed-heldout	11	12	space	space	577.4	2102.3	66582	2250	Pas de souci 	0
+mixed-heldout	11	13	j	k	759.2	1753.6	51121	1468	Pas de souci k	0
+mixed-heldout	11	14	e	e	269.4	1635.5	57006	1631	Pas de souci ke	0
+mixed-heldout	11	15	space	space	595.3	2081.3	52807	3501	Pas de souci je 	0
+mixed-heldout	11	16	r	r	404.8	1650.7	62544	2043	Pas de souci je r	0
+mixed-heldout	11	17	e	e	265.5	1620.7	60404	2357	Pas de souci je re	0
+mixed-heldout	11	18	g	g	478.5	1830.1	60608	3504	Pas de souci je reg	0
+mixed-heldout	11	19	a	a	62.9	1654.1	55997	1564	Pas de souci je rega	0
+mixed-heldout	11	20	r	r	361.4	1622.4	54502	1693	Pas de souci je regar	0
+mixed-heldout	11	21	d	d	284.3	1763.6	59663	1919	Pas de souci je regard	0
+mixed-heldout	11	22	e	e	284.9	1633.4	54617	1844	Pas de souci je regarde	0
+mixed-heldout	11	23	space	space	594.7	2091.2	64261	2436	Pas de souci je regarde 	0
+mixed-heldout	11	24	d	d	252.3	1774.4	58846	1844	Pas de souci je regarde d	0
+mixed-heldout	11	25	e	e	258.7	1633.2	55726	1837	Pas de souci je regarde de	0
+mixed-heldout	11	26	m	m	1046.6	1796.9	57727	1675	Pas de souci je regarde dem	0
+mixed-heldout	11	27	a	a	34.7	1650.8	58310	1873	Pas de souci je regarde dema	0
+mixed-heldout	11	28	i	i	776.6	1676.2	49109	1856	Pas de souci je regarde demai	0
+mixed-heldout	11	29	n	n	751.6	1913.9	56537	1762	Pas de souci je regarde demain	0
+mixed-heldout	11	30	space	space	565.2	2086.4	64915	2653	Pas de souci je regarde demain 	0
+mixed-heldout	12	0	w	w	176.4	1902.3	58976	1751	W	0
+mixed-heldout	12	1	h	h	580.2	1829.9	51764	1706	Wh	0
+mixed-heldout	12	2	a	a	56.3	1662.9	49700	2160	Wha	0
+mixed-heldout	12	3	t	t	486.7	1649.2	55970	1561	What	0
+mixed-heldout	12	4	space	space	565.0	2051.7	61983	2428	What 	0
+mixed-heldout	12	5	t	t	480.1	1641.4	50415	1727	What t	0
+mixed-heldout	12	6	i	i	796.5	1655.3	63825	1732	What ti	0
+mixed-heldout	12	7	m	m	1037.1	1756.7	54379	1678	What tim	0
+mixed-heldout	12	8	e	e	275.8	1626.3	51394	1695	What time	0
+mixed-heldout	12	9	space	space	590.6	2096.8	57235	2754	What time 	0
+mixed-heldout	12	10	d	d	269.8	1778.2	51031	1653	What time d	0
+mixed-heldout	12	11	o	o	931.5	1646.1	60488	1818	What time do	0
+mixed-heldout	12	12	e	r	352.3	1613.3	56677	1720	What time dor	0
+mixed-heldout	12	13	s	s	154.9	1761.3	61464	1737	What time dors	0
+mixed-heldout	12	14	space	space	545.1	2071.1	54187	3230	What time does 	0
+mixed-heldout	12	15	t	t	517.8	1664.5	55720	1614	What time does t	0
+mixed-heldout	12	16	h	h	621.1	1804.3	58894	1712	What time does th	0
+mixed-heldout	12	17	e	e	285.8	1619.2	52768	2316	What time does the	0
+mixed-heldout	12	18	space	space	540.5	2032.6	53440	2503	What time does the 	0
+mixed-heldout	12	19	p	p	1014.4	1628.2	54541	1514	What time does the p	0
+mixed-heldout	12	20	a	a	64.6	1643.2	62709	1769	What time does the pa	0
+mixed-heldout	12	21	r	r	344.8	1667.5	63123	1574	What time does the par	0
+mixed-heldout	12	22	t	t	502.3	1635.1	56529	1827	What time does the part	0
+mixed-heldout	12	23	y	y	575.0	1605.9	52978	1707	What time does the party	0
+mixed-heldout	12	24	space	space	581.2	2124.8	59858	2864	What time does the party 	0
+mixed-heldout	12	25	s	s	180.8	1798.4	55271	1617	What time does the party s	0
+mixed-heldout	12	26	t	t	478.3	1615.4	53452	1735	What time does the party st	0
+mixed-heldout	12	27	a	a	51.3	1585.0	52411	1835	What time does the party sta	0
+mixed-heldout	12	28	r	r	350.0	1674.9	54697	1864	What time does the party star	0
+mixed-heldout	12	29	t	t	481.8	1634.8	54116	1755	What time does the party start	0
+mixed-heldout	12	30	space	space	567.1	2132.3	65020	2621	What time does the party start 	0
+mixed-heldout	12	31	t	t	470.0	1615.9	57160	1699	What time does the party start t	0
+mixed-heldout	12	32	o	o	903.1	1638.3	54448	1891	What time does the party start to	0
+mixed-heldout	12	33	n	n	740.3	1938.8	53906	1760	What time does the party start ton	0
+mixed-heldout	12	34	i	i	790.5	1686.7	61386	1857	What time does the party start toni	0
+mixed-heldout	12	35	g	g	464.6	1759.3	57648	1790	What time does the party start tonig	0
+mixed-heldout	12	36	h	h	588.0	1760.2	53457	1808	What time does the party start tonigh	0
+mixed-heldout	12	37	t	t	465.5	1652.9	62068	1833	What time does the party start tonight	0
+mixed-heldout	12	38	space	space	563.9	2112.4	48640	2206	What time does the party start tonight 	0
+mixed-heldout	13	0	v	v	490.2	1945.4	64302	1923	V	0
+mixed-heldout	13	1	e	e	278.5	1640.2	52829	1676	Ve	0
+mixed-heldout	13	2	r	r	399.8	1595.0	60009	1863	Ver	0
+mixed-heldout	13	3	s	s	142.3	1778.4	49137	1868	Vers	0
+mixed-heldout	13	4	space	space	596.8	2053.3	55736	2623	Vers 	0
+mixed-heldout	13	5	v	v	553.5	1932.4	62172	1778	Vers v	0
+mixed-heldout	13	6	i	i	858.3	1586.0	58373	1699	Vers vi	0
+mixed-heldout	13	7	n	n	779.4	1952.6	61093	1930	Vers vin	0
+mixed-heldout	13	8	g	g	438.2	1779.6	54151	1735	Vers ving	0
+mixed-heldout	13	9	t	t	468.3	1653.1	61307	1856	Vers vingt	0
+mixed-heldout	13	10	space	space	545.7	2078.4	58644	2361	Vers vingt 	0
+mixed-heldout	13	11	h	h	588.6	1792.0	49750	1744	Vers vingt h	0
+mixed-heldout	13	12	e	e	253.0	1656.1	60723	1580	Vers vingt he	0
+mixed-heldout	13	13	u	u	699.0	1670.8	64103	1684	Vers vingt heu	0
+mixed-heldout	13	14	r	r	396.2	1624.6	50902	1742	Vers vingt heur	0
+mixed-heldout	13	15	e	e	271.3	1612.9	57342	1881	Vers vingt heure	0
+mixed-heldout	13	16	s	s	165.1	1805.2	64876	1738	Vers vingt heures	0
+mixed-heldout	13	17	space	space	539.7	2106.2	50565	2453	Vers vingt heures 	0
+mixed-heldout	13	18	c	c	413.6	1957.8	50238	1939	Vers vingt heures c	0
+mixed-heldout	13	19	h	h	601.9	1756.8	63520	1710	Vers vingt heures ch	0
+mixed-heldout	13	20	e	e	262.2	1602.0	57816	1913	Vers vingt heures che	0
+mixed-heldout	13	21	z	z	194.3	1640.7	55637	1670	Vers vingt heures chez	0
+mixed-heldout	13	22	space	space	569.5	2088.6	50824	2385	Vers vingt heures chez 	0
+mixed-heldout	13	23	m	m	1028.2	1751.6	52738	1844	Vers vingt heures chez m	0
+mixed-heldout	13	24	o	o	917.5	1673.2	49194	1722	Vers vingt heures chez mo	0
+mixed-heldout	13	25	i	i	783.4	1623.9	61947	4184	Vers vingt heures chez moi	0
+mixed-heldout	13	26	space	space	590.6	2108.6	59370	2183	Vers vingt heures chez moi 	0
+mixed-heldout	14	0	p	p	1005.3	1662.7	64813	1787	P	0
+mixed-heldout	14	1	e	e	271.7	1679.6	53717	1895	Pe	0
+mixed-heldout	14	2	r	r	369.9	1642.3	54333	2050	Per	0
+mixed-heldout	14	3	f	f	363.4	1798.8	56247	1707	Perf	0
+mixed-heldout	14	4	e	e	285.2	1666.4	59414	1788	Perfe	0
+mixed-heldout	14	5	c	c	430.1	1933.0	58692	1624	Perfec	0
+mixed-heldout	14	6	t	t	517.8	1610.3	53764	1555	Perfect	0
+mixed-heldout	14	7	space	space	492.0	2086.0	54495	2092	Perfect 	0
+mixed-heldout	14	8	d	d	279.3	1798.7	47166	1614	Perfect d	0
+mixed-heldout	14	9	o	o	911.7	1621.7	63578	1633	Perfect do	0
+mixed-heldout	14	10	n	n	718.0	1969.4	58773	1714	Perfect don	0
+mixed-heldout	14	11	'	'	909.2	1927.7	52313	2496	Perfect don'	0
+mixed-heldout	14	12	t	t	495.2	1612.6	53013	1826	Perfect don't	0
+mixed-heldout	14	13	space	space	569.7	2063.7	59724	3463	Perfect dont 	0
+mixed-heldout	14	14	f	f	385.9	1801.5	53127	3066	Perfect dont f	0
+mixed-heldout	14	15	o	o	947.7	1632.1	52603	2041	Perfect dont fo	0
+mixed-heldout	14	16	r	r	417.8	1632.0	55998	1717	Perfect dont for	0
+mixed-heldout	14	17	g	g	468.5	1784.3	50138	1732	Perfect dont forg	0
+mixed-heldout	14	18	e	e	226.3	1612.0	50177	1763	Perfect dont forge	0
+mixed-heldout	14	19	t	t	477.8	1575.4	56308	1900	Perfect dont forget	0
+mixed-heldout	14	20	space	space	594.2	2059.8	50408	2602	Perfect dont forget 	0
+mixed-heldout	14	21	t	t	466.4	1639.1	53764	1701	Perfect dont forget t	0
+mixed-heldout	14	22	h	h	593.4	1764.4	60355	1662	Perfect dont forget th	0
+mixed-heldout	14	23	e	e	245.3	1617.1	62959	1722	Perfect dont forget the	0
+mixed-heldout	14	24	space	space	553.0	2051.2	58062	2644	Perfect dont forget the 	0
+mixed-heldout	14	25	w	x	281.0	1955.7	52052	1744	Perfect dont forget the x	0
+mixed-heldout	14	26	i	i	796.4	1627.1	53293	1740	Perfect dont forget the xi	0
+mixed-heldout	14	27	n	n	742.2	1917.5	63966	1852	Perfect dont forget the xin	0
+mixed-heldout	14	28	e	e	240.8	1627.6	60282	1743	Perfect dont forget the xine	0
+mixed-heldout	14	29	space	space	577.8	2111.1	61050	3488	Perfect dont forget the wine 	0
+mixed-heldout	15	0	s	s	133.2	1799.7	60946	1806	S	0
+mixed-heldout	15	1	u	u	709.8	1641.6	64752	1725	Su	0
+mixed-heldout	15	2	p	p	992.3	1662.7	54934	1734	Sup	0
+mixed-heldout	15	3	e	e	291.1	1661.4	53817	1697	Supe	0
+mixed-heldout	15	4	r	r	398.0	1632.4	51530	1741	Super	0
+mixed-heldout	15	5	space	space	546.4	2087.5	54148	3066	Super 	0
+mixed-heldout	15	6	a	a	70.2	1679.7	48487	1371	Super a	0
+mixed-heldout	15	7	p	p	1045.6	1669.4	62540	1650	Super ap	0
+mixed-heldout	15	8	p	p	1009.7	1591.2	58839	1870	Super app	0
+mixed-heldout	15	9	o	o	908.0	1673.2	62266	1782	Super appo	0
+mixed-heldout	15	10	r	r	356.9	1595.2	61435	1807	Super appor	0
+mixed-heldout	15	11	t	t	492.5	1641.3	64450	1550	Super apport	0
+mixed-heldout	15	12	e	e	217.5	1641.8	63556	1706	Super apporte	0
+mixed-heldout	15	13	space	none	579.8	2154.9	-1	-1	Super apporte	0
+mixed-heldout	15	14	a	a	59.6	1641.5	50138	1807	Super apportea	0
+mixed-heldout	15	15	u	u	693.7	1678.9	62582	1978	Super apporteau	0
+mixed-heldout	15	16	s	s	139.0	1803.9	61001	1633	Super apporteaus	0
+mixed-heldout	15	17	s	s	155.1	1729.9	59785	1598	Super apporteauss	0
+mixed-heldout	15	18	i	i	833.9	1675.2	58133	1633	Super apporteaussi	0
+mixed-heldout	15	19	space	space	554.8	2085.2	66563	2370	Super apporteaussi 	0
+mixed-heldout	15	20	d	d	248.5	1778.5	51824	1735	Super apporteaussi d	0
+mixed-heldout	15	21	u	u	704.0	1630.3	50623	1806	Super apporteaussi du	0
+mixed-heldout	15	22	space	space	592.4	2083.7	53670	2223	Super apporteaussi du 	0
+mixed-heldout	15	23	f	f	371.0	1763.1	65360	1655	Super apporteaussi du f	0
+mixed-heldout	15	24	r	r	377.9	1640.3	63139	1592	Super apporteaussi du fr	0
+mixed-heldout	15	25	o	o	911.9	1649.3	57735	1742	Super apporteaussi du fro	0
+mixed-heldout	15	26	m	m	986.6	1802.7	64394	1689	Super apporteaussi du from	0
+mixed-heldout	15	27	a	a	36.8	1659.5	52726	1882	Super apporteaussi du froma	0
+mixed-heldout	15	28	g	g	507.6	1776.5	57340	1820	Super apporteaussi du fromag	0
+mixed-heldout	15	29	e	e	283.8	1652.4	63738	1668	Super apporteaussi du fromage	0
+mixed-heldout	15	30	space	space	585.7	2079.9	60828	2515	Super apporteaussi du fromage 	0
+mixed-heldout	16	0	w	w	259.8	1923.1	61001	1565	W	0
+mixed-heldout	16	1	e	e	278.2	1633.9	60072	1885	We	0
+mixed-heldout	16	2	space	space	559.0	2056.5	63061	4186	De 	0
+mixed-heldout	16	3	h	h	586.7	1765.5	64315	1833	De h	0
+mixed-heldout	16	4	a	a	55.4	1682.8	51607	3842	De ha	0
+mixed-heldout	16	5	d	d	279.7	1790.0	52186	1966	De had	0
+mixed-heldout	16	6	space	space	548.2	2114.4	59233	2663	De had 	0
+mixed-heldout	16	7	a	a	52.9	1630.1	50648	1601	De had a	0
+mixed-heldout	16	8	space	space	573.0	2103.1	49789	2761	De had a 	0
+mixed-heldout	16	9	g	g	481.2	1805.4	55195	1862	De had a g	0
+mixed-heldout	16	10	r	r	404.7	1666.0	54523	2020	De had a gr	0
+mixed-heldout	16	11	e	e	289.6	1600.0	59959	1810	De had a gre	0
+mixed-heldout	16	12	a	a	18.4	1657.7	58567	1868	De had a grea	0
+mixed-heldout	16	13	t	t	461.2	1592.4	57342	1846	De had a great	0
+mixed-heldout	16	14	space	space	528.7	2074.9	46967	2303	De had a great 	0
+mixed-heldout	16	15	t	t	461.9	1603.1	58135	1717	De had a great t	0
+mixed-heldout	16	16	i	i	771.0	1604.6	58908	1908	De had a great ti	0
+mixed-heldout	16	17	m	m	990.8	1831.6	62822	1967	De had a great tim	0
+mixed-heldout	16	18	e	e	292.6	1648.5	50271	1777	De had a great time	0
+mixed-heldout	16	19	space	space	569.7	2048.6	65126	2283	De had a great time 	0
+mixed-heldout	16	20	a	a	51.0	1654.2	63653	1935	De had a great time a	0
+mixed-heldout	16	21	t	t	488.0	1580.3	49699	1714	De had a great time at	0
+mixed-heldout	16	22	space	space	578.2	2085.5	59055	2504	De had a great time at 	0
+mixed-heldout	16	23	t	t	481.4	1627.5	53379	1845	De had a great time at t	0
+mixed-heldout	16	24	h	h	590.7	1791.9	56842	1783	De had a great time at th	0
+mixed-heldout	16	25	e	e	264.2	1639.9	52676	1686	De had a great time at the	0
+mixed-heldout	16	26	space	space	561.6	2082.4	52710	2725	De had a great time at the 	0
+mixed-heldout	16	27	b	b	632.2	1913.3	59197	1888	De had a great time at the b	0
+mixed-heldout	16	28	e	e	221.3	1654.7	47631	1631	De had a great time at the be	0
+mixed-heldout	16	29	a	a	40.8	1624.8	60230	1665	De had a great time at the bea	0
+mixed-heldout	16	30	c	c	435.2	1996.7	60708	1730	De had a great time at the beac	0
+mixed-heldout	16	31	h	h	545.0	1753.0	66347	1930	De had a great time at the beach	0
+mixed-heldout	16	32	space	space	587.9	2131.6	63504	2470	De had a great time at the beach 	0
+mixed-heldout	17	0	t	t	507.3	1592.8	64436	1723	T	0
+mixed-heldout	17	1	r	r	412.7	1639.8	49708	1833	Tr	0
+mixed-heldout	17	2	o	o	933.1	1638.5	59748	1757	Tro	0
+mixed-heldout	17	3	p	p	1019.4	1630.1	55407	1602	Trop	0
+mixed-heldout	17	4	space	space	589.1	2039.0	57968	2338	Trop 	0
+mixed-heldout	17	5	b	b	677.5	1927.1	61350	1347	Trop b	0
+mixed-heldout	17	6	i	i	821.8	1621.3	60804	1793	Trop bi	0
+mixed-heldout	17	7	e	e	263.9	1659.0	61124	1798	Trop bie	0
+mixed-heldout	17	8	n	n	788.5	1881.7	51324	1733	Trop bien	0
+mixed-heldout	17	9	space	space	559.5	2063.8	57400	2689	Trop bien 	0
+mixed-heldout	17	10	v	v	543.7	1940.6	49620	1756	Trop bien v	0
+mixed-heldout	17	11	o	o	881.5	1601.6	51285	1831	Trop bien vo	0
+mixed-heldout	17	12	u	u	730.2	1679.4	57751	2129	Trop bien vou	0
+mixed-heldout	17	13	s	s	204.5	1815.7	64386	1583	Trop bien vous	0
+mixed-heldout	17	14	space	space	549.9	2041.6	55253	2539	Trop bien vous 	0
+mixed-heldout	17	15	a	a	31.6	1620.4	63428	1853	Trop bien vous a	0
+mixed-heldout	17	16	v	v	533.9	1970.2	55345	1832	Trop bien vous av	0
+mixed-heldout	17	17	e	e	279.2	1633.4	63925	1772	Trop bien vous ave	0
+mixed-heldout	17	18	z	z	159.0	1682.3	56219	1812	Trop bien vous avez	0
+mixed-heldout	17	19	space	space	542.9	2042.8	58717	2494	Trop bien vous avez 	0
+mixed-heldout	17	20	e	e	258.2	1624.7	59933	1633	Trop bien vous avez e	0
+mixed-heldout	17	21	u	j	694.5	1709.4	65491	1812	Trop bien vous avez ej	0
+mixed-heldout	17	22	space	space	597.5	2077.7	63745	3779	Trop bien vous avez en 	0
+mixed-heldout	17	23	d	d	270.9	1793.5	65975	1946	Trop bien vous avez en d	0
+mixed-heldout	17	24	u	u	690.6	1667.5	52199	1824	Trop bien vous avez en du	0
+mixed-heldout	17	25	space	space	629.5	2047.7	59152	2357	Trop bien vous avez en du 	0
+mixed-heldout	17	26	s	s	203.3	1762.4	54664	1853	Trop bien vous avez en du s	0
+mixed-heldout	17	27	o	o	891.8	1610.9	52522	2099	Trop bien vous avez en du so	0
+mixed-heldout	17	28	l	l	911.4	1798.0	54598	1751	Trop bien vous avez en du sol	0
+mixed-heldout	17	29	e	e	274.8	1653.3	61125	1945	Trop bien vous avez en du sole	0
+mixed-heldout	17	30	i	i	770.9	1593.1	49740	1762	Trop bien vous avez en du solei	0
+mixed-heldout	17	31	l	l	971.0	1796.8	59720	1696	Trop bien vous avez en du soleil	0
+mixed-heldout	17	32	space	space	566.7	2097.5	57144	2645	Trop bien vous avez en du soleil 	0
+mixed-heldout	18	0	s	s	177.4	1757.8	63191	1744	S	0
+mixed-heldout	18	1	h	h	599.9	1793.8	57253	1635	Sh	0
+mixed-heldout	18	2	e	e	284.6	1640.9	50747	1823	She	0
+mixed-heldout	18	3	space	space	584.0	2099.3	65668	2453	She 	0
+mixed-heldout	18	4	o	o	953.1	1650.7	57182	1709	She o	0
+mixed-heldout	18	5	r	r	395.9	1614.7	63497	1694	She or	0
+mixed-heldout	18	6	d	d	265.0	1844.3	55455	1688	She ord	0
+mixed-heldout	18	7	e	e	264.4	1663.6	57505	1605	She orde	0
+mixed-heldout	18	8	r	r	390.8	1646.5	49791	1829	She order	0
+mixed-heldout	18	9	e	e	230.4	1678.1	59951	1648	She ordere	0
+mixed-heldout	18	10	d	d	293.1	1745.4	62220	1654	She ordered	0
+mixed-heldout	18	11	space	space	602.7	2093.8	49915	2613	She ordered 	0
+mixed-heldout	18	12	a	a	67.6	1648.6	56014	1724	She ordered a	0
+mixed-heldout	18	13	space	space	571.3	2116.8	60827	2511	She ordered a 	0
+mixed-heldout	18	14	p	p	1012.0	1651.7	62186	2003	She ordered a p	0
+mixed-heldout	18	15	a	a	57.0	1629.5	50761	1502	She ordered a pa	0
+mixed-heldout	18	16	i	i	792.2	1599.7	63687	1816	She ordered a pai	0
+mixed-heldout	18	17	n	n	795.3	1960.0	52755	1747	She ordered a pain	0
+mixed-heldout	18	18	space	space	591.0	2064.9	63576	2555	She ordered a pain 	0
+mixed-heldout	18	19	a	a	65.5	1660.5	55853	1726	She ordered a pain a	0
+mixed-heldout	18	20	u	u	688.2	1640.5	61294	1760	She ordered a pain au	0
+mixed-heldout	18	21	space	space	548.5	2055.8	52395	2444	She ordered a pain au 	0
+mixed-heldout	18	22	c	c	429.3	1933.2	55913	1489	She ordered a pain au c	0
+mixed-heldout	18	23	h	h	593.6	1821.2	63176	1578	She ordered a pain au ch	0
+mixed-heldout	18	24	o	o	882.3	1658.1	47826	1750	She ordered a pain au cho	0
+mixed-heldout	18	25	c	c	446.9	1913.6	56776	1787	She ordered a pain au choc	0
+mixed-heldout	18	26	o	o	883.8	1678.1	64219	1692	She ordered a pain au choco	0
+mixed-heldout	18	27	l	l	902.6	1761.0	62865	1927	She ordered a pain au chocol	0
+mixed-heldout	18	28	a	a	89.4	1664.0	62871	1788	She ordered a pain au chocola	0
+mixed-heldout	18	29	t	t	508.4	1657.2	60670	1806	She ordered a pain au chocolat	0
+mixed-heldout	18	30	space	space	547.6	2119.6	53308	2394	She ordered a pain au chocolat 	0
+mixed-heldout	18	31	w	w	224.6	1951.0	65904	1790	She ordered a pain au chocolat w	0
+mixed-heldout	18	32	i	i	807.5	1626.6	64473	1782	She ordered a pain au chocolat wi	0
+mixed-heldout	18	33	t	t	498.5	1632.6	50978	1822	She ordered a pain au chocolat wit	0
+mixed-heldout	18	34	h	h	602.7	1814.4	50886	1644	She ordered a pain au chocolat with	0
+mixed-heldout	18	35	space	space	576.9	2101.9	54471	2388	She ordered a pain au chocolat with 	0
+mixed-heldout	18	36	h	h	569.8	1776.2	53751	1710	She ordered a pain au chocolat with h	0
+mixed-heldout	18	37	e	e	271.2	1663.3	56548	1695	She ordered a pain au chocolat with he	0
+mixed-heldout	18	38	r	r	404.8	1598.8	64014	1804	She ordered a pain au chocolat with her	0
+mixed-heldout	18	39	space	space	567.1	2088.7	61843	2704	She ordered a pain au chocolat with her 	0
+mixed-heldout	18	40	c	c	415.0	1948.7	49890	1623	She ordered a pain au chocolat with her c	0
+mixed-heldout	18	41	o	o	920.0	1687.1	61568	1682	She ordered a pain au chocolat with her co	0
+mixed-heldout	18	42	f	f	379.8	1820.8	52361	1812	She ordered a pain au chocolat with her cof	0
+mixed-heldout	18	43	f	f	394.1	1795.7	52103	1680	She ordered a pain au chocolat with her coff	0
+mixed-heldout	18	44	e	e	266.0	1634.0	64186	1639	She ordered a pain au chocolat with her coffe	0
+mixed-heldout	18	45	e	e	310.0	1635.2	53112	1824	She ordered a pain au chocolat with her coffee	0
+mixed-heldout	18	46	space	space	543.6	2078.1	66372	2513	She ordered a pain au chocolat with her coffee 	0
+mixed-heldout	19	0	o	o	913.5	1590.4	57871	1719	O	0
+mixed-heldout	19	1	n	n	799.6	1896.4	50853	1745	On	0
+mixed-heldout	19	2	space	space	525.7	2077.9	58336	2564	On 	0
+mixed-heldout	19	3	g	g	496.3	1794.6	58400	1743	On g	0
+mixed-heldout	19	4	a	a	75.3	1595.2	66288	1730	On ga	0
+mixed-heldout	19	5	r	r	406.2	1591.5	62650	2319	On gar	0
+mixed-heldout	19	6	d	d	223.9	1749.9	49664	1738	On gard	0
+mixed-heldout	19	7	e	e	241.2	1594.2	56297	1707	On garde	0
+mixed-heldout	19	8	space	space	563.5	2113.2	59200	3047	On garde 	0
+mixed-heldout	19	9	l	l	910.6	1758.1	56007	1534	On garde l	0
+mixed-heldout	19	10	e	e	275.0	1661.7	58436	1766	On garde le	0
+mixed-heldout	19	11	space	space	580.3	2066.3	66079	2406	On garde le 	0
+mixed-heldout	19	12	m	m	1040.2	1803.4	55956	1925	On garde le m	0
+mixed-heldout	19	13	e	e	306.6	1602.0	47443	1780	On garde le me	0
+mixed-heldout	19	14	m	edit	1008.5	1853.0	12152	-49670	On garde le m	0
+mixed-heldout	19	15	e	e	286.3	1647.3	50799	1859	On garde le me	0
+mixed-heldout	19	16	space	space	585.4	2064.5	53552	2620	On garde le me 	0
+mixed-heldout	19	17	w	w	208.9	1930.8	51517	1822	On garde le me w	0
+mixed-heldout	19	18	o	o	893.5	1626.9	60373	1882	On garde le me wo	0
+mixed-heldout	19	19	r	r	378.3	1642.8	52095	1711	On garde le me wor	0
+mixed-heldout	19	20	k	k	807.7	1757.4	62868	1712	On garde le me work	0
+mixed-heldout	19	21	f	f	353.2	1768.7	49927	1804	On garde le me workf	0
+mixed-heldout	19	22	l	l	953.0	1818.5	48483	1518	On garde le me workfl	0
+mixed-heldout	19	23	o	o	903.9	1617.5	57679	1843	On garde le me workflo	0
+mixed-heldout	19	24	w	w	198.1	1905.8	64890	1909	On garde le me workflow	0
+mixed-heldout	19	25	space	space	577.4	2093.0	58925	2403	On garde le me workflow 	0
+mixed-heldout	19	26	p	p	995.6	1684.3	65329	2177	On garde le me workflow p	0
+mixed-heldout	19	27	o	o	922.7	1630.0	54450	1800	On garde le me workflow po	0
+mixed-heldout	19	28	u	u	713.3	1643.2	53729	1968	On garde le me workflow pou	0
+mixed-heldout	19	29	r	r	338.6	1632.4	62871	1672	On garde le me workflow pour	0
+mixed-heldout	19	30	space	space	561.5	2080.6	52484	2089	On garde le me workflow pour 	0
+mixed-heldout	19	31	l	l	931.8	1838.0	50483	1641	On garde le me workflow pour l	0
+mixed-heldout	19	32	e	e	280.6	1655.8	58036	1814	On garde le me workflow pour le	0
+mixed-heldout	19	33	space	space	584.3	2088.5	55788	2204	On garde le me workflow pour le 	0
+mixed-heldout	19	34	p	p	979.6	1630.5	60691	1935	On garde le me workflow pour le p	0
+mixed-heldout	19	35	r	r	403.7	1614.7	63156	1725	On garde le me workflow pour le pr	0
+mixed-heldout	19	36	o	o	894.2	1634.9	51351	1866	On garde le me workflow pour le pro	0
+mixed-heldout	19	37	c	c	420.0	1896.4	49178	1667	On garde le me workflow pour le proc	0
+mixed-heldout	19	38	h	h	616.5	1779.8	60153	2011	On garde le me workflow pour le proch	0
+mixed-heldout	19	39	a	a	54.7	1611.6	59892	1623	On garde le me workflow pour le procha	0
+mixed-heldout	19	40	i	i	819.1	1669.0	57641	1812	On garde le me workflow pour le prochai	0
+mixed-heldout	19	41	n	n	763.4	1934.5	64154	1903	On garde le me workflow pour le prochain	0
+mixed-heldout	19	42	space	space	544.1	2075.7	53305	2460	On garde le me workflow pour le prochain 	0
+mixed-heldout	19	43	s	s	191.1	1770.2	57974	1995	On garde le me workflow pour le prochain s	0
+mixed-heldout	19	44	p	p	1033.0	1620.2	58899	1792	On garde le me workflow pour le prochain sp	0
+mixed-heldout	19	45	r	r	393.2	1667.2	65148	1814	On garde le me workflow pour le prochain spr	0
+mixed-heldout	19	46	i	i	826.9	1619.7	58202	1663	On garde le me workflow pour le prochain spri	0
+mixed-heldout	19	47	n	n	747.7	1939.7	64959	1768	On garde le me workflow pour le prochain sprin	0
+mixed-heldout	19	48	t	t	493.0	1587.9	50770	1762	On garde le me workflow pour le prochain sprint	0
+mixed-heldout	19	49	space	space	565.5	2043.2	50777	2257	On garde le me workflow pour le prochain sprint 	0

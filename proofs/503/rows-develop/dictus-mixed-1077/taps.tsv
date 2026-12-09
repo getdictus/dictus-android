@@ -1,0 +1,352 @@
+lang	sentence	tap	intended	resolved	x	y	down_us	up_us	after	late
+mixed-1077	0	0	i	i	809.5	1632.0	80454	7777	I	0
+mixed-1077	0	1	t	t	485.5	1632.0	77228	6939	It	0
+mixed-1077	0	2	s	s	162.0	1778.0	58426	2370	Its	0
+mixed-1077	0	3	space	space	572.0	2070.0	57574	4000	Its 	0
+mixed-1077	0	4	t	t	485.5	1632.0	50547	2044	Its t	0
+mixed-1077	0	5	a	a	54.0	1632.0	66799	2593	Its ta	0
+mixed-1077	0	6	i	i	809.5	1632.0	61512	1927	Its tai	0
+mixed-1077	0	7	l	l	917.5	1778.0	58967	2078	Its tail	0
+mixed-1077	0	8	space	space	572.0	2070.0	57625	3798	Its tail 	0
+mixed-1077	0	9	i	i	809.5	1632.0	51997	1977	Its tail i	0
+mixed-1077	0	10	s	s	162.0	1778.0	65325	2000	Its tail is	0
+mixed-1077	0	11	space	space	572.0	2070.0	62798	2933	Its tail is 	0
+mixed-1077	0	12	l	l	917.5	1778.0	59652	2066	Its tail is l	0
+mixed-1077	0	13	o	o	917.5	1632.0	55353	2086	Its tail is lo	0
+mixed-1077	0	14	n	n	757.5	1924.0	50027	1906	Its tail is lon	0
+mixed-1077	0	15	g	g	486.0	1778.0	67070	2437	Its tail is long	0
+mixed-1077	0	16	space	space	572.0	2070.0	62898	2811	Its tail is long 	0
+mixed-1077	1	0	j	j	702.0	1778.0	71436	6770	J	0
+mixed-1077	1	1	e	e	269.5	1632.0	63953	4320	Je	0
+mixed-1077	1	2	space	space	572.0	2070.0	59014	2941	Je 	0
+mixed-1077	1	3	p	p	1025.5	1632.0	57000	2896	Je p	0
+mixed-1077	1	4	e	e	269.5	1632.0	51281	1859	Je pe	0
+mixed-1077	1	5	n	n	757.5	1924.0	64398	1845	Je pen	0
+mixed-1077	1	6	s	s	162.0	1778.0	58210	1575	Je pens	0
+mixed-1077	1	7	e	e	269.5	1632.0	54942	2475	Je pense	0
+mixed-1077	1	8	space	space	572.0	2070.0	53703	2532	Je pense 	0
+mixed-1077	1	9	q	q	54.0	1778.0	49983	2308	Je pense q	0
+mixed-1077	1	10	u	u	702.0	1632.0	64406	2107	Je pense qu	0
+mixed-1077	1	11	e	e	269.5	1632.0	57275	2032	Je pense que	0
+mixed-1077	1	12	space	space	572.0	2070.0	57185	2640	Je pense que 	0
+mixed-1077	1	13	t	t	485.5	1632.0	54191	1831	Je pense que t	0
+mixed-1077	1	14	o	o	917.5	1632.0	49899	2049	Je pense que to	0
+mixed-1077	1	15	u	u	702.0	1632.0	63767	1976	Je pense que tou	0
+mixed-1077	1	16	t	t	485.5	1632.0	62061	2139	Je pense que tout	0
+mixed-1077	1	17	space	space	572.0	2070.0	59020	2995	Je pense que tout 	0
+mixed-1077	1	18	v	v	540.5	1924.0	57680	2862	Je pense que tout v	0
+mixed-1077	1	19	a	a	54.0	1632.0	50389	2060	Je pense que tout va	0
+mixed-1077	1	20	space	space	572.0	2070.0	63940	2870	Je pense que tout va 	0
+mixed-1077	1	21	b	b	649.5	1924.0	57768	1886	Je pense que tout va b	0
+mixed-1077	1	22	i	i	809.5	1632.0	57224	1902	Je pense que tout va bi	0
+mixed-1077	1	23	e	e	269.5	1632.0	52645	1965	Je pense que tout va bie	0
+mixed-1077	1	24	n	n	757.5	1924.0	47381	2222	Je pense que tout va bien	0
+mixed-1077	1	25	space	space	572.0	2070.0	65163	2777	Je pense que tout va bien 	0
+mixed-1077	2	0	l	l	917.5	1778.0	54029	1934	L	0
+mixed-1077	2	1	e	e	269.5	1632.0	50622	1814	Le	0
+mixed-1077	2	2	t	t	485.5	1632.0	64342	1987	Let	0
+mixed-1077	2	3	t	t	485.5	1632.0	60510	2318	Lett	0
+mixed-1077	2	4	e	e	269.5	1632.0	58261	2357	Lette	0
+mixed-1077	2	5	r	r	377.5	1632.0	54400	1916	Letter	0
+mixed-1077	2	6	space	space	572.0	2070.0	50414	2694	Letter 	0
+mixed-1077	2	7	f	f	377.5	1778.0	64522	1801	Letter f	0
+mixed-1077	2	8	r	r	377.5	1632.0	59784	1756	Letter fr	0
+mixed-1077	2	9	o	o	917.5	1632.0	56432	1897	Letter fro	0
+mixed-1077	2	10	m	m	1025.5	1778.0	53321	1960	Letter from	0
+mixed-1077	2	11	space	space	572.0	2070.0	65733	2768	Letter from 	0
+mixed-1077	2	12	m	m	1025.5	1778.0	62515	1479	Letter from m	0
+mixed-1077	2	13	y	y	594.0	1632.0	57468	1984	Letter from my	0
+mixed-1077	2	14	space	space	572.0	2070.0	53779	2691	Letter from my 	0
+mixed-1077	2	15	m	m	1025.5	1778.0	49592	1879	Letter from my m	0
+mixed-1077	2	16	o	o	917.5	1632.0	64335	2028	Letter from my mo	0
+mixed-1077	2	17	t	t	485.5	1632.0	61089	1907	Letter from my mot	0
+mixed-1077	2	18	h	h	593.5	1778.0	56220	1676	Letter from my moth	0
+mixed-1077	2	19	e	e	269.5	1632.0	50312	1634	Letter from my mothe	0
+mixed-1077	2	20	r	r	377.5	1632.0	65658	1850	Letter from my mother	0
+mixed-1077	2	21	space	space	572.0	2070.0	63908	2742	Letter from my mother 	0
+mixed-1077	3	0	j	j	702.0	1778.0	50003	1908	J	0
+mixed-1077	3	1	e	e	269.5	1632.0	65114	1932	Je	0
+mixed-1077	3	2	space	space	572.0	2070.0	62701	2647	Je 	0
+mixed-1077	3	3	p	p	1025.5	1632.0	58854	2131	Je p	0
+mixed-1077	3	4	e	e	269.5	1632.0	53688	1777	Je pe	0
+mixed-1077	3	5	n	n	757.5	1924.0	50987	1901	Je pen	0
+mixed-1077	3	6	s	s	162.0	1778.0	59957	1916	Je pens	0
+mixed-1077	3	7	e	e	269.5	1632.0	60411	1937	Je pense	0
+mixed-1077	3	8	space	space	572.0	2070.0	56547	2493	Je pense 	0
+mixed-1077	3	9	q	q	54.0	1778.0	54724	1760	Je pense q	0
+mixed-1077	3	10	u	u	702.0	1632.0	65518	1987	Je pense qu	0
+mixed-1077	3	11	e	e	269.5	1632.0	60654	1733	Je pense que	0
+mixed-1077	3	12	space	space	572.0	2070.0	60782	3012	Je pense que 	0
+mixed-1077	3	13	t	t	485.5	1632.0	54883	1998	Je pense que t	0
+mixed-1077	3	14	o	o	917.5	1632.0	51799	1872	Je pense que to	0
+mixed-1077	3	15	u	u	702.0	1632.0	65804	1780	Je pense que tou	0
+mixed-1077	3	16	t	t	485.5	1632.0	60366	1670	Je pense que tout	0
+mixed-1077	3	17	space	space	572.0	2070.0	61027	2884	Je pense que tout 	0
+mixed-1077	3	18	v	v	540.5	1924.0	62196	5324	Je pense que tout v	0
+mixed-1077	3	19	a	a	54.0	1632.0	53830	1956	Je pense que tout va	0
+mixed-1077	3	20	space	space	572.0	2070.0	66767	3046	Je pense que tout va 	0
+mixed-1077	3	21	b	b	649.5	1924.0	65103	2343	Je pense que tout va b	0
+mixed-1077	3	22	i	i	809.5	1632.0	59724	1894	Je pense que tout va bi	0
+mixed-1077	3	23	e	e	269.5	1632.0	55983	1735	Je pense que tout va bie	0
+mixed-1077	3	24	n	n	757.5	1924.0	53341	2265	Je pense que tout va bien	0
+mixed-1077	3	25	space	space	572.0	2070.0	62966	2724	Je pense que tout va bien 	0
+mixed-1077	4	0	m	m	1025.5	1778.0	60271	1879	M	0
+mixed-1077	4	1	o	o	917.5	1632.0	55580	1794	Mo	0
+mixed-1077	4	2	n	n	757.5	1924.0	51178	1822	Mon	0
+mixed-1077	4	3	d	d	270.0	1778.0	65508	2035	Mond	0
+mixed-1077	4	4	a	a	54.0	1632.0	63416	1816	Monda	0
+mixed-1077	4	5	y	y	594.0	1632.0	58893	1899	Monday	0
+mixed-1077	4	6	space	space	572.0	2070.0	56499	2596	Monday 	0
+mixed-1077	4	7	i	i	809.5	1632.0	49116	1784	Monday i	0
+mixed-1077	4	8	s	s	162.0	1778.0	65216	1727	Monday is	0
+mixed-1077	4	9	space	space	572.0	2070.0	62672	2843	Monday is 	0
+mixed-1077	4	10	f	f	377.5	1778.0	55287	1848	Monday is f	0
+mixed-1077	4	11	i	i	809.5	1632.0	52169	1761	Monday is fi	0
+mixed-1077	4	12	n	n	757.5	1924.0	48936	2021	Monday is fin	0
+mixed-1077	4	13	e	e	269.5	1632.0	61431	1853	Monday is fine	0
+mixed-1077	4	14	space	space	572.0	2070.0	62158	2418	Monday is fine 	0
+mixed-1077	5	0	t	t	485.5	1632.0	56764	2262	T	0
+mixed-1077	5	1	h	h	593.5	1778.0	52811	1576	Th	0
+mixed-1077	5	2	e	e	269.5	1632.0	64795	1819	The	0
+mixed-1077	5	3	space	space	572.0	2070.0	61326	2692	The 	0
+mixed-1077	5	4	m	m	1025.5	1778.0	60034	1904	The m	0
+mixed-1077	5	5	e	e	269.5	1632.0	61889	6598	The me	0
+mixed-1077	5	6	e	e	269.5	1632.0	52879	1872	The mee	0
+mixed-1077	5	7	t	t	485.5	1632.0	64943	1857	The meet	0
+mixed-1077	5	8	i	i	809.5	1632.0	61088	1961	The meeti	0
+mixed-1077	5	9	n	n	757.5	1924.0	59497	1591	The meetin	0
+mixed-1077	5	10	g	g	486.0	1778.0	55407	1937	The meeting	0
+mixed-1077	5	11	space	space	572.0	2070.0	50720	2864	The meeting 	0
+mixed-1077	5	12	w	w	214.5	1924.0	64838	1817	The meeting w	0
+mixed-1077	5	13	a	a	54.0	1632.0	62750	1625	The meeting wa	0
+mixed-1077	5	14	s	s	162.0	1778.0	59519	2033	The meeting was	0
+mixed-1077	5	15	space	space	572.0	2070.0	57528	2832	The meeting was 	0
+mixed-1077	5	16	g	g	486.0	1778.0	49172	1812	The meeting was g	0
+mixed-1077	5	17	o	o	917.5	1632.0	66023	1947	The meeting was go	0
+mixed-1077	5	18	o	o	917.5	1632.0	63363	1921	The meeting was goo	0
+mixed-1077	5	19	d	d	270.0	1778.0	59998	1822	The meeting was good	0
+mixed-1077	5	20	space	space	572.0	2070.0	54593	2592	The meeting was good 	0
+mixed-1077	5	21	a	a	54.0	1632.0	48408	2070	The meeting was good a	0
+mixed-1077	5	22	n	n	757.5	1924.0	65451	1689	The meeting was good an	0
+mixed-1077	5	23	d	d	270.0	1778.0	58264	1882	The meeting was good and	0
+mixed-1077	5	24	space	space	572.0	2070.0	58620	2487	The meeting was good and 	0
+mixed-1077	5	25	t	t	485.5	1632.0	54754	1877	The meeting was good and t	0
+mixed-1077	5	26	h	h	593.5	1778.0	46270	1678	The meeting was good and th	0
+mixed-1077	5	27	e	e	269.5	1632.0	64563	2024	The meeting was good and the	0
+mixed-1077	5	28	space	space	572.0	2070.0	58062	2703	The meeting was good and the 	0
+mixed-1077	5	29	v	v	540.5	1924.0	57082	1760	The meeting was good and the v	0
+mixed-1077	5	30	i	i	809.5	1632.0	50849	1745	The meeting was good and the vi	0
+mixed-1077	5	31	e	e	269.5	1632.0	65825	1889	The meeting was good and the vie	0
+mixed-1077	5	32	w	w	214.5	1924.0	62819	1907	The meeting was good and the view	0
+mixed-1077	5	33	space	space	572.0	2070.0	60320	2504	The meeting was good and the view 	0
+mixed-1077	5	34	w	w	214.5	1924.0	54858	1762	The meeting was good and the view w	0
+mixed-1077	5	35	a	a	54.0	1632.0	52597	1784	The meeting was good and the view wa	0
+mixed-1077	5	36	s	s	162.0	1778.0	65019	1907	The meeting was good and the view was	0
+mixed-1077	5	37	space	space	572.0	2070.0	62150	2569	The meeting was good and the view was 	0
+mixed-1077	5	38	n	n	757.5	1924.0	54952	1895	The meeting was good and the view was n	0
+mixed-1077	5	39	i	i	809.5	1632.0	55326	1990	The meeting was good and the view was ni	0
+mixed-1077	5	40	c	c	431.5	1924.0	49062	1650	The meeting was good and the view was nic	0
+mixed-1077	5	41	e	e	269.5	1632.0	63639	1786	The meeting was good and the view was nice	0
+mixed-1077	5	42	space	space	572.0	2070.0	59201	3398	The meeting was good and the view was nice 	0
+mixed-1077	6	0	a	a	54.0	1632.0	60731	1815	A	0
+mixed-1077	6	1	u	u	702.0	1632.0	58094	1881	Au	0
+mixed-1077	6	2	t	t	485.5	1632.0	55189	1736	Aut	0
+mixed-1077	6	3	r	r	377.5	1632.0	50142	1734	Autr	0
+mixed-1077	6	4	e	e	269.5	1632.0	65962	2382	Autre	0
+mixed-1077	6	5	m	m	1025.5	1778.0	61483	1813	Autrem	0
+mixed-1077	6	6	e	e	269.5	1632.0	57324	1941	Autreme	0
+mixed-1077	6	7	n	n	757.5	1924.0	55054	1762	Autremen	0
+mixed-1077	6	8	t	t	485.5	1632.0	48780	1916	Autrement	0
+mixed-1077	6	9	space	space	572.0	2070.0	64222	2470	Autrement 	0
+mixed-1077	6	10	o	o	917.5	1632.0	63527	2053	Autrement o	0
+mixed-1077	6	11	n	n	757.5	1924.0	57505	1829	Autrement on	0
+mixed-1077	6	12	space	space	572.0	2070.0	55592	2620	Autrement on 	0
+mixed-1077	6	13	r	r	377.5	1632.0	54954	3463	Autrement on r	0
+mixed-1077	6	14	e	e	269.5	1632.0	65849	1999	Autrement on re	0
+mixed-1077	6	15	s	s	162.0	1778.0	61422	2029	Autrement on res	0
+mixed-1077	6	16	t	t	485.5	1632.0	58908	1968	Autrement on rest	0
+mixed-1077	6	17	e	e	269.5	1632.0	54605	1953	Autrement on reste	0
+mixed-1077	6	18	space	space	572.0	2070.0	50154	2443	Autrement on reste 	0
+mixed-1077	6	19	i	i	809.5	1632.0	65453	2384	Autrement on reste i	0
+mixed-1077	6	20	c	c	431.5	1924.0	61495	2027	Autrement on reste ic	0
+mixed-1077	6	21	i	i	809.5	1632.0	55734	1862	Autrement on reste ici	0
+mixed-1077	6	22	space	space	572.0	2070.0	55001	2483	Autrement on reste ici 	0
+mixed-1077	7	0	t	t	485.5	1632.0	55813	1858	T	0
+mixed-1077	7	1	h	h	593.5	1778.0	49916	1913	Th	0
+mixed-1077	7	2	e	e	269.5	1632.0	62939	1806	The	0
+mixed-1077	7	3	space	space	572.0	2070.0	60715	2676	The 	0
+mixed-1077	7	4	m	m	1025.5	1778.0	56048	1891	The m	0
+mixed-1077	7	5	e	e	269.5	1632.0	51989	1593	The me	0
+mixed-1077	7	6	e	e	269.5	1632.0	63514	1827	The mee	0
+mixed-1077	7	7	t	t	485.5	1632.0	60242	1620	The meet	0
+mixed-1077	7	8	i	i	809.5	1632.0	56602	1700	The meeti	0
+mixed-1077	7	9	n	n	757.5	1924.0	56176	1769	The meetin	0
+mixed-1077	7	10	g	g	486.0	1778.0	51177	1784	The meeting	0
+mixed-1077	7	11	space	space	572.0	2070.0	47799	2296	The meeting 	0
+mixed-1077	7	12	w	w	214.5	1924.0	62472	1824	The meeting w	0
+mixed-1077	7	13	a	a	54.0	1632.0	59774	1859	The meeting wa	0
+mixed-1077	7	14	s	s	162.0	1778.0	55997	1748	The meeting was	0
+mixed-1077	7	15	space	space	572.0	2070.0	51006	2458	The meeting was 	0
+mixed-1077	7	16	g	g	486.0	1778.0	66019	1648	The meeting was g	0
+mixed-1077	7	17	o	o	917.5	1632.0	64337	1938	The meeting was go	0
+mixed-1077	7	18	o	o	917.5	1632.0	59553	1592	The meeting was goo	0
+mixed-1077	7	19	d	d	270.0	1778.0	56492	1808	The meeting was good	0
+mixed-1077	7	20	space	space	572.0	2070.0	54365	2737	The meeting was good 	0
+mixed-1077	7	21	a	a	54.0	1632.0	46612	1683	The meeting was good a	0
+mixed-1077	7	22	n	n	757.5	1924.0	61670	1807	The meeting was good an	0
+mixed-1077	7	23	d	d	270.0	1778.0	55584	1611	The meeting was good and	0
+mixed-1077	7	24	space	space	572.0	2070.0	57895	2538	The meeting was good and 	0
+mixed-1077	7	25	t	t	485.5	1632.0	52957	1894	The meeting was good and t	0
+mixed-1077	7	26	h	h	593.5	1778.0	65829	1676	The meeting was good and th	0
+mixed-1077	7	27	e	e	269.5	1632.0	61912	1740	The meeting was good and the	0
+mixed-1077	7	28	space	space	572.0	2070.0	59332	2500	The meeting was good and the 	0
+mixed-1077	7	29	v	v	540.5	1924.0	54451	1879	The meeting was good and the v	0
+mixed-1077	7	30	i	i	809.5	1632.0	50783	1878	The meeting was good and the vi	0
+mixed-1077	7	31	e	e	269.5	1632.0	64285	1789	The meeting was good and the vie	0
+mixed-1077	7	32	w	w	214.5	1924.0	60427	1774	The meeting was good and the view	0
+mixed-1077	7	33	space	space	572.0	2070.0	58168	2563	The meeting was good and the view 	0
+mixed-1077	7	34	w	w	214.5	1924.0	51464	2082	The meeting was good and the view w	0
+mixed-1077	7	35	a	a	54.0	1632.0	50900	1880	The meeting was good and the view wa	0
+mixed-1077	7	36	s	s	162.0	1778.0	63546	1877	The meeting was good and the view was	0
+mixed-1077	7	37	space	space	572.0	2070.0	60942	2609	The meeting was good and the view was 	0
+mixed-1077	7	38	n	n	757.5	1924.0	55497	1751	The meeting was good and the view was n	0
+mixed-1077	7	39	i	i	809.5	1632.0	53915	1834	The meeting was good and the view was ni	0
+mixed-1077	7	40	c	c	431.5	1924.0	50799	1705	The meeting was good and the view was nic	0
+mixed-1077	7	41	e	e	269.5	1632.0	61653	1911	The meeting was good and the view was nice	0
+mixed-1077	7	42	space	space	572.0	2070.0	58867	2606	The meeting was good and the view was nice 	0
+mixed-1077	8	0	d	d	270.0	1778.0	61382	1788	D	0
+mixed-1077	8	1	o	o	917.5	1632.0	56769	2101	Do	0
+mixed-1077	8	2	u	u	702.0	1632.0	53406	1662	Dou	0
+mixed-1077	8	3	c	c	431.5	1924.0	49853	2081	Douc	0
+mixed-1077	8	4	e	e	269.5	1632.0	63529	1733	Douce	0
+mixed-1077	8	5	m	m	1025.5	1778.0	60251	1725	Doucem	0
+mixed-1077	8	6	e	e	269.5	1632.0	56428	1893	Douceme	0
+mixed-1077	8	7	n	n	757.5	1924.0	53709	1869	Doucemen	0
+mixed-1077	8	8	t	t	485.5	1632.0	49981	1646	Doucement	0
+mixed-1077	8	9	space	space	572.0	2070.0	61017	2624	Doucement 	0
+mixed-1077	8	10	i	i	809.5	1632.0	59467	1722	Doucement i	0
+mixed-1077	8	11	l	l	917.5	1778.0	56467	1947	Doucement il	0
+mixed-1077	8	12	space	space	572.0	2070.0	49934	2480	Doucement il 	0
+mixed-1077	8	13	d	d	270.0	1778.0	65142	1718	Doucement il d	0
+mixed-1077	8	14	o	o	917.5	1632.0	62232	1941	Doucement il do	0
+mixed-1077	8	15	r	r	377.5	1632.0	59753	2404	Doucement il dor	0
+mixed-1077	8	16	t	t	485.5	1632.0	55308	1754	Doucement il dort	0
+mixed-1077	8	17	space	space	572.0	2070.0	52515	2408	Doucement il dort 	0
+mixed-1077	9	0	t	t	485.5	1632.0	60433	1935	T	0
+mixed-1077	9	1	h	h	593.5	1778.0	55956	1845	Th	0
+mixed-1077	9	2	e	e	269.5	1632.0	52520	1870	The	0
+mixed-1077	9	3	space	space	572.0	2070.0	66733	2379	The 	0
+mixed-1077	9	4	m	m	1025.5	1778.0	62045	1753	The m	0
+mixed-1077	9	5	e	e	269.5	1632.0	57862	1837	The me	0
+mixed-1077	9	6	e	e	269.5	1632.0	55444	1796	The mee	0
+mixed-1077	9	7	t	t	485.5	1632.0	51921	1774	The meet	0
+mixed-1077	9	8	i	i	809.5	1632.0	64820	1769	The meeti	0
+mixed-1077	9	9	n	n	757.5	1924.0	60466	1898	The meetin	0
+mixed-1077	9	10	g	g	486.0	1778.0	58166	1608	The meeting	0
+mixed-1077	9	11	space	space	572.0	2070.0	52450	2622	The meeting 	0
+mixed-1077	9	12	w	w	214.5	1924.0	50496	1808	The meeting w	0
+mixed-1077	9	13	a	a	54.0	1632.0	65268	1890	The meeting wa	0
+mixed-1077	9	14	s	s	162.0	1778.0	62591	1934	The meeting was	0
+mixed-1077	9	15	space	space	572.0	2070.0	58348	2474	The meeting was 	0
+mixed-1077	9	16	g	g	486.0	1778.0	54486	1760	The meeting was g	0
+mixed-1077	9	17	o	o	917.5	1632.0	50751	1740	The meeting was go	0
+mixed-1077	9	18	o	o	917.5	1632.0	65953	1736	The meeting was goo	0
+mixed-1077	9	19	d	d	270.0	1778.0	59853	1662	The meeting was good	0
+mixed-1077	9	20	space	space	572.0	2070.0	56599	2563	The meeting was good 	0
+mixed-1077	9	21	a	a	54.0	1632.0	55289	1621	The meeting was good a	0
+mixed-1077	9	22	n	n	757.5	1924.0	51948	1995	The meeting was good an	0
+mixed-1077	9	23	d	d	270.0	1778.0	62454	1714	The meeting was good and	0
+mixed-1077	9	24	space	space	572.0	2070.0	62276	2326	The meeting was good and 	0
+mixed-1077	9	25	t	t	485.5	1632.0	58921	1805	The meeting was good and t	0
+mixed-1077	9	26	h	h	593.5	1778.0	55720	1931	The meeting was good and th	0
+mixed-1077	9	27	e	e	269.5	1632.0	52017	1484	The meeting was good and the	0
+mixed-1077	9	28	space	space	572.0	2070.0	62455	2389	The meeting was good and the 	0
+mixed-1077	9	29	v	v	540.5	1924.0	61049	1808	The meeting was good and the v	0
+mixed-1077	9	30	i	i	809.5	1632.0	58389	1656	The meeting was good and the vi	0
+mixed-1077	9	31	e	e	269.5	1632.0	53221	1678	The meeting was good and the vie	0
+mixed-1077	9	32	w	w	214.5	1924.0	51264	1878	The meeting was good and the view	0
+mixed-1077	9	33	space	space	572.0	2070.0	62050	2406	The meeting was good and the view 	0
+mixed-1077	9	34	w	w	214.5	1924.0	62045	1946	The meeting was good and the view w	0
+mixed-1077	9	35	a	a	54.0	1632.0	56052	1798	The meeting was good and the view wa	0
+mixed-1077	9	36	s	s	162.0	1778.0	54182	2184	The meeting was good and the view was	0
+mixed-1077	9	37	space	space	572.0	2070.0	51575	2537	The meeting was good and the view was 	0
+mixed-1077	9	38	n	n	757.5	1924.0	63665	1928	The meeting was good and the view was n	0
+mixed-1077	9	39	i	i	809.5	1632.0	60940	2210	The meeting was good and the view was ni	0
+mixed-1077	9	40	c	c	431.5	1924.0	56874	1599	The meeting was good and the view was nic	0
+mixed-1077	9	41	e	e	269.5	1632.0	54471	1685	The meeting was good and the view was nice	0
+mixed-1077	9	42	space	space	572.0	2070.0	50635	2367	The meeting was good and the view was nice 	0
+mixed-1077	10	0	s	s	162.0	1778.0	58179	1890	S	0
+mixed-1077	10	1	a	a	54.0	1632.0	52300	1813	Sa	0
+mixed-1077	10	2	m	m	1025.5	1778.0	51180	1805	Sam	0
+mixed-1077	10	3	e	e	269.5	1632.0	64506	1797	Same	0
+mixed-1077	10	4	d	d	270.0	1778.0	56492	1858	Samed	0
+mixed-1077	10	5	i	i	809.5	1632.0	55736	1968	Samedi	0
+mixed-1077	10	6	space	space	572.0	2070.0	52827	2550	Samedi 	0
+mixed-1077	10	7	o	o	917.5	1632.0	63182	1761	Samedi o	0
+mixed-1077	10	8	n	n	757.5	1924.0	59414	1646	Samedi on	0
+mixed-1077	10	9	space	space	572.0	2070.0	58091	2493	Samedi on 	0
+mixed-1077	10	10	p	p	1025.5	1632.0	54083	1677	Samedi on p	0
+mixed-1077	10	11	a	a	54.0	1632.0	52191	1901	Samedi on pa	0
+mixed-1077	10	12	r	r	377.5	1632.0	65500	1735	Samedi on par	0
+mixed-1077	10	13	t	t	485.5	1632.0	61812	1802	Samedi on part	0
+mixed-1077	10	14	space	space	572.0	2070.0	60112	2675	Samedi on part 	0
+mixed-1077	11	0	t	t	485.5	1632.0	57639	1892	T	0
+mixed-1077	11	1	h	h	593.5	1778.0	53656	1750	Th	0
+mixed-1077	11	2	e	e	269.5	1632.0	47772	1823	The	0
+mixed-1077	11	3	space	space	572.0	2070.0	64910	2570	The 	0
+mixed-1077	11	4	m	m	1025.5	1778.0	60261	1865	The m	0
+mixed-1077	11	5	e	e	269.5	1632.0	54801	1778	The me	0
+mixed-1077	11	6	e	e	269.5	1632.0	52979	1597	The mee	0
+mixed-1077	11	7	t	t	485.5	1632.0	48167	1723	The meet	0
+mixed-1077	11	8	i	i	809.5	1632.0	63549	2042	The meeti	0
+mixed-1077	11	9	n	n	757.5	1924.0	60391	1941	The meetin	0
+mixed-1077	11	10	g	g	486.0	1778.0	56011	1684	The meeting	0
+mixed-1077	11	11	space	space	572.0	2070.0	50855	2437	The meeting 	0
+mixed-1077	11	12	w	w	214.5	1924.0	49294	1402	The meeting w	0
+mixed-1077	11	13	a	a	54.0	1632.0	60304	1641	The meeting wa	0
+mixed-1077	11	14	s	s	162.0	1778.0	59033	1709	The meeting was	0
+mixed-1077	11	15	space	space	572.0	2070.0	54280	2468	The meeting was 	0
+mixed-1077	11	16	g	g	486.0	1778.0	51896	1767	The meeting was g	0
+mixed-1077	11	17	o	o	917.5	1632.0	65282	1778	The meeting was go	0
+mixed-1077	11	18	o	o	917.5	1632.0	61303	1854	The meeting was goo	0
+mixed-1077	11	19	d	d	270.0	1778.0	56733	1793	The meeting was good	0
+mixed-1077	11	20	space	space	572.0	2070.0	53114	2513	The meeting was good 	0
+mixed-1077	11	21	a	a	54.0	1632.0	51554	1736	The meeting was good a	0
+mixed-1077	11	22	n	n	757.5	1924.0	62027	1921	The meeting was good an	0
+mixed-1077	11	23	d	d	270.0	1778.0	62072	1768	The meeting was good and	0
+mixed-1077	11	24	space	space	572.0	2070.0	57994	2509	The meeting was good and 	0
+mixed-1077	11	25	t	t	485.5	1632.0	53730	1664	The meeting was good and t	0
+mixed-1077	11	26	h	h	593.5	1778.0	51400	1673	The meeting was good and th	0
+mixed-1077	11	27	e	e	269.5	1632.0	64849	1817	The meeting was good and the	0
+mixed-1077	11	28	space	space	572.0	2070.0	61215	2853	The meeting was good and the 	0
+mixed-1077	11	29	v	v	540.5	1924.0	57077	1746	The meeting was good and the v	0
+mixed-1077	11	30	i	i	809.5	1632.0	53624	1734	The meeting was good and the vi	0
+mixed-1077	11	31	e	e	269.5	1632.0	49361	1491	The meeting was good and the vie	0
+mixed-1077	11	32	w	w	214.5	1924.0	63463	1766	The meeting was good and the view	0
+mixed-1077	11	33	space	space	572.0	2070.0	60918	2830	The meeting was good and the view 	0
+mixed-1077	11	34	w	w	214.5	1924.0	56544	1667	The meeting was good and the view w	0
+mixed-1077	11	35	a	a	54.0	1632.0	53412	1925	The meeting was good and the view wa	0
+mixed-1077	11	36	s	s	162.0	1778.0	48420	1805	The meeting was good and the view was	0
+mixed-1077	11	37	space	space	572.0	2070.0	63847	2446	The meeting was good and the view was 	0
+mixed-1077	11	38	n	n	757.5	1924.0	58880	1731	The meeting was good and the view was n	0
+mixed-1077	11	39	i	i	809.5	1632.0	56072	1628	The meeting was good and the view was ni	0
+mixed-1077	11	40	c	c	431.5	1924.0	52460	1585	The meeting was good and the view was nic	0
+mixed-1077	11	41	e	e	269.5	1632.0	50034	1850	The meeting was good and the view was nice	0
+mixed-1077	11	42	space	space	572.0	2070.0	64736	2895	The meeting was good and the view was nice 	0
+mixed-1077	12	0	i	i	809.5	1632.0	59573	5325	I	0
+mixed-1077	12	1	t	t	485.5	1632.0	50176	1696	It	0
+mixed-1077	12	2	s	s	162.0	1778.0	64125	1647	Its	0
+mixed-1077	12	3	space	space	572.0	2070.0	58827	2447	Its 	0
+mixed-1077	12	4	t	t	485.5	1632.0	57697	1708	Its t	0
+mixed-1077	12	5	a	a	54.0	1632.0	54040	1716	Its ta	0
+mixed-1077	12	6	i	i	809.5	1632.0	50393	2385	Its tai	0
+mixed-1077	12	7	l	l	917.5	1778.0	64132	1607	Its tail	0
+mixed-1077	12	8	space	space	572.0	2070.0	61150	2408	Its tail 	0
+mixed-1077	12	9	i	i	809.5	1632.0	57374	1896	Its tail i	0
+mixed-1077	12	10	s	s	162.0	1778.0	52612	1635	Its tail is	0
+mixed-1077	12	11	space	space	572.0	2070.0	66032	2490	Its tail is 	0
+mixed-1077	12	12	l	l	917.5	1778.0	62605	1692	Its tail is l	0
+mixed-1077	12	13	o	o	917.5	1632.0	59029	1936	Its tail is lo	0
+mixed-1077	12	14	n	n	757.5	1924.0	55398	1667	Its tail is lon	0
+mixed-1077	12	15	g	g	486.0	1778.0	51405	1881	Its tail is long	0
+mixed-1077	12	16	space	space	572.0	2070.0	66047	2710	Its tail is long 	0
