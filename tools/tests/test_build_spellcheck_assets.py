@@ -134,8 +134,14 @@ class SpellcheckAssetBuilderTest(unittest.TestCase):
             BUILDER.inspect(binary),
         )
 
-    def test_english_reject_list_holds_the_six_bench_tokens(self):
-        self.assertEqual(["yn", "xine", "ti", "een", "bern", "s"], BUILDER.reject_list("en"))
+    def test_english_reject_list_holds_the_six_bench_tokens_and_the_ios_misspellings(self):
+        rejected = BUILDER.reject_list("en")
+        self.assertEqual(["yn", "xine", "ti", "een", "bern", "s"], rejected[:6])
+        # getdictus/dictus-ios tools/misspellings/removed-en.tsv at adba3c5219, in its order (#504).
+        self.assertEqual(56, len(rejected[6:]))
+        self.assertEqual(["masterbation", "accomodation", "amature"], rejected[6:9])
+        self.assertEqual(["adn", "beleive", "pavillion"], rejected[-3:])
+        self.assertEqual(len(rejected), len(set(rejected)))
         self.assertEqual([], BUILDER.reject_list("es"))
 
     def test_reject_list_drops_its_words_and_refuses_one_the_source_lacks(self):
@@ -157,11 +163,11 @@ class SpellcheckAssetBuilderTest(unittest.TestCase):
     def test_checked_in_english_asset_has_pinned_hash_and_counts(self):
         binary = (ROOT / "trie/src/main/assets/en_spellcheck.dict").read_bytes()
         self.assertEqual(
-            "ac7154ac8e652280603c006850207162b2b8f6b2c5667fe73bc3cbc001b3fed7",
+            "8ba703de4d65f4a5675db0bbde67545425ab165823f452ec7c27101669d24413",
             hashlib.sha256(binary).hexdigest(),
         )
         self.assertEqual(
-            {"words": 39_994, "nodes": 46_726, "maxFrequency": 4_294_967_295, "bytes": 406_702},
+            {"words": 39_938, "nodes": 46_662, "maxFrequency": 4_294_967_295, "bytes": 406_167},
             BUILDER.inspect(binary),
         )
 

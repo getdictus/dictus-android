@@ -1,11 +1,73 @@
 # Words removed from the English spell trie (en_spellcheck.dict) when it is built.
-# The keyboard never corrects a word its trie holds, so each of these kept a typo as typed
-# on the keyboard bench (#473). None is an English word in the sense of the keyboard.
+# The keyboard never corrects a word its trie holds, so each of these kept a typo as typed:
+# on the keyboard bench (#473), or on iOS before it pruned its list (#504). None is an
+# English word in the sense of the keyboard.
 # One word per line, lowercase; `#` starts a comment. Add a word only with the bench
-# reading that shows what it kept, and say so in the PR.
+# reading or the iOS removal that justifies it, and say so in the PR.
 yn    # un -> yn kept (mixed-heldout, #472)
 xine  # wine -> xine kept (mixed-heldout)
 ti    # to -> ti kept (mixed)
 een   # been -> Een kept (en)
 bern  # been -> bern kept (en)
 s     # is -> s kept (en); the 's of split contractions in the web counts, rank 90
+
+# The 56 English misspellings iOS removed from its list in getdictus/dictus-ios#995 (PR #999),
+# in the order of tools/misspellings/removed-en.tsv at iOS develop adba3c5219 (lines 2-57),
+# selected by tools/misspellings/prune_misspellings.py from Wikipedia "Lists of common
+# misspellings/For machines" (oldid 1199637275, CC BY-SA 4.0). Each comment is its target (#504).
+masterbation  # -> masturbation
+accomodation  # -> accommodation
+amature       # -> amateur
+amatuer       # -> amateur
+thn           # -> then
+ect           # -> etc
+ther          # -> there
+seperate      # -> separate
+definately    # -> definitely
+teh           # -> the
+millenium     # -> millennium
+thier         # -> their
+recieve       # -> receive
+advertisment  # -> advertisement
+recieved      # -> received
+autor         # -> author
+accomodations # -> accommodations
+occured       # -> occurred
+adress        # -> address
+cmo           # -> com
+continous     # -> continuous
+accesories    # -> accessories
+satelite      # -> satellite
+ukranian      # -> ukrainian
+carribean     # -> caribbean
+independant   # -> independent
+wierd         # -> weird
+infomation    # -> information
+realy         # -> really
+usefull       # -> useful
+untill        # -> until
+rela          # -> real
+wich          # -> which
+truely        # -> truly
+withdrawl     # -> withdrawal
+accomodate    # -> accommodate
+managment     # -> management
+offical       # -> official
+roomate       # -> roommate
+begining      # -> beginning
+trafic        # -> traffic
+heros         # -> heroes
+belive        # -> believe
+suprise       # -> surprise
+guage         # -> gauge
+movei         # -> movie
+clas          # -> class
+comming       # -> coming
+goverment     # -> government
+becuase       # -> because
+tatoo         # -> tattoo
+commerical    # -> commercial
+prefered      # -> preferred
+adn           # -> and
+beleive       # -> believe
+pavillion     # -> pavilion
