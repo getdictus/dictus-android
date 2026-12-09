@@ -9,7 +9,7 @@ Pierre's report (#508): typing on Dictus feels less responsive and less pleasant
   - The key lights 20.4 ms after the touch on Dictus, against 14.2 ms on Gboard (p90 26.7 against 19.3).
   - The preview balloon above the key shows at 32.9 ms on Dictus (p90 39.4). On Gboard it shows with the key highlight (inferred, see Latency).
 - **Where Dictus's time goes.**
-  - Each letter press opens a new popup window for its preview balloon, then closes it. The frame drawn after the touch takes 24.9 ms of the main thread on Dictus, against 1.6 ms on Gboard. That frame includes about 14 ms of synchronous calls to `system_server` to add, lay out and remove the window.
+  - Each letter press opens a new popup window for its preview balloon, then closes it. The frame drawn after the touch takes 24.9 ms of the main thread on Dictus, against 1.6 ms on Gboard. Adding, laying out and removing that window costs about 14 ms of synchronous calls to `system_server` per tap. That is an average over the run, spread over the frame after the touch, the next two frames and the lift (the removal).
   - The lift then holds the main thread 14.0 ms, against 4.1 ms on Gboard. 11.2 ms of it is spent waiting, mostly on synchronous reads of the field's text. Dictus makes about 12 such reads per letter, Gboard none.
   - Over 53 taps, 100 Dictus frames missed the 11.1 ms budget of the 90 Hz screen, for 2157 ms in total. No Gboard frame missed it.
 - **Vibration is the same on both keyboards.** Each tap starts a ~20 ms prebaked `CLICK` about 6 ms after the touch.
@@ -33,7 +33,7 @@ The fix with the largest measured effect is drawing the preview balloon inside t
   - Keyboards were switched with `ime set`.
 - **Builds and settings.**
   - Dictus: the batch build already installed, `1.5.0-315-g68f36279`. On the tap path it equals develop `dc703da5`: the batch only changes key colours (#498). French AZERTY.
-  - Dictus settings: vibration on and key sound off (both defaults, `SettingsViewModel.kt:157`, `:172`), suggestions on, autocorrect at the French profile's default, swipe typing off.
+  - Dictus settings: vibration on and key sound on (both defaults, `SettingsViewModel.kt:157`, `DictusImeService.kt:1531`), suggestions on, autocorrect at the French profile's default, swipe typing off.
   - Gboard `18.6.5.1002251336`, French AZERTY, with Pierre's settings. Its settings can't be read from outside. It vibrated on every tap and autocorrect was active (it capitalised one word).
   - System haptic and touch-sound settings were left as found (`haptic_feedback_enabled=1`, `sound_effects_enabled=1`). The only phone setting that changed was "Rester activé", which Pierre turned on himself before the run.
 - **Taps.**
@@ -48,19 +48,21 @@ The fix with the largest measured effect is drawing the preview balloon inside t
   - Vibration: the vibrator HAL's `Vibrator::perform`.
 - **Script.** `scripts/lat.py` writes one row per tap and the medians, in `tables/lat_*.tsv`.
 
-### Results (ms, median / p90, 53 taps)
+### Results (ms, median / p90)
+
+53 taps per run (46 letters, 7 spaces), except Dictus at 0.12 s: the trace holds 52 of its 53 taps (taps 0 to 51). The balloon row counts letters only (46), since a space has no balloon.
 
 | Step | Gboard, 0.6 s apart | Dictus, 0.6 s apart | Gboard, 0.12 s apart | Dictus, 0.12 s apart |
 |---|---:|---:|---:|---:|
 | Touch-down → vibration starts | 6.0 / 7.2 | 5.6 / 6.5 | 4.9 / 6.3 | 8.3 / 12.4 |
 | Touch-down → key lit | **14.2 / 19.3** | **20.4 / 26.7** | 12.9 / 17.2 | 20.0 / 23.6 |
-| Touch-down → preview balloon shown | with the key (inferred) | **32.9 / 39.4** | with the key (inferred) | 32.7 / unreliable* |
+| Touch-down → preview balloon shown | with the key (inferred) | **32.9 / 39.4** | with the key (inferred) | not used* |
 | Lift → `commitText` runs in Keep | 4.5 / 5.2 | 2.7 / 4.5 | 4.0 / 5.3 | 2.4 / 4.7 |
 | `commitText` → letter shown | 12.7 / 14.3 | 13.9 / 14.7 | 12.3 / 13.8 | 13.7 / 15.0 |
 | **Lift → letter shown** | **17.4 / 19.0** | **16.8 / 17.4** | 16.3 / 18.2 | 16.3 / 17.5 |
 | Touch-down → letter shown (70 ms press) | 93.1 / 97.5 | 90.0 / 96.7 | 93.0 / 96.1 | 92.8 / 97.6 |
 
-\* At 0.12 s, a popup frame is sometimes matched to the wrong tap (p90 143 ms), so that value is left out.
+\* At 0.12 s, `lat.py` takes the first popup frame within 300 ms of each touch, so a space or a tap whose popup frame came late is matched to the next tap's window (for example 148.7 ms on a space). Both the median and the p90 are left out.
 
 Two notes on the table:
 - **Spaces show the cost of the balloon.** A space has no preview balloon on Dictus, and it lights in 15.1 ms (median, 7 taps): Gboard's level. Letters, which open a balloon, light in 21.0 ms.
@@ -82,13 +84,13 @@ Two notes on the table:
 Dictus, step by step (develop `dc703da5`), with the measured cost:
 
 1. **Dispatch.** The touch reaches the keyboard about 1.5 to 1.8 ms after its event time, on both keyboards.
-2. **Touch-down.** `KeyButton` (`ime/src/main/java/dev/pivisolutions/dictus/ime/ui/KeyButton.kt:451-486`) sets `isPressed` and `previewLabel` (`:474-475`), vibrates (`:478`, `HapticHelper.kt:31-34`, `KEYBOARD_TAP`) and plays the sound (`:479`, `KeyboardSoundPlayer.kt:32-35`; off by default). The handler takes 2.6 ms. Of the 29 ms of binder calls made from `AndroidOwner:onTouch` over the run, most are the vibration.
+2. **Touch-down.** `KeyButton` (`ime/src/main/java/dev/pivisolutions/dictus/ime/ui/KeyButton.kt:451-486`) sets `isPressed` and `previewLabel` (`:474-475`), vibrates (`:478`, `HapticHelper.kt:31-34`, `KEYBOARD_TAP`) and asks for the system key click (`:479`, `KeyboardSoundPlayer.kt:32-35`; on by default, `DictusImeService.kt:1531`, and the system's touch sounds were on). The handler takes 2.6 ms. Of the 29 ms of binder calls made from `AndroidOwner:onTouch` over the run, most are the vibration.
 3. **Key animation and preview: the frame after the touch-down, 24.9 ms.**
    - The pressed colour is a plain colour swap with no animation (`KeyButton.kt:96-100`, `:227`).
    - `isPressed` also opens the preview balloon: `showPreviewPopup` (`:193`) composes a Compose `Popup` (`:638-643`).
    - A `Popup` is a new window. Compose recomposes (about 6 to 7 ms, `Recomposer:recompose`), adds the window, then lays it out (`relayoutWindow#first=true`, about 5 ms) and draws it.
    - The lift removes the window (`Compose:onForgotten`).
-   - Over the run, synchronous `system_server` calls cost about 14 ms per tap: 512 ms under `relayoutWindow` (138 calls), 128 ms under `onForgotten`, 105 ms under `onRemembered`.
+   - Over the run, synchronous `system_server` calls cost about 14 ms per tap, not all in that frame: the trace shows a layout in each of the next two frames, and the removal after the lift. The calls: 512 ms under `relayoutWindow` (138 calls), 128 ms under `onForgotten`, 105 ms under `onRemembered`.
    - The trace counts 46 popup windows, one per letter.
 4. **Lift: 14.0 ms, of which 11.2 ms waiting.**
    - The letter is typed on the lift (`KeyButton.kt:541-573`), through `KeyRow.kt:94`, `KeyboardScreen.kt:189` and `KeyboardScreen.kt:272-276` to `DictusImeService.commitText` (`DictusImeService.kt:1623`, `:1935`).
@@ -156,7 +158,7 @@ Gboard is measured, not read: it is not open source. iOS is develop `d32922b9` o
 | Press feedback on the key | Colour swap on touch-down, no animation (`KeyButton.kt:96-100`, `:475`). Lit 20.4 ms after the touch (letters), 15.1 ms (space). | Lit 14.2 ms after the touch. | Colour swap on touch-down (`KV:1008`, `KV:809`, `Vendored/Views/KeyView.swift:41-57`), no animation. Target 16.67 ms (`DictusKeyboard/TouchHandling/KeyTapSignposter.swift:15-18`). |
 | Preview balloon | A Compose `Popup`, so a new window for each press (`KeyButton.kt:193`, `:638-643`). Shown 32.9 ms after the touch, removed on the lift. | Shown from the touch-down handler without a new window (`TouchActionBundle.showPopup`). It is in the same frame as the key highlight (inferred). | A `GhostKeyView` subview added on touch-down (`KV:810`, `KV:383-398`), so no window. Removed 0.04 s after the lift (`KV:660`, `KV:795-797`). |
 | Vibration | On touch-down, `performHapticFeedback(KEYBOARD_TAP)` (`KeyButton.kt:478`, `HapticHelper.kt:31-34`). Measured: prebaked `CLICK`, usage TOUCH, ~20 ms, 5.6 ms after the touch. | On touch-down. Measured: prebaked `CLICK`, usage TOUCH, ~20 ms, 6.0 ms after the touch. | On touch-down, `UISelectionFeedbackGenerator.selectionChanged()` (`KV:924`, `DictusCore/Sources/DictusCore/HapticFeedback.swift:187`), prepared again after each use. |
-| Key sound | Off by default (`SettingsViewModel.kt:172`). When on, the system keyboard click, on touch-down (`KeyButton.kt:479`, `KeyboardSoundPlayer.kt:32-35`). | Not measured (Pierre's setting). | `UIDevice.current.playInputClick()` on touch-down (`DictusKeyboard/KeyboardMetrics.swift:93`). |
+| Key sound | On by default (`SettingsViewModel.kt:161-162`, `DictusImeService.kt:1531`; `SettingsViewModel.kt:172` is the dictation sound). The system keyboard click, on touch-down (`KeyButton.kt:479`, `KeyboardSoundPlayer.kt:32-35`). | Not measured (Pierre's setting). | `UIDevice.current.playInputClick()` on touch-down (`DictusKeyboard/KeyboardMetrics.swift:93`). |
 | When the letter is typed | On the lift (`KeyButton.kt:541-573`). | On the lift: `commitText` 4.5 ms after it. | On the lift (`Vendored/Models/KeyDefinition.swift:122-133`, `DictusKeyboard/DictusKeyboardBridge.swift:518`). |
 | Long-press delay (accents) | 400 ms (`KeyButton.kt:483`). The accent popup's window is created at 472 ms (trace). | Accent popup at 305 ms (trace). | 0.5 s (`KV:627`), allowed movement 10 pt (`KV:621`). |
 | Space held (cursor trackpad) | 300 ms (`KeyButton.kt:401`). | Not measured. | 0.35 s (`DictusCore/Sources/DictusCore/TrackpadCursor.swift:38`). |
@@ -185,7 +187,7 @@ Not proposed:
 - **Injected taps, not a finger.** The taps go through `InputManager`, not the touch controller: one finger, a 70 ms press, no movement noise, no overlapping touches. The touch controller's own latency is not in these numbers, and it is the same for both keyboards.
 - **One field, one phone, one session.** Keep's body field, on the Pixel 4 at 90 Hz (inferred from ~11 ms frame spacing), between 16:24 and 16:33. Each keyboard was traced once at each pace.
 - **Two inferred endpoints.** Gboard's preview balloon is inferred from the trace, not measured on the screen. "Key lit" is the first keyboard frame after the touch, assumed to carry the highlight. For Dictus, the trace shows recomposition in that frame.
-- **The fast-pace balloon value is unreliable.** At 0.12 s apart, a popup frame can be matched to the wrong tap (p90 143 ms), so that value is not used.
+- **The fast-pace balloon value is not used.** At 0.12 s apart, a popup frame can be matched to the wrong tap (up to 207 ms), so neither its median nor its p90 is reported.
 - **Spaces are few.** Only 7 spaces per run, so the autocorrect timings (space lift handler) are indicative.
 - **Gboard's settings are its own** (autocorrect, sound, height) and can't be read from outside the app.
 - **The geometry was read on captures.** Touch areas were not measured again (#387's figures are reused, with #400 and #401 read in the code).
