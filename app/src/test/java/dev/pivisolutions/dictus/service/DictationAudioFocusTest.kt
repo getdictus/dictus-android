@@ -56,6 +56,32 @@ class DictationAudioFocusTest {
     }
 
     @Test
+    fun `the focus is back when the capture hands over its samples, before any transcription`() {
+        // Pierre, 2026-12-09: music comes back at the end of the capture, not of the transcription.
+        // The service transcribes the samples stop() returns, so the abandon must already be done.
+        val backend = FakeAudioFocusBackend(grants = true)
+        val focus = DictationAudioFocus(backend)
+        val capture = AudioCaptureManager(audioFocus = focus)
+        focus.acquire()
+
+        capture.stop()
+
+        assertEquals(listOf("request", "abandon"), backend.calls)
+    }
+
+    @Test
+    fun `a cancelled capture gives the focus back`() {
+        val backend = FakeAudioFocusBackend(grants = true)
+        val focus = DictationAudioFocus(backend)
+        val capture = AudioCaptureManager(audioFocus = focus)
+        focus.acquire()
+
+        capture.cancel()
+
+        assertEquals(listOf("request", "abandon"), backend.calls)
+    }
+
+    @Test
     fun `the switch is off when unset`() {
         assertFalse(DictationAudioFocus.isEnabled(debuggable = true, prefs = emptyPreferences()))
     }
