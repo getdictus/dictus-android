@@ -1,6 +1,30 @@
 # Preuves de #499 (issue #498) : clavier clair aux couleurs d'iOS
 
-## Version actuelle : head `eb7ee87e` (2026-12-08), libellés, appui, ombre et verrouillage comme iOS
+## Version actuelle : head `d62d776f` (2026-12-09), Maj au repos en contour
+
+Retour de Pierre sur le Pixel (2026-12-09) : la flèche de Maj au repos (le texte `⇧`) était plus haute et plus fine que la flèche pleine affichée avec Maj ou le verrouillage. iOS dessine le même symbole dans les deux états : `shift` au repos, `shift.fill` avec Maj et verrouillage (`KeyView.swift:420-426`, dictus-ios develop `9615518d`).
+
+Au repos, la flèche est maintenant le contour de la flèche pleine (`ic_shift_outline.xml`). Son tracé est celui de la flèche pleine, rentré d'une demi-épaisseur de trait de 1,5 avec des angles en onglet, pour que le bord extérieur du trait tombe sur la flèche pleine. La couleur est celle des libellés, noire. Maj et verrouillage ne changent pas. Ce rendu ne s'applique qu'avec l'interrupteur allumé en thème clair, là où la flèche pleine existe.
+
+APK construit sur le commit exact `d62d776f` (l'app affiche `1.5.0-300-gd62d776f`).
+
+- `planche-maj-avant-apres.png` : la touche Maj agrandie ×3, avant (`eb7ee87e`) et après (`d62d776f`), au repos, avec Maj, en verrouillage. Le cadre rouge est celui de la flèche pleine.
+- `planche-maj-trois-etats.png` : le clavier en portrait dans le champ multiligne « Envoyer un retour », Maj au repos, Maj allumée, verrouillage.
+- Captures brutes : `v5-shift-off.png`, `v5-shift-on.png`, `v5-shift-caps.png`.
+
+Cadre de la flèche mesuré au pixel (pixels sombres dans la touche, seuils 110 et 200, mêmes résultats) :
+
+| État | Avant (`eb7ee87e`) | Après (`d62d776f`) |
+|---|---|---|
+| Repos | texte `⇧`, (69, 1914)–(89, 1946), 21 × 33 px | contour, (57, 1903)–(101, 1944), **45 × 42 px** |
+| Maj | flèche pleine, (57, 1903)–(101, 1944), 45 × 42 px | identique |
+| Verrouillage | flèche pleine, 45 × 42 px | identique |
+
+La capture « avant, repos » vient du champ de recherche des Réglages (`v4-p-search.png`) : même touche, page en minuscules. Les états ont été confirmés par le journal de l'IME (`Shift toggled: false/true, CapsLock: false/true`).
+
+Test unitaire `ShiftArrowFrameTest` : il lit les deux fichiers vectoriels et vérifie le même cadre de 24 dp et le même viewport. Il élargit ensuite le contour d'une demi-épaisseur de trait (angles en onglet) et retrouve les 7 sommets de la flèche pleine à 10⁻³ près, soit 18 × 16,5 unités dans les deux états.
+
+## Version `eb7ee87e` (2026-12-08) : libellés, appui, ombre et verrouillage comme iOS (Maj au repos remplacée par `d62d776f`)
 
 Interrupteur allumé, thème clair : libellés et glyphes des touches en `#000000` ; toute touche appuyée en `#E7E8EC`, libellé noir gardé ; pas d'ombre ; verrouillage des majuscules dessiné comme Maj active, sans trait. L'APK vient du commit exact `eb7ee87e` (l'app affiche `1.5.0-292-geb7ee87e`, sans `-dirty`).
 
