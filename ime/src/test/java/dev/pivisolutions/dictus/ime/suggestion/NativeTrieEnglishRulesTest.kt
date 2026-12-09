@@ -5,11 +5,13 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
+import dev.pivisolutions.dictus.ime.language.SupportedLanguage
 import dev.pivisolutions.dictus.ime.spatial.TypingModel
 import dev.pivisolutions.dictus.trie.TrieCorrection
 import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -79,6 +81,26 @@ class NativeTrieEnglishRulesTest {
         assertEquals("I", i.suggestions.first())
         assertEquals("I'm", result("im", "so im").primaryCorrection)
         assertEquals("I'll", result("i'll", "so i'll").primaryCorrection)
+    }
+
+    @Test
+    fun `on by default on an English keyboard, with no switch written`() = runTest(dispatcher) {
+        start("en")
+        advanceUntilIdle()
+        // The keyboard's language is the only preference written: nothing turns the rules on.
+        assertEquals(setOf(PreferenceKeys.KEYBOARD_LANGUAGE), dataStore.data.first().asMap().keys)
+        val rules = requireNotNull(
+            NativeTrieSuggestionEngine.EnglishRules.forKeyboard(SupportedLanguage.ENGLISH, hostAddsCapitals = true, pairs),
+        )
+        assertEquals("I", result("i", "i", rules).primaryCorrection)
+        // `Its` starting a sentence, revised once the next word is kept (the service's contextRevision).
+        val revision = requireNotNull(
+            EnglishContextChoice.revision("Its raining", "raining", "Its ", requireNotNull(rules.pairs), rules.hostAddsCapitals) { true },
+        )
+        assertEquals("It's raining", "Its raining".dropLast(revision.span.length) + revision.replacement)
+        for (language in listOf(SupportedLanguage.FRENCH, SupportedLanguage.SPANISH, SupportedLanguage.GERMAN)) {
+            assertNull(NativeTrieSuggestionEngine.EnglishRules.forKeyboard(language, hostAddsCapitals = true, pairs))
+        }
     }
 
     @Test

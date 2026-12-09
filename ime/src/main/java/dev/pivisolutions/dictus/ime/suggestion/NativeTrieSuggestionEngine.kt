@@ -167,8 +167,8 @@ class NativeTrieSuggestionEngine(
                 (!isKnownWord || knownInputDominance)
     }
     /**
-     * The English rules of #437, on while their debug switch is ([PreferenceKeys.DEBUG_ENGLISH_RULES]):
-     * the pronoun's capital ([EnglishCapitalI]) and the context choice ([EnglishContextChoice]).
+     * The English rules of #437: the pronoun's capital ([EnglishCapitalI]) and the context choice
+     * ([EnglishContextChoice]).
      * [hostAddsCapitals] is false for a field without a cap flag; [pairs] is the English typing
      * model, null when it could not be mapped (only `wont` and the capital then apply).
      * [systemSpelling] is the system spell checker's cache ([SystemDictionaryWords], #456), null
@@ -178,7 +178,21 @@ class NativeTrieSuggestionEngine(
         val hostAddsCapitals: Boolean,
         val pairs: EnglishContextChoice.WordPairs?,
         val systemSpelling: SystemSpelling? = null,
-    )
+    ) {
+        companion object {
+            /**
+             * The rules for a keyboard in [language]: on an English keyboard always, with no switch,
+             * as iOS Release (`KeyboardFeatureSettings.alwaysOnInRelease`); null on any other.
+             */
+            fun forKeyboard(
+                language: SupportedLanguage,
+                hostAddsCapitals: Boolean,
+                pairs: EnglishContextChoice.WordPairs?,
+                systemSpelling: SystemSpelling? = null,
+            ): EnglishRules? =
+                if (language == SupportedLanguage.ENGLISH) EnglishRules(hostAddsCapitals, pairs, systemSpelling) else null
+        }
+    }
 
     /**
      * The bilingual check's path for a word (#433): the language that read it, the check's rule on
