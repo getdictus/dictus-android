@@ -1,0 +1,229 @@
+lang	sentence	tap	intended	resolved	x	y	down_us	up_us	after	late
+mixed-1071	0	0	i	i	809.5	1632.0	89840	18578	I	0
+mixed-1071	0	1	t	t	485.5	1632.0	86597	11972	It	0
+mixed-1071	0	2	s	s	162.0	1778.0	57652	2096	Its	0
+mixed-1071	0	3	space	space	572.0	2070.0	57271	3846	Its 	0
+mixed-1071	0	4	r	r	377.5	1632.0	51931	1984	Its r	0
+mixed-1071	0	5	a	a	54.0	1632.0	65207	2272	Its ra	0
+mixed-1071	0	6	i	i	809.5	1632.0	64035	2640	Its rai	0
+mixed-1071	0	7	n	n	757.5	1924.0	57608	1891	Its rain	0
+mixed-1071	0	8	i	i	809.5	1632.0	53399	2291	Its raini	0
+mixed-1071	0	9	n	n	757.5	1924.0	50727	2231	Its rainin	0
+mixed-1071	0	10	g	g	486.0	1778.0	63237	2230	Its raining	0
+mixed-1071	0	11	space	space	572.0	2070.0	64075	5684	It's raining 	0
+mixed-1071	0	12	f	f	377.5	1778.0	117702	62696	It's raining f	0
+mixed-1071	0	13	r	r	377.5	1632.0	55560	3006	It's raining fr	0
+mixed-1071	0	14	a	a	54.0	1632.0	51106	2144	It's raining fra	0
+mixed-1071	0	15	n	n	757.5	1924.0	62043	2532	It's raining fran	0
+mixed-1071	0	16	c	c	431.5	1924.0	57863	2102	It's raining franc	0
+mixed-1071	0	17	h	h	593.5	1778.0	51670	1865	It's raining franch	0
+mixed-1071	0	18	e	e	269.5	1632.0	49986	2156	It's raining franche	0
+mixed-1071	0	19	m	m	1025.5	1778.0	63116	1794	It's raining franchem	0
+mixed-1071	0	20	e	e	269.5	1632.0	60893	2227	It's raining francheme	0
+mixed-1071	0	21	n	n	757.5	1924.0	56451	1804	It's raining franchemen	0
+mixed-1071	0	22	t	t	485.5	1632.0	53191	1825	It's raining franchement	0
+mixed-1071	0	23	space	space	572.0	2070.0	50709	3132	It's raining franchement 	0
+mixed-1071	0	24	i	i	809.5	1632.0	62805	1862	It's raining franchement i	0
+mixed-1071	0	25	t	t	485.5	1632.0	61171	2050	It's raining franchement it	0
+mixed-1071	0	26	s	s	162.0	1778.0	57142	1984	It's raining franchement its	0
+mixed-1071	0	27	space	space	572.0	2070.0	52966	2920	It's raining franchement its 	0
+mixed-1071	0	28	a	a	54.0	1632.0	66441	2040	It's raining franchement its a	0
+mixed-1071	0	29	space	space	572.0	2070.0	62460	4166	It's raining franchement it's a 	0
+mixed-1071	0	30	g	g	486.0	1778.0	70199	8037	It's raining franchement it's a g	0
+mixed-1071	0	31	o	o	917.5	1632.0	54222	2310	It's raining franchement it's a go	0
+mixed-1071	0	32	o	o	917.5	1632.0	51377	2148	It's raining franchement it's a goo	0
+mixed-1071	0	33	d	d	270.0	1778.0	50416	1796	It's raining franchement it's a good	0
+mixed-1071	0	34	space	space	572.0	2070.0	64423	2961	It's raining franchement it's a good 	0
+mixed-1071	0	35	i	i	809.5	1632.0	59399	1940	It's raining franchement it's a good i	0
+mixed-1071	0	36	d	d	270.0	1778.0	55547	1796	It's raining franchement it's a good id	0
+mixed-1071	0	37	e	e	269.5	1632.0	51848	2060	It's raining franchement it's a good ide	0
+mixed-1071	0	38	a	a	54.0	1632.0	63769	2330	It's raining franchement it's a good idea	0
+mixed-1071	0	39	space	space	572.0	2070.0	59389	3213	It's raining franchement it's a good idea 	0
+mixed-1071	1	0	t	t	485.5	1632.0	67031	3107	T	0
+mixed-1071	1	1	h	h	593.5	1778.0	59986	2280	Th	0
+mixed-1071	1	2	e	e	269.5	1632.0	56229	1946	The	0
+mixed-1071	1	3	space	space	572.0	2070.0	50972	2969	The 	0
+mixed-1071	1	4	m	m	1025.5	1778.0	63896	1930	The m	0
+mixed-1071	1	5	e	e	269.5	1632.0	62395	1833	The me	0
+mixed-1071	1	6	e	e	269.5	1632.0	58772	2038	The mee	0
+mixed-1071	1	7	t	t	485.5	1632.0	57810	2800	The meet	0
+mixed-1071	1	8	i	i	809.5	1632.0	51228	1964	The meeti	0
+mixed-1071	1	9	n	n	757.5	1924.0	62850	1830	The meetin	0
+mixed-1071	1	10	g	g	486.0	1778.0	62409	1909	The meeting	0
+mixed-1071	1	11	space	space	572.0	2070.0	57974	3478	The meeting 	0
+mixed-1071	1	12	w	w	214.5	1924.0	56160	1790	The meeting w	0
+mixed-1071	1	13	a	a	54.0	1632.0	52530	1883	The meeting wa	0
+mixed-1071	1	14	s	s	162.0	1778.0	65274	1776	The meeting was	0
+mixed-1071	1	15	space	space	572.0	2070.0	64011	2944	The meeting was 	0
+mixed-1071	1	16	p	p	1025.5	1632.0	58311	1913	The meeting was p	0
+mixed-1071	1	17	r	r	377.5	1632.0	54959	1791	The meeting was pr	0
+mixed-1071	1	18	o	o	917.5	1632.0	53159	1726	The meeting was pro	0
+mixed-1071	1	19	b	b	649.5	1924.0	65754	2025	The meeting was prob	0
+mixed-1071	1	20	a	a	54.0	1632.0	62091	1949	The meeting was proba	0
+mixed-1071	1	21	b	b	649.5	1924.0	57324	1780	The meeting was probab	0
+mixed-1071	1	22	l	l	917.5	1778.0	53173	1664	The meeting was probabl	0
+mixed-1071	1	23	e	e	269.5	1632.0	50168	1902	The meeting was probable	0
+mixed-1071	1	24	m	m	1025.5	1778.0	63807	2018	The meeting was probablem	0
+mixed-1071	1	25	e	e	269.5	1632.0	61101	1988	The meeting was probableme	0
+mixed-1071	1	26	n	n	757.5	1924.0	54002	1831	The meeting was probablemen	0
+mixed-1071	1	27	t	t	485.5	1632.0	54216	2109	The meeting was probablement	0
+mixed-1071	1	28	space	space	572.0	2070.0	48833	3454	The meeting was probablement 	0
+mixed-1071	1	29	f	f	377.5	1778.0	61001	2087	The meeting was probablement f	0
+mixed-1071	1	30	i	i	809.5	1632.0	59483	2012	The meeting was probablement fi	0
+mixed-1071	1	31	n	n	757.5	1924.0	54828	1872	The meeting was probablement fin	0
+mixed-1071	1	32	e	e	269.5	1632.0	52840	1796	The meeting was probablement fine	0
+mixed-1071	1	33	space	space	572.0	2070.0	66580	2885	The meeting was probablement fine 	0
+mixed-1071	2	0	t	t	485.5	1632.0	50613	1779	T	0
+mixed-1071	2	1	h	h	593.5	1778.0	61895	1988	Th	0
+mixed-1071	2	2	e	e	269.5	1632.0	61764	2021	The	0
+mixed-1071	2	3	space	space	572.0	2070.0	58227	2883	The 	0
+mixed-1071	2	4	v	v	540.5	1924.0	53945	1729	The v	0
+mixed-1071	2	5	i	i	809.5	1632.0	49787	2061	The vi	0
+mixed-1071	2	6	e	e	269.5	1632.0	62445	1778	The vie	0
+mixed-1071	2	7	w	w	214.5	1924.0	59181	1894	The view	0
+mixed-1071	2	8	space	space	572.0	2070.0	54868	2355	The view 	0
+mixed-1071	2	9	w	w	214.5	1924.0	53410	1786	The view w	0
+mixed-1071	2	10	a	a	54.0	1632.0	66063	1668	The view wa	0
+mixed-1071	2	11	s	s	162.0	1778.0	60891	1777	The view was	0
+mixed-1071	2	12	space	space	572.0	2070.0	59762	2656	The view was 	0
+mixed-1071	2	13	m	m	1025.5	1778.0	56236	2011	The view was m	0
+mixed-1071	2	14	a	a	54.0	1632.0	51717	2103	The view was ma	0
+mixed-1071	2	15	g	g	486.0	1778.0	62766	1750	The view was mag	0
+mixed-1071	2	16	n	n	757.5	1924.0	60122	1632	The view was magn	0
+mixed-1071	2	17	i	i	809.5	1632.0	55258	1708	The view was magni	0
+mixed-1071	2	18	f	f	377.5	1778.0	54417	1771	The view was magnif	0
+mixed-1071	2	19	i	i	809.5	1632.0	52091	1833	The view was magnifi	0
+mixed-1071	2	20	q	q	54.0	1778.0	64895	1778	The view was magnifiq	0
+mixed-1071	2	21	u	u	702.0	1632.0	62459	1833	The view was magnifiqu	0
+mixed-1071	2	22	e	e	269.5	1632.0	58839	2089	The view was magnifique	0
+mixed-1071	2	23	space	space	572.0	2070.0	55661	2632	The view was magnifique 	0
+mixed-1071	3	0	w	w	214.5	1924.0	53478	1882	W	0
+mixed-1071	3	1	e	e	269.5	1632.0	50486	2143	We	0
+mixed-1071	3	2	space	space	572.0	2070.0	63824	2734	We 	0
+mixed-1071	3	3	c	c	431.5	1924.0	56422	1758	We c	0
+mixed-1071	3	4	a	a	54.0	1632.0	53585	2019	We ca	0
+mixed-1071	3	5	n	n	757.5	1924.0	50485	1935	We can	0
+mixed-1071	3	6	space	space	572.0	2070.0	47839	2762	We can 	0
+mixed-1071	3	7	g	g	486.0	1778.0	60561	1571	We can g	0
+mixed-1071	3	8	o	o	917.5	1632.0	61532	1992	We can go	0
+mixed-1071	3	9	space	space	572.0	2070.0	58283	2888	We can go 	0
+mixed-1071	3	10	n	n	757.5	1924.0	53781	2110	We can go n	0
+mixed-1071	3	11	o	o	917.5	1632.0	65828	1918	We can go no	0
+mixed-1071	3	12	w	w	214.5	1924.0	62376	1655	We can go now	0
+mixed-1071	3	13	space	space	572.0	2070.0	59273	2789	We can go now 	0
+mixed-1071	3	14	s	s	162.0	1778.0	55485	1925	We can go now s	0
+mixed-1071	3	15	i	i	809.5	1632.0	52793	1848	We can go now si	0
+mixed-1071	3	16	n	n	757.5	1924.0	65147	1828	We can go now sin	0
+mixed-1071	3	17	o	o	917.5	1632.0	62654	1863	We can go now sino	0
+mixed-1071	3	18	n	n	757.5	1924.0	57914	1718	We can go now sinon	0
+mixed-1071	3	19	space	space	572.0	2070.0	55808	2876	We can go now sinon 	0
+mixed-1071	3	20	w	w	214.5	1924.0	55733	2367	We can go now sinon w	0
+mixed-1071	3	21	e	e	269.5	1632.0	65157	2050	We can go now sinon we	0
+mixed-1071	3	22	space	space	572.0	2070.0	62580	2903	We can go now sinon we 	0
+mixed-1071	3	23	s	s	162.0	1778.0	61080	4085	We can go now sinon we s	0
+mixed-1071	3	24	t	t	485.5	1632.0	54130	1783	We can go now sinon we st	0
+mixed-1071	3	25	a	a	54.0	1632.0	51121	2145	We can go now sinon we sta	0
+mixed-1071	3	26	y	y	594.0	1632.0	65955	2303	We can go now sinon we stay	0
+mixed-1071	3	27	space	space	572.0	2070.0	62134	2530	We can go now sinon we stay 	0
+mixed-1071	4	0	j	j	702.0	1778.0	55885	1814	J	0
+mixed-1071	4	1	'	'	867.5	1924.0	53172	2484	J'	0
+mixed-1071	4	2	a	a	54.0	1632.0	62644	1775	J'a	0
+mixed-1071	4	3	i	i	809.5	1632.0	60042	1923	J'ai	0
+mixed-1071	4	4	space	space	572.0	2070.0	58634	2328	J'ai 	0
+mixed-1071	4	5	p	p	1025.5	1632.0	53317	1694	J'ai p	0
+mixed-1071	4	6	e	e	269.5	1632.0	47724	1866	J'ai pe	0
+mixed-1071	4	7	r	r	377.5	1632.0	63709	1916	J'ai per	0
+mixed-1071	4	8	d	d	270.0	1778.0	56599	1645	J'ai perd	0
+mixed-1071	4	9	u	u	702.0	1632.0	56009	1980	J'ai perdu	0
+mixed-1071	4	10	space	space	572.0	2070.0	53154	2506	J'ai perdu 	0
+mixed-1071	4	11	m	m	1025.5	1778.0	64871	1788	J'ai perdu m	0
+mixed-1071	4	12	o	o	917.5	1632.0	60092	1813	J'ai perdu mo	0
+mixed-1071	4	13	n	n	757.5	1924.0	54351	1818	J'ai perdu mon	0
+mixed-1071	4	14	space	space	572.0	2070.0	56233	2709	J'ai perdu mon 	0
+mixed-1071	4	15	n	n	757.5	1924.0	50727	1760	J'ai perdu mon n	0
+mixed-1071	4	16	o	o	917.5	1632.0	63347	1709	J'ai perdu mon no	0
+mixed-1071	4	17	t	t	485.5	1632.0	59096	1884	J'ai perdu mon not	0
+mixed-1071	4	18	e	e	269.5	1632.0	58819	1878	J'ai perdu mon note	0
+mixed-1071	4	19	b	b	649.5	1924.0	52070	1985	J'ai perdu mon noteb	0
+mixed-1071	4	20	o	o	917.5	1632.0	51706	2003	J'ai perdu mon notebo	0
+mixed-1071	4	21	o	o	917.5	1632.0	64633	1947	J'ai perdu mon noteboo	0
+mixed-1071	4	22	k	k	810.0	1778.0	59740	1767	J'ai perdu mon notebook	0
+mixed-1071	4	23	space	space	572.0	2070.0	58740	2916	J'ai perdu mon notebook 	0
+mixed-1071	5	0	o	o	917.5	1632.0	56625	1678	O	0
+mixed-1071	5	1	n	n	757.5	1924.0	53111	1724	On	0
+mixed-1071	5	2	space	space	572.0	2070.0	52899	2469	On 	0
+mixed-1071	5	3	r	r	377.5	1632.0	64765	1682	On r	0
+mixed-1071	5	4	e	e	269.5	1632.0	63791	2203	On re	0
+mixed-1071	5	5	g	g	486.0	1778.0	58312	1651	On reg	0
+mixed-1071	5	6	a	a	54.0	1632.0	53848	1626	On rega	0
+mixed-1071	5	7	r	r	377.5	1632.0	51754	1881	On regar	0
+mixed-1071	5	8	d	d	270.0	1778.0	64956	1764	On regard	0
+mixed-1071	5	9	e	e	269.5	1632.0	59032	1873	On regarde	0
+mixed-1071	5	10	space	space	572.0	2070.0	57307	2675	On regarde 	0
+mixed-1071	5	11	l	l	917.5	1778.0	55939	1630	On regarde l	0
+mixed-1071	5	12	e	e	269.5	1632.0	51763	1757	On regarde le	0
+mixed-1071	5	13	space	space	572.0	2070.0	65534	2716	On regarde le 	0
+mixed-1071	5	14	r	r	377.5	1632.0	61337	1747	On regarde le r	0
+mixed-1071	5	15	a	a	54.0	1632.0	57902	1837	On regarde le ra	0
+mixed-1071	5	16	i	i	809.5	1632.0	54695	1674	On regarde le rai	0
+mixed-1071	5	17	n	n	757.5	1924.0	51531	1860	On regarde le rain	0
+mixed-1071	5	18	b	b	649.5	1924.0	62691	1665	On regarde le rainb	0
+mixed-1071	5	19	o	o	917.5	1632.0	58829	1753	On regarde le rainbo	0
+mixed-1071	5	20	w	w	214.5	1924.0	57720	1959	On regarde le rainbow	0
+mixed-1071	5	21	space	space	572.0	2070.0	52398	3356	On regarde le rainbow 	0
+mixed-1071	6	0	j	j	702.0	1778.0	60192	1660	J	0
+mixed-1071	6	1	e	e	269.5	1632.0	57489	1835	Je	0
+mixed-1071	6	2	space	space	572.0	2070.0	52985	2692	Je 	0
+mixed-1071	6	3	s	s	162.0	1778.0	50846	1839	Je s	0
+mixed-1071	6	4	o	o	917.5	1632.0	64684	1968	Je so	0
+mixed-1071	6	5	r	r	377.5	1632.0	58600	1879	Je sor	0
+mixed-1071	6	6	s	s	162.0	1778.0	57057	1785	Je sors	0
+mixed-1071	6	7	space	space	572.0	2070.0	53690	2381	Je sors 	0
+mixed-1071	6	8	t	t	485.5	1632.0	50439	1904	Je sors t	0
+mixed-1071	6	9	o	o	917.5	1632.0	63919	1731	Je sors to	0
+mixed-1071	6	10	n	n	757.5	1924.0	60696	1888	Je sors ton	0
+mixed-1071	6	11	i	i	809.5	1632.0	57060	1948	Je sors toni	0
+mixed-1071	6	12	g	g	486.0	1778.0	53451	1939	Je sors tonig	0
+mixed-1071	6	13	h	h	593.5	1778.0	51137	2198	Je sors tonigh	0
+mixed-1071	6	14	t	t	485.5	1632.0	64266	1910	Je sors tonight	0
+mixed-1071	6	15	space	space	572.0	2070.0	60747	2524	Je sors tonight 	0
+mixed-1071	7	0	j	j	702.0	1778.0	59252	1887	J	0
+mixed-1071	7	1	e	e	269.5	1632.0	53573	1568	Je	0
+mixed-1071	7	2	space	space	572.0	2070.0	50308	2589	Je 	0
+mixed-1071	7	3	p	p	1025.5	1632.0	63016	1781	Je p	0
+mixed-1071	7	4	e	e	269.5	1632.0	61736	1788	Je pe	0
+mixed-1071	7	5	n	n	757.5	1924.0	58995	1710	Je pen	0
+mixed-1071	7	6	s	s	162.0	1778.0	55633	1744	Je pens	0
+mixed-1071	7	7	e	e	269.5	1632.0	51441	1850	Je pense	0
+mixed-1071	7	8	space	space	572.0	2070.0	66179	2367	Je pense 	0
+mixed-1071	7	9	q	q	54.0	1778.0	62556	1802	Je pense q	0
+mixed-1071	7	10	u	u	702.0	1632.0	59931	1910	Je pense qu	0
+mixed-1071	7	11	e	e	269.5	1632.0	55815	1930	Je pense que	0
+mixed-1071	7	12	space	space	572.0	2070.0	51318	2561	Je pense que 	0
+mixed-1071	7	13	c	c	431.5	1924.0	64448	1782	Je pense que c	0
+mixed-1071	7	14	'	'	867.5	1924.0	61466	2327	Je pense que c'	0
+mixed-1071	7	15	e	e	269.5	1632.0	58323	1872	Je pense que c'e	0
+mixed-1071	7	16	s	s	162.0	1778.0	55356	1907	Je pense que c'es	0
+mixed-1071	7	17	t	t	485.5	1632.0	47038	1711	Je pense que c'est	0
+mixed-1071	7	18	space	space	572.0	2070.0	65073	2624	Je pense que c'est 	0
+mixed-1071	7	19	b	b	649.5	1924.0	56517	1749	Je pense que c'est b	0
+mixed-1071	7	20	i	i	809.5	1632.0	56561	2026	Je pense que c'est bi	0
+mixed-1071	7	21	e	e	269.5	1632.0	50954	2110	Je pense que c'est bie	0
+mixed-1071	7	22	n	n	757.5	1924.0	50081	1717	Je pense que c'est bien	0
+mixed-1071	7	23	space	space	572.0	2070.0	64241	2634	Je pense que c'est bien 	0
+mixed-1071	8	0	i	i	809.5	1632.0	60988	1706	I	0
+mixed-1071	8	1	t	t	485.5	1632.0	56858	1597	It	0
+mixed-1071	8	2	s	s	162.0	1778.0	54969	1613	Its	0
+mixed-1071	8	3	space	space	572.0	2070.0	51917	2732	Its 	0
+mixed-1071	8	4	a	a	54.0	1632.0	63603	1723	Its a	0
+mixed-1071	8	5	space	space	572.0	2070.0	62970	3599	It's a 	0
+mixed-1071	8	6	g	g	486.0	1778.0	58001	1938	It's a g	0
+mixed-1071	8	7	o	o	917.5	1632.0	53621	2768	It's a go	0
+mixed-1071	8	8	o	o	917.5	1632.0	51646	1801	It's a goo	0
+mixed-1071	8	9	d	d	270.0	1778.0	60342	1871	It's a good	0
+mixed-1071	8	10	space	space	572.0	2070.0	58841	2715	It's a good 	0
+mixed-1071	8	11	i	i	809.5	1632.0	52670	1684	It's a good i	0
+mixed-1071	8	12	d	d	270.0	1778.0	50178	1712	It's a good id	0
+mixed-1071	8	13	e	e	269.5	1632.0	61446	1935	It's a good ide	0
+mixed-1071	8	14	a	a	54.0	1632.0	58685	1882	It's a good idea	0
+mixed-1071	8	15	space	space	572.0	2070.0	59070	2651	It's a good idea 	0

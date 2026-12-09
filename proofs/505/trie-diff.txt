@@ -1,0 +1,30 @@
+# dtri_diff.py en_spellcheck.dict: #503 head b9e1e149 (ac7154ac) -> #504 (8ba703de)
+before 39994 -> after 39938; removed 56, added 0, score changed 0
+removed == the 56: True
+the 56 absent from the Android asset before: []
+digest of after (word\tscore, UTF-16 order): 3a2d0a59306b51eb6bbad08deccaf9d57a85459813ec64495e3def80f4e62393
+the 65535 65535
+receive 50244 50244
+received 50297 50297
+definitely 45539 45539
+believe 49828 49828
+their 56236 56236
+which 56331 56331
+separate 47790 47790
+until 50923 50923
+and 63951 63951
+then 54177 54177
+there 55933 55933
+really 51910 51910
+weird 44659 44659
+heroes 44439 44439
+hero 44840 44840
+etc 48764 48764
+scores of the 56 before: {'masterbation': 41328, 'accomodation': 41096, 'amature': 40737, 'amatuer': 40589, 'thn': 40076, 'ect': 39919, 'ther': 39889, 'seperate': 39458, 'definately': 39441, 'teh': 39376, 'millenium': 39316, 'thier': 38959, 'recieve': 38859, 'advertisment': 38809, 'recieved': 38756, 'autor': 38729, 'accomodations': 38629, 'occured': 38462, 'adress': 37896, 'cmo': 37881, 'continous': 37784, 'accesories': 37742, 'satelite': 37727, 'ukranian': 37641, 'carribean': 37598, 'independant': 37462, 'wierd': 37342, 'infomation': 37334, 'realy': 37272, 'usefull': 37166, 'untill': 36980, 'rela': 36809, 'wich': 36773, 'truely': 36741, 'withdrawl': 36722, 'accomodate': 36649, 'managment': 36632, 'offical': 36573, 'roomate': 36483, 'begining': 36454, 'trafic': 36451, 'heros': 36414, 'belive': 36402, 'suprise': 36400, 'guage': 36395, 'movei': 36386, 'clas': 36383, 'comming': 36273, 'goverment': 36260, 'becuase': 36213, 'tatoo': 36130, 'commerical': 36122, 'prefered': 36074, 'adn': 36057, 'beleive': 36042, 'pavillion': 36002}
+
+# compare_ios.py: iOS en_frequency.json e8a83934 (parent of #995) -> develop adba3c52, against removed-en.tsv
+listed 56 unique 56
+removed 56 added [] changed 0 []
+removed == listed: True
+listed not in before: []
+targets missing from after: []

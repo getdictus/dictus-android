@@ -1,0 +1,627 @@
+lang	sentence	tap	intended	resolved	x	y	down_us	up_us	after	late
+mixed	0	0	c	c	426.5	1905.8	79888	11360	C	0
+mixed	0	1	'	'	841.0	1933.9	99890	23126	C'	0
+mixed	0	2	e	e	263.5	1633.4	60881	2387	C'e	0
+mixed	0	3	s	s	119.7	1798.3	53372	2502	C'es	0
+mixed	0	4	t	t	478.8	1582.7	59148	2297	C'est	0
+mixed	0	5	space	space	590.9	2068.0	67367	3979	C'est 	0
+mixed	0	6	t	t	498.1	1675.0	60302	1964	C'est t	0
+mixed	0	7	r	r	352.2	1614.7	60431	2004	C'est tr	0
+mixed	0	8	o	o	886.4	1640.9	58551	2498	C'est tro	0
+mixed	0	9	p	p	1004.0	1608.3	51347	2329	C'est trop	0
+mixed	0	10	space	space	564.1	2033.6	54513	3541	C'est trop 	0
+mixed	0	11	c	c	397.7	1962.1	63692	2019	C'est trop c	0
+mixed	0	12	o	o	895.0	1613.7	50121	2020	C'est trop co	0
+mixed	0	13	o	o	888.0	1591.7	65344	2122	C'est trop coo	0
+mixed	0	14	l	l	941.6	1781.9	57005	1825	C'est trop cool	0
+mixed	0	15	space	space	621.6	2099.4	53515	3455	C'est trop cool 	0
+mixed	1	0	o	o	877.4	1648.0	67622	2469	O	0
+mixed	1	1	n	n	732.2	1907.1	61929	1949	On	0
+mixed	1	2	space	space	574.3	2104.3	62248	2633	On 	0
+mixed	1	3	s	s	121.6	1753.5	62150	1975	On s	0
+mixed	1	4	e	e	289.5	1650.7	66032	1850	On se	0
+mixed	1	5	space	space	567.6	2112.4	60392	6480	On se 	0
+mixed	1	6	f	f	397.8	1760.1	50706	1767	On se f	0
+mixed	1	7	a	a	93.3	1648.2	56031	1899	On se fa	0
+mixed	1	8	i	i	834.4	1610.8	64729	2052	On se fai	0
+mixed	1	9	t	t	494.6	1628.3	51705	1800	On se fait	0
+mixed	1	10	space	space	564.8	2056.9	57379	2993	On se fait 	0
+mixed	1	11	u	u	678.8	1608.3	53447	2165	On se fait u	0
+mixed	1	12	n	n	732.1	1922.8	50475	2053	On se fait un	0
+mixed	1	13	space	space	589.7	2113.5	62148	2931	On se fait un 	0
+mixed	1	14	c	c	430.3	1918.1	66531	4714	On se fait un c	0
+mixed	1	15	a	a	67.1	1605.7	50637	1947	On se fait un ca	0
+mixed	1	16	l	l	933.4	1790.3	49354	1985	On se fait un cal	0
+mixed	1	17	l	l	925.9	1777.8	50216	1866	On se fait un call	0
+mixed	1	18	space	space	555.6	2073.5	64684	3443	On se fait un call 	0
+mixed	1	19	d	d	246.5	1804.9	60585	1888	On se fait un call d	0
+mixed	1	20	e	e	265.2	1618.8	49217	1906	On se fait un call de	0
+mixed	1	21	m	m	1032.3	1782.2	60962	2053	On se fait un call dem	0
+mixed	1	22	a	a	50.4	1662.3	65242	2287	On se fait un call dema	0
+mixed	1	23	i	i	828.3	1628.0	53350	2563	On se fait un call demai	0
+mixed	1	24	n	n	749.2	1934.3	65460	2283	On se fait un call demain	0
+mixed	1	25	space	space	546.6	2072.6	61160	3078	On se fait un call demain 	0
+mixed	1	26	m	none	1081.1	1827.9	-1	-1	On se fait un call demain 	0
+mixed	1	27	a	a	61.4	1637.5	56728	6860	On se fait un call demain a	0
+mixed	1	28	t	t	481.4	1653.4	53362	2034	On se fait un call demain at	0
+mixed	1	29	i	i	827.0	1629.7	50073	1876	On se fait un call demain ati	0
+mixed	1	30	n	n	737.6	1926.3	59072	2101	On se fait un call demain atin	0
+mixed	1	31	space	space	575.7	2084.1	61351	5078	On se fait un call demain matin 	0
+mixed	2	0	l	l	883.5	1752.5	53358	1959	L	0
+mixed	2	1	e	e	302.2	1629.5	56411	1988	Le	0
+mixed	2	2	space	space	592.4	2103.8	64528	2759	Le 	0
+mixed	2	3	m	m	1033.8	1809.9	60040	1951	Le m	0
+mixed	2	4	e	e	287.8	1586.5	53267	1928	Le me	0
+mixed	2	5	e	e	309.8	1628.0	61397	2076	Le mee	0
+mixed	2	6	t	t	512.3	1627.5	58153	1746	Le meet	0
+mixed	2	7	i	i	801.1	1652.7	57087	1874	Le meeti	0
+mixed	2	8	n	n	803.0	1966.6	63477	1985	Le meetin	0
+mixed	2	9	g	g	452.7	1751.9	63500	2006	Le meeting	0
+mixed	2	10	space	space	579.3	2084.8	61279	2490	Le meeting 	0
+mixed	2	11	e	e	271.6	1649.5	63361	1869	Le meeting e	0
+mixed	2	12	s	s	205.1	1814.4	66213	2019	Le meeting es	0
+mixed	2	13	t	t	507.2	1643.1	55880	2174	Le meeting est	0
+mixed	2	14	space	space	566.8	2079.8	54007	2873	Le meeting est 	0
+mixed	2	15	d	d	240.1	1796.5	58941	2125	Le meeting est d	0
+mixed	2	16	e	r	326.3	1625.1	61747	1779	Le meeting est dr	0
+mixed	2	17	c	c	443.1	1902.5	55891	2072	Le meeting est drc	0
+mixed	2	18	a	a	50.1	1647.4	54577	2077	Le meeting est drca	0
+mixed	2	19	l	l	939.0	1830.4	65475	1927	Le meeting est drcal	0
+mixed	2	20	e	e	260.2	1662.5	64930	1995	Le meeting est drcale	0
+mixed	2	21	space	space	585.8	2066.1	53711	3408	Le meeting est decals 	0
+mixed	2	22	a	a	50.5	1648.0	53765	2274	Le meeting est decals a	0
+mixed	2	23	space	space	561.2	2060.5	64493	4762	Le meeting est decals à 	0
+mixed	2	24	j	j	710.5	1772.4	63965	5215	Le meeting est decals à j	0
+mixed	2	25	e	e	276.6	1633.0	54584	2044	Le meeting est decals à je	0
+mixed	2	26	u	u	694.9	1633.8	60152	2818	Le meeting est decals à jeu	0
+mixed	2	27	d	d	264.4	1754.8	58391	1723	Le meeting est decals à jeud	0
+mixed	2	28	i	i	813.4	1663.9	61097	1852	Le meeting est decals à jeudi	0
+mixed	2	29	space	space	547.7	2081.3	61193	2518	Le meeting est decals à jeudi 	0
+mixed	3	0	j	j	682.1	1810.1	55871	1708	J	0
+mixed	3	1	'	'	868.8	1927.2	50954	2540	J'	0
+mixed	3	2	a	a	54.1	1621.5	51951	1837	J'a	0
+mixed	3	3	i	i	812.1	1602.8	54267	1861	J'ai	0
+mixed	3	4	space	space	576.2	2102.7	61556	2848	J'ai 	0
+mixed	3	5	u	u	731.5	1642.8	62290	1896	J'ai u	0
+mixed	3	6	n	n	746.8	1939.3	51692	1930	J'ai un	0
+mixed	3	7	space	space	597.4	2071.3	50436	2616	J'ai un 	0
+mixed	3	8	c	c	460.2	1934.6	56255	1901	J'ai un c	0
+mixed	3	9	a	a	79.5	1640.7	54376	1777	J'ai un ca	0
+mixed	3	10	l	l	930.6	1829.8	53370	1514	J'ai un cal	0
+mixed	3	11	l	l	920.3	1828.9	58636	1735	J'ai un call	0
+mixed	3	12	space	space	608.5	2057.0	67174	3370	J'ai un call 	0
+mixed	3	13	a	a	49.1	1655.2	51584	2076	J'ai un call a	0
+mixed	3	14	v	v	531.7	1977.7	66341	1946	J'ai un call av	0
+mixed	3	15	e	e	277.7	1648.4	61973	1888	J'ai un call ave	0
+mixed	3	16	c	c	430.8	1949.4	55557	1911	J'ai un call avec	0
+mixed	3	17	space	space	579.8	2090.2	53680	3273	J'ai un call avec 	0
+mixed	3	18	l	l	918.8	1778.7	64613	2861	J'ai un call avec l	0
+mixed	3	19	e	e	316.7	1633.9	53296	2125	J'ai un call avec le	0
+mixed	3	20	space	space	621.6	2049.3	59095	2567	J'ai un call avec le 	0
+mixed	3	21	c	c	452.1	1948.1	63386	1571	J'ai un call avec le c	0
+mixed	3	22	l	l	911.5	1766.5	63979	1925	J'ai un call avec le cl	0
+mixed	3	23	i	i	796.4	1620.0	54712	1969	J'ai un call avec le cli	0
+mixed	3	24	e	e	272.4	1624.1	52039	1698	J'ai un call avec le clie	0
+mixed	3	25	n	n	788.2	1857.0	55710	2106	J'ai un call avec le clien	0
+mixed	3	26	t	t	483.0	1656.4	55264	1908	J'ai un call avec le client	0
+mixed	3	27	space	space	579.8	2087.9	63067	2628	J'ai un call avec le client 	0
+mixed	3	28	a	a	42.9	1613.6	56926	1901	J'ai un call avec le client a	0
+mixed	3	29	space	space	566.5	2073.4	55700	2907	J'ai un call avec le client a 	0
+mixed	3	30	m	m	979.7	1757.8	57833	1752	J'ai un call avec le client a m	0
+mixed	3	31	i	i	780.1	1695.3	62570	1980	J'ai un call avec le client a mi	0
+mixed	3	32	d	d	272.9	1794.0	65574	1952	J'ai un call avec le client a mid	0
+mixed	3	33	i	i	806.4	1625.4	58773	1999	J'ai un call avec le client a midi	0
+mixed	3	34	space	space	557.7	2063.6	60826	2799	J'ai un call avec le client a midi 	0
+mixed	4	0	t	t	515.1	1638.3	70178	2678	T	0
+mixed	4	1	u	u	715.3	1617.1	59041	1936	Tu	0
+mixed	4	2	space	space	584.2	2102.5	61332	2649	Tu 	0
+mixed	4	3	p	p	1046.1	1636.6	60263	1910	Tu p	0
+mixed	4	4	e	e	261.1	1618.4	57471	1785	Tu pe	0
+mixed	4	5	u	u	678.5	1599.9	52782	1986	Tu peu	0
+mixed	4	6	x	x	333.2	1879.8	64031	2037	Tu peux	0
+mixed	4	7	space	space	603.1	2052.1	51102	2601	Tu peux 	0
+mixed	4	8	m	m	1033.9	1764.2	60475	1902	Tu peux m	0
+mixed	4	9	e	e	252.9	1630.3	60373	1893	Tu peux me	0
+mixed	4	10	space	space	588.8	2058.1	55921	3114	Tu peux me 	0
+mixed	4	11	f	f	404.9	1813.5	65386	2214	Tu peux me f	0
+mixed	4	12	o	o	893.2	1640.3	53856	1638	Tu peux me fo	0
+mixed	4	13	r	r	384.0	1660.4	50426	1839	Tu peux me for	0
+mixed	4	14	w	none	158.8	1934.5	-1	-1	Tu peux me for	0
+mixed	4	15	a	a	44.0	1628.9	51996	1902	Tu peux me forA	0
+mixed	4	16	r	r	381.9	1678.2	53297	1838	Tu peux me forAr	0
+mixed	4	17	d	d	300.3	1762.2	63498	1868	Tu peux me forArd	0
+mixed	4	18	space	space	566.0	2051.2	51182	4142	Tu peux me forage 	0
+mixed	4	19	l	l	953.1	1793.3	61231	1847	Tu peux me forage l	0
+mixed	4	20	e	e	276.7	1656.3	49745	1970	Tu peux me forage le	0
+mixed	4	21	space	space	562.1	2057.9	54040	2393	Tu peux me forage le 	0
+mixed	4	22	m	m	1070.6	1745.1	49220	1815	Tu peux me forage le m	0
+mixed	4	23	a	a	60.8	1650.5	54124	2010	Tu peux me forage le ma	0
+mixed	4	24	i	i	796.9	1626.0	61734	1936	Tu peux me forage le mai	0
+mixed	4	25	l	l	932.7	1761.3	56451	1912	Tu peux me forage le mail	0
+mixed	4	26	space	space	537.6	2059.6	65963	2765	Tu peux me forage le mail 	0
+mixed	5	0	m	m	1027.7	1775.3	56598	2075	M	0
+mixed	5	1	e	e	260.5	1641.8	57028	1782	Me	0
+mixed	5	2	r	r	346.9	1635.2	52863	1884	Mer	0
+mixed	5	3	c	c	418.6	1919.8	57342	1946	Merc	0
+mixed	5	4	i	i	792.2	1640.7	51662	2097	Merci	0
+mixed	5	5	space	space	597.6	2094.3	61085	2640	Merci 	0
+mixed	5	6	p	p	1054.6	1604.5	52913	1770	Merci p	0
+mixed	5	7	o	o	887.1	1624.5	65057	1875	Merci po	0
+mixed	5	8	u	u	688.4	1641.0	52175	2034	Merci pou	0
+mixed	5	9	r	r	374.6	1649.7	54765	1638	Merci pour	0
+mixed	5	10	space	space	568.6	2053.3	57155	2733	Merci pour 	0
+mixed	5	11	t	t	458.7	1643.4	58533	1703	Merci pour t	0
+mixed	5	12	o	o	933.8	1661.1	53984	2118	Merci pour to	0
+mixed	5	13	n	n	783.3	1948.8	51985	1716	Merci pour ton	0
+mixed	5	14	space	space	610.9	2102.9	61268	2726	Merci pour ton 	0
+mixed	5	15	f	f	394.0	1789.2	58813	1534	Merci pour ton f	0
+mixed	5	16	e	e	278.4	1688.3	52212	1873	Merci pour ton fe	0
+mixed	5	17	e	e	291.5	1639.4	54370	1986	Merci pour ton fee	0
+mixed	5	18	d	d	240.9	1825.0	60368	1733	Merci pour ton feed	0
+mixed	5	19	b	b	662.5	1943.1	50328	1920	Merci pour ton feedb	0
+mixed	5	20	a	a	79.9	1594.5	55967	1886	Merci pour ton feedba	0
+mixed	5	21	c	c	451.0	1875.1	58834	1924	Merci pour ton feedbac	0
+mixed	5	22	k	k	797.0	1784.3	55841	1844	Merci pour ton feedback	0
+mixed	5	23	space	space	563.7	2071.7	59257	2547	Merci pour ton feedback 	0
+mixed	5	24	s	s	161.3	1834.0	55650	1639	Merci pour ton feedback s	0
+mixed	5	25	u	u	700.3	1655.7	51365	1840	Merci pour ton feedback su	0
+mixed	5	26	r	r	382.7	1665.1	57045	2057	Merci pour ton feedback sur	0
+mixed	5	27	space	space	593.1	2069.4	57003	2985	Merci pour ton feedback sur 	0
+mixed	5	28	l	l	914.2	1772.5	51371	2583	Merci pour ton feedback sur l	0
+mixed	5	29	e	e	310.6	1616.0	64671	1629	Merci pour ton feedback sur le	0
+mixed	5	30	space	space	616.8	2066.7	61961	2869	Merci pour ton feedback sur le 	0
+mixed	5	31	p	p	1018.7	1626.1	52292	2135	Merci pour ton feedback sur le p	0
+mixed	5	32	r	r	404.1	1648.6	59818	1956	Merci pour ton feedback sur le pr	0
+mixed	5	33	o	o	884.3	1639.6	62167	2001	Merci pour ton feedback sur le pro	0
+mixed	5	34	j	j	713.5	1828.4	64891	1607	Merci pour ton feedback sur le proj	0
+mixed	5	35	e	e	320.9	1645.1	63859	2023	Merci pour ton feedback sur le proje	0
+mixed	5	36	t	t	441.4	1627.1	66739	1964	Merci pour ton feedback sur le projet	0
+mixed	5	37	space	space	564.9	2034.6	56603	2798	Merci pour ton feedback sur le projet 	0
+mixed	6	0	o	o	940.0	1645.4	57287	1969	O	0
+mixed	6	1	n	n	756.5	1957.3	49860	1612	On	0
+mixed	6	2	space	space	587.8	2075.6	64289	2488	On 	0
+mixed	6	3	f	f	382.6	1772.0	57872	1666	On f	0
+mixed	6	4	a	a	38.9	1660.2	53401	1806	On fa	0
+mixed	6	5	i	i	803.5	1690.5	52570	1795	On fai	0
+mixed	6	6	t	t	530.3	1640.2	63623	1735	On fait	0
+mixed	6	7	space	space	587.3	2055.1	57441	2405	On fait 	0
+mixed	6	8	u	u	713.4	1657.2	62948	1850	On fait u	0
+mixed	6	9	n	n	749.5	1914.8	58087	1783	On fait un	0
+mixed	6	10	space	space	546.3	2009.0	62139	2352	On fait un 	0
+mixed	6	11	p	p	1021.5	1645.5	54139	1813	On fait un p	0
+mixed	6	12	o	o	935.4	1640.8	56070	2010	On fait un po	0
+mixed	6	13	i	i	847.2	1624.9	59424	1969	On fait un poi	0
+mixed	6	14	n	n	780.3	1970.3	57696	1776	On fait un poin	0
+mixed	6	15	t	t	499.3	1632.7	53072	1811	On fait un point	0
+mixed	6	16	space	space	546.3	2067.9	65674	2399	On fait un point 	0
+mixed	6	17	s	s	193.8	1773.1	63096	1691	On fait un point s	0
+mixed	6	18	u	u	666.5	1628.8	56190	1863	On fait un point su	0
+mixed	6	19	r	r	368.8	1598.3	59052	1793	On fait un point sur	0
+mixed	6	20	space	space	581.9	2064.6	66329	2434	On fait un point sur 	0
+mixed	6	21	l	l	908.4	1837.8	62354	1902	On fait un point sur l	0
+mixed	6	22	a	a	62.0	1675.1	52377	1817	On fait un point sur la	0
+mixed	6	23	space	space	598.7	2071.8	66631	2492	On fait un point sur la 	0
+mixed	6	24	d	d	323.6	1776.5	55200	2236	On fait un point sur la d	0
+mixed	6	25	e	e	270.3	1629.2	64352	1760	On fait un point sur la de	0
+mixed	6	26	a	a	28.8	1692.7	56744	1879	On fait un point sur la dea	0
+mixed	6	27	d	d	265.7	1789.6	56962	1885	On fait un point sur la dead	0
+mixed	6	28	l	l	905.7	1807.1	51694	1839	On fait un point sur la deadl	0
+mixed	6	29	i	i	806.4	1682.0	54109	1779	On fait un point sur la deadli	0
+mixed	6	30	n	n	750.6	1887.7	57853	1620	On fait un point sur la deadlin	0
+mixed	6	31	e	e	255.3	1668.1	55467	2660	On fait un point sur la deadline	0
+mixed	6	32	space	space	510.4	2088.2	53888	2563	On fait un point sur la deadline 	0
+mixed	7	0	j	h	646.8	1788.8	59062	1781	H	0
+mixed	7	1	e	e	257.0	1635.6	50026	1838	He	0
+mixed	7	2	space	space	557.4	2090.4	60128	3321	Hé 	0
+mixed	7	3	s	s	123.5	1765.8	60592	1808	Hé s	0
+mixed	7	4	u	u	714.6	1658.3	57329	1891	Hé su	0
+mixed	7	5	i	i	812.5	1626.0	55952	1899	Hé sui	0
+mixed	7	6	s	s	162.6	1805.4	52539	1700	Hé suis	0
+mixed	7	7	space	space	577.2	2064.1	56084	2688	Hé suis 	0
+mixed	7	8	e	e	217.7	1620.9	56165	1843	Hé suis e	0
+mixed	7	9	n	n	740.8	1893.9	59439	1657	Hé suis en	0
+mixed	7	10	space	space	529.8	2074.5	53035	2744	Hé suis en 	0
+mixed	7	11	f	f	399.0	1804.9	56668	2280	Hé suis en f	0
+mixed	7	12	u	u	649.8	1683.4	55901	1890	Hé suis en fu	0
+mixed	7	13	l	l	888.1	1789.8	60507	2512	Hé suis en ful	0
+mixed	7	14	l	l	924.2	1788.9	61773	1722	Hé suis en full	0
+mixed	7	15	space	space	584.6	2087.9	63293	2588	Hé suis en full 	0
+mixed	7	16	r	r	412.9	1653.1	55162	1649	Hé suis en full r	0
+mixed	7	17	e	e	280.5	1681.7	48577	1808	Hé suis en full re	0
+mixed	7	18	m	m	1017.6	1818.9	50940	1833	Hé suis en full rem	0
+mixed	7	19	o	o	899.9	1593.3	59348	1793	Hé suis en full remo	0
+mixed	7	20	t	t	505.2	1646.9	53893	1912	Hé suis en full remot	0
+mixed	7	21	e	e	259.3	1667.9	65207	1891	Hé suis en full remote	0
+mixed	7	22	space	space	580.2	2053.7	64215	2371	Hé suis en full remote 	0
+mixed	7	23	c	c	438.7	1955.7	55277	1806	Hé suis en full remote c	0
+mixed	7	24	e	e	262.9	1638.8	55860	1546	Hé suis en full remote ce	0
+mixed	7	25	t	t	479.0	1630.8	60602	1871	Hé suis en full remote cet	0
+mixed	7	26	t	t	523.1	1641.6	57517	1766	Hé suis en full remote cett	0
+mixed	7	27	e	e	271.5	1603.4	59095	1839	Hé suis en full remote cette	0
+mixed	7	28	space	space	618.0	2070.1	65527	2778	Hé suis en full remote cette 	0
+mixed	7	29	s	s	160.5	1771.2	56448	1778	Hé suis en full remote cette s	0
+mixed	7	30	e	e	249.7	1648.2	60596	1797	Hé suis en full remote cette se	0
+mixed	7	31	m	m	1019.6	1754.3	58280	2055	Hé suis en full remote cette sem	0
+mixed	7	32	a	a	68.3	1578.4	47074	1794	Hé suis en full remote cette sema	0
+mixed	7	33	i	i	809.0	1669.4	59036	1936	Hé suis en full remote cette semai	0
+mixed	7	34	n	n	779.9	1933.2	53187	1851	Hé suis en full remote cette semain	0
+mixed	7	35	e	e	265.5	1640.1	61525	2036	Hé suis en full remote cette semaine	0
+mixed	7	36	space	space	617.3	2042.4	58839	2631	Hé suis en full remote cette semaine 	0
+mixed	8	0	i	i	848.1	1632.9	58247	1808	I	0
+mixed	8	1	l	l	962.2	1773.6	58817	1839	Il	0
+mixed	8	2	space	space	565.6	2027.1	55798	2434	Il 	0
+mixed	8	3	f	f	412.3	1779.3	65536	1912	Il f	0
+mixed	8	4	a	a	83.5	1641.7	60751	1702	Il fa	0
+mixed	8	5	u	u	728.6	1701.2	61205	2176	Il fau	0
+mixed	8	6	t	t	441.5	1633.1	60540	1777	Il faut	0
+mixed	8	7	space	space	574.0	2091.1	54565	2680	Il faut 	0
+mixed	8	8	c	c	416.2	1948.5	62724	1814	Il faut c	0
+mixed	8	9	h	h	582.7	1804.3	58888	1739	Il faut ch	0
+mixed	8	10	e	e	296.0	1602.4	53536	2512	Il faut che	0
+mixed	8	11	c	c	454.1	1894.6	57228	1981	Il faut chec	0
+mixed	8	12	k	k	761.6	1848.8	62493	1837	Il faut check	0
+mixed	8	13	e	e	293.7	1636.6	52137	1934	Il faut checke	0
+mixed	8	14	r	r	367.7	1624.0	47912	1821	Il faut checker	0
+mixed	8	15	space	space	554.4	2072.3	56926	2634	Il faut checker 	0
+mixed	8	16	l	l	912.6	1776.1	52661	7319	Il faut checker l	0
+mixed	8	17	e	e	280.3	1633.9	51176	1944	Il faut checker le	0
+mixed	8	18	s	s	157.5	1807.2	50003	1741	Il faut checker les	0
+mixed	8	19	space	space	571.3	2112.1	53239	2839	Il faut checker les 	0
+mixed	8	20	s	s	118.8	1791.7	62564	1749	Il faut checker les s	0
+mixed	8	21	l	l	913.7	1789.9	62170	1767	Il faut checker les sl	0
+mixed	8	22	i	i	815.1	1657.5	49762	1887	Il faut checker les sli	0
+mixed	8	23	d	d	262.2	1752.0	55468	1757	Il faut checker les slid	0
+mixed	8	24	e	e	269.6	1639.7	51879	1836	Il faut checker les slide	0
+mixed	8	25	s	s	169.2	1757.4	65017	1962	Il faut checker les slides	0
+mixed	8	26	space	space	579.7	2067.6	52067	2616	Il faut checker les slides 	0
+mixed	8	27	a	a	75.7	1658.3	58236	1589	Il faut checker les slides a	0
+mixed	8	28	v	v	546.8	1926.9	60564	1832	Il faut checker les slides av	0
+mixed	8	29	a	a	69.9	1661.2	52172	1580	Il faut checker les slides ava	0
+mixed	8	30	n	n	776.3	1965.4	56378	1964	Il faut checker les slides avan	0
+mixed	8	31	t	t	502.8	1614.2	53052	1755	Il faut checker les slides avant	0
+mixed	8	32	space	space	593.4	2087.7	50833	2320	Il faut checker les slides avant 	0
+mixed	8	33	l	l	912.0	1755.4	63359	1726	Il faut checker les slides avant l	0
+mixed	8	34	e	e	308.7	1621.2	51510	1985	Il faut checker les slides avant le	0
+mixed	8	35	space	space	592.1	2077.8	63668	2684	Il faut checker les slides avant le 	0
+mixed	8	36	m	m	979.9	1777.8	54336	1877	Il faut checker les slides avant le m	0
+mixed	8	37	e	e	264.9	1648.4	63333	1836	Il faut checker les slides avant le me	0
+mixed	8	38	e	e	247.2	1683.1	54102	1900	Il faut checker les slides avant le mee	0
+mixed	8	39	t	t	484.3	1620.5	65257	1848	Il faut checker les slides avant le meet	0
+mixed	8	40	i	i	815.9	1651.2	56364	1792	Il faut checker les slides avant le meeti	0
+mixed	8	41	n	n	713.2	1973.6	56137	1995	Il faut checker les slides avant le meetin	0
+mixed	8	42	g	g	465.4	1841.8	55066	2015	Il faut checker les slides avant le meeting	0
+mixed	8	43	space	space	583.0	2084.5	62429	2827	Il faut checker les slides avant le meeting 	0
+mixed	9	0	c	c	431.1	1978.4	63006	1779	C	0
+mixed	9	1	'	'	827.2	1966.4	56024	2602	C'	0
+mixed	9	2	e	e	259.5	1605.1	53503	1692	C'e	0
+mixed	9	3	s	s	146.4	1766.7	54010	1774	C'es	0
+mixed	9	4	t	t	530.6	1660.8	55802	1821	C'est	0
+mixed	9	5	space	space	598.4	2125.1	62372	2485	C'est 	0
+mixed	9	6	q	q	21.4	1791.2	64824	2011	C'est q	0
+mixed	9	7	u	u	670.6	1648.5	66511	1823	C'est qu	0
+mixed	9	8	o	o	897.0	1635.8	49640	1919	C'est quo	0
+mixed	9	9	i	i	784.1	1577.7	54233	1759	C'est quoi	0
+mixed	9	10	space	space	567.3	2080.0	61785	2469	C'est quoi 	0
+mixed	9	11	l	l	906.0	1767.1	49768	1788	C'est quoi l	0
+mixed	9	12	e	e	260.6	1674.1	61480	1736	C'est quoi le	0
+mixed	9	13	space	space	551.8	2091.0	61956	2505	C'est quoi le 	0
+mixed	9	14	p	p	1052.6	1609.2	51932	1769	C'est quoi le p	0
+mixed	9	15	l	l	866.8	1771.3	58031	1680	C'est quoi le pl	0
+mixed	9	16	a	a	15.7	1638.0	55447	2051	C'est quoi le pla	0
+mixed	9	17	n	n	723.1	1934.2	64520	1916	C'est quoi le plan	0
+mixed	9	18	n	n	760.5	1947.8	64421	1908	C'est quoi le plann	0
+mixed	9	19	i	i	800.7	1630.4	59930	1853	C'est quoi le planni	0
+mixed	9	20	n	n	743.1	1986.2	59902	1923	C'est quoi le plannin	0
+mixed	9	21	g	g	505.1	1804.5	56142	2106	C'est quoi le planning	0
+mixed	9	22	space	space	577.1	2137.4	63887	2620	C'est quoi le planning 	0
+mixed	9	23	p	p	1007.1	1656.5	60899	1974	C'est quoi le planning p	0
+mixed	9	24	o	o	906.5	1674.3	56495	1935	C'est quoi le planning po	0
+mixed	9	25	u	u	669.5	1654.3	53247	2071	C'est quoi le planning pou	0
+mixed	9	26	r	r	339.6	1650.8	51414	1661	C'est quoi le planning pour	0
+mixed	9	27	space	space	589.7	2128.8	61459	2658	C'est quoi le planning pour 	0
+mixed	9	28	l	l	931.3	1814.3	51041	1658	C'est quoi le planning pour l	0
+mixed	9	29	e	e	234.0	1647.0	62377	1618	C'est quoi le planning pour le	0
+mixed	9	30	space	space	541.6	2075.5	52891	2627	C'est quoi le planning pour le 	0
+mixed	9	31	w	w	193.2	1947.2	58601	1942	C'est quoi le planning pour le w	0
+mixed	9	32	e	e	291.3	1628.5	59014	1870	C'est quoi le planning pour le we	0
+mixed	9	33	e	e	270.9	1624.1	54137	1932	C'est quoi le planning pour le wee	0
+mixed	9	34	k	k	813.4	1769.1	56768	1906	C'est quoi le planning pour le week	0
+mixed	9	35	e	e	274.3	1677.5	52587	2073	C'est quoi le planning pour le weeke	0
+mixed	9	36	n	n	739.0	1929.9	58673	1723	C'est quoi le planning pour le weeken	0
+mixed	9	37	d	d	291.8	1776.7	63160	1881	C'est quoi le planning pour le weekend	0
+mixed	9	38	space	space	561.4	2071.7	66412	3490	C'est quoi le planning pour le weekend 	0
+mixed	10	0	o	o	893.6	1647.2	51628	1949	O	0
+mixed	10	1	k	k	825.9	1779.3	58509	1848	Ok	0
+mixed	10	2	space	space	575.6	2067.6	53856	2369	Ok 	0
+mixed	10	3	i	i	813.7	1603.1	59277	1950	Ok i	0
+mixed	10	4	space	space	564.4	2063.0	64535	2378	Ok i 	0
+mixed	10	5	w	w	225.4	1995.5	58851	1836	Ok i w	0
+mixed	10	6	i	i	806.1	1613.5	54104	1899	Ok i wi	0
+mixed	10	7	l	l	945.8	1766.1	64172	1742	Ok i wil	0
+mixed	10	8	l	l	894.5	1764.5	53874	1818	Ok i will	0
+mixed	10	9	space	space	591.6	2096.3	64928	2397	Ok i will 	0
+mixed	10	10	s	s	161.7	1826.9	57661	1578	Ok i will s	0
+mixed	10	11	e	e	280.8	1662.3	65624	1816	Ok i will se	0
+mixed	10	12	n	n	749.4	1913.6	56002	1917	Ok i will sen	0
+mixed	10	13	d	d	277.0	1792.3	62965	1880	Ok i will send	0
+mixed	10	14	space	space	544.7	2050.3	65258	2611	Ok i will send 	0
+mixed	10	15	i	i	819.8	1681.0	64544	1685	Ok i will send i	0
+mixed	10	16	t	t	475.5	1646.0	64589	1911	Ok i will send it	0
+mixed	10	17	space	space	567.7	2108.0	51253	2503	Ok i will send it 	0
+mixed	10	18	t	t	470.0	1638.6	54705	1665	Ok i will send it t	0
+mixed	10	19	o	o	936.6	1666.0	60077	1835	Ok i will send it to	0
+mixed	10	20	n	n	768.0	1930.6	64708	1757	Ok i will send it ton	0
+mixed	10	21	i	i	788.4	1610.4	49405	1848	Ok i will send it toni	0
+mixed	10	22	g	g	473.9	1812.5	51648	1861	Ok i will send it tonig	0
+mixed	10	23	h	h	580.9	1777.5	46690	1890	Ok i will send it tonigh	0
+mixed	10	24	t	t	481.0	1621.4	65954	1924	Ok i will send it tonight	0
+mixed	10	25	space	space	596.7	2047.4	51514	3005	Ok i will send it tonight 	0
+mixed	11	0	o	o	905.8	1651.0	59810	1856	O	0
+mixed	11	1	u	u	697.4	1651.3	51330	1722	Ou	0
+mixed	11	2	i	i	780.5	1584.6	58545	1824	Oui	0
+mixed	11	3	space	space	579.6	2084.1	60107	2489	Oui 	0
+mixed	11	4	j	j	658.9	1786.6	62969	1864	Oui j	0
+mixed	11	5	e	e	261.0	1641.8	53158	1840	Oui je	0
+mixed	11	6	space	space	556.2	2075.9	51232	2777	Oui je 	0
+mixed	11	7	r	r	341.4	1636.8	66410	1772	Oui je r	0
+mixed	11	8	e	e	301.7	1609.9	50706	2124	Oui je re	0
+mixed	11	9	g	g	494.4	1727.5	57567	2033	Oui je reg	0
+mixed	11	10	a	a	53.3	1674.5	50881	2085	Oui je rega	0
+mixed	11	11	r	r	395.8	1629.6	63331	2026	Oui je regar	0
+mixed	11	12	d	d	312.8	1788.8	51596	1862	Oui je regard	0
+mixed	11	13	e	e	271.8	1661.6	50148	1878	Oui je regarde	0
+mixed	11	14	space	space	571.0	2076.1	61066	2686	Oui je regarde 	0
+mixed	11	15	c	c	412.5	1933.3	63729	4651	Oui je regarde c	0
+mixed	11	16	a	a	98.9	1638.9	50017	2273	Oui je regarde ca	0
+mixed	11	17	space	space	594.0	2029.9	60117	4026	Oui je regarde ça 	0
+mixed	11	18	c	c	436.5	1957.7	59501	3839	Oui je regarde ça c	0
+mixed	11	19	e	e	268.1	1601.1	59764	2052	Oui je regarde ça ce	0
+mixed	11	20	space	space	572.0	2071.6	52911	2756	Oui je regarde ça ce 	0
+mixed	11	21	s	s	151.1	1756.3	66597	1844	Oui je regarde ça ce s	0
+mixed	11	22	o	o	886.9	1607.4	56821	2173	Oui je regarde ça ce so	0
+mixed	11	23	i	i	792.6	1653.6	53747	1823	Oui je regarde ça ce soi	0
+mixed	11	24	r	e	321.2	1607.7	51577	2123	Oui je regarde ça ce soie	0
+mixed	11	25	space	space	562.3	2039.8	53774	2503	Oui je regarde ça ce soie 	0
+mixed	12	0	s	s	138.6	1751.6	59858	1694	S	0
+mixed	12	1	o	o	921.3	1611.3	64075	1621	So	0
+mixed	12	2	u	u	695.6	1653.6	60346	1832	Sou	0
+mixed	12	3	n	n	766.5	1920.0	60754	1882	Soun	0
+mixed	12	4	d	d	231.7	1770.9	53065	2074	Sound	0
+mixed	12	5	s	s	152.6	1768.9	54375	1831	Sounds	0
+mixed	12	6	space	space	570.4	2071.0	54650	2583	Sounds 	0
+mixed	12	7	g	g	483.5	1782.2	55276	2062	Sounds g	0
+mixed	12	8	o	o	941.2	1683.9	63483	1901	Sounds go	0
+mixed	12	9	o	o	910.3	1679.4	56105	1529	Sounds goo	0
+mixed	12	10	d	d	303.1	1809.1	51823	1591	Sounds good	0
+mixed	12	11	space	space	559.3	2072.6	62578	2606	Sounds good 	0
+mixed	12	12	s	s	151.7	1801.7	59498	1722	Sounds good s	0
+mixed	12	13	e	e	249.1	1598.2	53397	2000	Sounds good se	0
+mixed	12	14	e	e	266.5	1679.4	56386	1909	Sounds good see	0
+mixed	12	15	space	space	588.4	2096.5	52926	2913	Sounds good see 	0
+mixed	12	16	y	y	603.8	1633.2	55412	1884	Sounds good see y	0
+mixed	12	17	o	o	932.4	1611.7	49621	1577	Sounds good see yo	0
+mixed	12	18	u	u	701.4	1609.9	52586	1755	Sounds good see you	0
+mixed	12	19	space	space	565.5	2120.4	51284	2274	Sounds good see you 	0
+mixed	12	20	t	t	489.2	1627.7	62952	1855	Sounds good see you t	0
+mixed	12	21	o	o	898.6	1625.9	61454	1979	Sounds good see you to	0
+mixed	12	22	m	m	1055.0	1818.2	56011	1862	Sounds good see you tom	0
+mixed	12	23	o	o	965.3	1639.5	60932	1869	Sounds good see you tomo	0
+mixed	12	24	r	r	359.5	1661.0	58295	1790	Sounds good see you tomor	0
+mixed	12	25	r	r	345.5	1670.6	65602	1990	Sounds good see you tomorr	0
+mixed	12	26	o	o	924.7	1656.5	51428	2057	Sounds good see you tomorro	0
+mixed	12	27	w	w	251.5	1921.9	51374	1775	Sounds good see you tomorrow	0
+mixed	12	28	space	space	553.5	2048.8	52067	2680	Sounds good see you tomorrow 	0
+mixed	13	0	j	j	694.2	1808.8	60264	2346	J	0
+mixed	13	1	e	e	268.5	1662.6	63159	1835	Je	0
+mixed	13	2	space	space	591.6	2057.8	59902	2512	Je 	0
+mixed	13	3	t	t	510.2	1640.3	63649	1775	Je t	0
+mixed	13	4	e	e	258.1	1642.0	55973	1957	Je te	0
+mixed	13	5	space	space	567.6	2098.5	62180	2621	Je te 	0
+mixed	13	6	r	r	417.9	1612.9	50301	1864	Je te r	0
+mixed	13	7	a	a	86.4	1604.4	56769	1975	Je te ra	0
+mixed	13	8	p	p	1008.8	1618.0	55302	2003	Je te rap	0
+mixed	13	9	p	p	1002.8	1660.8	64268	1691	Je te rapp	0
+mixed	13	10	e	e	274.8	1620.7	51226	1828	Je te rappe	0
+mixed	13	11	l	l	954.5	1834.9	55187	1853	Je te rappel	0
+mixed	13	12	l	l	910.4	1789.3	57609	1891	Je te rappell	0
+mixed	13	13	e	e	238.2	1646.6	65512	1987	Je te rappelle	0
+mixed	13	14	space	space	578.0	2051.2	54535	2424	Je te rappelle 	0
+mixed	13	15	d	d	244.8	1732.3	49539	1836	Je te rappelle d	0
+mixed	13	16	a	z	117.3	1665.6	57770	1873	Je te rappelle dz	0
+mixed	13	17	n	n	747.4	1941.8	52444	1936	Je te rappelle dzn	0
+mixed	13	18	s	s	186.8	1801.6	60098	1968	Je te rappelle dzns	0
+mixed	13	19	space	space	614.5	2083.3	54926	4395	Je te rappelle dans 	0
+mixed	13	20	u	u	705.2	1625.8	62783	2017	Je te rappelle dans u	0
+mixed	13	21	n	n	735.2	1920.4	59259	2560	Je te rappelle dans un	0
+mixed	13	22	e	e	250.2	1654.4	56873	1914	Je te rappelle dans une	0
+mixed	13	23	space	space	536.1	2063.7	56179	2405	Je te rappelle dans une 	0
+mixed	13	24	h	h	603.4	1746.4	62146	1839	Je te rappelle dans une h	0
+mixed	13	25	e	e	242.7	1633.9	51464	1786	Je te rappelle dans une he	0
+mixed	13	26	u	u	698.3	1703.7	57512	1893	Je te rappelle dans une heu	0
+mixed	13	27	r	r	375.2	1633.6	51615	2074	Je te rappelle dans une heur	0
+mixed	13	28	e	e	301.8	1632.1	59150	1933	Je te rappelle dans une heure	0
+mixed	13	29	space	space	578.0	2065.8	55224	2711	Je te rappelle dans une heure 	0
+mixed	14	0	c	c	435.1	1968.3	63727	6321	C	0
+mixed	14	1	a	a	73.1	1594.7	57264	1932	Ca	0
+mixed	14	2	n	n	741.9	1896.2	54578	1700	Can	0
+mixed	14	3	space	space	581.6	2045.5	57603	2530	Can 	0
+mixed	14	4	y	y	614.4	1621.0	63139	1626	Can y	0
+mixed	14	5	o	l	926.7	1709.5	64728	1774	Can yl	0
+mixed	14	6	u	u	687.3	1637.9	62135	1744	Can ylu	0
+mixed	14	7	space	space	534.6	2122.4	64626	3751	Can you 	0
+mixed	14	8	c	c	452.8	1949.8	53071	1939	Can you c	0
+mixed	14	9	h	h	625.4	1822.2	56724	3860	Can you ch	0
+mixed	14	10	e	e	316.7	1599.5	58498	1849	Can you che	0
+mixed	14	11	c	c	469.8	1901.1	52963	1565	Can you chec	0
+mixed	14	12	k	k	787.0	1742.6	63654	2016	Can you check	0
+mixed	14	13	space	space	542.2	2075.2	52365	2634	Can you check 	0
+mixed	14	14	t	t	469.5	1612.6	63026	1815	Can you check t	0
+mixed	14	15	h	h	619.5	1808.8	60989	1822	Can you check th	0
+mixed	14	16	e	e	217.0	1668.0	66451	1983	Can you check the	0
+mixed	14	17	space	space	599.5	2083.8	64737	2967	Can you check the 	0
+mixed	14	18	n	n	729.4	1907.1	49489	1747	Can you check the n	0
+mixed	14	19	u	u	727.0	1620.4	58435	1870	Can you check the nu	0
+mixed	14	20	m	m	1049.6	1797.7	54011	2064	Can you check the num	0
+mixed	14	21	b	b	638.2	1902.5	52612	1746	Can you check the numb	0
+mixed	14	22	e	e	268.1	1653.5	53815	1855	Can you check the numbe	0
+mixed	14	23	r	r	349.3	1675.3	64357	1896	Can you check the number	0
+mixed	14	24	s	s	156.8	1823.6	60007	1908	Can you check the numbers	0
+mixed	14	25	space	space	587.2	2045.6	54403	2356	Can you check the numbers 	0
+mixed	14	26	f	f	398.3	1811.6	50581	1949	Can you check the numbers f	0
+mixed	14	27	o	o	930.0	1649.1	59591	1821	Can you check the numbers fo	0
+mixed	14	28	r	r	360.5	1612.5	62370	1680	Can you check the numbers for	0
+mixed	14	29	space	space	574.0	2076.7	61942	2555	Can you check the numbers for 	0
+mixed	14	30	f	f	379.6	1797.8	64056	1898	Can you check the numbers for f	0
+mixed	14	31	r	r	350.9	1601.8	64302	3893	Can you check the numbers for fr	0
+mixed	14	32	i	i	820.9	1630.0	51468	1980	Can you check the numbers for fri	0
+mixed	14	33	d	d	294.6	1797.1	53438	1876	Can you check the numbers for frid	0
+mixed	14	34	a	none	-2.7	1598.9	-1	-1	Can you check the numbers for frid	0
+mixed	14	35	y	y	623.5	1620.9	48246	1691	Can you check the numbers for fridy	0
+mixed	14	36	space	space	554.8	2069.1	53119	3763	Can you check the numbers for friday 	0
+mixed	15	0	j	j	694.4	1769.2	56929	1653	J	0
+mixed	15	1	u	u	678.5	1675.6	47697	1650	Ju	0
+mixed	15	2	s	s	143.7	1742.2	52127	1800	Jus	0
+mixed	15	3	q	q	48.4	1823.7	59336	1757	Jusq	0
+mixed	15	4	u	u	710.4	1672.2	50754	1930	Jusqu	0
+mixed	15	5	e	e	287.3	1651.0	63252	1873	Jusque	0
+mixed	15	6	space	space	561.9	2085.4	51102	2560	Jusque 	0
+mixed	15	7	l	l	916.9	1783.0	50378	1825	Jusque l	0
+mixed	15	8	a	a	84.4	1661.7	56097	1813	Jusque la	0
+mixed	15	9	space	space	584.1	2118.7	61626	2694	Jusque la 	0
+mixed	15	10	t	t	477.0	1599.3	60488	1580	Jusque la t	0
+mixed	15	11	o	o	893.5	1632.1	51301	1714	Jusque la to	0
+mixed	15	12	u	u	696.4	1653.2	55156	1926	Jusque la tou	0
+mixed	15	13	t	t	526.4	1692.3	64330	1795	Jusque la tout	0
+mixed	15	14	space	space	522.6	2069.8	51871	2467	Jusque la tout 	0
+mixed	15	15	v	v	536.6	1904.2	64447	1790	Jusque la tout v	0
+mixed	15	16	a	a	57.4	1631.4	56135	1825	Jusque la tout va	0
+mixed	15	17	space	space	531.0	2061.5	65490	2779	Jusque la tout va 	0
+mixed	15	18	b	b	681.4	1940.2	61801	1714	Jusque la tout va b	0
+mixed	15	19	i	u	747.5	1666.8	58383	1812	Jusque la tout va bu	0
+mixed	15	20	e	e	282.2	1668.2	58125	2100	Jusque la tout va bue	0
+mixed	15	21	n	n	770.2	1944.9	60095	1637	Jusque la tout va buen	0
+mixed	15	22	space	space	579.9	2044.4	53056	3857	Jusque la tout va bien 	0
+mixed	16	0	l	l	909.4	1786.8	55256	1788	L	0
+mixed	16	1	e	e	284.0	1636.1	52108	1831	Le	0
+mixed	16	2	t	t	488.0	1624.4	57251	1712	Let	0
+mixed	16	3	space	space	517.6	2054.8	52879	2449	Let 	0
+mixed	16	4	u	u	718.8	1637.1	64228	2121	Let u	0
+mixed	16	5	s	s	174.7	1798.2	51494	2042	Let us	0
+mixed	16	6	space	space	614.3	2105.3	63506	2409	Let us 	0
+mixed	16	7	g	g	489.2	1739.3	53378	1758	Let us g	0
+mixed	16	8	r	r	368.9	1652.1	60604	1808	Let us gr	0
+mixed	16	9	a	a	61.8	1621.5	53734	2115	Let us gra	0
+mixed	16	10	b	b	689.0	1957.6	54658	1568	Let us grab	0
+mixed	16	11	space	space	585.6	2075.1	52485	2389	Let us grab 	0
+mixed	16	12	a	a	61.6	1633.7	54633	1831	Let us grab a	0
+mixed	16	13	space	space	568.0	2094.3	50336	2534	Let us grab a 	0
+mixed	16	14	c	c	437.8	1962.0	53069	1693	Let us grab a c	0
+mixed	16	15	r	r	389.9	1686.2	62173	1877	Let us grab a cr	0
+mixed	16	16	o	o	896.2	1603.4	64814	1831	Let us grab a cro	0
+mixed	16	17	i	i	810.0	1655.8	58939	2003	Let us grab a croi	0
+mixed	16	18	s	s	178.3	1759.6	59650	1756	Let us grab a crois	0
+mixed	16	19	s	s	189.6	1742.3	55313	1776	Let us grab a croiss	0
+mixed	16	20	a	a	41.8	1663.6	58956	1860	Let us grab a croissa	0
+mixed	16	21	n	n	719.6	1955.8	47972	1759	Let us grab a croissan	0
+mixed	16	22	t	t	456.9	1655.4	64365	1920	Let us grab a croissant	0
+mixed	16	23	space	space	582.3	2038.2	55906	2515	Let us grab a croissant 	0
+mixed	16	24	b	b	677.7	1927.3	58031	1743	Let us grab a croissant b	0
+mixed	16	25	e	e	244.0	1624.5	51336	1603	Let us grab a croissant be	0
+mixed	16	26	f	f	375.5	1763.3	60105	1854	Let us grab a croissant bef	0
+mixed	16	27	o	o	897.2	1635.7	65702	1786	Let us grab a croissant befo	0
+mixed	16	28	r	r	377.5	1590.0	52346	1697	Let us grab a croissant befor	0
+mixed	16	29	e	e	297.5	1676.9	59910	1657	Let us grab a croissant before	0
+mixed	16	30	space	space	536.4	2130.5	64093	2649	Let us grab a croissant before 	0
+mixed	16	31	t	t	441.1	1632.2	54313	1712	Let us grab a croissant before t	0
+mixed	16	32	h	h	606.7	1779.5	59872	1684	Let us grab a croissant before th	0
+mixed	16	33	e	e	265.5	1700.2	59014	1706	Let us grab a croissant before the	0
+mixed	16	34	space	space	518.6	2087.3	58445	2583	Let us grab a croissant before the 	0
+mixed	16	35	m	m	1000.1	1819.7	54750	1648	Let us grab a croissant before the m	0
+mixed	16	36	e	e	268.8	1650.5	49401	1642	Let us grab a croissant before the me	0
+mixed	16	37	e	e	253.7	1618.0	57625	1834	Let us grab a croissant before the mee	0
+mixed	16	38	t	t	474.4	1655.8	53206	1862	Let us grab a croissant before the meet	0
+mixed	16	39	i	i	758.3	1671.3	65141	1699	Let us grab a croissant before the meeti	0
+mixed	16	40	n	n	785.1	1884.0	59211	1584	Let us grab a croissant before the meetin	0
+mixed	16	41	g	g	518.2	1785.1	49909	1689	Let us grab a croissant before the meeting	0
+mixed	16	42	space	space	595.9	2078.1	55464	2595	Let us grab a croissant before the meeting 	0
+mixed	17	0	o	o	915.4	1627.3	57858	1751	O	0
+mixed	17	1	u	u	700.1	1618.7	53992	1853	Ou	0
+mixed	17	2	i	i	791.9	1661.4	55468	1812	Oui	0
+mixed	17	3	space	space	556.3	2144.6	60430	2734	Oui 	0
+mixed	17	4	m	m	1011.6	1822.5	48817	1616	Oui m	0
+mixed	17	5	a	a	20.8	1656.8	63991	1952	Oui ma	0
+mixed	17	6	i	i	810.4	1647.1	60713	1926	Oui mai	0
+mixed	17	7	s	s	194.8	1773.1	58097	1799	Oui mais	0
+mixed	17	8	space	space	580.3	2120.4	64216	2644	Oui mais 	0
+mixed	17	9	j	j	695.8	1791.9	51034	1648	Oui mais j	0
+mixed	17	10	e	e	272.5	1643.2	63689	1784	Oui mais je	0
+mixed	17	11	space	space	580.2	2056.2	60381	2400	Oui mais je 	0
+mixed	17	12	n	n	775.2	1927.9	51708	1736	Oui mais je n	0
+mixed	17	13	e	e	272.8	1623.0	64807	1893	Oui mais je ne	0
+mixed	17	14	space	space	554.7	2078.4	64829	2426	Oui mais je ne 	0
+mixed	17	15	s	s	184.6	1770.7	51574	1853	Oui mais je ne s	0
+mixed	17	16	a	a	19.9	1623.2	57721	1927	Oui mais je ne sa	0
+mixed	17	17	i	i	782.3	1636.8	58228	1734	Oui mais je ne sai	0
+mixed	17	18	s	s	164.1	1779.4	63493	1639	Oui mais je ne sais	0
+mixed	17	19	space	space	568.9	2047.5	49909	2509	Oui mais je ne sais 	0
+mixed	17	20	p	p	1018.6	1594.0	54058	1801	Oui mais je ne sais p	0
+mixed	17	21	a	a	44.4	1676.1	59576	1815	Oui mais je ne sais pa	0
+mixed	17	22	s	s	145.2	1784.3	55095	1632	Oui mais je ne sais pas	0
+mixed	17	23	space	space	549.7	2071.2	53216	3032	Oui mais je ne sais pas 	0
+mixed	18	0	t	t	519.6	1584.9	53387	1797	T	0
+mixed	18	1	h	h	567.1	1793.3	55952	1734	Th	0
+mixed	18	2	e	e	238.7	1634.9	63593	1754	The	0
+mixed	18	3	space	space	584.5	2107.4	54697	2417	The 	0
+mixed	18	4	c	c	442.6	1966.5	63076	1929	The c	0
+mixed	18	5	a	a	61.4	1633.6	54776	1755	The ca	0
+mixed	18	6	l	l	894.4	1826.8	53545	1699	The cal	0
+mixed	18	7	l	l	927.6	1795.0	63794	1846	The call	0
+mixed	18	8	space	space	560.6	2021.0	55537	2494	The call 	0
+mixed	18	9	i	i	812.9	1630.2	51034	1571	The call i	0
+mixed	18	10	s	s	173.4	1778.3	50033	1767	The call is	0
+mixed	18	11	space	space	549.4	2090.3	53262	2543	The call is 	0
+mixed	18	12	m	m	995.3	1741.6	57067	1650	The call is m	0
+mixed	18	13	o	o	953.7	1641.5	59407	1811	The call is mo	0
+mixed	18	14	v	v	568.3	1922.4	63698	1838	The call is mov	0
+mixed	18	15	e	e	272.7	1625.5	66433	1957	The call is move	0
+mixed	18	16	d	d	259.8	1799.6	56149	2002	The call is moved	0
+mixed	18	17	space	space	581.0	2074.0	54794	2382	The call is moved 	0
+mixed	18	18	t	t	454.0	1620.2	53535	1791	The call is moved t	0
+mixed	18	19	o	i	846.7	1589.3	65598	1780	The call is moved ti	0
+mixed	18	20	space	space	572.4	2055.7	53281	3121	The call is moved t'i 	0
+mixed	18	21	m	m	1032.8	1797.8	65786	1948	The call is moved t'i m	0
+mixed	18	22	o	o	924.0	1650.0	53406	4542	The call is moved t'i mo	0
+mixed	18	23	n	n	763.1	1931.8	61940	2309	The call is moved t'i mon	0
+mixed	18	24	d	d	256.7	1820.7	65460	1775	The call is moved t'i mond	0
+mixed	18	25	a	a	83.6	1622.5	61992	1845	The call is moved t'i monda	0
+mixed	18	26	y	y	609.8	1673.9	66037	1907	The call is moved t'i monday	0
+mixed	18	27	space	space	600.7	2049.5	56292	2613	The call is moved t'i monday 	0
+mixed	19	0	o	o	927.5	1691.4	62070	1857	O	0
+mixed	19	1	n	n	715.1	1909.4	66577	1796	On	0
+mixed	19	2	space	space	558.8	2053.5	54661	2494	On 	0
+mixed	19	3	s	s	161.4	1804.5	53475	1730	On s	0
+mixed	19	4	e	e	254.5	1658.3	60299	1690	On se	0
+mixed	19	5	space	space	540.3	2075.6	52714	2827	On se 	0
+mixed	19	6	f	g	438.9	1814.4	52458	1665	On se g	0
+mixed	19	7	a	q	30.4	1711.7	57734	1693	On se gq	0
+mixed	19	8	i	i	773.0	1609.5	51875	1915	On se gqi	0
+mixed	19	9	t	t	499.2	1614.1	55152	1968	On se gqit	0
+mixed	19	10	space	space	584.3	2083.1	63785	3853	On se fait 	0
+mixed	19	11	u	u	742.9	1655.0	65505	8811	On se fait u	0
+mixed	19	12	n	n	774.2	1902.6	47328	1426	On se fait un	0
+mixed	19	13	space	space	562.7	2093.9	50480	2783	On se fait un 	0
+mixed	19	14	c	c	392.1	1973.4	49899	1747	On se fait un c	0
+mixed	19	15	a	a	90.1	1661.2	58757	1893	On se fait un ca	0
+mixed	19	16	l	l	931.3	1768.8	63178	2015	On se fait un cal	0
+mixed	19	17	l	l	946.9	1741.9	60883	1929	On se fait un call	0
+mixed	19	18	space	space	553.4	2068.8	51909	2569	On se fait un call 	0
+mixed	19	19	v	v	557.4	1976.9	50181	2010	On se fait un call v	0
+mixed	19	20	e	e	242.1	1655.8	65868	2024	On se fait un call ve	0
+mixed	19	21	r	r	373.1	1639.1	50481	1845	On se fait un call ver	0
+mixed	19	22	s	s	112.7	1744.4	49095	2001	On se fait un call vers	0
+mixed	19	23	space	space	590.6	2061.1	63860	2699	On se fait un call vers 	0
+mixed	19	24	m	m	1026.9	1746.7	57187	1810	On se fait un call vers m	0
+mixed	19	25	i	i	798.8	1602.4	58767	2124	On se fait un call vers mi	0
+mixed	19	26	d	d	272.5	1780.9	64599	2265	On se fait un call vers mid	0
+mixed	19	27	i	i	834.7	1671.4	64222	1750	On se fait un call vers midi	0
+mixed	19	28	space	space	581.9	2107.0	56744	2631	On se fait un call vers midi 	0

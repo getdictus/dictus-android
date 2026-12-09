@@ -1,0 +1,100 @@
+lang	sentence	tap	intended	resolved	x	y	down_us	up_us	after	late
+en-504	0	0	i	i	809.5	1639.3	89156	15402	I	0
+en-504	0	1	space	space	572.0	2077.3	96913	21722	I 	0
+en-504	0	2	l	l	968.0	1785.3	83873	4155	I l	0
+en-504	0	3	i	i	809.5	1639.3	63011	2252	I li	0
+en-504	0	4	k	k	860.0	1785.3	63477	2335	I lik	0
+en-504	0	5	e	e	269.5	1639.3	64204	2745	I like	0
+en-504	0	6	space	space	572.0	2077.3	63231	2439	I like 	0
+en-504	0	7	t	t	485.5	1639.3	57380	2343	I like t	0
+en-504	0	8	e	e	269.5	1639.3	58601	2467	I like te	0
+en-504	0	9	h	h	646.5	1785.3	56865	2206	I like teh	0
+en-504	0	10	space	space	572.0	2077.3	59496	3331	I like teh 	0
+en-504	0	11	b	b	649.5	1931.3	54317	2062	I like teh b	0
+en-504	0	12	l	l	968.0	1785.3	52496	1977	I like teh bl	0
+en-504	0	13	u	u	702.0	1639.3	53204	2421	I like teh blu	0
+en-504	0	14	e	e	269.5	1639.3	54888	2048	I like teh blue	0
+en-504	0	15	space	space	572.0	2077.3	60906	2470	I like teh blue 	0
+en-504	0	16	o	o	917.5	1639.3	57574	3278	I like teh blue o	0
+en-504	0	17	n	n	758.0	1931.3	49833	2029	I like teh blue on	0
+en-504	0	18	e	e	269.5	1639.3	57142	2570	I like teh blue one	0
+en-504	0	19	space	space	572.0	2077.3	64652	2539	I like teh blue one 	0
+en-504	1	0	i	i	809.5	1639.3	69528	3296	I	0
+en-504	1	1	space	space	572.0	2077.3	58340	2313	I 	0
+en-504	1	2	w	w	161.5	1639.3	54519	1920	I w	0
+en-504	1	3	i	i	809.5	1639.3	60274	2103	I wi	0
+en-504	1	4	l	l	968.0	1785.3	64737	2218	I wil	0
+en-504	1	5	l	l	968.0	1785.3	54090	1963	I will	0
+en-504	1	6	space	space	572.0	2077.3	60814	2487	I will 	0
+en-504	1	7	r	r	377.5	1639.3	51283	2015	I will r	0
+en-504	1	8	e	e	269.5	1639.3	56588	1956	I will re	0
+en-504	1	9	c	c	431.5	1931.3	64723	1983	I will rec	0
+en-504	1	10	i	i	809.5	1639.3	54495	1985	I will reci	0
+en-504	1	11	e	e	269.5	1639.3	56243	2021	I will recie	0
+en-504	1	12	v	v	540.5	1931.3	50582	2005	I will reciev	0
+en-504	1	13	e	e	269.5	1639.3	57035	1929	I will recieve	0
+en-504	1	14	space	space	572.0	2077.3	62555	2181	I will recieve 	0
+en-504	1	15	i	i	809.5	1639.3	62825	1869	I will recieve i	0
+en-504	1	16	t	t	485.5	1639.3	67847	2118	I will recieve it	0
+en-504	1	17	space	space	572.0	2077.3	56286	2355	I will recieve it 	0
+en-504	1	18	s	s	218.0	1785.3	52435	2019	I will recieve it s	0
+en-504	1	19	o	o	917.5	1639.3	52343	2423	I will recieve it so	0
+en-504	1	20	o	o	917.5	1639.3	54331	1843	I will recieve it soo	0
+en-504	1	21	n	n	758.0	1931.3	53257	1961	I will recieve it soon	0
+en-504	1	22	space	space	572.0	2077.3	55706	2170	I will recieve it soon 	0
+en-504	2	0	i	i	809.5	1639.3	60032	1807	I	0
+en-504	2	1	t	t	485.5	1639.3	65018	2088	It	0
+en-504	2	2	space	space	572.0	2077.3	66131	2452	It 	0
+en-504	2	3	w	w	161.5	1639.3	52119	1983	It w	0
+en-504	2	4	a	a	110.0	1785.3	57472	2084	It wa	0
+en-504	2	5	s	s	218.0	1785.3	62297	2011	It was	0
+en-504	2	6	space	space	572.0	2077.3	57874	2271	It was 	0
+en-504	2	7	d	d	325.0	1785.3	65281	1951	It was d	0
+en-504	2	8	e	e	269.5	1639.3	56740	1831	It was de	0
+en-504	2	9	f	f	432.5	1785.3	51983	1871	It was def	0
+en-504	2	10	i	i	809.5	1639.3	49824	1824	It was defi	0
+en-504	2	11	n	n	758.0	1931.3	52736	1943	It was defin	0
+en-504	2	12	a	a	110.0	1785.3	63887	1971	It was defina	0
+en-504	2	13	t	t	485.5	1639.3	63523	1943	It was definat	0
+en-504	2	14	e	e	269.5	1639.3	64576	1861	It was definate	0
+en-504	2	15	l	l	968.0	1785.3	57665	1864	It was definatel	0
+en-504	2	16	y	y	594.0	1639.3	55213	1900	It was definately	0
+en-504	2	17	space	space	572.0	2077.3	65290	2577	It was definately 	0
+en-504	2	18	g	g	539.0	1785.3	65255	1894	It was definately g	0
+en-504	2	19	o	o	917.5	1639.3	50469	2039	It was definately go	0
+en-504	2	20	o	o	917.5	1639.3	52385	1966	It was definately goo	0
+en-504	2	21	d	d	325.0	1785.3	55291	2133	It was definately good	0
+en-504	2	22	space	space	572.0	2077.3	60296	2129	It was definately good 	0
+en-504	3	0	i	i	809.5	1639.3	58692	1552	I	0
+en-504	3	1	space	space	572.0	2077.3	55800	2503	I 	0
+en-504	3	2	l	l	968.0	1785.3	49457	1800	I l	0
+en-504	3	3	e	e	269.5	1639.3	66746	1929	I le	0
+en-504	3	4	f	f	432.5	1785.3	54515	1869	I lef	0
+en-504	3	5	t	t	485.5	1639.3	52744	1959	I left	0
+en-504	3	6	space	space	572.0	2077.3	64797	2220	I left 	0
+en-504	3	7	b	b	649.5	1931.3	60334	1827	I left b	0
+en-504	3	8	e	e	269.5	1639.3	63226	1961	I left be	0
+en-504	3	9	c	c	431.5	1931.3	54770	1842	I left bec	0
+en-504	3	10	u	u	702.0	1639.3	55459	1990	I left becu	0
+en-504	3	11	a	a	110.0	1785.3	57529	2142	I left becua	0
+en-504	3	12	s	s	218.0	1785.3	61426	2048	I left becuas	0
+en-504	3	13	e	e	269.5	1639.3	54114	1822	I left becuase	0
+en-504	3	14	space	space	572.0	2077.3	53561	2381	I left becuase 	0
+en-504	3	15	o	o	917.5	1639.3	48987	1658	I left becuase o	0
+en-504	3	16	f	f	432.5	1785.3	59557	1863	I left becuase of	0
+en-504	3	17	space	space	572.0	2077.3	60571	2146	I left becuase of 	0
+en-504	3	18	y	y	594.0	1639.3	61721	2358	I left becuase of y	0
+en-504	3	19	o	o	917.5	1639.3	51139	2357	I left becuase of yo	0
+en-504	3	20	u	u	702.0	1639.3	58298	1970	I left becuase of you	0
+en-504	3	21	space	space	572.0	2077.3	57064	2246	I left becuase of you 	0
+en-504	4	0	y	y	594.0	1639.3	56757	1788	Y	0
+en-504	4	1	o	o	917.5	1639.3	52567	2069	Yo	0
+en-504	4	2	u	u	702.0	1639.3	61642	2255	You	0
+en-504	4	3	space	space	572.0	2077.3	63469	2542	You 	0
+en-504	4	4	a	a	110.0	1785.3	49495	1723	You a	0
+en-504	4	5	d	d	325.0	1785.3	57673	1922	You ad	0
+en-504	4	6	n	n	758.0	1931.3	62837	1818	You adn	0
+en-504	4	7	space	space	572.0	2077.3	58928	2294	You adn 	0
+en-504	4	8	m	m	866.0	1931.3	51612	1713	You adn m	0
+en-504	4	9	e	e	269.5	1639.3	47432	1927	You adn me	0
+en-504	4	10	space	space	572.0	2077.3	59480	2274	You adn me 	0

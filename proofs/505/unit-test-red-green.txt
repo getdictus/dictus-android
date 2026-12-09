@@ -1,0 +1,14 @@
+# EnglishSpellAssetTest with the #503 asset (ac7154ac) put back: ./gradlew :trie:testDebugUnitTest --tests '*EnglishSpellAssetTest'
+> Task :trie:testDebugUnitTest FAILED
+EnglishSpellAssetTest > the misspellings iOS pruned are gone FAILED
+EnglishSpellAssetTest > every other word is the previous asset's FAILED
+5 tests completed, 2 failed
+BUILD FAILED in 8s
+
+# With the #504 asset: flock /tmp/dictus-gradle.lock ./gradlew lint test --max-workers=2
+BUILD SUCCESSFUL in 3m 30s
+exit=0, 4756 JVM tests, 0 failed (summed from build/test-results)
+(first run without --max-workers: exit 1, Kotlin compiler 'Not enough memory' on :whisper and :ime, machine at ~3.8 GB available; no test had failed)
+
+# python3 -m unittest discover -s tools/tests -p 'test_build_spellcheck_assets.py'
+Ran 11 tests ... OK

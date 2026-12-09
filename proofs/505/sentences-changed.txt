@@ -1,0 +1,21 @@
+en-504#0
+  meant : i like teh blue one
+  before: I like teh blue one
+  after : I like the blue one
+en-504#1
+  meant : i will recieve it soon
+  before: I will recieve it soon
+  after : I will receive it soon
+en-504#2
+  meant : it was definately good
+  before: It was definately good
+  after : It was definitely good
+en-504#3
+  meant : i left becuase of you
+  before: I left becuase of you
+  after : I left because of you
+en-504#4
+  meant : you adn me
+  before: You adn me
+  after : You and me
+identical sentences 122 changed 5

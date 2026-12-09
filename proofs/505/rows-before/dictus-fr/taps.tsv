@@ -1,0 +1,822 @@
+lang	sentence	tap	intended	resolved	x	y	down_us	up_us	after	late
+fr	0	0	j	j	751.7	1805.8	79765	14034	J	0
+fr	0	1	e	e	275.4	1666.3	129971	37477	Je	0
+fr	0	2	space	space	562.6	2001.0	53402	3089	Je 	0
+fr	0	3	s	s	164.6	1743.0	63579	7719	Je s	0
+fr	0	4	u	u	685.2	1679.3	67238	3642	Je su	0
+fr	0	5	i	i	807.2	1651.4	66828	2553	Je sui	0
+fr	0	6	s	s	195.7	1764.9	58691	2062	Je suis	0
+fr	0	7	space	space	565.2	2057.3	49333	3170	Je suis 	0
+fr	0	8	e	e	234.1	1596.2	61546	2084	Je suis e	0
+fr	0	9	n	n	765.2	1919.8	55227	2042	Je suis en	0
+fr	0	10	space	space	552.9	2077.6	64472	2722	Je suis en 	0
+fr	0	11	r	r	395.8	1632.9	54631	3172	Je suis en r	0
+fr	0	12	e	e	239.5	1655.3	54683	2105	Je suis en re	0
+fr	0	13	t	t	493.6	1663.1	57825	5057	Je suis en ret	0
+fr	0	14	a	a	40.6	1647.1	61295	2099	Je suis en reta	0
+fr	0	15	r	r	363.0	1682.4	49049	1814	Je suis en retar	0
+fr	0	16	d	d	272.0	1770.8	51635	2313	Je suis en retard	0
+fr	0	17	space	space	611.7	2098.8	58732	2392	Je suis en retard 	0
+fr	0	18	d	d	262.0	1818.7	66676	2097	Je suis en retard d	0
+fr	0	19	e	e	253.7	1649.4	52926	2186	Je suis en retard de	0
+fr	0	20	space	space	582.5	2117.0	51092	2567	Je suis en retard de 	0
+fr	0	21	d	d	267.3	1774.1	53061	7142	Je suis en retard de d	0
+fr	0	22	i	i	807.8	1618.2	59988	2265	Je suis en retard de di	0
+fr	0	23	x	x	291.6	1926.4	53652	1927	Je suis en retard de dix	0
+fr	0	24	space	space	597.6	2086.0	61381	2418	Je suis en retard de dix 	0
+fr	0	25	m	m	1015.9	1814.6	58219	2216	Je suis en retard de dix m	0
+fr	0	26	i	i	799.3	1679.1	59326	2373	Je suis en retard de dix mi	0
+fr	0	27	n	n	752.6	1895.5	64121	1834	Je suis en retard de dix min	0
+fr	0	28	u	u	702.6	1654.1	54078	2103	Je suis en retard de dix minu	0
+fr	0	29	t	t	497.8	1605.5	63446	1849	Je suis en retard de dix minut	0
+fr	0	30	e	e	284.6	1652.4	55955	2110	Je suis en retard de dix minute	0
+fr	0	31	s	s	161.6	1729.9	55196	2064	Je suis en retard de dix minutes	0
+fr	0	32	space	space	575.2	2094.2	56329	2325	Je suis en retard de dix minutes 	0
+fr	1	0	t	t	525.2	1644.8	62916	2723	T	0
+fr	1	1	u	u	687.1	1656.6	50543	1967	Tu	0
+fr	1	2	space	space	560.9	2114.2	53961	2352	Tu 	0
+fr	1	3	p	p	1021.9	1614.6	61211	2137	Tu p	0
+fr	1	4	e	e	273.8	1613.5	63052	2141	Tu pe	0
+fr	1	5	u	u	722.4	1671.5	57358	2410	Tu peu	0
+fr	1	6	x	x	303.5	1954.5	60829	2117	Tu peux	0
+fr	1	7	space	space	602.7	2103.0	49719	2337	Tu peux 	0
+fr	1	8	p	p	1047.5	1603.2	61386	1848	Tu peux p	0
+fr	1	9	a	a	73.2	1609.3	55998	2060	Tu peux pa	0
+fr	1	10	s	s	174.1	1757.9	57496	1671	Tu peux pas	0
+fr	1	11	s	s	151.0	1758.3	50880	1765	Tu peux pass	0
+fr	1	12	e	e	304.0	1645.1	58941	1824	Tu peux passe	0
+fr	1	13	r	r	386.0	1656.8	61144	1858	Tu peux passer	0
+fr	1	14	space	space	578.4	2092.3	54147	2138	Tu peux passer 	0
+fr	1	15	p	p	1053.7	1643.2	53635	1873	Tu peux passer p	0
+fr	1	16	r	r	375.5	1621.0	62583	2029	Tu peux passer pr	0
+fr	1	17	e	e	249.1	1687.3	50423	1845	Tu peux passer pre	0
+fr	1	18	n	n	769.5	1925.4	63671	1839	Tu peux passer pren	0
+fr	1	19	d	d	296.8	1744.9	60732	1899	Tu peux passer prend	0
+fr	1	20	r	r	372.4	1642.2	57666	1952	Tu peux passer prendr	0
+fr	1	21	e	r	329.4	1603.0	47574	1710	Tu peux passer prendrr	0
+fr	1	22	space	space	600.6	2058.2	64953	4591	Tu peux passer prendre 	0
+fr	1	23	l	l	913.8	1746.8	175103	84624	Tu peux passer prendre l	0
+fr	1	24	e	e	283.8	1644.5	60149	2363	Tu peux passer prendre le	0
+fr	1	25	space	space	569.0	2081.3	63577	2290	Tu peux passer prendre le 	0
+fr	1	26	p	p	1048.7	1605.2	56270	1947	Tu peux passer prendre le p	0
+fr	1	27	a	a	42.5	1669.0	59046	1657	Tu peux passer prendre le pa	0
+fr	1	28	i	i	810.0	1644.0	54423	1863	Tu peux passer prendre le pai	0
+fr	1	29	n	n	732.6	1898.8	63704	2033	Tu peux passer prendre le pain	0
+fr	1	30	space	space	520.2	2053.3	60632	2555	Tu peux passer prendre le pain 	0
+fr	1	31	e	e	253.7	1634.9	61320	2247	Tu peux passer prendre le pain e	0
+fr	1	32	n	n	750.6	1885.4	53514	1946	Tu peux passer prendre le pain en	0
+fr	1	33	space	space	612.2	2061.7	53077	2146	Tu peux passer prendre le pain en 	0
+fr	1	34	r	r	370.6	1631.9	58076	1896	Tu peux passer prendre le pain en r	0
+fr	1	35	e	e	261.7	1646.0	60279	2002	Tu peux passer prendre le pain en re	0
+fr	1	36	n	n	766.0	1944.2	62291	2103	Tu peux passer prendre le pain en ren	0
+fr	1	37	t	t	479.7	1634.8	53601	1795	Tu peux passer prendre le pain en rent	0
+fr	1	38	r	r	411.1	1644.5	54772	1975	Tu peux passer prendre le pain en rentr	0
+fr	1	39	a	a	106.7	1699.7	63782	2007	Tu peux passer prendre le pain en rentra	0
+fr	1	40	n	n	763.3	1913.7	48524	1941	Tu peux passer prendre le pain en rentran	0
+fr	1	41	t	t	445.3	1703.5	60697	2962	Tu peux passer prendre le pain en rentrant	0
+fr	1	42	space	space	564.6	2091.8	57196	2196	Tu peux passer prendre le pain en rentrant 	0
+fr	2	0	o	o	927.4	1636.7	52618	1898	O	0
+fr	2	1	n	n	757.9	1951.8	52463	1890	On	0
+fr	2	2	space	space	500.1	2079.5	52073	2180	On 	0
+fr	2	3	s	s	172.8	1790.8	59556	1677	On s	0
+fr	2	4	e	e	271.4	1606.8	57718	2032	On se	0
+fr	2	5	space	space	551.6	2134.1	61881	2135	On se 	0
+fr	2	6	r	r	363.6	1617.3	51896	1837	On se r	0
+fr	2	7	e	e	290.7	1667.0	55378	1949	On se re	0
+fr	2	8	t	t	511.2	1656.9	56349	1957	On se ret	0
+fr	2	9	r	r	324.9	1633.0	58313	1738	On se retr	0
+fr	2	10	o	o	909.8	1658.5	63150	1979	On se retro	0
+fr	2	11	u	u	748.8	1615.4	56319	1804	On se retrou	0
+fr	2	12	v	v	499.6	1932.0	51716	1879	On se retrouv	0
+fr	2	13	e	r	327.3	1655.1	64395	2004	On se retrouvr	0
+fr	2	14	space	space	536.9	2022.4	61434	3330	On se retrouve 	0
+fr	2	15	d	d	265.3	1814.3	56975	2604	On se retrouve d	0
+fr	2	16	e	e	254.8	1608.8	57856	2214	On se retrouve de	0
+fr	2	17	v	v	559.4	1971.8	53208	2285	On se retrouve dev	0
+fr	2	18	a	a	49.8	1646.9	58383	2528	On se retrouve deva	0
+fr	2	19	n	n	725.4	1905.7	60232	1763	On se retrouve devan	0
+fr	2	20	t	t	500.5	1680.6	58142	2093	On se retrouve devant	0
+fr	2	21	space	space	577.4	2073.2	56896	2374	On se retrouve devant 	0
+fr	2	22	l	l	915.2	1764.3	50317	1961	On se retrouve devant l	0
+fr	2	23	a	a	37.0	1645.1	62466	1729	On se retrouve devant la	0
+fr	2	24	space	space	555.0	2064.9	48338	2246	On se retrouve devant la 	0
+fr	2	25	g	g	489.7	1804.3	56420	1792	On se retrouve devant la g	0
+fr	2	26	a	a	66.3	1645.7	57778	2202	On se retrouve devant la ga	0
+fr	2	27	r	r	363.1	1660.4	49689	1865	On se retrouve devant la gar	0
+fr	2	28	e	e	287.3	1594.9	60696	1957	On se retrouve devant la gare	0
+fr	2	29	space	space	523.1	2089.2	55523	2269	On se retrouve devant la gare 	0
+fr	2	30	v	v	581.3	1938.3	65294	1979	On se retrouve devant la gare v	0
+fr	2	31	e	e	258.3	1693.8	54787	2149	On se retrouve devant la gare ve	0
+fr	2	32	r	r	364.1	1620.8	53130	1773	On se retrouve devant la gare ver	0
+fr	2	33	s	s	151.8	1822.4	53986	1711	On se retrouve devant la gare vers	0
+fr	2	34	space	space	576.3	2041.3	56283	2160	On se retrouve devant la gare vers 	0
+fr	2	35	m	l	958.8	1764.3	58026	1755	On se retrouve devant la gare vers l	0
+fr	2	36	i	i	800.2	1656.5	62868	1956	On se retrouve devant la gare vers li	0
+fr	2	37	d	d	273.0	1731.2	54458	1806	On se retrouve devant la gare vers lid	0
+fr	2	38	i	i	837.1	1664.3	55666	2186	On se retrouve devant la gare vers lidi	0
+fr	2	39	space	space	565.2	2107.4	56920	3374	On se retrouve devant la gare vers midi 	0
+fr	3	0	m	m	1023.8	1790.1	51852	1859	M	0
+fr	3	1	e	e	303.0	1625.9	62034	1869	Me	0
+fr	3	2	r	r	385.7	1616.3	56635	1944	Mer	0
+fr	3	3	c	c	452.2	1963.5	49500	2153	Merc	0
+fr	3	4	i	i	803.4	1651.0	52237	1851	Merci	0
+fr	3	5	space	space	537.1	2063.8	66050	2344	Merci 	0
+fr	3	6	p	p	1011.4	1582.3	58273	1692	Merci p	0
+fr	3	7	o	o	928.4	1615.3	54045	1955	Merci po	0
+fr	3	8	u	u	716.6	1627.3	60577	2229	Merci pou	0
+fr	3	9	r	r	394.2	1652.0	60685	1843	Merci pour	0
+fr	3	10	space	space	594.9	2091.7	53260	2037	Merci pour 	0
+fr	3	11	t	t	470.8	1634.8	52140	1938	Merci pour t	0
+fr	3	12	o	o	936.3	1616.9	53563	1968	Merci pour to	0
+fr	3	13	n	n	769.4	1934.7	61085	1762	Merci pour ton	0
+fr	3	14	space	space	600.1	2086.1	58197	2123	Merci pour ton 	0
+fr	3	15	m	m	1051.5	1809.8	48541	1934	Merci pour ton m	0
+fr	3	16	e	e	264.8	1620.4	65726	1855	Merci pour ton me	0
+fr	3	17	s	s	179.7	1807.4	62291	1730	Merci pour ton mes	0
+fr	3	18	s	s	144.9	1774.2	65468	1945	Merci pour ton mess	0
+fr	3	19	a	a	51.3	1668.4	48559	1939	Merci pour ton messa	0
+fr	3	20	g	g	499.1	1779.9	60189	1794	Merci pour ton messag	0
+fr	3	21	e	e	306.4	1636.5	60532	1916	Merci pour ton message	0
+fr	3	22	space	space	586.5	2101.1	54412	2358	Merci pour ton message 	0
+fr	3	23	j	j	709.3	1777.4	65083	1773	Merci pour ton message j	0
+fr	3	24	e	e	276.8	1585.3	65129	2285	Merci pour ton message je	0
+fr	3	25	space	space	576.0	2057.8	59013	2033	Merci pour ton message je 	0
+fr	3	26	t	t	462.2	1674.3	50042	1838	Merci pour ton message je t	0
+fr	3	27	e	e	224.9	1635.2	64405	1943	Merci pour ton message je te	0
+fr	3	28	space	space	574.1	2023.1	55955	2254	Merci pour ton message je te 	0
+fr	3	29	r	r	350.7	1605.5	59496	1844	Merci pour ton message je te r	0
+fr	3	30	a	a	23.6	1615.2	56150	1838	Merci pour ton message je te ra	0
+fr	3	31	p	p	1050.9	1625.9	64091	2209	Merci pour ton message je te rap	0
+fr	3	32	p	p	1059.9	1658.0	64740	1912	Merci pour ton message je te rapp	0
+fr	3	33	e	e	293.3	1654.2	64577	1840	Merci pour ton message je te rappe	0
+fr	3	34	l	l	899.0	1837.3	53651	1756	Merci pour ton message je te rappel	0
+fr	3	35	l	l	932.2	1812.0	50725	1885	Merci pour ton message je te rappell	0
+fr	3	36	e	e	234.4	1614.3	58647	1875	Merci pour ton message je te rappelle	0
+fr	3	37	space	space	574.3	2068.4	50932	2285	Merci pour ton message je te rappelle 	0
+fr	3	38	c	c	393.7	1982.8	64163	2215	Merci pour ton message je te rappelle c	0
+fr	3	39	e	e	245.5	1681.3	59711	1825	Merci pour ton message je te rappelle ce	0
+fr	3	40	space	space	583.6	2055.0	50766	2691	Merci pour ton message je te rappelle ce 	0
+fr	3	41	s	s	146.1	1798.0	50183	1605	Merci pour ton message je te rappelle ce s	0
+fr	3	42	o	o	905.3	1619.3	59807	1817	Merci pour ton message je te rappelle ce so	0
+fr	3	43	i	i	803.5	1664.1	61152	1846	Merci pour ton message je te rappelle ce soi	0
+fr	3	44	r	r	412.1	1640.8	66243	1905	Merci pour ton message je te rappelle ce soir	0
+fr	3	45	space	space	588.8	2031.9	55253	2515	Merci pour ton message je te rappelle ce soir 	0
+fr	4	0	l	l	946.2	1748.0	57967	1828	L	0
+fr	4	1	a	a	46.1	1629.3	55259	1757	La	0
+fr	4	2	space	space	528.3	2041.9	55967	2248	La 	0
+fr	4	3	r	r	370.0	1649.8	55301	1879	La r	0
+fr	4	4	e	e	299.1	1607.6	59192	1869	La re	0
+fr	4	5	u	u	711.3	1611.0	56470	2103	La reu	0
+fr	4	6	n	edit	822.5	1934.9	62614	3699	La reù	0
+fr	4	7	i	i	810.5	1658.9	62688	1997	La reùi	0
+fr	4	8	o	o	917.2	1637.3	57560	1920	La reùio	0
+fr	4	9	n	n	721.8	1864.5	62001	2038	La reùion	0
+fr	4	10	space	space	565.8	2067.2	54344	2118	La reùion 	0
+fr	4	11	e	e	315.7	1659.3	50595	1932	La reùion e	0
+fr	4	12	s	s	140.3	1767.5	63495	1903	La reùion es	0
+fr	4	13	t	t	472.7	1682.7	60343	1705	La reùion est	0
+fr	4	14	space	space	556.3	2095.4	66208	2202	La reùion est 	0
+fr	4	15	d	d	286.2	1794.6	60522	1764	La reùion est d	0
+fr	4	16	e	e	261.8	1661.6	58320	1826	La reùion est de	0
+fr	4	17	c	c	420.9	1919.5	52678	2070	La reùion est dec	0
+fr	4	18	a	a	29.7	1679.1	63616	1898	La reùion est deca	0
+fr	4	19	l	l	903.8	1776.5	49996	1831	La reùion est decal	0
+fr	4	20	e	e	265.6	1618.8	61360	1713	La reùion est decale	0
+fr	4	21	e	e	262.5	1612.2	61787	1926	La reùion est decalee	0
+fr	4	22	space	space	574.3	2104.8	62038	2190	La reùion est decalee 	0
+fr	4	23	a	a	80.1	1632.3	57861	1947	La reùion est decalee a	0
+fr	4	24	space	space	582.5	2038.3	56943	3879	La reùion est decalee à 	0
+fr	4	25	j	j	680.5	1770.7	59039	1996	La reùion est decalee à j	0
+fr	4	26	e	e	263.3	1663.3	60467	3249	La reùion est decalee à je	0
+fr	4	27	u	u	695.1	1623.3	65381	2390	La reùion est decalee à jeu	0
+fr	4	28	d	d	278.9	1803.3	59198	1785	La reùion est decalee à jeud	0
+fr	4	29	i	i	813.3	1645.4	59531	1823	La reùion est decalee à jeudi	0
+fr	4	30	space	space	556.7	2083.7	59615	2307	La reùion est decalee à jeudi 	0
+fr	4	31	m	m	990.2	1804.4	54208	1861	La reùion est decalee à jeudi m	0
+fr	4	32	a	a	47.5	1641.7	57063	2131	La reùion est decalee à jeudi ma	0
+fr	4	33	t	t	466.0	1636.2	56470	1856	La reùion est decalee à jeudi mat	0
+fr	4	34	i	i	811.0	1657.7	61171	1935	La reùion est decalee à jeudi mati	0
+fr	4	35	n	n	765.4	1901.4	50894	1946	La reùion est decalee à jeudi matin	0
+fr	4	36	space	space	598.8	2056.2	58209	2267	La reùion est decalee à jeudi matin 	0
+fr	5	0	i	u	744.3	1643.2	53818	1709	U	0
+fr	5	1	l	l	912.6	1782.6	49523	2092	Ul	0
+fr	5	2	space	space	580.9	2090.7	60671	3306	Il 	0
+fr	5	3	f	f	378.0	1799.7	59655	1994	Il f	0
+fr	5	4	a	a	41.9	1636.7	57311	3237	Il fa	0
+fr	5	5	i	i	808.9	1663.2	64298	3187	Il fai	0
+fr	5	6	t	t	478.5	1623.6	53936	2285	Il fait	0
+fr	5	7	space	space	566.0	2059.5	65098	2231	Il fait 	0
+fr	5	8	t	t	487.0	1698.1	53515	1862	Il fait t	0
+fr	5	9	r	r	365.5	1614.3	48416	1836	Il fait tr	0
+fr	5	10	e	e	248.3	1659.8	51153	1956	Il fait tre	0
+fr	5	11	s	s	130.9	1804.5	56414	1743	Il fait tres	0
+fr	5	12	space	space	591.4	2087.6	59035	3460	Il fait très 	0
+fr	5	13	b	b	622.4	1946.2	51255	1785	Il fait très b	0
+fr	5	14	e	e	311.8	1653.8	64214	2514	Il fait très be	0
+fr	5	15	a	a	58.0	1663.7	63014	1840	Il fait très bea	0
+fr	5	16	u	u	711.6	1627.1	58930	1942	Il fait très beau	0
+fr	5	17	space	space	549.0	2121.8	50372	2218	Il fait très beau 	0
+fr	5	18	c	c	406.0	1943.8	49983	1826	Il fait très beau c	0
+fr	5	19	e	e	290.3	1608.3	64020	1876	Il fait très beau ce	0
+fr	5	20	space	space	549.2	2070.7	57838	2386	Il fait très beau ce 	0
+fr	5	21	m	m	1045.2	1829.0	50835	2044	Il fait très beau ce m	0
+fr	5	22	a	a	59.6	1659.9	63856	1984	Il fait très beau ce ma	0
+fr	5	23	t	t	509.5	1647.5	55964	1939	Il fait très beau ce mat	0
+fr	5	24	i	i	788.1	1656.6	61064	2078	Il fait très beau ce mati	0
+fr	5	25	n	n	774.6	1918.9	58011	1978	Il fait très beau ce matin	0
+fr	5	26	space	space	565.8	2076.0	51996	2213	Il fait très beau ce matin 	0
+fr	6	0	j	j	688.9	1779.0	54885	1863	J	0
+fr	6	1	e	e	256.4	1672.3	58706	1709	Je	0
+fr	6	2	space	space	555.4	2089.9	65773	2428	Je 	0
+fr	6	3	p	p	1016.1	1662.3	50030	1841	Je p	0
+fr	6	4	e	e	244.1	1661.7	47222	1848	Je pe	0
+fr	6	5	n	n	764.4	1912.0	60316	2035	Je pen	0
+fr	6	6	s	s	149.3	1789.2	57026	2041	Je pens	0
+fr	6	7	e	e	269.1	1588.4	50448	2009	Je pense	0
+fr	6	8	space	space	561.2	2098.3	58427	2400	Je pense 	0
+fr	6	9	q	q	51.4	1761.4	64753	1938	Je pense q	0
+fr	6	10	u	u	723.9	1609.6	61327	1855	Je pense qu	0
+fr	6	11	e	e	244.2	1619.6	51983	1913	Je pense que	0
+fr	6	12	space	space	568.6	2120.3	65702	2378	Je pense que 	0
+fr	6	13	n	n	770.8	1951.7	56385	1902	Je pense que n	0
+fr	6	14	o	o	885.6	1656.7	46925	1957	Je pense que no	0
+fr	6	15	u	u	660.4	1601.5	57531	2104	Je pense que nou	0
+fr	6	16	s	s	207.4	1829.6	56210	1913	Je pense que nous	0
+fr	6	17	space	space	566.1	2032.8	55296	2352	Je pense que nous 	0
+fr	6	18	a	z	116.0	1638.4	66302	2026	Je pense que nous z	0
+fr	6	19	l	l	936.4	1781.6	51144	1842	Je pense que nous zl	0
+fr	6	20	l	l	950.1	1788.4	64167	1698	Je pense que nous zll	0
+fr	6	21	o	o	925.7	1646.5	64072	1943	Je pense que nous zllo	0
+fr	6	22	n	n	775.3	1936.5	56233	1843	Je pense que nous zllon	0
+fr	6	23	s	s	162.4	1751.6	52795	1987	Je pense que nous zllons	0
+fr	6	24	space	space	558.3	2081.1	61584	4597	Je pense que nous allons 	0
+fr	6	25	p	p	1004.4	1625.6	57626	2757	Je pense que nous allons p	0
+fr	6	26	a	a	95.8	1623.0	56176	2396	Je pense que nous allons pa	0
+fr	6	27	r	r	374.1	1642.1	52623	2210	Je pense que nous allons par	0
+fr	6	28	t	t	491.8	1588.3	54972	1695	Je pense que nous allons part	0
+fr	6	29	i	i	787.6	1624.0	56080	1906	Je pense que nous allons parti	0
+fr	6	30	r	r	357.9	1681.6	60401	1854	Je pense que nous allons partir	0
+fr	6	31	space	space	577.7	2049.9	51665	2493	Je pense que nous allons partir 	0
+fr	6	32	d	d	276.0	1808.1	55710	1815	Je pense que nous allons partir d	0
+fr	6	33	e	e	243.6	1619.5	61401	1946	Je pense que nous allons partir de	0
+fr	6	34	m	m	1046.4	1793.2	53809	2026	Je pense que nous allons partir dem	0
+fr	6	35	a	a	42.9	1672.2	52553	1855	Je pense que nous allons partir dema	0
+fr	6	36	i	i	791.9	1636.3	52850	1982	Je pense que nous allons partir demai	0
+fr	6	37	n	n	727.6	1959.0	55547	2045	Je pense que nous allons partir demain	0
+fr	6	38	space	space	599.1	2107.3	56250	2431	Je pense que nous allons partir demain 	0
+fr	7	0	t	t	490.8	1615.6	58375	1868	T	0
+fr	7	1	u	u	701.1	1646.4	49842	1953	Tu	0
+fr	7	2	space	space	601.8	2057.5	54838	2048	Tu 	0
+fr	7	3	a	a	42.2	1608.6	61230	1990	Tu a	0
+fr	7	4	s	s	197.7	1810.4	50472	2006	Tu as	0
+fr	7	5	space	space	574.7	2052.6	55898	2358	Tu as 	0
+fr	7	6	b	b	659.3	1930.8	55197	1771	Tu as b	0
+fr	7	7	i	i	798.9	1623.6	48388	1906	Tu as bi	0
+fr	7	8	e	e	273.3	1664.1	62249	1930	Tu as bie	0
+fr	7	9	n	n	743.2	1896.8	59036	2047	Tu as bien	0
+fr	7	10	space	space	543.8	2086.1	66456	2417	Tu as bien 	0
+fr	7	11	r	r	373.6	1664.6	52063	1773	Tu as bien r	0
+fr	7	12	e	e	226.1	1585.8	57938	1903	Tu as bien re	0
+fr	7	13	c	c	447.4	1901.7	59689	2088	Tu as bien rec	0
+fr	7	14	u	u	695.1	1634.9	57684	2197	Tu as bien recu	0
+fr	7	15	space	space	577.4	2085.7	55573	3450	Tu as bien reçu 	0
+fr	7	16	l	l	942.5	1758.6	60826	1809	Tu as bien reçu l	0
+fr	7	17	e	e	266.8	1612.1	58027	3890	Tu as bien reçu le	0
+fr	7	18	space	space	559.3	2075.3	64820	2106	Tu as bien reçu le 	0
+fr	7	19	d	d	274.5	1767.1	56571	1837	Tu as bien reçu le d	0
+fr	7	20	o	o	925.3	1661.7	51742	2026	Tu as bien reçu le do	0
+fr	7	21	c	c	452.1	1960.3	52715	1733	Tu as bien reçu le doc	0
+fr	7	22	u	u	739.9	1644.4	50513	1875	Tu as bien reçu le docu	0
+fr	7	23	m	m	1027.8	1808.7	57599	1779	Tu as bien reçu le docum	0
+fr	7	24	e	e	243.5	1657.9	65397	1814	Tu as bien reçu le docume	0
+fr	7	25	n	n	773.4	1931.2	61870	1959	Tu as bien reçu le documen	0
+fr	7	26	t	t	490.9	1615.6	59654	1836	Tu as bien reçu le document	0
+fr	7	27	space	space	566.3	2069.5	56830	2229	Tu as bien reçu le document 	0
+fr	8	0	n	n	756.4	1926.2	56893	2480	N	0
+fr	8	1	o	o	954.2	1644.1	59646	4300	No	0
+fr	8	2	u	u	676.3	1668.9	51752	1975	Nou	0
+fr	8	3	s	s	138.7	1779.8	55806	1959	Nous	0
+fr	8	4	space	space	580.8	2089.8	54172	2201	Nous 	0
+fr	8	5	a	a	75.8	1646.1	58635	1989	Nous a	0
+fr	8	6	v	v	571.8	1949.2	58607	1915	Nous av	0
+fr	8	7	o	o	920.8	1635.9	65231	1872	Nous avo	0
+fr	8	8	n	n	754.1	1883.8	64096	1796	Nous avon	0
+fr	8	9	s	s	172.3	1769.6	62922	1831	Nous avons	0
+fr	8	10	space	space	611.3	2073.7	55075	2328	Nous avons 	0
+fr	8	11	r	r	400.7	1668.8	53767	1910	Nous avons r	0
+fr	8	12	e	e	282.3	1625.3	65133	1951	Nous avons re	0
+fr	8	13	s	s	138.4	1794.5	48839	1729	Nous avons res	0
+fr	8	14	e	e	285.6	1634.4	52007	1830	Nous avons rese	0
+fr	8	15	r	r	424.7	1654.2	52129	1943	Nous avons reser	0
+fr	8	16	v	v	581.7	1928.6	53918	1799	Nous avons reserv	0
+fr	8	17	e	e	253.7	1644.9	65118	1861	Nous avons reserve	0
+fr	8	18	space	space	594.7	2073.5	53363	2227	Nous avons reserve 	0
+fr	8	19	u	u	648.7	1682.6	71878	11198	Nous avons reserve u	0
+fr	8	20	n	n	731.9	1934.2	52448	1919	Nous avons reserve un	0
+fr	8	21	e	e	288.4	1600.9	60276	2034	Nous avons reserve une	0
+fr	8	22	space	space	547.1	2054.9	58389	2179	Nous avons reserve une 	0
+fr	8	23	t	t	479.5	1637.6	55851	1946	Nous avons reserve une t	0
+fr	8	24	a	z	111.7	1626.9	52841	1841	Nous avons reserve une tz	0
+fr	8	25	b	b	660.7	1947.2	58278	1809	Nous avons reserve une tzb	0
+fr	8	26	l	l	916.3	1813.6	62342	1983	Nous avons reserve une tzbl	0
+fr	8	27	e	e	262.8	1655.4	57678	1958	Nous avons reserve une tzble	0
+fr	8	28	space	space	539.9	2091.4	59580	3599	Nous avons reserve une table 	0
+fr	8	29	p	p	1052.1	1680.7	52234	1933	Nous avons reserve une table p	0
+fr	8	30	o	o	912.9	1625.7	54029	1799	Nous avons reserve une table po	0
+fr	8	31	u	u	708.1	1657.6	65096	1916	Nous avons reserve une table pou	0
+fr	8	32	r	r	393.5	1661.3	61158	4069	Nous avons reserve une table pour	0
+fr	8	33	space	space	608.9	2071.9	49981	2067	Nous avons reserve une table pour 	0
+fr	8	34	q	q	62.7	1804.1	54677	1742	Nous avons reserve une table pour q	0
+fr	8	35	u	u	730.9	1631.6	49723	1852	Nous avons reserve une table pour qu	0
+fr	8	36	a	a	83.4	1618.5	55011	1887	Nous avons reserve une table pour qua	0
+fr	8	37	t	t	496.5	1638.2	63387	3740	Nous avons reserve une table pour quat	0
+fr	8	38	r	e	320.6	1690.2	55332	1918	Nous avons reserve une table pour quate	0
+fr	8	39	e	e	255.8	1627.2	61885	1925	Nous avons reserve une table pour quatee	0
+fr	8	40	space	space	552.7	2105.9	53157	3346	Nous avons reserve une table pour quatre 	0
+fr	8	41	p	p	1016.1	1619.4	50997	1937	Nous avons reserve une table pour quatre p	0
+fr	8	42	e	e	245.9	1627.0	56492	1953	Nous avons reserve une table pour quatre pe	0
+fr	8	43	r	r	374.5	1604.1	62951	3020	Nous avons reserve une table pour quatre per	0
+fr	8	44	s	s	166.5	1782.9	52160	1649	Nous avons reserve une table pour quatre pers	0
+fr	8	45	o	o	941.0	1642.8	57510	2114	Nous avons reserve une table pour quatre perso	0
+fr	8	46	n	n	781.2	1945.9	64502	1911	Nous avons reserve une table pour quatre person	0
+fr	8	47	n	n	770.4	1897.0	60109	1980	Nous avons reserve une table pour quatre personn	0
+fr	8	48	e	e	260.2	1624.1	60611	1913	Nous avons reserve une table pour quatre personne	0
+fr	8	49	s	s	140.5	1757.3	67166	2092	Nous avons reserve une table pour quatre personnes	0
+fr	8	50	space	space	556.3	2054.2	57103	2222	Nous avons reserve une table pour quatre personnes 	0
+fr	9	0	l	l	926.7	1793.8	57318	1649	L	0
+fr	9	1	e	e	298.3	1675.8	58327	1828	Le	0
+fr	9	2	space	space	571.3	2046.1	59406	2369	Le 	0
+fr	9	3	t	t	463.5	1630.6	56309	1841	Le t	0
+fr	9	4	r	r	371.9	1646.8	55209	1847	Le tr	0
+fr	9	5	a	a	20.4	1622.6	52194	1936	Le tra	0
+fr	9	6	i	i	783.1	1660.5	58030	1903	Le trai	0
+fr	9	7	n	n	776.1	1931.6	61959	1760	Le train	0
+fr	9	8	space	space	562.6	2071.3	58199	2096	Le train 	0
+fr	9	9	e	e	241.1	1649.4	58613	1856	Le train e	0
+fr	9	10	s	s	144.1	1791.2	48542	1506	Le train es	0
+fr	9	11	t	t	520.6	1640.9	62791	1877	Le train est	0
+fr	9	12	space	space	597.8	2059.5	51474	2017	Le train est 	0
+fr	9	13	a	a	42.0	1591.8	63665	1747	Le train est a	0
+fr	9	14	r	r	371.9	1648.7	60561	1854	Le train est ar	0
+fr	9	15	r	r	326.9	1627.3	59975	1898	Le train est arr	0
+fr	9	16	i	none	833.4	1560.9	-1	-1	Le train est arr	0
+fr	9	17	v	v	540.6	1934.0	50388	1901	Le train est arrv	0
+fr	9	18	e	e	271.2	1623.0	63285	1800	Le train est arrve	0
+fr	9	19	space	space	571.7	2077.4	58601	3703	Le train est arrivé 	0
+fr	9	20	a	a	50.0	1601.5	63822	1884	Le train est arrivé a	0
+fr	9	21	v	v	511.5	1939.3	73227	9161	Le train est arrivé av	0
+fr	9	22	e	e	301.7	1651.7	56613	3709	Le train est arrivé ave	0
+fr	9	23	c	c	422.8	1932.1	54247	1964	Le train est arrivé avec	0
+fr	9	24	space	space	559.4	2133.9	51379	2367	Le train est arrivé avec 	0
+fr	9	25	u	u	706.8	1687.6	52023	2224	Le train est arrivé avec u	0
+fr	9	26	n	n	704.3	1928.6	59862	2040	Le train est arrivé avec un	0
+fr	9	27	e	e	290.2	1653.7	65999	2334	Le train est arrivé avec une	0
+fr	9	28	space	space	536.6	2063.1	64180	2643	Le train est arrivé avec une 	0
+fr	9	29	h	h	602.4	1759.4	63939	1988	Le train est arrivé avec une h	0
+fr	9	30	e	e	284.3	1661.6	57149	2302	Le train est arrivé avec une he	0
+fr	9	31	u	u	733.7	1638.1	58030	2437	Le train est arrivé avec une heu	0
+fr	9	32	r	r	340.3	1663.6	65587	1953	Le train est arrivé avec une heur	0
+fr	9	33	e	e	277.5	1660.6	59158	2122	Le train est arrivé avec une heure	0
+fr	9	34	space	space	573.4	2107.2	50458	2673	Le train est arrivé avec une heure 	0
+fr	9	35	d	d	279.7	1805.6	54380	2007	Le train est arrivé avec une heure d	0
+fr	9	36	e	e	231.0	1643.6	64809	1886	Le train est arrivé avec une heure de	0
+fr	9	37	space	space	549.8	2070.7	50865	2316	Le train est arrivé avec une heure de 	0
+fr	9	38	r	r	423.0	1644.1	56414	2028	Le train est arrivé avec une heure de r	0
+fr	9	39	e	e	304.2	1642.6	61993	1889	Le train est arrivé avec une heure de re	0
+fr	9	40	t	t	535.6	1609.2	66394	1825	Le train est arrivé avec une heure de ret	0
+fr	9	41	a	a	65.3	1611.9	55259	1925	Le train est arrivé avec une heure de reta	0
+fr	9	42	r	r	400.2	1653.1	58697	2134	Le train est arrivé avec une heure de retar	0
+fr	9	43	d	d	251.6	1788.5	58459	2125	Le train est arrivé avec une heure de retard	0
+fr	9	44	space	space	557.9	2124.4	57152	2967	Le train est arrivé avec une heure de retard 	0
+fr	10	0	j	j	735.2	1823.4	60136	1834	J	0
+fr	10	1	e	e	263.6	1612.1	66325	2017	Je	0
+fr	10	2	space	space	548.2	2078.4	56127	2205	Je 	0
+fr	10	3	d	d	265.8	1793.0	58526	1835	Je d	0
+fr	10	4	o	o	925.5	1654.9	62656	1871	Je do	0
+fr	10	5	i	i	797.8	1664.3	61301	2152	Je doi	0
+fr	10	6	s	s	132.1	1805.2	58292	1934	Je dois	0
+fr	10	7	space	space	581.2	2036.8	65825	2079	Je dois 	0
+fr	10	8	e	e	229.6	1627.2	59942	1820	Je dois e	0
+fr	10	9	n	n	760.3	1954.3	58121	1959	Je dois en	0
+fr	10	10	c	c	421.7	1913.0	65405	1878	Je dois enc	0
+fr	10	11	o	o	952.7	1597.9	55743	2028	Je dois enco	0
+fr	10	12	r	r	402.6	1635.4	64815	1724	Je dois encor	0
+fr	10	13	e	e	265.6	1695.0	51745	2450	Je dois encore	0
+fr	10	14	space	space	639.2	2087.3	57620	2144	Je dois encore 	0
+fr	10	15	f	f	401.0	1806.4	63115	2036	Je dois encore f	0
+fr	10	16	i	i	820.9	1613.7	53544	2034	Je dois encore fi	0
+fr	10	17	n	n	740.2	1944.9	49820	1838	Je dois encore fin	0
+fr	10	18	i	i	809.5	1604.0	49533	1941	Je dois encore fini	0
+fr	10	19	r	r	364.1	1584.5	64277	1827	Je dois encore finir	0
+fr	10	20	space	space	585.9	2063.4	62262	2152	Je dois encore finir 	0
+fr	10	21	m	m	1057.6	1777.9	53105	7060	Je dois encore finir m	0
+fr	10	22	o	o	924.0	1673.4	50283	1831	Je dois encore finir mo	0
+fr	10	23	n	n	751.0	1920.4	49646	1913	Je dois encore finir mon	0
+fr	10	24	space	space	600.5	2111.9	56499	2273	Je dois encore finir mon 	0
+fr	10	25	r	r	392.2	1626.0	59749	1904	Je dois encore finir mon r	0
+fr	10	26	a	a	80.4	1634.0	57844	1937	Je dois encore finir mon ra	0
+fr	10	27	p	p	1027.0	1623.5	60324	1777	Je dois encore finir mon rap	0
+fr	10	28	p	p	1000.6	1624.5	55093	1864	Je dois encore finir mon rapp	0
+fr	10	29	o	o	912.2	1641.0	62545	1927	Je dois encore finir mon rappo	0
+fr	10	30	r	r	409.3	1677.2	57500	1864	Je dois encore finir mon rappor	0
+fr	10	31	t	t	494.3	1627.9	53020	1806	Je dois encore finir mon rapport	0
+fr	10	32	space	space	564.8	2049.4	63121	1948	Je dois encore finir mon rapport 	0
+fr	10	33	a	a	28.7	1653.3	56301	1851	Je dois encore finir mon rapport a	0
+fr	10	34	v	v	520.2	1895.8	61646	1871	Je dois encore finir mon rapport av	0
+fr	10	35	a	a	58.6	1668.0	65785	1853	Je dois encore finir mon rapport ava	0
+fr	10	36	n	n	800.4	1941.9	66365	1884	Je dois encore finir mon rapport avan	0
+fr	10	37	t	t	486.8	1634.6	66551	1860	Je dois encore finir mon rapport avant	0
+fr	10	38	space	space	541.2	2096.8	56301	2127	Je dois encore finir mon rapport avant 	0
+fr	10	39	v	v	525.2	1930.7	56414	1832	Je dois encore finir mon rapport avant v	0
+fr	10	40	e	e	264.0	1582.1	54497	1898	Je dois encore finir mon rapport avant ve	0
+fr	10	41	n	n	721.5	1922.5	61851	1930	Je dois encore finir mon rapport avant ven	0
+fr	10	42	d	d	244.3	1764.7	57488	1584	Je dois encore finir mon rapport avant vend	0
+fr	10	43	r	r	386.3	1649.6	66688	2067	Je dois encore finir mon rapport avant vendr	0
+fr	10	44	e	e	295.4	1665.0	50985	2115	Je dois encore finir mon rapport avant vendre	0
+fr	10	45	d	d	259.3	1791.6	51650	1892	Je dois encore finir mon rapport avant vendred	0
+fr	10	46	i	k	799.6	1712.2	65080	1870	Je dois encore finir mon rapport avant vendredk	0
+fr	10	47	space	space	560.8	2119.9	61624	3559	Je dois encore finir mon rapport avant vendredi 	0
+fr	11	0	e	e	293.3	1629.6	53456	1928	E	0
+fr	11	1	l	l	930.4	1834.4	51770	1872	El	0
+fr	11	2	l	l	909.7	1792.6	58346	2052	Ell	0
+fr	11	3	e	e	253.6	1669.9	60338	2284	Elle	0
+fr	11	4	space	space	585.2	2067.9	52680	1981	Elle 	0
+fr	11	5	a	a	26.7	1586.4	65620	1991	Elle a	0
+fr	11	6	space	space	544.8	2076.2	65669	2138	Elle a 	0
+fr	11	7	t	t	485.4	1637.7	57940	1548	Elle a t	0
+fr	11	8	r	r	343.7	1648.6	63476	1868	Elle a tr	0
+fr	11	9	o	o	919.0	1653.3	59748	2016	Elle a tro	0
+fr	11	10	u	u	690.8	1653.2	55181	1995	Elle a trou	0
+fr	11	11	v	v	538.5	1976.9	59554	1926	Elle a trouv	0
+fr	11	12	e	e	270.7	1643.9	59844	1775	Elle a trouve	0
+fr	11	13	space	space	557.9	2093.7	61422	2119	Elle a trouve 	0
+fr	11	14	u	u	728.7	1668.3	58541	1798	Elle a trouve u	0
+fr	11	15	n	n	791.4	1946.3	49559	2008	Elle a trouve un	0
+fr	11	16	space	space	624.7	2067.9	59286	2139	Elle a trouve un 	0
+fr	11	17	a	a	70.9	1662.8	66004	2122	Elle a trouve un a	0
+fr	11	18	p	p	1024.0	1643.7	53589	1822	Elle a trouve un ap	0
+fr	11	19	p	p	1008.9	1676.6	64302	1837	Elle a trouve un app	0
+fr	11	20	a	a	70.1	1607.7	65573	2162	Elle a trouve un appa	0
+fr	11	21	r	r	397.1	1686.2	60775	2010	Elle a trouve un appar	0
+fr	11	22	t	t	530.8	1649.7	64973	2161	Elle a trouve un appart	0
+fr	11	23	e	e	244.3	1627.0	58531	1759	Elle a trouve un apparte	0
+fr	11	24	m	m	1039.9	1762.6	57048	1903	Elle a trouve un appartem	0
+fr	11	25	e	e	289.2	1704.5	57293	1953	Elle a trouve un apparteme	0
+fr	11	26	n	n	778.2	1914.8	52096	1977	Elle a trouve un appartemen	0
+fr	11	27	t	t	527.3	1637.7	53756	2087	Elle a trouve un appartement	0
+fr	11	28	space	space	590.1	2084.0	49847	2182	Elle a trouve un appartement 	0
+fr	11	29	p	p	1043.0	1656.9	52564	1816	Elle a trouve un appartement p	0
+fr	11	30	r	r	415.9	1665.0	53483	1912	Elle a trouve un appartement pr	0
+fr	11	31	e	e	273.7	1646.0	52737	1816	Elle a trouve un appartement pre	0
+fr	11	32	s	s	157.6	1734.2	59073	1792	Elle a trouve un appartement pres	0
+fr	11	33	space	space	574.3	2113.3	63280	3673	Elle a trouve un appartement près 	0
+fr	11	34	d	d	289.0	1802.9	66470	5850	Elle a trouve un appartement près d	0
+fr	11	35	u	u	711.1	1649.7	52584	2318	Elle a trouve un appartement près du	0
+fr	11	36	space	space	596.0	2043.8	60421	2372	Elle a trouve un appartement près du 	0
+fr	11	37	c	c	420.1	1950.5	50591	2003	Elle a trouve un appartement près du c	0
+fr	11	38	e	e	257.5	1611.0	56976	1925	Elle a trouve un appartement près du ce	0
+fr	11	39	n	n	772.2	1922.1	55987	1841	Elle a trouve un appartement près du cen	0
+fr	11	40	t	t	480.1	1674.5	61152	2111	Elle a trouve un appartement près du cent	0
+fr	11	41	r	r	378.4	1616.5	58458	2320	Elle a trouve un appartement près du centr	0
+fr	11	42	e	e	235.1	1629.7	53640	1735	Elle a trouve un appartement près du centre	0
+fr	11	43	space	space	570.0	2095.7	52459	2451	Elle a trouve un appartement près du centre 	0
+fr	12	0	t	t	473.0	1635.8	55967	1782	T	0
+fr	12	1	u	u	680.0	1627.4	54962	1866	Tu	0
+fr	12	2	space	space	571.9	2118.7	55228	2170	Tu 	0
+fr	12	3	p	p	1023.1	1653.9	49778	1626	Tu p	0
+fr	12	4	o	o	899.0	1678.5	58193	1976	Tu po	0
+fr	12	5	u	u	691.7	1663.2	53321	1732	Tu pou	0
+fr	12	6	r	r	377.9	1661.5	55490	1882	Tu pour	0
+fr	12	7	r	r	373.8	1637.5	62166	1793	Tu pourr	0
+fr	12	8	a	a	20.6	1691.6	63299	1867	Tu pourra	0
+fr	12	9	i	i	844.7	1631.8	52012	1953	Tu pourrai	0
+fr	12	10	s	s	152.4	1778.2	50474	1727	Tu pourrais	0
+fr	12	11	space	space	569.2	2072.6	53948	2302	Tu pourrais 	0
+fr	12	12	v	v	526.2	1894.0	52550	1808	Tu pourrais v	0
+fr	12	13	e	e	271.6	1668.3	66170	1910	Tu pourrais ve	0
+fr	12	14	r	r	388.7	1636.5	55703	1840	Tu pourrais ver	0
+fr	12	15	i	i	803.2	1611.2	57221	1836	Tu pourrais veri	0
+fr	12	16	f	f	383.1	1825.2	57741	1840	Tu pourrais verif	0
+fr	12	17	i	i	791.9	1664.9	53020	1902	Tu pourrais verifi	0
+fr	12	18	e	e	287.4	1621.6	62948	1925	Tu pourrais verifie	0
+fr	12	19	r	r	354.9	1665.6	65279	1805	Tu pourrais verifier	0
+fr	12	20	space	space	556.0	2050.2	64022	3445	Tu pourrais vérifier 	0
+fr	12	21	l	l	919.4	1777.8	56624	3676	Tu pourrais vérifier l	0
+fr	12	22	e	e	292.6	1636.8	57863	2554	Tu pourrais vérifier le	0
+fr	12	23	s	q	105.4	1810.1	57637	2069	Tu pourrais vérifier leq	0
+fr	12	24	space	space	586.4	2081.2	53508	3360	Tu pourrais vérifier les 	0
+fr	12	25	h	h	629.9	1807.5	50877	1606	Tu pourrais vérifier les h	0
+fr	12	26	o	o	894.3	1669.1	59801	2428	Tu pourrais vérifier les ho	0
+fr	12	27	r	r	367.6	1639.4	55635	2011	Tu pourrais vérifier les hor	0
+fr	12	28	a	a	48.8	1660.4	52605	2213	Tu pourrais vérifier les hora	0
+fr	12	29	i	i	792.8	1600.1	62617	1851	Tu pourrais vérifier les horai	0
+fr	12	30	r	r	364.5	1645.8	62962	1837	Tu pourrais vérifier les horair	0
+fr	12	31	e	e	256.0	1632.9	50327	1859	Tu pourrais vérifier les horaire	0
+fr	12	32	s	s	167.5	1751.5	61469	2054	Tu pourrais vérifier les horaires	0
+fr	12	33	space	space	549.9	2063.3	50136	2141	Tu pourrais vérifier les horaires 	0
+fr	12	34	d	d	250.5	1775.6	64201	2611	Tu pourrais vérifier les horaires d	0
+fr	12	35	u	u	737.2	1674.6	58707	1728	Tu pourrais vérifier les horaires du	0
+fr	12	36	space	space	553.5	2066.5	53426	2101	Tu pourrais vérifier les horaires du 	0
+fr	12	37	c	c	408.5	1948.7	57403	1855	Tu pourrais vérifier les horaires du c	0
+fr	12	38	i	i	825.9	1603.1	56610	2012	Tu pourrais vérifier les horaires du ci	0
+fr	12	39	n	n	803.6	1941.7	55181	1874	Tu pourrais vérifier les horaires du cin	0
+fr	12	40	e	e	297.8	1638.1	64867	1863	Tu pourrais vérifier les horaires du cine	0
+fr	12	41	m	m	1013.3	1836.6	53775	1942	Tu pourrais vérifier les horaires du cinem	0
+fr	12	42	a	a	43.5	1680.1	61979	1763	Tu pourrais vérifier les horaires du cinema	0
+fr	12	43	space	space	592.3	2066.7	61433	3620	Tu pourrais vérifier les horaires du cinéma 	0
+fr	13	0	l	l	954.9	1829.6	56583	1630	L	0
+fr	13	1	e	e	290.2	1681.9	50941	1800	Le	0
+fr	13	2	s	s	172.2	1788.3	64759	1786	Les	0
+fr	13	3	space	space	561.0	2069.0	49984	2057	Les 	0
+fr	13	4	e	e	244.3	1638.8	53334	1725	Les e	0
+fr	13	5	n	n	755.0	1908.1	64990	1854	Les en	0
+fr	13	6	f	f	364.0	1754.9	51840	1794	Les enf	0
+fr	13	7	a	a	9.4	1635.4	58487	1931	Les enfa	0
+fr	13	8	n	n	748.9	1957.0	61731	1789	Les enfan	0
+fr	13	9	t	t	504.7	1607.3	50825	1903	Les enfant	0
+fr	13	10	s	s	152.4	1766.8	52909	1724	Les enfants	0
+fr	13	11	space	space	559.6	2060.9	55383	2282	Les enfants 	0
+fr	13	12	s	s	173.3	1771.5	64848	1879	Les enfants s	0
+fr	13	13	o	o	883.1	1639.4	60711	1864	Les enfants so	0
+fr	13	14	n	n	764.8	1868.7	63397	2007	Les enfants son	0
+fr	13	15	t	t	447.6	1684.3	56305	1768	Les enfants sont	0
+fr	13	16	space	space	594.7	2044.9	66529	2184	Les enfants sont 	0
+fr	13	17	d	f	344.4	1841.5	50811	1742	Les enfants sont f	0
+fr	13	18	e	e	269.3	1627.9	57429	1769	Les enfants sont fe	0
+fr	13	19	j	j	721.4	1774.6	59387	1730	Les enfants sont fej	0
+fr	13	20	a	a	55.9	1632.0	48943	1828	Les enfants sont feja	0
+fr	13	21	space	space	547.0	2077.7	62472	3449	Les enfants sont cela 	0
+fr	13	22	c	c	454.8	1973.5	70796	7325	Les enfants sont cela c	0
+fr	13	23	o	o	948.5	1635.8	52102	1835	Les enfants sont cela co	0
+fr	13	24	u	u	728.3	1622.3	58814	1820	Les enfants sont cela cou	0
+fr	13	25	c	c	439.5	1918.0	53163	1927	Les enfants sont cela couc	0
+fr	13	26	h	h	569.1	1766.6	58511	1715	Les enfants sont cela couch	0
+fr	13	27	e	e	287.8	1629.9	54532	1910	Les enfants sont cela couche	0
+fr	13	28	s	s	173.1	1769.5	66118	1949	Les enfants sont cela couches	0
+fr	13	29	space	space	546.7	2060.0	62501	2081	Les enfants sont cela couches 	0
+fr	13	30	d	d	254.4	1756.5	60894	1695	Les enfants sont cela couches d	0
+fr	13	31	e	e	231.4	1574.3	61130	1840	Les enfants sont cela couches de	0
+fr	13	32	p	p	1011.0	1660.4	65549	1897	Les enfants sont cela couches dep	0
+fr	13	33	u	u	689.7	1650.3	53070	1741	Les enfants sont cela couches depu	0
+fr	13	34	i	i	783.5	1639.1	59871	1905	Les enfants sont cela couches depui	0
+fr	13	35	s	s	189.7	1788.6	62793	1825	Les enfants sont cela couches depuis	0
+fr	13	36	space	space	598.7	2035.3	57551	2187	Les enfants sont cela couches depuis 	0
+fr	13	37	u	u	682.3	1608.2	60467	1666	Les enfants sont cela couches depuis u	0
+fr	13	38	n	n	799.6	1935.1	55259	1672	Les enfants sont cela couches depuis un	0
+fr	13	39	e	e	302.9	1648.3	52923	1724	Les enfants sont cela couches depuis une	0
+fr	13	40	space	space	590.2	2080.1	54281	2054	Les enfants sont cela couches depuis une 	0
+fr	13	41	h	h	562.2	1785.1	60963	1915	Les enfants sont cela couches depuis une h	0
+fr	13	42	e	e	296.9	1631.3	60061	2061	Les enfants sont cela couches depuis une he	0
+fr	13	43	u	u	700.6	1653.3	62887	1977	Les enfants sont cela couches depuis une heu	0
+fr	13	44	r	t	434.7	1672.1	61345	1856	Les enfants sont cela couches depuis une heut	0
+fr	13	45	e	e	261.9	1657.8	61496	1946	Les enfants sont cela couches depuis une heute	0
+fr	13	46	space	space	585.0	2062.7	53920	2967	Les enfants sont cela couches depuis une heure 	0
+fr	14	0	i	i	794.2	1660.9	50558	1847	I	0
+fr	14	1	l	l	966.5	1821.1	57401	1654	Il	0
+fr	14	2	space	space	563.4	2130.3	52404	2140	Il 	0
+fr	14	3	f	f	407.9	1801.6	53152	1843	Il f	0
+fr	14	4	a	a	40.5	1591.8	52519	1833	Il fa	0
+fr	14	5	u	u	682.4	1602.3	57945	1766	Il fau	0
+fr	14	6	t	t	510.9	1632.3	58565	1883	Il faut	0
+fr	14	7	space	space	612.2	2072.7	58052	2159	Il faut 	0
+fr	14	8	a	a	59.2	1648.5	61972	1902	Il faut a	0
+fr	14	9	c	c	455.4	1954.0	57719	1783	Il faut ac	0
+fr	14	10	h	h	596.8	1791.5	64638	1903	Il faut ach	0
+fr	14	11	e	e	293.6	1644.3	59954	1853	Il faut ache	0
+fr	14	12	t	t	495.3	1599.5	53835	2016	Il faut achet	0
+fr	14	13	e	e	269.1	1645.1	51369	1773	Il faut achete	0
+fr	14	14	r	r	370.9	1633.3	62249	1830	Il faut acheter	0
+fr	14	15	space	space	574.5	2075.1	53707	2310	Il faut acheter 	0
+fr	14	16	d	d	264.5	1769.1	60951	5202	Il faut acheter d	0
+fr	14	17	e	e	274.5	1592.5	57336	1966	Il faut acheter de	0
+fr	14	18	s	s	172.2	1781.8	49776	1782	Il faut acheter des	0
+fr	14	19	space	space	602.3	2094.7	53937	2067	Il faut acheter des 	0
+fr	14	20	t	t	465.9	1621.5	54017	1804	Il faut acheter des t	0
+fr	14	21	o	o	903.6	1662.3	63464	1708	Il faut acheter des to	0
+fr	14	22	m	m	1035.9	1768.1	61166	1714	Il faut acheter des tom	0
+fr	14	23	a	a	84.9	1630.4	57901	1974	Il faut acheter des toma	0
+fr	14	24	t	t	520.7	1663.3	47176	1840	Il faut acheter des tomat	0
+fr	14	25	e	e	284.4	1607.4	54559	1839	Il faut acheter des tomate	0
+fr	14	26	s	s	194.6	1827.8	64801	1856	Il faut acheter des tomates	0
+fr	14	27	space	space	598.1	2066.2	64178	2184	Il faut acheter des tomates 	0
+fr	14	28	e	e	243.6	1694.0	51165	1866	Il faut acheter des tomates e	0
+fr	14	29	t	t	476.4	1599.7	60637	2133	Il faut acheter des tomates et	0
+fr	14	30	space	space	563.7	2096.2	58024	2408	Il faut acheter des tomates et 	0
+fr	14	31	d	d	295.1	1781.1	53597	1888	Il faut acheter des tomates et d	0
+fr	14	32	u	u	687.0	1637.6	53905	1984	Il faut acheter des tomates et du	0
+fr	14	33	space	space	585.0	2045.2	52516	2348	Il faut acheter des tomates et du 	0
+fr	14	34	f	f	347.2	1791.1	58536	1801	Il faut acheter des tomates et du f	0
+fr	14	35	r	r	369.9	1617.8	61596	1800	Il faut acheter des tomates et du fr	0
+fr	14	36	o	o	949.4	1628.0	51661	1893	Il faut acheter des tomates et du fro	0
+fr	14	37	m	m	1037.9	1805.8	53281	1998	Il faut acheter des tomates et du from	0
+fr	14	38	a	a	50.7	1686.8	54188	1940	Il faut acheter des tomates et du froma	0
+fr	14	39	g	g	486.9	1797.6	50469	2000	Il faut acheter des tomates et du fromag	0
+fr	14	40	e	e	234.6	1620.6	61803	1864	Il faut acheter des tomates et du fromage	0
+fr	14	41	space	space	584.2	2018.9	62124	2214	Il faut acheter des tomates et du fromage 	0
+fr	15	0	j	j	670.5	1777.5	53064	1652	J	0
+fr	15	1	e	e	273.1	1652.8	53104	1990	Je	0
+fr	15	2	space	space	582.5	2113.0	53598	2111	Je 	0
+fr	15	3	n	n	776.1	1953.1	59539	2035	Je n	0
+fr	15	4	e	e	300.1	1646.7	66532	1855	Je ne	0
+fr	15	5	space	space	547.5	2054.5	56127	2061	Je ne 	0
+fr	15	6	s	s	160.7	1791.0	61011	2014	Je ne s	0
+fr	15	7	a	a	67.0	1632.3	58885	2122	Je ne sa	0
+fr	15	8	i	i	806.8	1676.0	63144	1790	Je ne sai	0
+fr	15	9	s	s	182.8	1741.1	52311	1893	Je ne sais	0
+fr	15	10	space	space	583.4	2073.6	58841	2134	Je ne sais 	0
+fr	15	11	p	p	1067.3	1647.0	64473	8888	Je ne sais p	0
+fr	15	12	a	a	57.4	1630.3	59717	1882	Je ne sais pa	0
+fr	15	13	s	s	178.9	1763.6	65579	1732	Je ne sais pas	0
+fr	15	14	space	space	517.5	2073.0	57648	2046	Je ne sais pas 	0
+fr	15	15	e	e	301.9	1664.2	52700	1838	Je ne sais pas e	0
+fr	15	16	n	n	762.3	1983.9	51070	1765	Je ne sais pas en	0
+fr	15	17	c	c	468.1	1943.1	53983	1822	Je ne sais pas enc	0
+fr	15	18	o	o	944.5	1647.7	54934	1866	Je ne sais pas enco	0
+fr	15	19	r	r	356.9	1629.2	60348	1917	Je ne sais pas encor	0
+fr	15	20	e	e	291.9	1610.2	56664	1897	Je ne sais pas encore	0
+fr	15	21	space	space	597.3	2104.6	51158	2191	Je ne sais pas encore 	0
+fr	15	22	s	s	114.1	1767.5	64968	1694	Je ne sais pas encore s	0
+fr	15	23	i	i	801.3	1653.1	61342	1840	Je ne sais pas encore si	0
+fr	15	24	space	space	577.6	2074.9	58174	2155	Je ne sais pas encore si 	0
+fr	15	25	j	j	714.7	1812.7	65625	2002	Je ne sais pas encore si j	0
+fr	15	26	e	e	281.8	1645.4	60584	1972	Je ne sais pas encore si je	0
+fr	15	27	space	space	591.9	2048.6	65294	2262	Je ne sais pas encore si je 	0
+fr	15	28	v	v	532.4	1888.6	54819	1786	Je ne sais pas encore si je v	0
+fr	15	29	i	i	792.1	1632.2	51932	1808	Je ne sais pas encore si je vi	0
+fr	15	30	e	e	280.1	1660.4	58402	1907	Je ne sais pas encore si je vie	0
+fr	15	31	n	n	718.9	1962.9	59322	2106	Je ne sais pas encore si je vien	0
+fr	15	32	d	d	221.7	1773.5	63782	1863	Je ne sais pas encore si je viend	0
+fr	15	33	r	r	368.8	1671.5	61550	1954	Je ne sais pas encore si je viendr	0
+fr	15	34	a	a	57.5	1641.7	59906	1798	Je ne sais pas encore si je viendra	0
+fr	15	35	i	o	865.8	1635.5	56051	1781	Je ne sais pas encore si je viendrao	0
+fr	15	36	space	space	532.1	2070.1	53942	3294	Je ne sais pas encore si je viendrai 	0
+fr	16	0	m	m	1014.8	1771.2	60619	1763	M	0
+fr	16	1	o	o	913.0	1605.1	58528	2063	Mo	0
+fr	16	2	n	n	759.8	1948.6	60746	1794	Mon	0
+fr	16	3	space	space	581.4	2135.9	51097	2077	Mon 	0
+fr	16	4	t	t	462.3	1684.4	63145	1755	Mon t	0
+fr	16	5	e	e	303.2	1630.0	51169	2187	Mon te	0
+fr	16	6	l	l	909.7	1750.4	58962	1938	Mon tel	0
+fr	16	7	e	e	267.7	1644.3	64051	1898	Mon tele	0
+fr	16	8	p	p	1026.1	1656.6	54353	1939	Mon telep	0
+fr	16	9	h	h	581.0	1805.8	59017	1735	Mon teleph	0
+fr	16	10	o	o	935.1	1607.3	61548	2053	Mon telepho	0
+fr	16	11	n	n	744.6	1910.8	48425	1664	Mon telephon	0
+fr	16	12	e	e	287.4	1597.6	53475	1847	Mon telephone	0
+fr	16	13	space	space	537.7	2097.1	54678	3323	Mon téléphone 	0
+fr	16	14	e	e	281.9	1688.4	62191	2018	Mon téléphone e	0
+fr	16	15	t	t	502.3	1633.9	59826	2822	Mon téléphone et	0
+fr	16	16	a	a	37.4	1635.9	66061	2105	Mon téléphone eta	0
+fr	16	17	i	i	805.7	1579.9	52741	2192	Mon téléphone etai	0
+fr	16	18	t	t	518.4	1607.0	61968	2108	Mon téléphone etait	0
+fr	16	19	space	space	610.8	2098.0	51997	3340	Mon téléphone était 	0
+fr	16	20	p	p	1004.6	1657.5	65776	1996	Mon téléphone était p	0
+fr	16	21	r	r	396.4	1616.8	53330	1853	Mon téléphone était pr	0
+fr	16	22	e	e	275.7	1666.9	51936	3608	Mon téléphone était pre	0
+fr	16	23	s	s	152.7	1779.1	65379	1891	Mon téléphone était pres	0
+fr	16	24	q	q	70.8	1784.7	63010	1729	Mon téléphone était presq	0
+fr	16	25	u	u	703.5	1659.3	49282	1886	Mon téléphone était presqu	0
+fr	16	26	e	e	264.3	1634.1	53524	2055	Mon téléphone était presque	0
+fr	16	27	space	space	584.8	2104.3	56557	2062	Mon téléphone était presque 	0
+fr	16	28	d	d	258.0	1799.7	63019	1756	Mon téléphone était presque d	0
+fr	16	29	e	e	239.3	1645.6	50218	1761	Mon téléphone était presque de	0
+fr	16	30	c	c	474.1	1932.4	51973	1867	Mon téléphone était presque dec	0
+fr	16	31	h	h	610.5	1802.6	62416	1814	Mon téléphone était presque dech	0
+fr	16	32	a	a	28.7	1623.4	59004	1929	Mon téléphone était presque decha	0
+fr	16	33	r	r	378.1	1611.8	54479	1938	Mon téléphone était presque dechar	0
+fr	16	34	g	g	478.6	1751.5	56286	1983	Mon téléphone était presque decharg	0
+fr	16	35	e	e	265.4	1623.9	65736	1871	Mon téléphone était presque decharge	0
+fr	16	36	space	space	557.2	2063.4	63655	3312	Mon téléphone était presque décharge 	0
+fr	17	0	n	n	749.4	1919.7	62939	1788	N	0
+fr	17	1	o	o	969.9	1630.0	55447	1721	No	0
+fr	17	2	u	u	667.6	1672.0	49878	1526	Nou	0
+fr	17	3	s	s	194.6	1781.0	63384	1763	Nous	0
+fr	17	4	space	space	525.0	2064.6	60232	2366	Nous 	0
+fr	17	5	p	p	1055.0	1635.9	61628	1753	Nous p	0
+fr	17	6	a	a	20.3	1652.2	54494	1782	Nous pa	0
+fr	17	7	r	r	342.3	1671.8	59264	1863	Nous par	0
+fr	17	8	l	l	908.2	1791.0	51712	1966	Nous parl	0
+fr	17	9	e	e	248.1	1664.5	65070	1811	Nous parle	0
+fr	17	10	r	r	361.9	1627.6	64135	1850	Nous parler	0
+fr	17	11	o	o	951.0	1652.6	49271	1962	Nous parlero	0
+fr	17	12	n	n	747.7	1979.9	64553	2047	Nous parleron	0
+fr	17	13	s	s	172.9	1740.7	53924	1706	Nous parlerons	0
+fr	17	14	space	space	574.6	2072.9	58743	2154	Nous parlerons 	0
+fr	17	15	d	d	267.6	1797.9	51665	1957	Nous parlerons d	0
+fr	17	16	u	u	722.0	1614.6	58819	1808	Nous parlerons du	0
+fr	17	17	space	space	576.4	2086.9	52321	2347	Nous parlerons du 	0
+fr	17	18	b	b	599.6	1880.4	63828	1789	Nous parlerons du b	0
+fr	17	19	u	u	695.2	1695.5	61257	1812	Nous parlerons du bu	0
+fr	17	20	d	d	254.0	1790.2	55962	1750	Nous parlerons du bud	0
+fr	17	21	g	g	466.1	1775.3	54844	1815	Nous parlerons du budg	0
+fr	17	22	e	e	293.2	1649.2	52704	1900	Nous parlerons du budge	0
+fr	17	23	t	t	533.0	1596.8	63935	1967	Nous parlerons du budget	0
+fr	17	24	space	space	606.4	2121.8	63204	2221	Nous parlerons du budget 	0
+fr	17	25	l	l	902.4	1783.4	58747	1830	Nous parlerons du budget l	0
+fr	17	26	a	a	38.9	1675.4	59832	1913	Nous parlerons du budget la	0
+fr	17	27	space	space	584.9	2107.5	56634	2179	Nous parlerons du budget la 	0
+fr	17	28	s	s	176.5	1774.5	60376	1755	Nous parlerons du budget la s	0
+fr	17	29	e	e	279.7	1641.7	61062	1881	Nous parlerons du budget la se	0
+fr	17	30	m	m	1050.6	1775.9	58740	1898	Nous parlerons du budget la sem	0
+fr	17	31	a	a	85.7	1632.4	49871	1753	Nous parlerons du budget la sema	0
+fr	17	32	i	i	819.1	1588.3	51774	1852	Nous parlerons du budget la semai	0
+fr	17	33	n	n	749.9	1971.1	53387	1903	Nous parlerons du budget la semain	0
+fr	17	34	e	e	241.9	1659.3	60449	1825	Nous parlerons du budget la semaine	0
+fr	17	35	space	space	618.5	2135.3	61890	2198	Nous parlerons du budget la semaine 	0
+fr	17	36	p	p	1038.3	1634.2	62857	1725	Nous parlerons du budget la semaine p	0
+fr	17	37	r	r	373.1	1640.8	62574	1777	Nous parlerons du budget la semaine pr	0
+fr	17	38	o	o	952.4	1656.6	51062	2008	Nous parlerons du budget la semaine pro	0
+fr	17	39	c	c	426.0	1935.0	54630	1874	Nous parlerons du budget la semaine proc	0
+fr	17	40	h	h	589.8	1794.3	61174	1953	Nous parlerons du budget la semaine proch	0
+fr	17	41	a	a	41.6	1612.7	51152	1769	Nous parlerons du budget la semaine procha	0
+fr	17	42	i	i	811.9	1585.6	61233	2079	Nous parlerons du budget la semaine prochai	0
+fr	17	43	n	n	751.4	1954.7	63259	1917	Nous parlerons du budget la semaine prochain	0
+fr	17	44	e	e	288.5	1587.4	56152	1978	Nous parlerons du budget la semaine prochaine	0
+fr	17	45	space	space	526.8	2036.3	52717	2145	Nous parlerons du budget la semaine prochaine 	0
+fr	18	0	t	t	491.8	1649.5	60190	1678	T	0
+fr	18	1	u	u	670.2	1646.6	53014	1796	Tu	0
+fr	18	2	space	space	548.2	2066.3	53791	2220	Tu 	0
+fr	18	3	a	a	25.8	1666.1	61846	1860	Tu a	0
+fr	18	4	s	s	196.1	1756.0	50189	1857	Tu as	0
+fr	18	5	space	space	576.6	2077.1	58899	2080	Tu as 	0
+fr	18	6	o	o	919.5	1655.2	56911	1784	Tu as o	0
+fr	18	7	u	u	700.2	1624.6	52419	1981	Tu as ou	0
+fr	18	8	b	b	639.2	1874.9	64594	1808	Tu as oub	0
+fr	18	9	l	l	877.6	1781.5	50491	1855	Tu as oubl	0
+fr	18	10	i	i	795.2	1629.6	62239	1829	Tu as oubli	0
+fr	18	11	e	e	246.8	1686.6	57549	1903	Tu as oublie	0
+fr	18	12	space	space	547.8	2093.9	54573	2223	Tu as oublie 	0
+fr	18	13	t	t	467.4	1659.2	63572	1806	Tu as oublie t	0
+fr	18	14	e	e	285.9	1643.3	60703	2442	Tu as oublie te	0
+fr	18	15	s	s	141.3	1770.2	63727	2071	Tu as oublie tes	0
+fr	18	16	space	space	604.7	2046.0	60285	2049	Tu as oublie tes 	0
+fr	18	17	c	c	423.5	1925.1	54597	1931	Tu as oublie tes c	0
+fr	18	18	l	l	917.1	1815.4	58766	1814	Tu as oublie tes cl	0
+fr	18	19	e	e	258.2	1629.1	49445	2011	Tu as oublie tes cle	0
+fr	18	20	s	s	152.4	1758.2	51201	1902	Tu as oublie tes cles	0
+fr	18	21	space	space	569.3	2059.6	64412	3487	Tu as oublie tes clés 	0
+fr	18	22	s	s	175.6	1763.4	63025	1848	Tu as oublie tes clés s	0
+fr	18	23	u	u	743.2	1629.0	60269	2146	Tu as oublie tes clés su	0
+fr	18	24	r	r	394.9	1645.3	74422	5994	Tu as oublie tes clés sur	0
+fr	18	25	space	space	586.1	2053.2	52388	2211	Tu as oublie tes clés sur 	0
+fr	18	26	l	l	914.3	1809.6	51324	1749	Tu as oublie tes clés sur l	0
+fr	18	27	a	a	34.9	1570.6	51644	1738	Tu as oublie tes clés sur la	0
+fr	18	28	space	space	617.5	2062.5	53116	2289	Tu as oublie tes clés sur la 	0
+fr	18	29	t	t	493.3	1660.3	66106	5842	Tu as oublie tes clés sur la t	0
+fr	18	30	a	a	17.5	1659.1	49109	1976	Tu as oublie tes clés sur la ta	0
+fr	18	31	b	b	652.4	1978.1	61725	2051	Tu as oublie tes clés sur la tab	0
+fr	18	32	l	l	951.6	1781.3	63060	1880	Tu as oublie tes clés sur la tabl	0
+fr	18	33	e	e	280.8	1616.3	58382	1748	Tu as oublie tes clés sur la table	0
+fr	18	34	space	space	581.3	2102.8	61366	2115	Tu as oublie tes clés sur la table 	0
+fr	19	0	l	l	946.9	1795.2	58652	1762	L	0
+fr	19	1	e	e	289.6	1616.9	53069	1836	Le	0
+fr	19	2	space	space	554.2	2075.7	52720	2215	Le 	0
+fr	19	3	m	m	1047.1	1830.1	63466	1886	Le m	0
+fr	19	4	e	e	277.4	1653.8	59085	1949	Le me	0
+fr	19	5	d	d	276.9	1794.5	61347	1864	Le med	0
+fr	19	6	e	e	294.5	1638.0	52862	1884	Le mede	0
+fr	19	7	c	c	452.9	1953.6	52395	1927	Le medec	0
+fr	19	8	i	i	807.8	1653.5	55606	1950	Le medeci	0
+fr	19	9	n	n	729.1	1955.0	58855	1977	Le medecin	0
+fr	19	10	space	space	581.4	2110.4	66452	3309	Le médecin 	0
+fr	19	11	p	p	1059.7	1613.2	55401	1791	Le médecin p	0
+fr	19	12	e	e	302.2	1635.3	47598	2677	Le médecin pe	0
+fr	19	13	u	u	735.5	1680.0	68465	6202	Le médecin peu	0
+fr	19	14	t	t	488.9	1628.8	63504	1843	Le médecin peut	0
+fr	19	15	space	space	571.2	2084.0	55551	2154	Le médecin peut 	0
+fr	19	16	m	m	1055.7	1788.6	54746	1878	Le médecin peut m	0
+fr	19	17	e	e	294.6	1649.8	50858	1850	Le médecin peut me	0
+fr	19	18	space	space	602.0	2066.1	65349	2476	Le médecin peut me 	0
+fr	19	19	r	r	392.5	1614.8	64353	1832	Le médecin peut me r	0
+fr	19	20	e	e	284.5	1666.2	61592	1870	Le médecin peut me re	0
+fr	19	21	c	c	407.5	1912.6	60422	2068	Le médecin peut me rec	0
+fr	19	22	e	e	312.7	1688.7	63251	1668	Le médecin peut me rece	0
+fr	19	23	v	v	504.2	1887.9	60229	1868	Le médecin peut me recev	0
+fr	19	24	o	o	901.4	1642.4	52730	1859	Le médecin peut me recevo	0
+fr	19	25	i	i	796.2	1632.6	51952	1932	Le médecin peut me recevoi	0
+fr	19	26	r	r	346.9	1667.3	65761	1875	Le médecin peut me recevoir	0
+fr	19	27	space	space	631.3	2125.3	55554	2322	Le médecin peut me recevoir 	0
+fr	19	28	l	l	919.1	1761.1	59220	1958	Le médecin peut me recevoir l	0
+fr	19	29	u	u	709.9	1633.3	60303	1965	Le médecin peut me recevoir lu	0
+fr	19	30	n	n	750.4	1906.9	50390	1684	Le médecin peut me recevoir lun	0
+fr	19	31	d	d	237.6	1799.6	46776	1894	Le médecin peut me recevoir lund	0
+fr	19	32	i	i	781.6	1650.2	48929	1685	Le médecin peut me recevoir lundi	0
+fr	19	33	space	space	585.6	2088.0	62952	2180	Le médecin peut me recevoir lundi 	0
+fr	19	34	e	e	272.3	1631.3	69371	3091	Le médecin peut me recevoir lundi e	0
+fr	19	35	n	n	712.2	1961.1	56232	2052	Le médecin peut me recevoir lundi en	0
+fr	19	36	space	space	588.6	2086.5	55775	2346	Le médecin peut me recevoir lundi en 	0
+fr	19	37	f	f	396.6	1778.0	47311	1761	Le médecin peut me recevoir lundi en f	0
+fr	19	38	i	i	788.1	1671.4	50805	2062	Le médecin peut me recevoir lundi en fi	0
+fr	19	39	n	n	796.1	1942.4	49302	1747	Le médecin peut me recevoir lundi en fin	0
+fr	19	40	space	space	561.6	2107.7	54340	2046	Le médecin peut me recevoir lundi en fin 	0
+fr	19	41	d	d	274.9	1776.7	57878	2015	Le médecin peut me recevoir lundi en fin d	0
+fr	19	42	e	e	269.7	1646.5	56566	1685	Le médecin peut me recevoir lundi en fin de	0
+fr	19	43	space	space	566.4	2095.8	56875	2104	Le médecin peut me recevoir lundi en fin de 	0
+fr	19	44	j	j	713.7	1808.0	55596	1763	Le médecin peut me recevoir lundi en fin de j	0
+fr	19	45	o	o	929.9	1627.1	51550	1850	Le médecin peut me recevoir lundi en fin de jo	0
+fr	19	46	u	u	727.5	1649.5	57116	1803	Le médecin peut me recevoir lundi en fin de jou	0
+fr	19	47	r	r	350.4	1640.4	53455	1901	Le médecin peut me recevoir lundi en fin de jour	0
+fr	19	48	n	n	757.2	1922.4	63334	1839	Le médecin peut me recevoir lundi en fin de journ	0
+fr	19	49	e	e	239.9	1651.6	64496	2205	Le médecin peut me recevoir lundi en fin de journe	0
+fr	19	50	e	e	269.8	1648.3	58311	1964	Le médecin peut me recevoir lundi en fin de journee	0
+fr	19	51	space	space	572.9	2079.7	62972	3538	Le médecin peut me recevoir lundi en fin de journée 	0
