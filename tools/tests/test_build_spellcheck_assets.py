@@ -134,6 +134,37 @@ class SpellcheckAssetBuilderTest(unittest.TestCase):
             BUILDER.inspect(binary),
         )
 
+    def test_english_reject_list_holds_the_six_bench_tokens(self):
+        self.assertEqual(["yn", "xine", "ti", "een", "bern", "s"], BUILDER.reject_list("en"))
+        self.assertEqual([], BUILDER.reject_list("es"))
+
+    def test_reject_list_drops_its_words_and_refuses_one_the_source_lacks(self):
+        words = BUILDER.parse_json(b'{"to": 50, "Ti": 9, "been": 40, "bern": 3}')
+        self.assertEqual({"to": 50, "ti": 9, "been": 40, "bern": 3}, words)
+        self.assertEqual(
+            {"to": 50, "been": 40}, BUILDER.apply_reject_list(words, ["ti", "bern"]),
+        )
+        with self.assertRaisesRegex(ValueError, "absent from the source: xine"):
+            BUILDER.apply_reject_list(words, ["ti", "xine"])
+
+    def test_english_source_hash_mismatch_is_rejected_before_parsing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cache = Path(directory)
+            (cache / BUILDER.source_name("en")).write_bytes(b"tampered")
+            with self.assertRaisesRegex(ValueError, "source integrity mismatch"):
+                BUILDER.acquire_source("en", cache)
+
+    def test_checked_in_english_asset_has_pinned_hash_and_counts(self):
+        binary = (ROOT / "trie/src/main/assets/en_spellcheck.dict").read_bytes()
+        self.assertEqual(
+            "ac7154ac8e652280603c006850207162b2b8f6b2c5667fe73bc3cbc001b3fed7",
+            hashlib.sha256(binary).hexdigest(),
+        )
+        self.assertEqual(
+            {"words": 39_994, "nodes": 46_726, "maxFrequency": 4_294_967_295, "bytes": 406_702},
+            BUILDER.inspect(binary),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

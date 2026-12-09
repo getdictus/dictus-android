@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Build deterministic Dictus DTRI v1 spell assets from pinned Google Books CSVs."""
+"""Build deterministic Dictus DTRI v1 spell assets from pinned word-frequency sources.
+
+German and Spanish come from Google Books CSVs. English comes from the iOS word list
+(Norvig's web counts) at a pinned revision, minus the words of a reviewed reject list.
+"""
 
 from __future__ import annotations
 
@@ -22,6 +26,17 @@ SOURCE_SHA256 = {
     "es": "9b94729d538b4335b14f5776c8451d48a0b3fa23237bc5bc0da7224efa421fae",
 }
 LANG_NAME = {"de": "german", "es": "spanish"}
+# English is the iOS list the Android asset was first copied from (#68): `en_frequency.json`
+# at the parent of getdictus/dictus-ios 3c7d265709 (#995), which rebuilds the shipped asset
+# byte for byte before the reject list is applied.
+EN_REVISION = "e8a83934fefa74e25e16c339d27ab2681c483476"
+EN_URL = (
+    f"https://raw.githubusercontent.com/getdictus/dictus-ios/{EN_REVISION}"
+    "/DictusKeyboard/Resources/en_frequency.json"
+)
+EN_SHA256 = "12a36d706fb784cbd33c3dd08053d5d68165d7a6e7d31bc08c3655d5127c8bbb"
+LANGUAGES = ("de", "en", "es")
+REJECT_DIR = Path(__file__).parent / "spellcheck-reject"
 MAGIC = b"DTRI"
 VERSION = 1
 HEADER_SIZE = 32
@@ -33,13 +48,23 @@ def sha256(data: bytes) -> str:
 
 
 def source_name(language: str) -> str:
+    if language == "en":
+        return f"en_frequency-{EN_REVISION[:10]}.json"
     return f"1grams_{LANG_NAME[language]}.csv"
+
+
+def source_url(language: str) -> str:
+    return EN_URL if language == "en" else f"{BASE_URL}/{source_name(language)}"
+
+
+def source_sha256(language: str) -> str:
+    return EN_SHA256 if language == "en" else SOURCE_SHA256[language]
 
 
 def acquire_source(language: str, cache_dir: Path) -> tuple[bytes, str]:
     name = source_name(language)
     destination = cache_dir / name
-    url = f"{BASE_URL}/{name}"
+    url = source_url(language)
     if destination.exists():
         data = destination.read_bytes()
     else:
@@ -49,7 +74,7 @@ def acquire_source(language: str, cache_dir: Path) -> tuple[bytes, str]:
         cache_dir.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(data)
     actual = sha256(data)
-    expected = SOURCE_SHA256[language]
+    expected = source_sha256(language)
     if actual != expected:
         raise ValueError(f"source integrity mismatch for {name}: expected {expected}, got {actual}")
     return data, url
@@ -60,29 +85,73 @@ def utf16_units(word: str) -> list[int]:
     return list(struct.unpack(f"<{len(encoded) // 2}H", encoded))
 
 
-def parse_csv(data: bytes) -> dict[str, int]:
+def decode_utf8(data: bytes) -> str:
     try:
-        text = data.decode("utf-8")
+        return data.decode("utf-8")
     except UnicodeDecodeError as error:
         raise ValueError("source is not valid UTF-8") from error
+
+
+def add_word(words: dict[str, int], raw: str, frequency: int) -> None:
+    word = unicodedata.normalize(
+        "NFC", raw.strip().lower().replace("’", "'").replace("‘", "'"),
+    )
+    units = utf16_units(word)
+    if (not word or any(character.isspace() for character in word) or
+            "-" in word or frequency <= 0 or len(units) > MAX_WORD_CODE_UNITS or
+            any(unit == 0 for unit in units)):
+        return
+    words[word] = max(words.get(word, 0), frequency)
+
+
+def parse_csv(data: bytes) -> dict[str, int]:
     words: dict[str, int] = {}
-    for row in csv.reader(text.splitlines()):
+    for row in csv.reader(decode_utf8(data).splitlines()):
         if len(row) != 2 or row[0].lower() == "ngram":
             continue
-        word = unicodedata.normalize(
-            "NFC", row[0].strip().lower().replace("’", "'").replace("‘", "'"),
-        )
         try:
             frequency = int(row[1])
         except ValueError:
             continue
-        units = utf16_units(word)
-        if (not word or any(character.isspace() for character in word) or
-                "-" in word or frequency <= 0 or len(units) > MAX_WORD_CODE_UNITS or
-                any(unit == 0 for unit in units)):
-            continue
-        words[word] = max(words.get(word, 0), frequency)
+        add_word(words, row[0], frequency)
     return words
+
+
+def parse_json(data: bytes) -> dict[str, int]:
+    """Reads iOS's `{word: count}` list with the same normalization as the CSVs."""
+    entries = json.loads(decode_utf8(data))
+    if not isinstance(entries, dict):
+        raise ValueError("source is not a JSON object")
+    words: dict[str, int] = {}
+    for raw, frequency in entries.items():
+        if isinstance(frequency, int) and not isinstance(frequency, bool):
+            add_word(words, raw, frequency)
+    return words
+
+
+def reject_list(language: str, directory: Path = REJECT_DIR) -> list[str]:
+    """Words of `<language>.txt`, one per line; `#` starts a comment. No file, no rejects."""
+    path = directory / f"{language}.txt"
+    if not path.exists():
+        return []
+    words = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        word = line.split("#", 1)[0].strip()
+        if word:
+            words.append(word)
+    if len(set(words)) != len(words):
+        raise ValueError(f"duplicate word in {path.name}")
+    return words
+
+
+def apply_reject_list(words: dict[str, int], rejected: list[str]) -> dict[str, int]:
+    """Drops the rejected words. A listed word the source lacks is an error, not a no-op:
+    the list must say what it removes."""
+    missing = sorted(word for word in rejected if word not in words)
+    if missing:
+        raise ValueError(f"rejected words absent from the source: {', '.join(missing)}")
+    dropped = set(rejected)
+    return {word: frequency for word, frequency in words.items() if word not in dropped}
 
 
 @dataclass
@@ -265,7 +334,9 @@ def inspect(data: bytes) -> dict[str, int]:
 
 def build(language: str, output: Path, cache_dir: Path) -> dict[str, object]:
     source, url = acquire_source(language, cache_dir)
-    words = parse_csv(source)
+    words = parse_json(source) if language == "en" else parse_csv(source)
+    rejected = reject_list(language)
+    words = apply_reject_list(words, rejected)
     binary = serialize(words)
     stats = inspect(binary)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -275,13 +346,14 @@ def build(language: str, output: Path, cache_dir: Path) -> dict[str, object]:
         "output": str(output),
         "sha256": sha256(binary),
         **stats,
-        "source": {"url": url, "sha256": SOURCE_SHA256[language]},
+        "source": {"url": url, "sha256": source_sha256(language)},
+        "rejected": sorted(rejected),
     }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--language", choices=sorted(LANG_NAME), required=True)
+    parser.add_argument("--language", choices=LANGUAGES, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--cache-dir", type=Path, default=Path(".cache/ngrams"))
     parser.add_argument("--manifest", type=Path)

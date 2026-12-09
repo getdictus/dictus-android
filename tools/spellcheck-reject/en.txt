@@ -1,0 +1,11 @@
+# Words removed from the English spell trie (en_spellcheck.dict) when it is built.
+# The keyboard never corrects a word its trie holds, so each of these kept a typo as typed
+# on the keyboard bench (#473). None is an English word in the sense of the keyboard.
+# One word per line, lowercase; `#` starts a comment. Add a word only with the bench
+# reading that shows what it kept, and say so in the PR.
+yn    # un -> yn kept (mixed-heldout, #472)
+xine  # wine -> xine kept (mixed-heldout)
+ti    # to -> ti kept (mixed)
+een   # been -> Een kept (en)
+bern  # been -> bern kept (en)
+s     # is -> s kept (en); the 's of split contractions in the web counts, rank 90

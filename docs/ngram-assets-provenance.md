@@ -1,6 +1,6 @@
 # N-gram asset provenance and reproducibility
 
-This document inventories the exact inputs used by the French and English `NGRM` v1 assets and the Spanish and German `DTRI` v1 / `NGRM` v1 assets in the Android APK. It is an engineering provenance record, not legal advice.
+This document inventories the exact inputs used by the French and English `NGRM` v1 assets, the English `DTRI` v1 asset, and the Spanish and German `DTRI` v1 / `NGRM` v1 assets in the Android APK. It is an engineering provenance record, not legal advice.
 
 ## Shipping decision
 
@@ -21,7 +21,7 @@ Coverage of the previous source is not lost. 763 of the 770 Google Books French 
 | `es_ngrams.dict` | 1,029 → **23,431** | 1,443 → **89,053** |
 | `de_ngrams.dict` | 656 → **27,602** | 1,112 → **131,695** |
 
-Spell-check unigram tries (`build_spellcheck_assets.py`) are unchanged and still come from Google Books.
+The Spanish and German spell-check unigram tries (`build_spellcheck_assets.py`) are unchanged and still come from Google Books. The English one is the iOS word list minus a reject list, see [English spell trie](#english-spell-trie).
 
 ### The 32-bit key ceiling
 
@@ -65,9 +65,21 @@ Upstream license statement: CC BY 3.0 Unported. The original Google Books Versio
 
 The input extracts are not bundled in Git. Their URL revision and hashes are enforced before generation.
 
+### English spell trie
+
+`en_spellcheck.dict` was copied from Dictus iOS when the trie was ported (#68). Its words and counts are iOS's `DictusKeyboard/Resources/en_frequency.json`: the 40,000 most frequent words of Peter Norvig's `count_1w.txt` (<https://norvig.com/ngrams/>, counts from the Google Web Trillion Word Corpus), lowercased, built by iOS `scripts/curate_en_dictionary.py`. It is web counts, not Google Books. Its licence is not reviewed here: this record only states where the shipped list comes from.
+
+| Input | Revision | SHA-256 |
+|---|---|---|
+| getdictus/dictus-ios `DictusKeyboard/Resources/en_frequency.json` | `e8a83934fefa74e25e16c339d27ab2681c483476` | `12a36d706fb784cbd33c3dd08053d5d68165d7a6e7d31bc08c3655d5127c8bbb` |
+
+That revision is the parent of iOS `3c7d265709` (#995), which removed 56 misspellings from the iOS list; Android has never shipped that removal. From this input `build_spellcheck_assets.py --language en` rebuilds the previous Android asset (`2721a68a…`, 40,000 words) byte for byte, then drops the words of the reject list.
+
+**Reject list** (`tools/spellcheck-reject/en.txt`, #473): `yn`, `xine`, `ti`, `een`, `bern`, `s`. The keyboard never corrects a word its trie holds, so each of them kept a typo as typed on the keyboard bench (`un` → `yn`, `wine` → `xine`, `to` → `ti`, `been` → `Een` / `bern`, `is` → `s`). `s` is the `'s` of contractions split by the web counts, at rank 90. A listed word the source lacks fails the build. iOS develop (`dbcdf47b`) ships all six, with the same scores: it filters nothing of the kind. Every other word keeps the stored score it had, `EnglishSpellAssetTest` checks it.
+
 ## Exact candidate outputs
 
-Builders: `tools/build_spellcheck_assets.py` (`c756dd619cc1743e00d2e2b9a5e8b4e1b917f0f2ace55a686054c4f1d349b50e`) and `tools/build_ngram_assets.py`. Output identity is enforced by builder tests and runtime mappings.
+Builders: `tools/build_spellcheck_assets.py` (`57fbe94b4fb57ed61b054f4caf5470c04765626dffa9d7dbbba862b2c0384204`) and `tools/build_ngram_assets.py`. Output identity is enforced by builder tests and runtime mappings.
 
 | Asset | Bigram keys | Trigram keys | Keys dropped to collision | Bytes | SHA-256 |
 |---|---:|---:|---:|---:|---|
@@ -79,6 +91,7 @@ Builders: `tools/build_spellcheck_assets.py` (`c756dd619cc1743e00d2e2b9a5e8b4e1b
 | Asset | Words | Nodes | Bytes | SHA-256 |
 |---|---:|---:|---:|---|
 | `de_spellcheck.dict` | 9,999 | 12,420 | 114,612 | `663b8945ac8d94b4c1da322965454e4ae52fc9adac04b4206b41b96b1199a18a` |
+| `en_spellcheck.dict` | 39,994 | 46,726 | 406,702 | `ac7154ac8e652280603c006850207162b2b8f6b2c5667fe73bc3cbc001b3fed7` |
 | `es_spellcheck.dict` | 10,000 | 13,049 | 110,654 | `39015e063ea69282ff6ac3099e852fe06b94118f41a69a680f75582899bb9ab4` |
 
 All listed assets are below the 20 MiB target and 64 MiB reader hard limit. The four n-gram assets add about 15.6 MiB to the APK, against 0.17 MiB before. The German unigram source has 10,000 rows but emits 9,999 words because `ma` and `mA` intentionally collide after lowercase normalization. German uses lowercase rather than Unicode case-folding so `ss` and `ß` remain distinct.
@@ -93,12 +106,14 @@ python3 tools/build_spellcheck_assets.py --language es \
   --output trie/src/main/assets/es_spellcheck.dict
 python3 tools/build_spellcheck_assets.py --language de \
   --output trie/src/main/assets/de_spellcheck.dict
+python3 tools/build_spellcheck_assets.py --language en \
+  --output trie/src/main/assets/en_spellcheck.dict
 for language in fr en es de; do
   python3 tools/build_ngram_assets.py --language "$language" \
     --output "trie/src/main/assets/${language}_ngrams.dict"
 done
 sha256sum trie/src/main/assets/{fr,en,es,de}_ngrams.dict \
-  trie/src/main/assets/{es,de}_spellcheck.dict
+  trie/src/main/assets/{en,es,de}_spellcheck.dict
 ```
 
 The n-gram builder downloads roughly 53 MiB of compressed sentence exports on a cold cache and holds the counts in memory; English is the heaviest at about 2 GiB of resident memory. The builders use pinned URLs, verify input hashes before parsing, sort words/keys/results deterministically, drop NGRM FNV-1a key collisions, and validate generated header/section bounds. Network failure is fatal; a partial-source model is never emitted.
