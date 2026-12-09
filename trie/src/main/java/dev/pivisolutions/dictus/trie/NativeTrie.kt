@@ -41,7 +41,7 @@ class NativeTrie private constructor(
         private val installLock = Any()
         private val assetHashes = mapOf(
             "de_spellcheck.dict" to "663b8945ac8d94b4c1da322965454e4ae52fc9adac04b4206b41b96b1199a18a",
-            "en_spellcheck.dict" to "2721a68a1dca369b6a23d149405c99bbff5071caa973843b896fad088912b11c",
+            "en_spellcheck.dict" to "ac7154ac8e652280603c006850207162b2b8f6b2c5667fe73bc3cbc001b3fed7",
             "es_spellcheck.dict" to "39015e063ea69282ff6ac3099e852fe06b94118f41a69a680f75582899bb9ab4",
             "fr_spellcheck.dict" to "d4ddce646e0a709ff064b717cd88385b9032426c4bcc9c175422c4177ccd0f58",
             "de_ngrams.dict" to "889df643d4079fe8408996af53f840b58609a86aa2a205618b5b51d047cf6e6d",
