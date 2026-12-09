@@ -229,8 +229,9 @@ fun KeyButton(
     val dictusColors = LocalDictusColors.current
     val releasedBackgroundColor = releasedKeyBackground(key.type, isShifted, isCapsLock, returnKeyRole, dictusColors)
     val keyLabelColor = dictusColors.keyLabel
-    // A filled arrow on the shift key while shift or caps lock is on, when the theme asks for one.
-    val shiftOnGlyph = dictusColors.shiftOnGlyph.takeIf { key.type == KeyType.SHIFT && isShifted }
+    // The shift arrow drawn as a vector when the theme has a filled one (#498): filled while shift
+    // or caps lock is on, its outline at rest, the same shape in the same frame.
+    val shiftOnGlyph = dictusColors.shiftOnGlyph.takeIf { key.type == KeyType.SHIFT }
     val backgroundColor = pressedKeyBackground(releasedBackgroundColor, dictusColors, isPressed)
 
     val displayLabel = when (key.type) {
@@ -633,12 +634,12 @@ fun KeyButton(
                 modifier = Modifier.size(22.dp).alpha(labelAlpha),
             )
         } else if (shiftOnGlyph != null) {
-            // The iOS light keyboard's shift on (#498): a filled black arrow on the white key,
-            // iOS `shift.fill` tinted `shiftTint`, the same for shift and caps lock.
+            // The iOS light keyboard's shift (#498): iOS `shift.fill` tinted `shiftTint` for shift
+            // and caps lock, `shift` in the label color at rest (KeyView.setupShift).
             Icon(
-                painter = painterResource(R.drawable.ic_shift_filled),
+                painter = painterResource(shiftGlyphIcon(isShifted)),
                 contentDescription = key.label,
-                tint = shiftOnGlyph,
+                tint = if (isShifted) shiftOnGlyph else keyLabelColor,
                 modifier = Modifier.size(22.dp).alpha(labelAlpha),
             )
         } else {
@@ -721,6 +722,10 @@ internal fun releasedKeyBackground(
 /** The return glyph: white on the blue key, the label color on a plain one (iOS `returnGlyphColor`). */
 internal fun returnGlyphColor(role: ReturnKeyRole, colors: DictusColorScheme): Color =
     if (role.isAction) Color.White else colors.keyLabel
+
+/** The shift arrow of a theme that draws one: filled while shift or caps lock is on, its outline at rest. */
+internal fun shiftGlyphIcon(isShifted: Boolean): Int =
+    if (isShifted) R.drawable.ic_shift_filled else R.drawable.ic_shift_outline
 
 /** The glyph for each return key role, iOS `ReturnKeyStyle.symbol` in Material icons. */
 internal fun returnKeyIcon(role: ReturnKeyRole): Int = when (role) {
