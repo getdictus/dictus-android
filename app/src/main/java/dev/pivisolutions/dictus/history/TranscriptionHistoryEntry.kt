@@ -1,7 +1,19 @@
 package dev.pivisolutions.dictus.history
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+
+/**
+ * Where a saved text came from, iOS `TranscriptionSource` (#429). Every row written before the
+ * column existed is a dictation: the migration gives them [DICTATION].
+ */
+enum class TranscriptionSource {
+    DICTATION,
+
+    /** A voice note shared to Dictus and transcribed (#419). */
+    SHARED_FILE,
+}
 
 /** Durable, app-private metadata for one successful transcription. */
 @Entity(tableName = "transcription_history")
@@ -13,4 +25,13 @@ data class TranscriptionHistoryEntry(
     val modelKey: String,
     val provider: String,
     val createdAtEpochMillis: Long,
-)
+    @ColumnInfo(defaultValue = "DICTATION") val source: TranscriptionSource = TranscriptionSource.DICTATION,
+    /**
+     * When a voice note's transcript was first seen, iOS `TranscriptionRecord.openedAt`. Null for a
+     * voice note nobody has read yet, and for every dictation.
+     */
+    val openedAtEpochMillis: Long? = null,
+) {
+    /** iOS `isUnreadVoiceNote`: what « Messages vocaux » still shows. */
+    val isUnreadVoiceNote: Boolean get() = source == TranscriptionSource.SHARED_FILE && openedAtEpochMillis == null
+}

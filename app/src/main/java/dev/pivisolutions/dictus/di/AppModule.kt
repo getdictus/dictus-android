@@ -50,7 +50,7 @@ object AppModule {
         context,
         TranscriptionHistoryDatabase::class.java,
         TranscriptionHistoryDatabase.NAME,
-    ).build()
+    ).addMigrations(TranscriptionHistoryDatabase.MIGRATION_1_2).build()
 
     @Provides
     @Singleton

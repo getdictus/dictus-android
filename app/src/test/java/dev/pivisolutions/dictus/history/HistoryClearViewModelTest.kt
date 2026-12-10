@@ -121,6 +121,7 @@ class HistoryClearViewModelTest {
             clearCalls++
             entries.value = emptyList()
         }
+        override suspend fun markOpened(id: Long, atMillis: Long): Boolean = false
     }
 
     private fun entry(id: Long) = TranscriptionHistoryEntry(
