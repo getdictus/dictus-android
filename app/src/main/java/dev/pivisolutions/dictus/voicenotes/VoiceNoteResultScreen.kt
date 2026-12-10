@@ -70,7 +70,7 @@ fun VoiceNoteResultScreen(entry: TranscriptionHistoryEntry, onBack: () -> Unit) 
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
         ) {
-            CardHeader(entry.createdAtEpochMillis, (entry.durationMillis / 1000).toInt(), canDelete = false, onDelete = {})
+            CardHeader(entry.createdAtEpochMillis, entry.durationSeconds, canDelete = false, onDelete = {})
             Spacer(modifier = Modifier.height(8.dp))
             Transcript(entry.text)
         }

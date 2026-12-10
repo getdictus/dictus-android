@@ -61,6 +61,7 @@ import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteFailure
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteState
 import dev.pivisolutions.dictus.history.TranscriptionHistoryEntry
 import dev.pivisolutions.dictus.ui.settings.DictusToggle
+import kotlin.math.roundToInt
 
 /** iOS `.orange` (systemOrange, dark appearance), the failed card's warning sign. */
 private val SYSTEM_ORANGE = Color(0xFFFF9F0A)
@@ -222,11 +223,14 @@ private fun HistoryNoteCard(entry: TranscriptionHistoryEntry, onDelete: () -> Un
             .padding(horizontal = 16.dp)
             .testTag("voice_note_history_${entry.id}"),
     ) {
-        CardHeader(entry.createdAtEpochMillis, (entry.durationMillis / 1000).toInt(), canDelete = true, onDelete)
+        CardHeader(entry.createdAtEpochMillis, entry.durationSeconds, canDelete = true, onDelete)
         Spacer(modifier = Modifier.height(8.dp))
         Transcript(entry.text)
     }
 }
+
+/** Rounded as the queue rounds a note's length, so a note reads the same before and after the history took it. */
+internal val TranscriptionHistoryEntry.durationSeconds: Int get() = (durationMillis / 1000.0).roundToInt()
 
 /** iOS metadata line: icon, date, duration. */
 @Composable
