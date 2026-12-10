@@ -15,7 +15,8 @@ A voice message or an audio file shared to Dictus from another app is transcribe
 - `voice-notes.language`: — partial: the dictation language of Réglages → Langue is used (iOS has its own setting, automatic by default)
 - `voice-notes.reader`: — absent (no keyboard reader)
 - `voice-notes.insert`: — absent; « Copier » on the card instead
-- `voice-notes.delete`: the bin on a card in « Messages vocaux ». — present (in the app, not the keyboard)
+- `voice-notes.delete`: the bin on a card in « Messages vocaux ». — present (in the app, not the keyboard). Behind `debug_voice_notes_in_history` (#429), deleting the note's History row, or « Effacer l'historique », also takes it off « Messages vocaux ».
+- Voice notes in the History (#429, iOS `TranscriptionRecord.source == .sharedFile`, no iOS map ID of its own): behind the debug switch `debug_voice_notes_in_history`, off when unset (`python3 -I tools/keyboard-bench/dictus_prefs.py --serial <serial> set --bool debug_voice_notes_in_history true`). On, with the History available (Pro and its switch on), a transcribed note is saved in the History (`Voice note finished: … savedToHistory=true`) and leaves the queue: its row carries a waveform (`history_voice_note_<id>`, content description « Message vocal »), search finds it, a tap opens « Message vocal » with its transcript card (`voice_note_result`). « Messages vocaux » then lists only the notes not yet read; showing one there, or opening it from the History, reads it. Off: nothing is written to the History, both screens as before. — partial (debug switch)
 - `voice-notes.toggle`: « Messages vocaux » switch at the top of the screen. — present
 - `voice-notes.progress-activity`: iOS-only (N/A)
 

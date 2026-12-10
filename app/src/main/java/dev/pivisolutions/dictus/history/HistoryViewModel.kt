@@ -72,8 +72,19 @@ class HistoryViewModel(
     }
 
     fun openDetail(id: Long) {
-        if (_uiState.value.entries.any { it.id == id }) {
-            _uiState.value = _uiState.value.copy(selectedEntryId = id)
+        val entry = _uiState.value.entries.firstOrNull { it.id == id } ?: return
+        _uiState.value = _uiState.value.copy(selectedEntryId = id)
+        // Opening a voice note here is reading it, as in « Messages vocaux » (iOS `VoiceNoteResultView`, #429).
+        if (entry.isUnreadVoiceNote) {
+            viewModelScope.launch {
+                try {
+                    repository.markOpened(id, System.currentTimeMillis())
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (_: Exception) {
+                    Timber.e("Voice note read mark failed")
+                }
+            }
         }
     }
 

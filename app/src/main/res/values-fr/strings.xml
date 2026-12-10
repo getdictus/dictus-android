@@ -159,6 +159,8 @@
     <string name="voice_notes_how_to">Partagez un message vocal ou un fichier audio vers Dictus depuis WhatsApp, Telegram, Signal ou Fichiers : son texte apparaît ici.</string>
     <string name="voice_notes_off_footer">Les messages vocaux sont désactivés : un message vocal partagé vers Dictus n’est pas transcrit. Vos réglages sont conservés.</string>
     <string name="voice_notes_empty">Aucun message vocal pour l’instant.</string>
+    <string name="voice_notes_empty_unread">Aucun message vocal non lu. Ceux que vous avez lus sont dans l’historique.</string>
+    <string name="voice_note_title">Message vocal</string>
     <string name="voice_notes_waiting">En attente</string>
     <string name="voice_notes_transcribing">Transcription…</string>
     <string name="voice_notes_paused">La transcription des messages vocaux fait partie de Dictus Pro. Les messages en attente reprennent quand Pro est actif, et vous pouvez les supprimer à tout moment.</string>

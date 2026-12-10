@@ -1,6 +1,8 @@
 package dev.pivisolutions.dictus.history
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -326,6 +328,33 @@ class HistoryScreenTest {
         composeRule.setContent { DictusTheme { HistoryScreen(state, {}, {}, {}, {}) } }
         composeRule.onNodeWithTag("history_switch").assertDoesNotExist()
         composeRule.onNodeWithTag("history_search").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a voice note row carries the waveform, a dictation row does not, and search finds it`() {
+        val voiceNote = entry(2, "Message vocal synthétique").copy(source = TranscriptionSource.SHARED_FILE)
+        val state = HistoryUiState(isLoading = false, entries = listOf(voiceNote, entry(1, "Dictée synthétique")))
+        composeRule.setContent { DictusTheme { HistoryScreen(state, {}, {}, {}, {}) } }
+
+        // The icon sits inside the clickable card, whose semantics merge it: read the unmerged tree.
+        composeRule.onNode(hasContentDescription("Voice note") and hasTestTag("history_voice_note_2"), useUnmergedTree = true)
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag("history_voice_note_1", useUnmergedTree = true).assertDoesNotExist()
+
+        composeRule.onNodeWithTag("history_search").performTextInput("vocal")
+        composeRule.onNodeWithTag("history_card_2").assertIsDisplayed()
+        composeRule.onNodeWithTag("history_card_1").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a selected voice note opens on its transcript card, not the dictation detail`() {
+        val voiceNote = entry(2, "Message vocal synthétique").copy(source = TranscriptionSource.SHARED_FILE)
+        val state = HistoryUiState(isLoading = false, entries = listOf(voiceNote), selectedEntryId = 2)
+        composeRule.setContent { DictusTheme { HistoryScreen(state, {}, {}, {}, {}) } }
+
+        composeRule.onNodeWithTag("voice_note_result").assertIsDisplayed()
+        composeRule.onNodeWithText("Message vocal synthétique").assertIsDisplayed()
+        composeRule.onNodeWithTag("history_detail").assertDoesNotExist()
     }
 
     private fun entry(id: Long, text: String) = TranscriptionHistoryEntry(

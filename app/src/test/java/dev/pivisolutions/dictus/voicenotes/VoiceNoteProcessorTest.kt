@@ -10,7 +10,9 @@ import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteState
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -41,7 +43,10 @@ class VoiceNoteProcessorTest {
         store: VoiceNoteQueueStore,
         entitled: Boolean = true,
         decode: (File) -> FloatArray = { FloatArray(100 * rate) { if (it % 2 == 0) 0.3f else -0.3f } },
-    ) = VoiceNoteProcessor(store, engine, mayTranscribe = { entitled }, decode = decode, scope = this)
+        saveToHistory: suspend (VoiceNote, String, Long) -> Boolean = { _, _, _ -> false },
+    ) = VoiceNoteProcessor(
+        store, engine, mayTranscribe = { entitled }, decode = decode, saveToHistory = saveToHistory, scope = this,
+    )
 
     private fun storeWithOneNote(): Pair<VoiceNoteQueueStore, VoiceNote> {
         val store = VoiceNoteQueueStore(folder.root)
@@ -62,6 +67,27 @@ class VoiceNoteProcessorTest {
         assertEquals(VoiceNoteState.Done, done.state)
         assertEquals("partie 1 partie 2 partie 3", done.transcript)
         assertEquals(100, done.durationSeconds)
+    }
+
+    @Test
+    fun `a note the history takes leaves the queue with its audio`() = runTest {
+        val (store, note) = storeWithOneNote()
+        val saved = mutableListOf<Triple<VoiceNote, String, Long>>()
+        processor(store, saveToHistory = { n, text, millis -> saved += Triple(n, text, millis); true }).kick().join()
+
+        assertEquals(listOf(Triple(note.id, "partie 1 partie 2 partie 3", 100_000L)), saved.map { Triple(it.first.id, it.second, it.third) })
+        assertNull(store.queue.value.note(note.id))
+        assertFalse(store.audioFile(note)!!.exists())
+    }
+
+    @Test
+    fun `a note the history does not take stays in the queue, done, as before`() = runTest {
+        val (store, note) = storeWithOneNote()
+        processor(store, saveToHistory = { _, _, _ -> false }).kick().join()
+
+        val done = store.queue.value.note(note.id)!!
+        assertEquals(VoiceNoteState.Done, done.state)
+        assertEquals("partie 1 partie 2 partie 3", done.transcript)
     }
 
     @Test
