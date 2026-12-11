@@ -1,0 +1,205 @@
+12-11 21:29:55.972  3745  3765 D WM-Processor: Processor: processing WorkGenerationalId(workSpecId=73e0745e-8841-4f82-aea4-6c435ebd92f9, generation=0)
+12-11 21:29:56.009   588  1879 D CoreBackPreview: Window{3f87ff2 u0 dev.pivisolutions.dictus/dev.pivisolutions.dictus.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@10f239f, mPriority=0, mIsAnimationCallback=false}
+12-11 21:29:56.154  3745  3745 D WM-WorkerWrapper: Starting work for dev.pivisolutions.dictus.service.ModelInstallWorker
+12-11 21:29:56.155  3745  3773 D ModelInstallWorker: Model install started for parakeet-tdt-0.6b-v3 (attempt 0)
+12-11 21:29:56.160  3745  3765 D WM-Processor: Work WorkGenerationalId(workSpecId=73e0745e-8841-4f82-aea4-6c435ebd92f9, generation=0) is already enqueued for processing
+12-11 21:29:56.161  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 0})
+12-11 21:29:56.162  3745  3773 D ModelInstallWorker: Model install phase downloading for parakeet-tdt-0.6b-v3
+12-11 21:29:56.180  3745  3766 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:29:56.192   588  1879 I ActivityManager: Background started FGS: Allowed [callingPackage: dev.pivisolutions.dictus; callingUid: 10213; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=ACTION_START_FOREGROUND cmp=dev.pivisolutions.dictus/androidx.work.impl.foreground.SystemForegroundService (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-11 21:29:56.358  3745  3745 I WM-SystemFgDispatcher: Started foreground service Intent { act=ACTION_START_FOREGROUND cmp=dev.pivisolutions.dictus/androidx.work.impl.foreground.SystemForegroundService (has extras) }
+12-11 21:29:56.360  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:29:56.364   588  1879 I ActivityManager: Background started FGS: Allowed [callingPackage: dev.pivisolutions.dictus; callingUid: 10213; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=ACTION_START_FOREGROUND cmp=dev.pivisolutions.dictus/androidx.work.impl.foreground.SystemForegroundService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-11 21:29:56.374  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:29:56.380   588  1879 I ActivityManager: Background started FGS: Allowed [callingPackage: dev.pivisolutions.dictus; callingUid: 10213; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=ACTION_START_FOREGROUND cmp=dev.pivisolutions.dictus/androidx.work.impl.foreground.SystemForegroundService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:1; bindFromPackage:null: isBindService:false]
+12-11 21:29:56.389   588   706 I ImeTracker: dev.pivisolutions.dictus:e0e332e8: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-11 21:29:56.390   588   706 I ImeTracker: dev.pivisolutions.dictus:e0e332e8: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-11 21:29:56.980   588   647 I AppsFilter: interaction: PackageSetting{3a5084f com.android.microdroid.empty_payload/10207} -> PackageSetting{243314c dev.pivisolutions.dictus/10213} BLOCKED
+12-11 21:29:56.980   588   647 I AppsFilter: interaction: PackageSetting{98a04e5 com.argent.androiddevtools/10210} -> PackageSetting{243314c dev.pivisolutions.dictus/10213} BLOCKED
+12-11 21:29:56.989   978   978 D CarrierSvcBindHelper: onPackageModified: dev.pivisolutions.dictus
+12-11 21:29:56.994   588   797 D ShortcutService: changing package: dev.pivisolutions.dictus userId0
+12-11 21:29:56.998   588   797 D ShortcutService: handlePackageChanged: dev.pivisolutions.dictus user=0
+12-11 21:29:56.998   588   797 D ShortcutService: rescanPackageIfNeeded 0@dev.pivisolutions.dictus, forceRescan=true , isNewApp=true
+12-11 21:29:56.999   588   797 D ShortcutService: Package dev.pivisolutions.dictus has 0 manifest shortcut(s), and 0 share target(s)
+12-11 21:29:57.002  1394  1394 I AiAiEcho: AppFetcherImpl onPackageChanged dev.pivisolutions.dictus.
+12-11 21:29:57.006  1394  2639 I AiAiEcho: AppIndexer Package:[dev.pivisolutions.dictus] UserProfile:[0] Enabled:[true].
+12-11 21:29:57.007  1394  2639 I AiAiEcho: AppFetcherImplV2 updateApps package:[dev.pivisolutions.dictus], userId:[0], reason:[package is updated.].
+12-11 21:29:57.010  1321  1440 D PackageUpdatedTask: Package updated: mOp=UPDATE packages=[dev.pivisolutions.dictus]
+12-11 21:29:57.015  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 0})
+12-11 21:29:57.033   978  1141 D ImsResolver: maybeAddedImsService, packageName: dev.pivisolutions.dictus
+12-11 21:30:03.962  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 1})
+12-11 21:30:05.678  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 2})
+12-11 21:30:06.873  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 3})
+12-11 21:30:09.008  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 4})
+12-11 21:30:10.292  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 5})
+12-11 21:30:10.302  3745  3766 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:30:10.336  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:30:11.675  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 6})
+12-11 21:30:12.771  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 7})
+12-11 21:30:13.809  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 8})
+12-11 21:30:14.792  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 9})
+12-11 21:30:15.808  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 10})
+12-11 21:30:15.816  3745  3765 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:30:15.853  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:30:16.729  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 11})
+12-11 21:30:17.722  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 12})
+12-11 21:30:19.042  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 13})
+12-11 21:30:19.956  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 14})
+12-11 21:30:20.825  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 15})
+12-11 21:30:20.832  3745  3766 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:30:20.868  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:30:21.655  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 16})
+12-11 21:30:22.149   588   610 W ActivityTaskManager: callingPackage for (uid=-1, pid=0) has no WPC
+12-11 21:30:22.171   842   896 V WindowManagerShell: Transition requested (#11): android.os.BinderProxy@d62f6bf TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=180 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } baseActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} origActivity=null realActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} numActivities=1 lastActiveTime=111998 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@10b718c} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{cc030d5 com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2280 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 11 }
+12-11 21:30:22.173   588   610 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=2
+12-11 21:30:22.182   842   896 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+12-11 21:30:22.185  1321  1321 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=180, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity }
+12-11 21:30:22.192  1321  1321 D NexusLauncherModelDelegate: notifySmartspaceEvent: SmartspaceTargetEvent{mSmartspaceTarget=null, mSmartspaceActionId='null', mEventType=6}
+12-11 21:30:22.205  1321  1321 D BaseDepthController: 	mSurface: Surface(name=com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity)/@0xa58403d
+12-11 21:30:22.299   842   896 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=undefined independent=true modes=[OPEN,TO_FRONT] flags=IN_TASK_WITH_EMBEDDED_ACTIVITY mustBeTask=false order=ANY topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null},{atype=undefined independent=true modes=[CLOSE,TO_BACK] flags=IN_TASK_WITH_EMBEDDED_ACTIVITY mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@39f399e, appThread = android.app.IApplicationThread$Stub$Proxy@c8ddc7f, debugName = OverlaySwipeBack }}
+12-11 21:30:22.299   842   896 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@f4151aa, appThread = android.app.IApplicationThread$Stub$Proxy@92dc19b, debugName = QuickstepLaunchHome }}
+12-11 21:30:22.301   842   896 D RemoteTransitionHandler: Found filterPair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@f4151aa, appThread = android.app.IApplicationThread$Stub$Proxy@92dc19b, debugName = QuickstepLaunchHome }}
+12-11 21:30:22.366  1355  1364 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /system_ext/priv-app/NexusLauncherRelease/NexusLauncherRelease.apk' with 1 weak references
+12-11 21:30:22.411   588   609 V WindowManager: Sent Transition (#11) createdAt=12-11 21:30:22.160 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=180 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } baseActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} origActivity=null realActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} numActivities=1 lastActiveTime=111998 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{2dd0a9d Task{cefb906 #180 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity}}} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{ed226b6 com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2280 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 11 }
+12-11 21:30:22.411   588   609 V WindowManager:         {WCT{RemoteToken{fe9f922 Task{c671c2 #181 type=standard A=10213:dev.pivisolutions.dictus}}} m=TO_BACK f=NONE leash=Surface(name=Task=181)/@0x9de9104 sb=Rect(0, 0 - 1080, 2280) eb=Rect(0, 0 - 1080, 2280) d=0 taskParent=-1},
+12-11 21:30:22.420   588  1893 W system_server: Long monitor contention with owner android.anim (613) at void com.android.server.wm.WindowAnimator.lambda$new$1(long)(WindowAnimator.java:103) waiters=3 in void com.android.server.wm.ActivityTaskManagerService.setRunningRemoteTransitionDelegate(android.app.IApplicationThread) for 115ms
+12-11 21:30:22.503  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 17})
+12-11 21:30:23.459  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 18})
+12-11 21:30:26.764  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 19})
+12-11 21:30:27.924  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 20})
+12-11 21:30:27.930  3745  3764 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:30:27.931  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:30:27.933   588  3254 I ActivityManager: Background started FGS: Allowed [callingPackage: dev.pivisolutions.dictus; callingUid: 10213; uidState: FGS ; uidBFSL: [BFSL]; intent: Intent { act=ACTION_START_FOREGROUND cmp=dev.pivisolutions.dictus/androidx.work.impl.foreground.SystemForegroundService }; code:PROC_STATE_FGS; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:1; bindFromPackage:null: isBindService:false]
+12-11 21:30:28.831  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 21})
+12-11 21:30:29.579  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 22})
+12-11 21:30:30.194  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 23})
+12-11 21:30:30.796  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 24})
+12-11 21:30:31.324  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 25})
+12-11 21:30:31.326  3745  3764 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:30:31.328  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:30:31.987  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 26})
+12-11 21:30:32.574  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 27})
+12-11 21:30:33.211  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 28})
+12-11 21:30:33.899  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 29})
+12-11 21:30:34.497  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 30})
+12-11 21:30:34.501  3745  3766 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:30:34.501  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:30:35.368  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 31})
+12-11 21:30:36.196  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 32})
+12-11 21:30:36.989  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 33})
+12-11 21:30:37.640  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 34})
+12-11 21:30:38.311  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 35})
+12-11 21:30:38.313  3745  3766 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:30:38.315  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:30:39.560  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 36})
+12-11 21:30:40.249  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 37})
+12-11 21:30:40.812  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 38})
+12-11 21:30:41.458  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 39})
+12-11 21:30:41.990  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 40})
+12-11 21:30:41.993  3745  3766 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:30:41.994  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:30:42.464  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 41})
+12-11 21:30:42.948  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 42})
+12-11 21:30:43.475  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 43})
+12-11 21:30:44.019  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 44})
+12-11 21:30:44.731  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 45})
+12-11 21:30:44.733  3745  3766 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:30:44.734  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:30:45.651  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 46})
+12-11 21:30:46.204  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 47})
+12-11 21:30:46.821  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 48})
+12-11 21:30:47.404  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 49})
+12-11 21:30:47.968  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 50})
+12-11 21:30:47.970  3745  3764 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:30:47.971  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:30:48.489  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 51})
+12-11 21:30:49.024  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 52})
+12-11 21:30:49.497  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 53})
+12-11 21:30:50.015  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 54})
+12-11 21:30:50.548  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 55})
+12-11 21:30:50.550  3745  3766 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:30:50.551  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:30:51.030  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 56})
+12-11 21:30:51.534  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 57})
+12-11 21:30:52.221  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 58})
+12-11 21:30:52.870  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 59})
+12-11 21:30:53.534  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 60})
+12-11 21:30:53.537  3745  3765 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:30:53.537  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:30:54.122  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 61})
+12-11 21:30:54.733  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 62})
+12-11 21:30:55.260  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 63})
+12-11 21:30:56.037  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 64})
+12-11 21:30:56.591  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 65})
+12-11 21:30:56.593  3745  3765 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:30:56.594  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:31:00.304  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 66})
+12-11 21:31:06.129  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 67})
+12-11 21:31:07.920  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 68})
+12-11 21:31:09.068  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 69})
+12-11 21:31:09.838  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 70})
+12-11 21:31:09.841  3745  3765 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:31:09.842  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:31:10.467  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 71})
+12-11 21:31:11.652  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 72})
+12-11 21:31:12.155  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 73})
+12-11 21:31:12.670  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 74})
+12-11 21:31:13.227  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 75})
+12-11 21:31:13.233  3745  3764 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:31:13.234  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:31:13.689  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 76})
+12-11 21:31:14.197  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 77})
+12-11 21:31:14.595  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 78})
+12-11 21:31:15.173  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 79})
+12-11 21:31:15.590  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 80})
+12-11 21:31:15.593  3745  3764 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:31:15.593  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:31:15.987  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 81})
+12-11 21:31:16.407  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 82})
+12-11 21:31:19.110  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 83})
+12-11 21:31:20.289  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 84})
+12-11 21:31:21.255  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 85})
+12-11 21:31:21.257  3745  3764 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:31:21.258  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:31:22.179  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 86})
+12-11 21:31:22.906  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 87})
+12-11 21:31:23.582  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 88})
+12-11 21:31:24.070  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 89})
+12-11 21:31:24.606  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 90})
+12-11 21:31:24.610  3745  3765 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:31:24.611  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:31:25.051  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 91})
+12-11 21:31:25.569  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 92})
+12-11 21:31:26.019  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 93})
+12-11 21:31:26.436  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 94})
+12-11 21:31:26.895  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 95})
+12-11 21:31:26.897  3745  3765 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:31:26.898  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:31:27.607  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 96})
+12-11 21:31:28.171  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 97})
+12-11 21:31:29.191  3745  3764 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 98})
+12-11 21:31:32.507  3745  3765 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : downloading, percent : 99})
+12-11 21:31:35.941  3745  3766 D WM-WorkProgressUpdater: Updating progress for 73e0745e-8841-4f82-aea4-6c435ebd92f9 (Data {phase : verifying, percent : 0})
+12-11 21:31:35.943  3745  3769 D ModelInstallWorker: Model install phase verifying for parakeet-tdt-0.6b-v3
+12-11 21:31:35.945  3745  3766 I WM-Processor: Moving WorkSpec (73e0745e-8841-4f82-aea4-6c435ebd92f9) to the foreground
+12-11 21:31:35.946  3745  3745 D WM-SystemFgDispatcher: Notifying with (id:2, workSpecId: 73e0745e-8841-4f82-aea4-6c435ebd92f9, notificationType :1)
+12-11 21:31:37.799  3745  3769 D ModelInstallWorker: Model install succeeded for parakeet-tdt-0.6b-v3 in 101645 ms
+12-11 21:31:37.801  3745  3764 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=73e0745e-8841-4f82-aea4-6c435ebd92f9, tags={ dev.pivisolutions.dictus.service.ModelInstallWorker } ]
+12-11 21:31:37.804  3745  3745 D WM-Processor: Processor 73e0745e-8841-4f82-aea4-6c435ebd92f9 executed; reschedule = false
+12-11 21:31:37.804  3745  3745 D WM-SystemFgDispatcher: Removing Notification (id: 2, workSpecId: WorkGenerationalId(workSpecId=73e0745e-8841-4f82-aea4-6c435ebd92f9, generation=0), notificationType: 1
+12-11 21:31:37.807  3745  3745 I WM-SystemFgDispatcher: Stopping foreground service
+12-11 21:31:37.807  3745  3745 D WM-SystemFgService: Shutting down.
+12-11 21:31:37.808   588  2601 D ActivityManager: Stop FGS timeout: ServiceRecord{2c568ab u0 dev.pivisolutions.dictus/androidx.work.impl.foreground.SystemForegroundService c:dev.pivisolutions.dictus}
+12-11 21:31:37.989  3745  4489 D nativeloader: Load /data/app/~~HGnRmUmkKIa6hNRwCYHMFA==/dev.pivisolutions.dictus-zxA46fZvBBD1XJTm_61i9g==/base.apk!/lib/x86_64/libsherpa-onnx-jni.so using ns clns-7 from class loader (caller=/data/app/~~HGnRmUmkKIa6hNRwCYHMFA==/dev.pivisolutions.dictus-zxA46fZvBBD1XJTm_61i9g==/base.apk!classes9.dex): ok
+12-11 21:31:38.806   588   647 I AppsFilter: interaction: PackageSetting{3a5084f com.android.microdroid.empty_payload/10207} -> PackageSetting{5f56135 dev.pivisolutions.dictus/10213} BLOCKED
+12-11 21:31:38.806   588   647 I AppsFilter: interaction: PackageSetting{98a04e5 com.argent.androiddevtools/10210} -> PackageSetting{5f56135 dev.pivisolutions.dictus/10213} BLOCKED
+12-11 21:31:38.838  1321  1440 D PackageUpdatedTask: Package updated: mOp=UPDATE packages=[dev.pivisolutions.dictus]
+12-11 21:31:38.841  1394  1394 I AiAiEcho: AppFetcherImpl onPackageChanged dev.pivisolutions.dictus.
+12-11 21:31:38.844  1394  4497 I AiAiEcho: AppIndexer Package:[dev.pivisolutions.dictus] UserProfile:[0] Enabled:[true].
+12-11 21:31:38.848  1394  4497 I AiAiEcho: AppFetcherImplV2 updateApps package:[dev.pivisolutions.dictus], userId:[0], reason:[package is updated.].
+12-11 21:31:38.918   978   978 D CarrierSvcBindHelper: onPackageModified: dev.pivisolutions.dictus
+12-11 21:31:38.941   588   797 D ShortcutService: changing package: dev.pivisolutions.dictus userId0
+12-11 21:31:38.941   588   797 D ShortcutService: handlePackageChanged: dev.pivisolutions.dictus user=0
+12-11 21:31:38.941   588   797 D ShortcutService: rescanPackageIfNeeded 0@dev.pivisolutions.dictus, forceRescan=true , isNewApp=true
+12-11 21:31:38.942   588   797 D ShortcutService: Package dev.pivisolutions.dictus has 0 manifest shortcut(s), and 0 share target(s)
+12-11 21:31:39.192   978  1141 D ImsResolver: maybeAddedImsService, packageName: dev.pivisolutions.dictus
