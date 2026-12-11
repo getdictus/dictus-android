@@ -21,6 +21,8 @@ data class AutocorrectSuggestionSnapshot(
     val language: String? = null,
     /** The bilingual partner has the word as typed: the spatial decoder treats it as known and never splits it. */
     val otherLanguageKnowsWord: Boolean = false,
+    /** [primaryCorrection] is the profile's override (`dont` → `don't`, #509): a learned word does not veto it. */
+    val languageOverride: Boolean = false,
 )
 
 enum class AutocorrectSpaceResult {
@@ -313,7 +315,7 @@ class AutocorrectInputCoordinator(
             !AutocorrectToken.isLetterToken(offered.input) -> null
             spatial != null -> offered to spatial
             offered.isKnownWord && !offered.knownInputDominance -> null
-            offered.isLearnedWord -> null
+            offered.isLearnedWord && !offered.languageOverride -> null
             correction == null || !AutocorrectToken.isLetterToken(correction) -> null
             else -> offered to correction
         }
@@ -325,7 +327,7 @@ class AutocorrectInputCoordinator(
                 !AutocorrectToken.isLetterToken(offered.input) -> AutocorrectSpaceDiagnosis.NOT_A_WORD
                 offered.isKnownWord && !offered.knownInputDominance ->
                     AutocorrectSpaceDiagnosis.INPUT_ALREADY_KNOWN
-                offered.isLearnedWord -> AutocorrectSpaceDiagnosis.INPUT_LEARNED
+                offered.isLearnedWord && !offered.languageOverride -> AutocorrectSpaceDiagnosis.INPUT_LEARNED
                 else -> AutocorrectSpaceDiagnosis.NO_CANDIDATE
             }
             // The word stays, and it may decide the one before: `well see` → `we'll see`.
