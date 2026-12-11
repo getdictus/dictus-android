@@ -764,6 +764,7 @@ class DictusImeService : LifecycleInputMethodService() {
                                 ruleCorrection = result.ruleCorrection,
                                 language = result.bilingual?.language?.code,
                                 otherLanguageKnowsWord = result.bilingual?.otherKnowsWord == true,
+                                languageOverride = result.languageOverride,
                             ),
                         )
                     }
@@ -775,7 +776,7 @@ class DictusImeService : LifecycleInputMethodService() {
                     typedWordRow.published(
                         keepsTypedWord = predictionPublication == null && result.keepsTypedWord,
                         correctsTypedWord = predictionPublication == null && result.correctsTypedWord &&
-                            !dictionaryEngine.personalDictionary.isLearned(result.input),
+                            (result.languageOverride || !dictionaryEngine.personalDictionary.isLearned(result.input)),
                     )
                     _completionPending.value = false
                     _suggestionTrace.value = SuggestionTrace(

@@ -133,7 +133,11 @@ class NativeTrieEnglishRulesTest {
         advanceUntilIdle()
         engine.personalDictionary.learnWord("dont")
         advanceUntilIdle()
-        assertEquals("don't", result("dont", "I dont", rules = null).primaryCorrection)
+        val dont = result("dont", "I dont", rules = null)
+        assertEquals("don't", dont.primaryCorrection)
+        // The marker the Space path reads to let the override past the learned-word veto.
+        assertTrue(dont.languageOverride)
+        assertFalse(result("well", "we well", rules = null).languageOverride)
     }
 
     @Test

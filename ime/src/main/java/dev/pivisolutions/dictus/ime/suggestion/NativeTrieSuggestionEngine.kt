@@ -158,6 +158,11 @@ class NativeTrieSuggestionEngine(
          * it and the check's rule. Null while the check is off. Carries no word.
          */
         val bilingual: BilingualTrace? = null,
+        /**
+         * [primaryCorrection] is the profile's override (#509, iOS `languageOverride`): it is written
+         * even over a learned word, as iOS reads the override before the user dictionary.
+         */
+        val languageOverride: Boolean = false,
     ) {
         /**
          * Space writes [primaryCorrection] in place of the typed word: the bar's row is iOS
@@ -455,6 +460,7 @@ class NativeTrieSuggestionEngine(
         val ruleCorrection: Boolean = false,
         val keepsTypedWord: Boolean = false,
         val bilingual: BilingualTrace? = null,
+        val languageOverride: Boolean = false,
     )
 
     private data class NativeQuery(
@@ -687,6 +693,7 @@ class NativeTrieSuggestionEngine(
                 .map(restoreCase),
             contextIdentity = contextIdentity,
             ruleCorrection = contextualSpelling != null || profileCorrection != null || contraction != null,
+            languageOverride = primaryCorrection != null && primaryCorrection == nativeQuery.languageOverride,
         )
     }
 
@@ -1172,6 +1179,7 @@ class NativeTrieSuggestionEngine(
                     ruleCorrection = result.ruleCorrection,
                     keepsTypedWord = result.keepsTypedWord,
                     bilingual = result.bilingual,
+                    languageOverride = result.languageOverride,
                 )
             }
         }
