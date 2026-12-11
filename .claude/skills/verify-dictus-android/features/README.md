@@ -39,7 +39,7 @@ Implementation details stay out of the map: only user paths, stable handles, req
 
 ## Features
 
-**Tier on Android.** Nothing is sold on Android yet: there is no purchase flow (`NoPurchaseProUnlocker`). The Pro entitlement exists since #3 (`ProStatus.isPro`, the paid half or, in a Debug build only, Réglages → « Développeur » → « Forcer Dictus Pro », iOS #460) and the custom vocabulary (#203, #208) and the shared voice notes (#204) read it. The visibility switch is `PremiumFlags.HISTORY_VISIBLE = false` (`core/.../premium/PremiumFlags.kt`), which hides history entirely (no entry point, no route, nothing recorded). Everything else that exists is **Free**. When iOS sells a feature Android ships free, the table says "Free (Pro on iOS)" (no such case today); iOS Pro features absent on Android say "Pro on iOS — absent".
+**Tier on Android.** Nothing is sold on Android yet: `libre` has no purchase flow (`NoPurchaseProUnlocker`), and `playstore`'s Google Play Billing (#5) waits behind the debug switch `debug_play_billing_enabled` for the Play Console's products. The Pro entitlement exists since #3 (`ProStatus.isPro`, the paid half or, in a Debug build only, Réglages → « Développeur » → « Forcer Dictus Pro », iOS #460) and the custom vocabulary (#203, #208) and the shared voice notes (#204) read it. The visibility switch is `PremiumFlags.HISTORY_VISIBLE = false` (`core/.../premium/PremiumFlags.kt`), which hides history entirely (no entry point, no route, nothing recorded). Everything else that exists is **Free**. When iOS sells a feature Android ships free, the table says "Free (Pro on iOS)" (no such case today); iOS Pro features absent on Android say "Pro on iOS — absent".
 
 | ID | Feature | Tier | Android status | Drivable on the Pixel |
 | --- | --- | --- | --- | --- |
@@ -54,11 +54,12 @@ Implementation details stay out of the map: only user paths, stable handles, req
 | [`feedback.sounds-haptics`](feedback.sounds-haptics.md) | Sounds and haptics | Free | present | Settings only; no sound or vibration captured |
 | [`vocabulary`](vocabulary.md) | Custom vocabulary | Pro | partial | Yes with « Forcer Dictus Pro » (Debug build), from the Dictus Pro hub; add a test term and delete it |
 | [`voice-notes`](voice-notes.md) | Voice notes transcription | Pro | partial | Yes with « Forcer Dictus Pro » (Debug build); share a test clip, delete its card |
+| [`pro.subscription`](pro.subscription.md) | Dictus Pro purchase and hub | Pro | partial | Hub yes with « Forcer Dictus Pro »; paywall in a `playstoreDebug` build with `debug_play_billing_enabled`; no purchase (no product, Pierre's test account) |
 | [`onboarding`](onboarding.md) | Onboarding | Free | partial | No: needs a fresh install (data wipe forbidden) |
 | [`diagnostics.logs`](diagnostics.logs.md) | Debug logs and diagnostics | Free | present | Yes (never « Effacer », never send) |
 | [`appearance`](appearance.md) | Appearance: theme, interface language | Free | Android-only | Pickers only |
 
-Not in the map as files, on purpose: the iOS features absent on Android (`smart-modes`, `history`, `pro.subscription`) and those that only make sense on iOS (`dictation.return-to-app`, `polish`, `live-activity`). They keep their row in the table below. `history` is the special case: implemented and unit-tested, and since #202 behind the Pro entitlement (`HistoryAvailability`): reachable in a Debug build under « Forcer Dictus Pro ». The debug-only `TestSurfaceScreen` is not reachable from any route and is not a feature.
+Not in the map as files, on purpose: the iOS features absent on Android (`smart-modes`, `history`) and those that only make sense on iOS (`dictation.return-to-app`, `polish`, `live-activity`). They keep their row in the table below. `history` is the special case: implemented and unit-tested, and since #202 behind the Pro entitlement (`HistoryAvailability`): reachable in a Debug build under « Forcer Dictus Pro ». The debug-only `TestSurfaceScreen` is not reachable from any route and is not a feature.
 
 ## All IDs
 
@@ -82,7 +83,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | [`feedback.sounds-haptics`](feedback.sounds-haptics.md) | Free | present | no |
 | `live-activity` | N/A | iOS-only (N/A) | no |
 | [`onboarding`](onboarding.md) | Free | partial — no Pro scenes; What's new debug only (#442) | no |
-| `pro.subscription` | Pro | partial — entitlement and hub (#3, #207); nothing is sold (no paywall, no purchase, no trial) | no |
+| [`pro.subscription`](pro.subscription.md) | Pro | partial — entitlement and hub (#3, #207); Play Billing and the paywall in `playstore` behind the debug switch `debug_play_billing_enabled` (#5), no product in the Play Console yet; no trial | no |
 | [`diagnostics.logs`](diagnostics.logs.md) | Free | present | no |
 | `dictation.start` | Free | present | no |
 | `dictation.stop` | Free | present | no |
@@ -196,8 +197,8 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `onboarding.resume` | Free | partial — survives process death, not a force stop | no |
 | `onboarding.whats-new` | Free | partial (debug only, #442) — sheet after an update and Réglages › Nouveautés, behind `debug_whats_new_visible` | no |
 | `pro.hub` | Pro | partial — hub for a Pro user: history, vocabulary and voice notes cards (iOS also lists Smart Modes first, absent here, #205), Debug notice, legal links; no membership card or trial block (no purchase channel, no trial) (#207). Reached from Réglages → `Dictus Pro` in a Debug build under « Forcer Dictus Pro » | no |
-| `pro.paywall` | Pro on iOS — absent | absent | no |
-| `pro.restore` | Pro on iOS — absent | absent | no |
+| `pro.paywall` | Pro | partial — `playstore` with `debug_play_billing_enabled` on (#5): iOS layout, prices from Play; shows « produits indisponibles » until the Console has the products | no |
+| `pro.restore` | Pro | partial — `playstore` with `debug_play_billing_enabled` on (#5): « Restaurer les achats » and the launch read (`queryPurchasesAsync`) | no |
 | `pro.trial` | Pro on iOS — absent | absent | no |
 | `pro.trial-end` | Pro on iOS — absent | absent | no |
 | `pro.demo` | Pro on iOS — absent | absent | no |

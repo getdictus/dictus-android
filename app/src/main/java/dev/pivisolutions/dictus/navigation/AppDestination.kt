@@ -31,6 +31,12 @@ sealed class AppDestination(val route: String) {
     /** Dictus Pro hub (#207), from Settings' « Dictus Pro » row or Home's Pro card. */
     data object ProHub : AppDestination("pro_hub")
 
+    /**
+     * Dictus Pro paywall (#5), from Settings' « Dictus Pro » row for a user without Pro, only
+     * while the flavor's channel sells (`ProUnlocker.salesOpen`).
+     */
+    data object Paywall : AppDestination("paywall")
+
     /** Model management tab — download, select, and delete models. */
     data object Models : AppDestination("models")
 

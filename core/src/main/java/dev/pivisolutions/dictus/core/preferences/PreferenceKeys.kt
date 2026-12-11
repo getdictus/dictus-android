@@ -313,6 +313,15 @@ object PreferenceKeys {
     val DEBUG_PRO_ENTITLEMENT_FORCED = booleanPreferencesKey("debug_pro_entitlement_forced")
 
     /**
+     * Google Play Billing and the paywall of the playstore flavor (#5), until the Play Console has
+     * the products and Pierre has bought one with a test account. Off: the playstore flavor
+     * behaves as before #5, with no Billing connection, no paywall and no write. Read once per
+     * process, in debuggable builds only, by `PlayStoreUnlocker`; shown in no settings screen, set
+     * with `tools/keyboard-bench/dictus_prefs.py`. Off when unset. The libre flavor never reads it.
+     */
+    val DEBUG_PLAY_BILLING_ENABLED = booleanPreferencesKey("debug_play_billing_enabled")
+
+    /**
      * Per-feature Pro switches (#207), iOS `ProFeature.settingsKey`. An unwritten key reads as on.
      * Read and written only through `ProFeatureSwitches`.
      */
