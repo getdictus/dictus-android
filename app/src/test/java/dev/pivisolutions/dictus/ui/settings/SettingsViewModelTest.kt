@@ -251,6 +251,24 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `the number row switch is hidden until its debug switch shows it, then off by default`() = testScope.runTest {
+        assertEquals("keyboard_number_row", PreferenceKeys.KEYBOARD_NUMBER_ROW.name)
+        assertEquals("debug_number_row_visible", PreferenceKeys.DEBUG_NUMBER_ROW_VISIBLE.name)
+        assertFalse(viewModel.numberRowSettingVisible.value)
+        assertFalse(viewModel.numberRowEnabled.value)
+
+        fakeDataStore.edit { it[PreferenceKeys.DEBUG_NUMBER_ROW_VISIBLE] = true }
+        advanceUntilIdle()
+
+        assertTrue(viewModel.numberRowSettingVisible.value)
+        assertFalse("off by default, as iOS", viewModel.numberRowEnabled.value)
+        viewModel.toggleNumberRow()
+        advanceUntilIdle()
+        assertTrue(viewModel.numberRowEnabled.value)
+        assertEquals(true, fakeDataStore.data.first()[PreferenceKeys.KEYBOARD_NUMBER_ROW])
+    }
+
+    @Test
     fun `keeping autocorrect mid-field is off by default and persists once on`() = testScope.runTest {
         assertEquals("keep_autocorrect_mid_field_enabled", PreferenceKeys.KEEP_AUTOCORRECT_MID_FIELD_ENABLED.name)
         assertFalse(viewModel.keepAutocorrectMidFieldEnabled.value)

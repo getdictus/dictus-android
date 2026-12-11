@@ -3,18 +3,21 @@ package dev.pivisolutions.dictus.ime.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onParent
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -139,6 +142,49 @@ class KeyboardHeightTest {
         assertDp("cancel left", 8.dp, cancel.left)
     }
 
+    // #135: the number row, asked for, adds a fifth row of the same height in portrait.
+    @Test fun `the number row puts the digits above the letters and grows the keyboard by one row`() {
+        sizing = keyboardSizing(screenWidthDp = 393f, screenHeightDp = 830f, fontScale = 1f, numberRow = true)
+        content { KeyboardScreen({}, {}, onSendReturn = {}) }
+
+        assertDp("keyboard", 52.dp + sizing.rowHeight * 5 + 4.dp, rootHeight())
+        val one = composeRule.onNodeWithText("1").getUnclippedBoundsInRoot()
+        assertDp("digits in the first row", 52.dp + 2.dp + sizing.rowHeight * 0.5f, (one.top + one.bottom) / 2)
+        val a = composeRule.onNodeWithText("a").getUnclippedBoundsInRoot()
+        assertDp("letters one row lower", 52.dp + 2.dp + sizing.rowHeight * 1.5f, (a.top + a.bottom) / 2)
+        assertNoBandUnderSpaceRow(alreadySet = true)
+    }
+
+    // iOS keeps the keyboard's height on 123: its four rows fill the five-row grid.
+    @Test fun `with the number row the 123 page keeps the keyboard's height`() {
+        sizing = keyboardSizing(screenWidthDp = 393f, screenHeightDp = 830f, fontScale = 1f, numberRow = true)
+        content { KeyboardScreen({}, {}, onSendReturn = {}) }
+        composeRule.onNodeWithText("123", useUnmergedTree = true).performTouchInput { click() }
+        composeRule.waitForIdle()
+
+        assertDp("keyboard", expected, rootHeight())
+        composeRule.onNodeWithText("#+=").assertExists()
+        // Four rows of 66.25 dp each round to whole pixels: at this test's density of 1, up to 1 dp
+        // more under the space row than on the letters (under a pixel on a phone).
+        val space = composeRule.onNodeWithText("espace").onParent().getUnclippedBoundsInRoot()
+        val band = (rootHeight() - space.bottom).value
+        assertTrue("band under the space row $band", band in 4f - 0.01f..5f + 0.01f)
+    }
+
+    @Test fun `in landscape the number row is not drawn`() {
+        sizing = keyboardSizing(screenWidthDp = 830f, screenHeightDp = 393f, fontScale = 1f, numberRow = true)
+        content { KeyboardScreen({}, {}, onSendReturn = {}) }
+
+        assertDp("keyboard", 216.dp, rootHeight())
+        composeRule.onNodeWithText("1").assertDoesNotExist()
+    }
+
+    @Test fun `with the number row off the letters page has no digits`() {
+        content { KeyboardScreen({}, {}, onSendReturn = {}) }
+
+        composeRule.onNodeWithText("1").assertDoesNotExist()
+    }
+
     private fun setRecording() {
         content {
             RecordingScreen(
@@ -152,8 +198,8 @@ class KeyboardHeightTest {
         }
     }
 
-    private fun assertNoBandUnderSpaceRow() {
-        content { KeyboardScreen({}, {}, onSendReturn = {}) }
+    private fun assertNoBandUnderSpaceRow(alreadySet: Boolean = false) {
+        if (!alreadySet) content { KeyboardScreen({}, {}, onSendReturn = {}) }
 
         // The label's parent is the key's visible capsule, inside its 2 dp vertical margin.
         val space = composeRule.onNodeWithText("espace").onParent().getUnclippedBoundsInRoot()

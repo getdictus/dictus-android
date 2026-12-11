@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.pivisolutions.dictus.BuildConfig
+import dev.pivisolutions.dictus.core.preferences.NumberRowSetting
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import dev.pivisolutions.dictus.core.preferences.SwipeTypingSettings
 import dev.pivisolutions.dictus.core.premium.ProStatus
@@ -116,6 +117,19 @@ class SettingsViewModel @Inject constructor(
     val swipeSettingVisible: StateFlow<Boolean> = dataStore.data
         .map { SwipeTypingSettings.settingVisible(it, BuildConfig.DEBUG) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /**
+     * Whether Réglages › Clavier shows « Rangée de chiffres » (#135): only while the debug switch
+     * `debug_number_row_visible` is on, in a debug build ([NumberRowSetting.settingVisible]).
+     */
+    val numberRowSettingVisible: StateFlow<Boolean> = dataStore.data
+        .map { NumberRowSetting.settingVisible(it, BuildConfig.DEBUG) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** « Rangée de chiffres » as stored: off when unset, as on iOS. */
+    val numberRowEnabled: StateFlow<Boolean> = dataStore.data
+        .map { NumberRowSetting.stored(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, NumberRowSetting.DEFAULT)
 
     /** « Saisie par glissement » as stored: on when unset, as on iOS. */
     val swipeTypingEnabled: StateFlow<Boolean> = dataStore.data
@@ -294,6 +308,15 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             dataStore.edit { prefs ->
                 prefs[PreferenceKeys.TEXT_REPLACEMENTS_ENABLED] = !(prefs[PreferenceKeys.TEXT_REPLACEMENTS_ENABLED] ?: false)
+            }
+        }
+    }
+
+    /** Flip « Rangée de chiffres » and persist it (an unset value reads as off). */
+    fun toggleNumberRow() {
+        viewModelScope.launch {
+            dataStore.edit { prefs ->
+                prefs[PreferenceKeys.KEYBOARD_NUMBER_ROW] = !NumberRowSetting.stored(prefs)
             }
         }
     }

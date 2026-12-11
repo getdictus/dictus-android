@@ -46,6 +46,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
@@ -629,6 +630,7 @@ fun KeyButton(
                 text = displayLabel,
                 color = LocalDictusColors.current.keyText,
                 fontSize = fontSize,
+                fontFamily = keyLabelFontFamily(key),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.alpha(labelAlpha),
             )
@@ -654,6 +656,8 @@ fun KeyButton(
                         color = LocalDictusColors.current.keyText,
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Medium,
+                        // The bubble shows the key's own glyph: Roboto for the number row (#135).
+                        fontFamily = keyLabelFontFamily(key),
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -691,3 +695,10 @@ internal fun returnKeyIcon(role: ReturnKeyRole): Int = when (role) {
     ReturnKeyRole.DONE -> R.drawable.ic_check
     ReturnKeyRole.NEXT -> R.drawable.ic_return_next
 }
+
+/**
+ * The label's font, on the key and in its preview bubble: the system font for the number row's
+ * digits (#135), else null, which leaves the theme's DM Sans as before.
+ */
+internal fun keyLabelFontFamily(key: KeyDefinition): FontFamily? =
+    if (key.systemFont) FontFamily.Default else null

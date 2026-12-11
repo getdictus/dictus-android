@@ -23,6 +23,13 @@ import androidx.compose.ui.unit.dp
  * 3. A row is never under 40 dp (36 dp keys) nor over 64 dp. On a phone in landscape the floor
  *    wins: 216 dp, about 55 % of a 393 dp tall screen, close to iOS's 227 pt of 390 pt.
  *
+ * The number row (#135), when the user asked for it, adds a fifth row of the same height: the
+ * keyboard grows by one row and no key shrinks, as iOS asks its height provider for five rows
+ * (KeyboardViewController.swift:979-999, getdictus/dictus-ios develop d526f3bf). Landscape never
+ * draws it, as iOS (`drawsDigitRow`, KeyboardLayouts.swift:72-75): there the rows sit on the 40 dp
+ * floor and a fifth would leave the app too little. The rule above is computed for four rows in
+ * every case, so with the row off nothing changes.
+ *
  * The toolbar stays 52 dp, as iOS. The navigation bar is not part of this height: the surface
  * adds its inset below the keys. The system font size scales the labels, not the keys, and only
  * up to [MAX_LABEL_FONT_SCALE] so a label never overflows its key.
@@ -30,9 +37,27 @@ import androidx.compose.ui.unit.dp
 internal data class KeyboardSizing(
     val rowHeightDp: Float,
     val labelFontScale: Float,
+    /** Whether the letter pages carry the number row (#135): asked for, and in portrait. */
+    val drawsNumberRow: Boolean = false,
 ) {
-    /** The key grid, and the emoji picker in its place: four rows plus the grid's 2 + 2 dp. */
-    val keyAreaHeightDp: Float get() = rowHeightDp * KEY_ROWS + KEY_AREA_PADDING_DP
+    /** The key grid's rows: four, five with the number row. */
+    val keyRows: Int get() = if (drawsNumberRow) KEY_ROWS + 1 else KEY_ROWS
+
+    /**
+     * The key grid, and the emoji picker in its place: [keyRows] rows plus the grid's 2 + 2 dp.
+     * The same on every page and in every state (#139), as iOS: a page with fewer rows than
+     * [keyRows] (123 and #+= with the number row) stretches them to fill it ([pageRowHeightDp]).
+     */
+    val keyAreaHeightDp: Float get() = rowHeightDp * keyRows + KEY_AREA_PADDING_DP
+
+    /**
+     * The row height of a page of [pageRows] rows, as iOS divides the grid by the current page's
+     * row count (`KeyboardView.sizeForItemAt`, KeyboardView.swift:1548). [rowHeightDp] itself
+     * whenever the page has [keyRows] rows, so the letters, and every page with the row off, keep
+     * their height to the bit.
+     */
+    fun pageRowHeightDp(pageRows: Int): Float =
+        if (pageRows == keyRows) rowHeightDp else rowHeightDp * keyRows / pageRows
 
     /** Toolbar plus key area, the same in every state (#139). */
     val totalHeightDp: Float get() = TOOLBAR_HEIGHT_DP + keyAreaHeightDp
@@ -53,13 +78,22 @@ private const val ROW_SHARE_OF_NARROW_SIDE = 0.135f
 private const val MAX_SHARE_PORTRAIT = 0.40f
 private const val MAX_SHARE_LANDSCAPE = 0.50f
 
-internal fun keyboardSizing(screenWidthDp: Float, screenHeightDp: Float, fontScale: Float): KeyboardSizing {
+internal fun keyboardSizing(
+    screenWidthDp: Float,
+    screenHeightDp: Float,
+    fontScale: Float,
+    numberRow: Boolean = false,
+): KeyboardSizing {
     val isLandscape = screenWidthDp > screenHeightDp
     val preferredRow = ROW_SHARE_OF_NARROW_SIDE * minOf(screenWidthDp, screenHeightDp)
     val maxShare = if (isLandscape) MAX_SHARE_LANDSCAPE else MAX_SHARE_PORTRAIT
     val cappedRow = (maxShare * screenHeightDp - TOOLBAR_HEIGHT_DP - KEY_AREA_PADDING_DP) / KEY_ROWS
     val row = minOf(preferredRow, cappedRow, MAX_ROW_HEIGHT_DP).coerceAtLeast(MIN_ROW_HEIGHT_DP)
-    return KeyboardSizing(rowHeightDp = row, labelFontScale = minOf(fontScale, MAX_LABEL_FONT_SCALE))
+    return KeyboardSizing(
+        rowHeightDp = row,
+        labelFontScale = minOf(fontScale, MAX_LABEL_FONT_SCALE),
+        drawsNumberRow = numberRow && !isLandscape,
+    )
 }
 
 /** Read by the keys, the emoji picker and the dictation screens; the IME root provides it. */
@@ -68,15 +102,19 @@ internal val LocalKeyboardSizing = staticCompositionLocalOf {
     keyboardSizing(screenWidthDp = 393f, screenHeightDp = 830f, fontScale = 1f)
 }
 
-/** The sizing for the current configuration; the IME recreates its view on rotation. */
+/**
+ * The sizing for the current configuration; the IME recreates its view on rotation. [numberRow]:
+ * the user asked for the number row (#135); it is drawn in portrait only.
+ */
 @Composable
-internal fun rememberKeyboardSizing(): KeyboardSizing {
+internal fun rememberKeyboardSizing(numberRow: Boolean = false): KeyboardSizing {
     val configuration = LocalConfiguration.current
-    return remember(configuration.screenWidthDp, configuration.screenHeightDp, configuration.fontScale) {
+    return remember(configuration.screenWidthDp, configuration.screenHeightDp, configuration.fontScale, numberRow) {
         keyboardSizing(
             screenWidthDp = configuration.screenWidthDp.toFloat(),
             screenHeightDp = configuration.screenHeightDp.toFloat(),
             fontScale = configuration.fontScale,
+            numberRow = numberRow,
         )
     }
 }
