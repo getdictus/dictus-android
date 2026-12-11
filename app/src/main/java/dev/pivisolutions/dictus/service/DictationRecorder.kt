@@ -14,7 +14,13 @@ interface AudioCapture {
     /** Called after each read chunk, once the waveform levels include it. */
     var onEnergyUpdate: (() -> Unit)?
     fun start(scope: CoroutineScope)
+    /** Stop at once and return the samples. */
     fun stop(): FloatArray
+
+    /** Stop once the audio after this call, the stop tap, is kept, and return the samples (#516). */
+    suspend fun stopAfterPostRoll(): FloatArray
+
+    /** Discard the capture at once, also during a [stopAfterPostRoll] wait. */
     fun cancel()
     fun getEnergyHistory(): List<Float>
 }
@@ -41,6 +47,9 @@ class DictationRecorder(
     private var elapsedMs = 0L
     private var timerJob: Job? = null
 
+    // Detached, but still keeping the audio after the stop tap (#516): a cancel must reach it.
+    private var stopping: AudioCapture? = null
+
     val isCapturing: Boolean get() = current != null
 
     fun start(source: DictationSource) {
@@ -65,12 +74,31 @@ class DictationRecorder(
         }
     }
 
-    /** Stop the live capture and return its samples; empty when nothing records. */
+    /** Stop the live capture now and return its samples; empty when nothing records. */
     fun stop(): FloatArray = release()?.stop() ?: FloatArray(0)
 
-    /** Discard the live capture, if any. */
+    /**
+     * Stop the live capture once the audio after the stop tap is kept (#516), and return its
+     * samples; empty when nothing records or a [cancel] came meanwhile. The capture is detached at
+     * once: [isCapturing] is false and nothing writes Recording during the wait.
+     */
+    suspend fun stopAfterPostRoll(): FloatArray {
+        val capture = release() ?: return FloatArray(0)
+        stopping = capture
+        try {
+            return capture.stopAfterPostRoll()
+        } finally {
+            if (stopping === capture) stopping = null
+        }
+    }
+
+    /** Discard the live capture, and a capture still keeping its tail, if any. */
     fun cancel() {
         release()?.cancel()
+        stopping?.let { capture ->
+            stopping = null
+            capture.cancel()
+        }
     }
 
     // Detach before stopping: stop() and cancel() join the read loop, so a callback already

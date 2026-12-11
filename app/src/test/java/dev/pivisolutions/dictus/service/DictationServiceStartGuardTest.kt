@@ -38,11 +38,17 @@ class DictationServiceStartGuardTest {
         shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>())
             .grantPermissions(Manifest.permission.RECORD_AUDIO)
         // Silence at roughly the real pace, ending once stopped as a real AudioRecord does: the
-        // default shadow returns at once and keeps returning after stop().
+        // default shadow returns at once and keeps returning after stop(). The input ends after
+        // SHORT_TAKE_CHUNKS reads, so a take stays under the 500 ms minimum even with the
+        // 300 ms the stop keeps after the tap (#516), and no engine is needed.
+        // The provider may be asked again on every read: the count is kept per recorder.
+        val reads = java.util.Collections.synchronizedMap(java.util.IdentityHashMap<AudioRecord, Int>())
         ShadowAudioRecord.setSourceProvider { record ->
             object : ShadowAudioRecord.AudioRecordSource {
                 override fun readInFloatArray(audioData: FloatArray, offsetInFloats: Int, sizeInFloats: Int, isBlocking: Boolean): Int {
                     if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) return AudioRecord.ERROR_INVALID_OPERATION
+                    val count = reads.merge(record, 1, Int::plus)!!
+                    if (count > SHORT_TAKE_CHUNKS) return AudioRecord.ERROR_INVALID_OPERATION
                     Thread.sleep(10)
                     audioData.fill(0f, offsetInFloats, offsetInFloats + sizeInFloats)
                     return sizeInFloats
@@ -154,5 +160,10 @@ class DictationServiceStartGuardTest {
     fun `stop with no capture reaches Idle`() {
         assertEquals(0, service.stopRecording().size)
         assertEquals(DictationState.Idle, service.state.value)
+    }
+
+    private companion object {
+        // 3 x 1365 samples: ~256 ms of audio.
+        const val SHORT_TAKE_CHUNKS = 3
     }
 }

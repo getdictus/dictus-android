@@ -38,6 +38,7 @@ class UnconfirmedStopTest {
         var cancelled = false
         override fun start(scope: CoroutineScope) = Unit
         override fun stop(): FloatArray = samples.also { stopped = true }
+        override suspend fun stopAfterPostRoll(): FloatArray = stop()
         override fun cancel() {
             cancelled = true
         }
