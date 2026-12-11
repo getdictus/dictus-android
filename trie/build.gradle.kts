@@ -53,7 +53,13 @@ android {
     ndkVersion = libs.versions.ndk.get()
 }
 
+// EnglishSpellAssetTest reads the shipped assets: a regenerated dictionary must rerun it.
+tasks.withType<Test>().configureEach {
+    inputs.dir("src/main/assets").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
+    testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation("androidx.test:runner:1.6.2")

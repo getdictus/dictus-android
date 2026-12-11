@@ -170,7 +170,8 @@ fun KeyboardScreen(
                     onKeySound = onKeySound,
                 )
             } else {
-                // Four rows of LocalKeyboardSizing's height, plus the grid's 2 + 2 dp (#127).
+                // Four rows of LocalKeyboardSizing's height, five with the number row (#135), plus
+                // the grid's 2 + 2 dp (#127).
                 KeyboardView(
                     layer = currentLayer,
                     isShifted = isShifted,

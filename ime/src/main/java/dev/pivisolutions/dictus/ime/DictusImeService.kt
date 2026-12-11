@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.core.view.WindowInsetsCompat
 import dagger.hilt.android.EntryPointAccessors
+import dev.pivisolutions.dictus.core.preferences.NumberRowSetting
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import dev.pivisolutions.dictus.core.preferences.SwipeTypingSettings
 import dev.pivisolutions.dictus.core.service.DictationController
@@ -449,6 +450,8 @@ class DictusImeService : LifecycleInputMethodService() {
     // Its trail (#432): drawn only while swipe typing is on and its own switch is on too.
     private val swipeTrail by lazy { SwipeTrail() }
     private val _swipeTrailEnabled = MutableStateFlow(false)
+    // The number row (#135): off unless NumberRowSetting says on (debuggable builds only for now).
+    private val _numberRowEnabled = MutableStateFlow(false)
     // iOS 2.1 typing fixes (#443): off unless their debug switch is on in a debuggable build.
     private val _iosTypingFixesEnabled = MutableStateFlow(false)
     // « Coller la transcription » (#439): off unless its debug switch is on in a debuggable build.
@@ -694,6 +697,16 @@ class DictusImeService : LifecycleInputMethodService() {
                 .collect { enabled ->
                     _swipeTrailEnabled.value = enabled
                     if (debuggable) Timber.d("Swipe trail: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { NumberRowSetting.isEnabled(it, debuggable) }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    _numberRowEnabled.value = enabled
+                    if (debuggable) Timber.d("Number row: %s", if (enabled) "on" else "off")
                 }
         }
         bindingScope.launch {
@@ -1338,6 +1351,7 @@ class DictusImeService : LifecycleInputMethodService() {
             screenWidthDp = configuration.screenWidthDp.toFloat(),
             screenHeightDp = configuration.screenHeightDp.toFloat(),
             fontScale = configuration.fontScale,
+            numberRow = _numberRowEnabled.value,
         )
         return (screenHeightPx() - top - band) / density - sizing.totalHeightDp
     }
@@ -1583,7 +1597,9 @@ class DictusImeService : LifecycleInputMethodService() {
         }
 
         // The keyboard's height follows the screen, and the labels the font size up to a cap (#127).
-        val sizing = rememberKeyboardSizing()
+        // The number row adds a row in portrait (#135), and the keyboard follows the switch live.
+        val numberRowEnabled by _numberRowEnabled.collectAsState()
+        val sizing = rememberKeyboardSizing(numberRow = numberRowEnabled)
         val density = LocalDensity.current
         val labelDensity = remember(density, sizing.labelFontScale) {
             Density(density.density, sizing.labelFontScale)
