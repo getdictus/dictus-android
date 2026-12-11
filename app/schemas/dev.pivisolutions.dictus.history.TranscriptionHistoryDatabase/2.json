@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "3530bf973bb62b2657f44d3216b3337e",
+    "identityHash": "daee3552dba2093f8a441743ed45337a",
     "entities": [
       {
         "tableName": "transcription_history",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `text` TEXT NOT NULL, `requestedLanguage` TEXT NOT NULL, `durationMillis` INTEGER NOT NULL, `modelKey` TEXT NOT NULL, `provider` TEXT NOT NULL, `createdAtEpochMillis` INTEGER NOT NULL, `source` TEXT NOT NULL DEFAULT 'DICTATION', `openedAtEpochMillis` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `text` TEXT NOT NULL, `requestedLanguage` TEXT NOT NULL, `durationMillis` INTEGER NOT NULL, `modelKey` TEXT NOT NULL, `provider` TEXT NOT NULL, `createdAtEpochMillis` INTEGER NOT NULL, `source` TEXT NOT NULL DEFAULT 'DICTATION', `openedAtEpochMillis` INTEGER, `voiceNoteId` TEXT)",
         "fields": [
           {
             "fieldPath": "id",
@@ -62,6 +62,12 @@
             "columnName": "openedAtEpochMillis",
             "affinity": "INTEGER",
             "notNull": false
+          },
+          {
+            "fieldPath": "voiceNoteId",
+            "columnName": "voiceNoteId",
+            "affinity": "TEXT",
+            "notNull": false
           }
         ],
         "primaryKey": {
@@ -77,7 +83,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '3530bf973bb62b2657f44d3216b3337e')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'daee3552dba2093f8a441743ed45337a')"
     ]
   }
 }

@@ -14,7 +14,6 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.io.File
 import kotlin.math.roundToInt
-import kotlin.math.roundToLong
 
 /**
  * Runs the voice note queue: decode, transcribe chunk by chunk, keep the text. Port of iOS
@@ -31,15 +30,15 @@ import kotlin.math.roundToLong
  * @param mayTranscribe Pro and the Voice notes switch on, read before each note.
  * @param decode a file to 16 kHz mono samples, [dev.pivisolutions.dictus.core.voicenotes.SharedAudioDecoder]
  *   in the app; blocking, so it is called on [scope]'s dispatcher, which is not the main one.
- * @param saveToHistory a finished note, its transcript and its length in milliseconds; true when
- *   the history took it ([VoiceNoteHistoryRecorder], #429).
+ * @param saveToHistory a finished note, its transcript, its length in milliseconds and what read its
+ *   last chunk; true when the history took it ([VoiceNoteHistoryRecorder], #429).
  */
 class VoiceNoteProcessor(
     private val store: VoiceNoteQueueStore,
     private val engine: VoiceNoteEngine,
     private val mayTranscribe: suspend () -> Boolean,
     private val decode: (File) -> FloatArray,
-    private val saveToHistory: suspend (VoiceNote, String, Long) -> Boolean,
+    private val saveToHistory: suspend (VoiceNote, String, Long, VoiceNoteReading) -> Boolean,
     private val scope: CoroutineScope,
 ) {
     private var run: Job? = null
@@ -106,9 +105,11 @@ class VoiceNoteProcessor(
         // Lengths and counts only: a voice note is someone else's words.
         Timber.i("Voice note started: id=%s, seconds=%d, chunks=%d", note.id.toString().take(8), seconds.roundToInt(), ranges.size)
         val parts = ArrayList<String>()
+        // iOS keeps the policy of the chunk that read last (`policy = chunkResult.policy`).
+        var readWith: VoiceNoteReading? = null
         for ((index, range) in ranges.withIndex()) {
             engine.awaitNoDictation()
-            val text = try {
+            val chunk = try {
                 engine.transcribeChunk(samples.copyOfRange(range.first, range.last + 1))
             } catch (cancellation: CancellationException) {
                 throw cancellation
@@ -116,19 +117,23 @@ class VoiceNoteProcessor(
                 null
             } ?: return fail(note, VoiceNoteFailure.TRANSCRIPTION_FAILED, "chunk ${index + 1}/${ranges.size}")
             // A chunk of silence inside a note is not a failure of the note.
-            if (text.isNotEmpty()) parts.add(text)
+            if (chunk.text.isNotEmpty()) parts.add(chunk.text)
+            readWith = chunk.readWith
             val progress = (index + 1).toDouble() / ranges.size
             store.mutate { queue -> queue.update(note.id) { it.copy(state = VoiceNoteState.Transcribing(progress)) } }
         }
 
         val transcript = parts.joinToString(" ")
-        if (transcript.isEmpty()) return fail(note, VoiceNoteFailure.NO_SPEECH, "empty transcript")
+        if (transcript.isEmpty() || readWith == null) return fail(note, VoiceNoteFailure.NO_SPEECH, "empty transcript")
         // Kept by the history: the note leaves the queue, iOS `VoiceNoteQueue.complete(savedToHistory:)`,
         // so deleting it there leaves no second copy here.
-        val saved = saveToHistory(note, transcript, (seconds * 1000).roundToLong())
+        // Truncated, not rounded: the card rounds it to seconds, and two roundings would read
+        // 2.4995 s as 3 s in the history where the queue said 2 s.
+        val millis = samples.size * 1000L / SharedAudioDecoding.SAMPLE_RATE
+        val saved = saveToHistory(note, transcript, millis, readWith)
         if (!store.mutate { if (saved) it.remove(note.id) else it.complete(note.id, transcript) }) {
             // The note goes back to waiting on the next run, its audio kept: transcribed again
-            // rather than lost.
+            // rather than lost. A note the history already took finds its row there and adds none.
             Timber.w("Voice note transcript not saved: queue write failed, id=%s", note.id.toString().take(8))
             return false
         }

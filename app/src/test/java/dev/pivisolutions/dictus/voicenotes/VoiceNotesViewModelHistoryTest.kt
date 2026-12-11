@@ -54,9 +54,9 @@ class VoiceNotesViewModelHistoryTest {
         val store = VoiceNoteQueueStore(File(folder.root, "voice_notes"))
         val engine = object : VoiceNoteEngine {
             override suspend fun awaitNoDictation() = Unit
-            override suspend fun transcribeChunk(samples: FloatArray): String? = null
+            override suspend fun transcribeChunk(samples: FloatArray): VoiceNoteChunk? = null
         }
-        val processor = VoiceNoteProcessor(store, engine, { false }, { FloatArray(0) }, { _, _, _ -> false }, this)
+        val processor = VoiceNoteProcessor(store, engine, { false }, { FloatArray(0) }, { _, _, _, _ -> false }, this)
         return VoiceNotesViewModel(
             store = store,
             processor = processor,
@@ -136,6 +136,23 @@ class VoiceNotesViewModelHistoryTest {
         assertEquals(null, history.entries.value.single().openedAtEpochMillis)
     }
 
+    @Test
+    fun `a read mark that failed is written again at the next change of the history`() = runTest(dispatcher) {
+        history.failReadMarks = 1
+        history.entries.value = listOf(voiceNote(1))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        assertEquals(null, history.entries.value.single().openedAtEpochMillis)
+        assertEquals(listOf(1L), viewModel.historyNotes.value.map { it.id })
+
+        // Another note arrives: the first one is marked read this time, and both stay on screen.
+        history.insert(voiceNote(2))
+        advanceUntilIdle()
+
+        assertEquals(listOf(5_000L, 5_000L), history.entries.value.map { it.openedAtEpochMillis })
+        assertEquals(setOf(1L, 2L), viewModel.historyNotes.value.map { it.id }.toSet())
+    }
+
     private class InMemoryHistory : TranscriptionHistoryRepository {
         val entries = MutableStateFlow<List<TranscriptionHistoryEntry>>(emptyList())
         override suspend fun insert(entry: TranscriptionHistoryEntry): Long {
@@ -151,7 +168,12 @@ class VoiceNotesViewModelHistoryTest {
         override suspend fun clear() {
             entries.value = emptyList()
         }
+        var failReadMarks = 0
         override suspend fun markOpened(id: Long, atMillis: Long): Boolean {
+            if (failReadMarks > 0) {
+                failReadMarks--
+                throw android.database.sqlite.SQLiteFullException("database or disk is full")
+            }
             val target = entries.value.firstOrNull { it.id == id && it.openedAtEpochMillis == null } ?: return false
             entries.value = entries.value.map { if (it === target) it.copy(openedAtEpochMillis = atMillis) else it }
             return true

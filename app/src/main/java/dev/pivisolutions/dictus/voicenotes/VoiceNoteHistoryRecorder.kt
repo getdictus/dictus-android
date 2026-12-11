@@ -8,8 +8,8 @@ import dev.pivisolutions.dictus.history.TranscriptionHistoryEntry
 import dev.pivisolutions.dictus.history.TranscriptionHistoryRepository
 import dev.pivisolutions.dictus.history.TranscriptionSource
 import dev.pivisolutions.dictus.model.ModelCatalog
-import dev.pivisolutions.dictus.service.DictationLanguage
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
 import timber.log.Timber
 
 /**
@@ -25,22 +25,33 @@ class VoiceNoteHistoryRecorder(
     private val preferences: suspend () -> Preferences,
     private val debugBuild: Boolean,
 ) {
-    /** True when the history took the note, which then leaves the queue, as on iOS. */
-    suspend fun save(note: VoiceNote, transcript: String, durationMillis: Long): Boolean {
+    /**
+     * True when the history took the note, which then leaves the queue, as on iOS. A note already
+     * there (its queue write failed after the save, and it was transcribed again) is not saved twice.
+     *
+     * @param readWith the model and language that read the note, not the settings now: they may
+     *   have changed while it was read.
+     */
+    suspend fun save(note: VoiceNote, transcript: String, durationMillis: Long, readWith: VoiceNoteReading): Boolean {
         val prefs = preferences()
         if (!isOn(prefs, debugBuild) || !HistoryAvailability.isEntitled(prefs, debugBuild)) return false
-        // The model and language the chunks were read with, as DictationService records them.
-        val modelKey = prefs[PreferenceKeys.ACTIVE_MODEL] ?: ModelCatalog.DEFAULT_KEY
+        val voiceNoteId = note.id.toString()
         return try {
+            // At most 200 rows, and one run at a time: no other save can slip in between.
+            if (repository.observeAll().first().any { it.voiceNoteId == voiceNoteId }) {
+                Timber.i("Voice note already in history: id=%s", voiceNoteId.take(8))
+                return true
+            }
             repository.insert(
                 TranscriptionHistoryEntry(
                     text = transcript,
-                    requestedLanguage = DictationLanguage.engineLanguage(prefs),
+                    requestedLanguage = readWith.language,
                     durationMillis = durationMillis,
-                    modelKey = modelKey,
-                    provider = ModelCatalog.findByKey(modelKey)?.provider?.name ?: "UNKNOWN",
+                    modelKey = readWith.modelKey,
+                    provider = ModelCatalog.findByKey(readWith.modelKey)?.provider?.name ?: "UNKNOWN",
                     createdAtEpochMillis = note.receivedAt,
                     source = TranscriptionSource.SHARED_FILE,
+                    voiceNoteId = voiceNoteId,
                 ),
             )
             true

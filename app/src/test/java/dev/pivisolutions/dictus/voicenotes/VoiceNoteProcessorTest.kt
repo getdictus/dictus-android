@@ -1,5 +1,10 @@
 package dev.pivisolutions.dictus.voicenotes
 
+import android.content.Context
+import androidx.datastore.preferences.core.mutablePreferencesOf
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import dev.pivisolutions.dictus.core.voicenotes.SharedAudioDecoding
 import dev.pivisolutions.dictus.core.voicenotes.SharedAudioFormat
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNote
@@ -7,6 +12,10 @@ import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteDecodeException
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteFailure
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteQueueStore
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteState
+import dev.pivisolutions.dictus.history.RoomTranscriptionHistoryRepository
+import dev.pivisolutions.dictus.history.TranscriptionHistoryDatabase
+import dev.pivisolutions.dictus.history.TranscriptionHistoryEntry
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -30,12 +39,14 @@ class VoiceNoteProcessorTest {
     private val rate = SharedAudioDecoding.SAMPLE_RATE
     private val chunks = mutableListOf<Int>()
     private var answers: (Int) -> String? = { "partie ${it + 1}" }
+    private var readings: (Int) -> VoiceNoteReading = { VoiceNoteReading("small-q5_1", "fr") }
 
     private val engine = object : VoiceNoteEngine {
         override suspend fun awaitNoDictation() = Unit
-        override suspend fun transcribeChunk(samples: FloatArray): String? {
+        override suspend fun transcribeChunk(samples: FloatArray): VoiceNoteChunk? {
             chunks += samples.size
-            return answers(chunks.size - 1)
+            val index = chunks.size - 1
+            return answers(index)?.let { VoiceNoteChunk(it, readings(index)) }
         }
     }
 
@@ -43,7 +54,7 @@ class VoiceNoteProcessorTest {
         store: VoiceNoteQueueStore,
         entitled: Boolean = true,
         decode: (File) -> FloatArray = { FloatArray(100 * rate) { if (it % 2 == 0) 0.3f else -0.3f } },
-        saveToHistory: suspend (VoiceNote, String, Long) -> Boolean = { _, _, _ -> false },
+        saveToHistory: suspend (VoiceNote, String, Long, VoiceNoteReading) -> Boolean = { _, _, _, _ -> false },
     ) = VoiceNoteProcessor(
         store, engine, mayTranscribe = { entitled }, decode = decode, saveToHistory = saveToHistory, scope = this,
     )
@@ -73,7 +84,7 @@ class VoiceNoteProcessorTest {
     fun `a note the history takes leaves the queue with its audio`() = runTest {
         val (store, note) = storeWithOneNote()
         val saved = mutableListOf<Triple<VoiceNote, String, Long>>()
-        processor(store, saveToHistory = { n, text, millis -> saved += Triple(n, text, millis); true }).kick().join()
+        processor(store, saveToHistory = { n, text, millis, _ -> saved += Triple(n, text, millis); true }).kick().join()
 
         assertEquals(listOf(Triple(note.id, "partie 1 partie 2 partie 3", 100_000L)), saved.map { Triple(it.first.id, it.second, it.third) })
         assertNull(store.queue.value.note(note.id))
@@ -83,7 +94,7 @@ class VoiceNoteProcessorTest {
     @Test
     fun `a note the history does not take stays in the queue, done, as before`() = runTest {
         val (store, note) = storeWithOneNote()
-        processor(store, saveToHistory = { _, _, _ -> false }).kick().join()
+        processor(store, saveToHistory = { _, _, _, _ -> false }).kick().join()
 
         val done = store.queue.value.note(note.id)!!
         assertEquals(VoiceNoteState.Done, done.state)
@@ -148,5 +159,77 @@ class VoiceNoteProcessorTest {
         }
         assertEquals(VoiceNoteState.Waiting, store.queue.value.note(note.id)!!.state)
         assertEquals(emptyList<Int>(), chunks)
+    }
+
+    @Test
+    fun `the history gets the model and language of the chunk that read last, as iOS keeps its policy`() = runTest {
+        val (store, _) = storeWithOneNote()
+        // The language switched to English while the second chunk was read.
+        readings = { if (it == 0) VoiceNoteReading("small-q5_1", "fr") else VoiceNoteReading("small-q5_1", "en") }
+        val read = mutableListOf<VoiceNoteReading>()
+        processor(store, saveToHistory = { _, _, _, readWith -> read += readWith; true }).kick().join()
+
+        assertEquals(listOf(VoiceNoteReading("small-q5_1", "en")), read)
+    }
+
+    @Test
+    fun `a length just under a half second reads the same in the queue and in the history`() = runTest {
+        val (store, note) = storeWithOneNote()
+        // 39 992 samples: 2.4995 s, which the queue shows as 2 s.
+        val millis = mutableListOf<Long>()
+        processor(
+            store,
+            decode = { FloatArray(39_992) { if (it % 2 == 0) 0.3f else -0.3f } },
+            saveToHistory = { _, _, m, _ -> millis += m; false },
+        ).kick().join()
+
+        assertEquals(2, store.queue.value.note(note.id)!!.durationSeconds)
+        assertEquals(listOf(2_499L), millis)
+        val entry = TranscriptionHistoryEntry(
+            text = "t", requestedLanguage = "fr", durationMillis = millis.single(), modelKey = "small-q5_1",
+            provider = "WHISPER", createdAtEpochMillis = 0,
+        )
+        assertEquals(2, entry.durationSeconds)
+    }
+
+    @Test
+    fun `a note the history took whose queue write failed is transcribed again and still has one history row`() = runTest {
+        val (store, note) = storeWithOneNote()
+        val database = Room.inMemoryDatabaseBuilder(
+            ApplicationProvider.getApplicationContext<Context>(),
+            TranscriptionHistoryDatabase::class.java,
+        ).allowMainThreadQueries().build()
+        try {
+            val repository = RoomTranscriptionHistoryRepository(database.transcriptionHistoryDao())
+            val prefs = mutablePreferencesOf(
+                PreferenceKeys.DEBUG_VOICE_NOTES_IN_HISTORY to true,
+                PreferenceKeys.PRO_PAID to true,
+                PreferenceKeys.PRO_HISTORY_ENABLED to true,
+            )
+            val recorder = VoiceNoteHistoryRecorder(repository, preferences = { prefs }, debugBuild = true)
+            var failQueueOnce = true
+            val save: suspend (VoiceNote, String, Long, VoiceNoteReading) -> Boolean = { n, text, millis, readWith ->
+                recorder.save(n, text, millis, readWith).also {
+                    // Storage full right after the history took it: the queue cannot drop the note.
+                    if (failQueueOnce) folder.root.setWritable(false)
+                }
+            }
+            try {
+                processor(store, saveToHistory = save).kick().join()
+            } finally {
+                folder.root.setWritable(true)
+            }
+            failQueueOnce = false
+            assertNotNull(store.queue.value.note(note.id))
+            assertNotNull(store.audioFile(note))
+
+            processor(store, saveToHistory = save).kick().join()
+
+            assertNull(store.queue.value.note(note.id))
+            val rows = repository.observeAll().first()
+            assertEquals(listOf(note.id.toString()), rows.map { it.voiceNoteId })
+        } finally {
+            database.close()
+        }
     }
 }

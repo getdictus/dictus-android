@@ -71,7 +71,10 @@ class TranscriptionHistoryMigrationTest {
 
             assertEquals(listOf("deuxième dictée", "première dictée"), rows.map { it.text })
             assertEquals(listOf(TranscriptionSource.DICTATION, TranscriptionSource.DICTATION), rows.map { it.source })
-            rows.forEach { assertNull(it.openedAtEpochMillis) }
+            rows.forEach {
+                assertNull(it.openedAtEpochMillis)
+                assertNull(it.voiceNoteId)
+            }
             assertEquals(listOf(2_000L, 1_000L), rows.map { it.durationMillis })
             assertEquals(listOf(200L, 100L), rows.map { it.createdAtEpochMillis })
             assertEquals(setOf("fr"), rows.map { it.requestedLanguage }.toSet())

@@ -64,6 +64,10 @@ class VoiceNotesViewModel(
     // iOS keeps a read card in the open stack, rather than vanishing under the user's finger.
     private val presented = HashSet<Long>()
 
+    // Read marks being written. A mark that fails leaves its row unread, and the next emission of
+    // the history writes it again: what is read is the row's state, not this screen's memory.
+    private val marking = HashSet<Long>()
+
     /**
      * Voice notes in the history not yet read, newest first. Showing one is reading it, as iOS's
      * card marks its note opened once its result is on screen. Deleted from the history (its row,
@@ -80,7 +84,10 @@ class VoiceNotesViewModel(
             }
         }
         .onEach { notes ->
-            for (note in notes) if (presented.add(note.id)) markRead(note.id)
+            for (note in notes) {
+                presented.add(note.id)
+                if (note.openedAtEpochMillis == null && marking.add(note.id)) markRead(note.id)
+            }
         }
         .catch { failure ->
             // The queue's notes still show; never log the failure itself, it may quote a row.
@@ -114,9 +121,11 @@ class VoiceNotesViewModel(
 
     fun deleteFromHistory(entry: TranscriptionHistoryEntry) = writeHistory("delete") { history.deleteById(entry.id) }
 
-    private fun markRead(id: Long) = writeHistory("read mark") { history.markOpened(id, nowMillis()) }
+    private fun markRead(id: Long) = writeHistory("read mark", done = { marking.remove(id) }) {
+        history.markOpened(id, nowMillis())
+    }
 
-    private fun writeHistory(what: String, write: suspend () -> Unit) {
+    private fun writeHistory(what: String, done: () -> Unit = {}, write: suspend () -> Unit) {
         viewModelScope.launch {
             try {
                 write()
@@ -124,6 +133,8 @@ class VoiceNotesViewModel(
                 throw cancellation
             } catch (failure: Exception) {
                 Timber.e("Voice note history %s failed (%s)", what, failure::class.java.simpleName)
+            } finally {
+                done()
             }
         }
     }

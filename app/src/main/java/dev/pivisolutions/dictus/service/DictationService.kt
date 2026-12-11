@@ -47,6 +47,8 @@ import dev.pivisolutions.dictus.core.whisper.NonSpeechMarkers
 import dev.pivisolutions.dictus.history.TranscriptionHistoryMetadata
 import dev.pivisolutions.dictus.history.TranscriptionHistoryWriter
 import dev.pivisolutions.dictus.recording.LastTranscriptionStore
+import dev.pivisolutions.dictus.voicenotes.VoiceNoteChunk
+import dev.pivisolutions.dictus.voicenotes.VoiceNoteReading
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -577,10 +579,11 @@ class DictationService : Service(), DictationController {
      * The provider slot runs one transcription at a time, so a dictation started meanwhile waits
      * for this chunk; `VoiceNoteProcessor` only starts a chunk while no dictation runs.
      *
-     * @return the spoken text, empty for silence; null when no model is on disk, the engine
-     *   fails, or the timeout cuts the chunk short (a partial chunk would lose words unseen).
+     * @return the spoken text, empty for silence, with the model and language that read it; null
+     *   when no model is on disk, the engine fails, or the timeout cuts the chunk short (a partial
+     *   chunk would lose words unseen).
      */
-    suspend fun transcribeVoiceNoteChunk(samples: FloatArray): String? {
+    suspend fun transcribeVoiceNoteChunk(samples: FloatArray): VoiceNoteChunk? {
         val prefs = dataStore.data.first()
         val activeModelKey = prefs[PreferenceKeys.ACTIVE_MODEL] ?: ModelCatalog.DEFAULT_KEY
         val language = DictationLanguage.engineLanguage(prefs)
@@ -604,7 +607,10 @@ class DictationService : Service(), DictationController {
             Timber.w("Voice note chunk: engine=%s returned %s", activeModelKey, if (transcript == null) "nothing" else "a partial chunk")
             return null
         }
-        return NonSpeechMarkers.spokenText(transcript.text).trim()
+        return VoiceNoteChunk(
+            text = NonSpeechMarkers.spokenText(transcript.text).trim(),
+            readWith = VoiceNoteReading(modelKey = activeModelKey, language = language),
+        )
     }
 
     /** Every confirmAndTranscribe exit: back to Idle and out of the foreground. */

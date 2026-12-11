@@ -31,6 +31,12 @@ data class TranscriptionHistoryEntry(
      * voice note nobody has read yet, and for every dictation.
      */
     val openedAtEpochMillis: Long? = null,
+    /**
+     * The queue's id of the voice note this row came from, iOS `TranscriptionRecord.id` being the
+     * note's: a note transcribed again after its queue write failed finds its row and adds none.
+     * Null for every dictation.
+     */
+    val voiceNoteId: String? = null,
 ) {
     /** iOS `isUnreadVoiceNote`: what « Messages vocaux » still shows. */
     val isUnreadVoiceNote: Boolean get() = source == TranscriptionSource.SHARED_FILE && openedAtEpochMillis == null
