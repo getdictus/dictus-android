@@ -49,6 +49,33 @@ class AutocorrectInputCoordinatorTest {
     }
 
     /**
+     * #509: a learned `dont` still becomes `don't`, as iOS reads its overrides before the user
+     * dictionary (`TextPredictionEngine.swift:388`). Any other learned word stays protected.
+     */
+    @Test
+    fun `space writes the language override over a learned word, and only the override`() {
+        val coordinator = AutocorrectInputCoordinator {}
+        coordinator.startSession()
+        val editor = FakeEditor(tokenSnapshot("dont"))
+        coordinator.suggestionRequested(1L, "dont")
+        coordinator.suggestionPublished(
+            snapshot(1L, "dont", known = true, dominant = true, correction = "don't", learned = true, override = true),
+        )
+
+        assertEquals(AutocorrectSpaceResult.CORRECTED, coordinator.onSpace(editor) {})
+        assertEquals("don't ", editor.snapshotValue.text)
+
+        val kept = FakeEditor(tokenSnapshot("dont"))
+        coordinator.suggestionRequested(2L, "dont")
+        coordinator.suggestionPublished(
+            snapshot(2L, "dont", known = true, dominant = true, correction = "don't", learned = true),
+        )
+        assertEquals(AutocorrectSpaceResult.PLAIN_SPACE, coordinator.onSpace(kept) {})
+        assertEquals(AutocorrectSpaceDiagnosis.INPUT_LEARNED, coordinator.lastSpaceDiagnosis)
+        assertEquals(0, kept.replacementAttempts)
+    }
+
+    /**
      * #388 (iOS #997): `arribe`, kept twice while the bar offered `arrive | arrivé`, was learned on
      * iOS. Here Space never teaches a word: only an undo of a correction does (a bar tap is counted
      * by the service, not here), so a kept typo stays unlearned however often it is kept.
@@ -282,7 +309,8 @@ class AutocorrectInputCoordinatorTest {
         dominant: Boolean = false,
         correction: String?,
         learned: Boolean = false,
-    ) = AutocorrectSuggestionSnapshot(requestId, input, known, dominant, correction, learned)
+        override: Boolean = false,
+    ) = AutocorrectSuggestionSnapshot(requestId, input, known, dominant, correction, learned, languageOverride = override)
 
     private fun tokenSnapshot(token: String) = AutocorrectEditorSnapshot(
         text = token,

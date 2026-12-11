@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.pivisolutions.dictus.BuildConfig
+import dev.pivisolutions.dictus.core.preferences.NumberRowSetting
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import dev.pivisolutions.dictus.core.preferences.SwipeTypingSettings
 import dev.pivisolutions.dictus.core.premium.ProStatus
@@ -16,6 +17,7 @@ import dev.pivisolutions.dictus.core.preferences.TranscriptionLanguage
 import dev.pivisolutions.dictus.ime.bilingual.BilingualAutocorrectSetting
 import dev.pivisolutions.dictus.ime.bilingual.KeyboardLanguagePair
 import dev.pivisolutions.dictus.ime.input.AutocorrectRuntimePolicy
+import dev.pivisolutions.dictus.ime.language.ActiveKeyboardLanguages
 import dev.pivisolutions.dictus.ime.language.KeyboardLayoutPreference
 import dev.pivisolutions.dictus.ime.language.KeyboardPreferenceResolver
 import dev.pivisolutions.dictus.ime.suggestion.PersonalDictionary
@@ -68,6 +70,19 @@ class SettingsViewModel @Inject constructor(
         .map { KeyboardPreferenceResolver.language(it[PreferenceKeys.KEYBOARD_LANGUAGE]).code }
         .stateIn(viewModelScope, SharingStarted.Eagerly, "fr")
 
+    /**
+     * Whether Réglages › Clavier shows « Langues actives » (#486): only while the debug switch
+     * `debug_layout_picker_visible` is on, in a debug build ([ActiveKeyboardLanguages.pickerVisible]).
+     */
+    val activeLanguagesVisible: StateFlow<Boolean> = dataStore.data
+        .map { ActiveKeyboardLanguages.pickerVisible(it, BuildConfig.DEBUG) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** The « Langues actives » list: every keyboard language, with the layout it types on. */
+    val activeLanguageOptions: StateFlow<List<ActiveLanguageOption>> = dataStore.data
+        .map { activeLanguageOptions(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     /** Key of the currently active Whisper model. */
     val activeModel: StateFlow<String> = dataStore.data
         .map { it[PreferenceKeys.ACTIVE_MODEL] ?: ModelCatalog.DEFAULT_KEY }
@@ -102,6 +117,19 @@ class SettingsViewModel @Inject constructor(
     val swipeSettingVisible: StateFlow<Boolean> = dataStore.data
         .map { SwipeTypingSettings.settingVisible(it, BuildConfig.DEBUG) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /**
+     * Whether Réglages › Clavier shows « Rangée de chiffres » (#135): only while the debug switch
+     * `debug_number_row_visible` is on, in a debug build ([NumberRowSetting.settingVisible]).
+     */
+    val numberRowSettingVisible: StateFlow<Boolean> = dataStore.data
+        .map { NumberRowSetting.settingVisible(it, BuildConfig.DEBUG) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** « Rangée de chiffres » as stored: off when unset, as on iOS. */
+    val numberRowEnabled: StateFlow<Boolean> = dataStore.data
+        .map { NumberRowSetting.stored(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, NumberRowSetting.DEFAULT)
 
     /** « Saisie par glissement » as stored: on when unset, as on iOS. */
     val swipeTypingEnabled: StateFlow<Boolean> = dataStore.data
@@ -188,6 +216,17 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Checks or unchecks a keyboard language in « Langues actives » (#486). The last checked one
+     * stays checked; unchecking the active language moves the keyboard to the first checked one.
+     */
+    fun setKeyboardLanguageActive(languageCode: String, active: Boolean) {
+        val language = KeyboardPreferenceResolver.language(languageCode)
+        viewModelScope.launch {
+            dataStore.edit { ActiveKeyboardLanguages.setChecked(it, language, active) }
+        }
+    }
+
     /** Persist the selected active model key to DataStore. */
     fun setActiveModel(key: String) {
         viewModelScope.launch {
@@ -269,6 +308,15 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             dataStore.edit { prefs ->
                 prefs[PreferenceKeys.TEXT_REPLACEMENTS_ENABLED] = !(prefs[PreferenceKeys.TEXT_REPLACEMENTS_ENABLED] ?: false)
+            }
+        }
+    }
+
+    /** Flip « Rangée de chiffres » and persist it (an unset value reads as off). */
+    fun toggleNumberRow() {
+        viewModelScope.launch {
+            dataStore.edit { prefs ->
+                prefs[PreferenceKeys.KEYBOARD_NUMBER_ROW] = !NumberRowSetting.stored(prefs)
             }
         }
     }

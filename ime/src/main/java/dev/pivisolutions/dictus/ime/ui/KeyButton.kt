@@ -46,6 +46,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
@@ -53,7 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
-import dev.pivisolutions.dictus.core.theme.DictusColors
+import dev.pivisolutions.dictus.core.theme.DictusColorScheme
 import dev.pivisolutions.dictus.core.theme.LocalDictusColors
 import dev.pivisolutions.dictus.ime.R
 import dev.pivisolutions.dictus.ime.haptics.HapticHelper
@@ -98,6 +99,17 @@ internal fun pressedKeyBackground(
     keyTextColor: Color,
     isPressed: Boolean,
 ): Color = if (isPressed) lerp(releasedColor, keyTextColor, 0.18f) else releasedColor
+
+/**
+ * A key's background under a finger: the theme's pressed color when it has one, as iOS turns
+ * every pressed key `activeColor` (#498), else the resting color blended toward the labels.
+ */
+internal fun pressedKeyBackground(
+    releasedColor: Color,
+    colors: DictusColorScheme,
+    isPressed: Boolean,
+): Color = colors.keyPressedBackground?.takeIf { isPressed }
+    ?: pressedKeyBackground(releasedColor, colors.keyText, isPressed)
 
 /**
  * Follows the delete gesture that started with [pointerId] until it ends and returns why: the
@@ -215,16 +227,13 @@ fun KeyButton(
         (clampedLeftPx - naturalLeftPx).toInt()
     }
 
-    // Caps lock check must come before isShifted since caps lock also sets isShifted=true
-    val releasedBackgroundColor = when {
-        key.type == KeyType.SHIFT && isCapsLock -> DictusColors.AccentHighlight
-        key.type == KeyType.SHIFT && isShifted -> DictusColors.Accent
-        key.type == KeyType.CHARACTER || key.type == KeyType.SPACE -> LocalDictusColors.current.keyBackground
-        key.type == KeyType.RETURN && returnKeyRole.isAction -> LocalDictusColors.current.returnActionBackground
-        else -> LocalDictusColors.current.keySpecialBackground
-    }
-    val keyTextColor = LocalDictusColors.current.keyText
-    val backgroundColor = pressedKeyBackground(releasedBackgroundColor, keyTextColor, isPressed)
+    val dictusColors = LocalDictusColors.current
+    val releasedBackgroundColor = releasedKeyBackground(key.type, isShifted, isCapsLock, returnKeyRole, dictusColors)
+    val keyLabelColor = dictusColors.keyLabel
+    // The shift arrow drawn as a vector when the theme has a filled one (#498): filled while shift
+    // or caps lock is on, its outline at rest, the same shape in the same frame.
+    val shiftOnGlyph = dictusColors.shiftOnGlyph.takeIf { key.type == KeyType.SHIFT }
+    val backgroundColor = pressedKeyBackground(releasedBackgroundColor, dictusColors, isPressed)
 
     val displayLabel = when (key.type) {
         KeyType.CHARACTER -> if (isShifted) key.label.uppercase() else key.label.lowercase()
@@ -578,12 +587,13 @@ fun KeyButton(
         }
     }
 
-    // Draw an underline on the shift key when caps lock is active
-    val capsLockUnderline = if (key.type == KeyType.SHIFT && isCapsLock) {
+    // Draw an underline on the shift key when caps lock is active, unless the theme draws caps
+    // lock as shift (the iOS light keyboard, #498)
+    val capsLockUnderline = if (key.type == KeyType.SHIFT && isCapsLock && dictusColors.capsLockUnderline) {
         Modifier.drawBehind {
             val strokeWidth = 2.dp.toPx()
             drawLine(
-                color = keyTextColor,
+                color = keyLabelColor,
                 start = Offset(size.width * 0.25f, size.height - strokeWidth),
                 end = Offset(size.width * 0.75f, size.height - strokeWidth),
                 strokeWidth = strokeWidth,
@@ -608,7 +618,7 @@ fun KeyButton(
                 keyPositionXPx = coordinates.positionInWindow().x
                 placement.coordinates = coordinates
             }
-            .shadow(elevation = 1.dp, shape = shape)
+            .then(if (dictusColors.keyShadow) Modifier.shadow(elevation = 1.dp, shape = shape) else Modifier)
             .clip(shape)
             .background(backgroundColor)
             .then(capsLockUnderline)
@@ -621,14 +631,24 @@ fun KeyButton(
             Icon(
                 painter = painterResource(returnKeyIcon(returnKeyRole)),
                 contentDescription = key.label,
-                tint = if (returnKeyRole.isAction) Color.White else LocalDictusColors.current.keyText,
+                tint = returnGlyphColor(returnKeyRole, dictusColors),
+                modifier = Modifier.size(22.dp).alpha(labelAlpha),
+            )
+        } else if (shiftOnGlyph != null) {
+            // The iOS light keyboard's shift (#498): iOS `shift.fill` tinted `shiftTint` for shift
+            // and caps lock, `shift` in the label color at rest (KeyView.setupShift).
+            Icon(
+                painter = painterResource(shiftGlyphIcon(isShifted)),
+                contentDescription = key.label,
+                tint = if (isShifted) shiftOnGlyph else keyLabelColor,
                 modifier = Modifier.size(22.dp).alpha(labelAlpha),
             )
         } else {
             Text(
                 text = displayLabel,
-                color = LocalDictusColors.current.keyText,
+                color = keyLabelColor,
                 fontSize = fontSize,
+                fontFamily = keyLabelFontFamily(displayLabel),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.alpha(labelAlpha),
             )
@@ -651,9 +671,10 @@ fun KeyButton(
                 ) {
                     Text(
                         text = previewLabel,
-                        color = LocalDictusColors.current.keyText,
+                        color = keyLabelColor,
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Medium,
+                        fontFamily = keyLabelFontFamily(previewLabel),
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -682,6 +703,33 @@ fun KeyButton(
     }
 }
 
+/**
+ * The color of a key when no finger is on it. Caps lock comes before shift, since caps lock also
+ * sets [isShifted]. The return key is blue only for a field that acts, as on iOS
+ * (`KeyView.restingColor`); otherwise it is a special key.
+ */
+internal fun releasedKeyBackground(
+    type: KeyType,
+    isShifted: Boolean,
+    isCapsLock: Boolean,
+    returnKeyRole: ReturnKeyRole,
+    colors: DictusColorScheme,
+): Color = when {
+    type == KeyType.SHIFT && isCapsLock -> colors.capsLockBackground
+    type == KeyType.SHIFT && isShifted -> colors.shiftOnBackground
+    type == KeyType.CHARACTER || type == KeyType.SPACE -> colors.keyBackground
+    type == KeyType.RETURN && returnKeyRole.isAction -> colors.returnActionBackground
+    else -> colors.keySpecialBackground
+}
+
+/** The return glyph: white on the blue key, the label color on a plain one (iOS `returnGlyphColor`). */
+internal fun returnGlyphColor(role: ReturnKeyRole, colors: DictusColorScheme): Color =
+    if (role.isAction) Color.White else colors.keyLabel
+
+/** The shift arrow of a theme that draws one: filled while shift or caps lock is on, its outline at rest. */
+internal fun shiftGlyphIcon(isShifted: Boolean): Int =
+    if (isShifted) R.drawable.ic_shift_filled else R.drawable.ic_shift_outline
+
 /** The glyph for each return key role, iOS `ReturnKeyStyle.symbol` in Material icons. */
 internal fun returnKeyIcon(role: ReturnKeyRole): Int = when (role) {
     ReturnKeyRole.NEWLINE -> R.drawable.ic_keyboard_return
@@ -691,3 +739,14 @@ internal fun returnKeyIcon(role: ReturnKeyRole): Int = when (role) {
     ReturnKeyRole.DONE -> R.drawable.ic_check
     ReturnKeyRole.NEXT -> R.drawable.ic_return_next
 }
+
+/**
+ * The font of a key's glyph, on the key, in its preview bubble and in the accent strip: the system
+ * font (Roboto) for a digit, else null, which leaves the theme's DM Sans. DM Sans draws a 0 that
+ * reads as an O and has no alternate zero (#501). Pierre chose the digits only (08/12 for the
+ * number row, #135; every page since #501); iOS draws every key in the system font
+ * (Theme.swift:318-324, KeyView.swift:119-133), so letters and symbols in DM Sans are a deliberate
+ * difference. A page key such as 123 is a name, not a digit, and keeps DM Sans.
+ */
+internal fun keyLabelFontFamily(label: String): FontFamily? =
+    if (label.length == 1 && label[0] in '0'..'9') FontFamily.Default else null

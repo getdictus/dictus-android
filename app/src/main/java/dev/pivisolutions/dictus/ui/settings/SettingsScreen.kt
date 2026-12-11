@@ -117,11 +117,15 @@ fun SettingsScreen(
     val language by viewModel.language.collectAsState()
     val activeModel by viewModel.activeModel.collectAsState()
     val keyboardLanguage by viewModel.keyboardLanguage.collectAsState()
+    val activeLanguagesVisible by viewModel.activeLanguagesVisible.collectAsState()
+    val activeLanguageOptions by viewModel.activeLanguageOptions.collectAsState()
     val suggestionsEnabled by viewModel.suggestionsEnabled.collectAsState()
     val autocorrectEnabled by viewModel.autocorrectEnabled.collectAsState()
     val pasteOfferEnabled by viewModel.pasteOfferEnabled.collectAsState()
     val keepAutocorrectMidFieldEnabled by viewModel.keepAutocorrectMidFieldEnabled.collectAsState()
     val textReplacementsEnabled by viewModel.textReplacementsEnabled.collectAsState()
+    val numberRowSettingVisible by viewModel.numberRowSettingVisible.collectAsState()
+    val numberRowEnabled by viewModel.numberRowEnabled.collectAsState()
     val swipeSettingVisible by viewModel.swipeSettingVisible.collectAsState()
     val swipeTypingEnabled by viewModel.swipeTypingEnabled.collectAsState()
     val swipeTrailEnabled by viewModel.swipeTrailEnabled.collectAsState()
@@ -137,6 +141,7 @@ fun SettingsScreen(
 
     var showResetLearnedWords by remember { mutableStateOf(false) }
     var showClearHistory by remember { mutableStateOf(false) }
+    var showActiveLanguages by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -256,6 +261,27 @@ fun SettingsScreen(
                 onSelect = { viewModel.setKeyboardLanguage(it) },
             )
             SettingDivider()
+            // The languages ☰ cycles through (#486), hidden until `debug_layout_picker_visible`.
+            if (activeLanguagesVisible) {
+                SettingNavRow(
+                    label = stringResource(R.string.settings_active_languages),
+                    onClick = { showActiveLanguages = true },
+                    modifier = Modifier.testTag("settings.keyboard.activeLanguages"),
+                )
+                SettingDivider()
+            }
+            // iOS `layoutSection` (KeyboardSettingsView.swift:184-186): the number row comes right
+            // after the language and layout, for every language. Hidden until the debug switch
+            // `debug_number_row_visible` is on (#135).
+            if (numberRowSettingVisible) {
+                SettingToggleRow(
+                    label = stringResource(R.string.settings_number_row),
+                    checked = numberRowEnabled,
+                    onToggle = { viewModel.toggleNumberRow() },
+                    modifier = Modifier.testTag("settings.keyboard.numberRow"),
+                )
+                SettingDivider()
+            }
             SettingToggleRow(
                 label = stringResource(R.string.settings_haptic_feedback),
                 checked = hapticsEnabled,
@@ -310,6 +336,11 @@ fun SettingsScreen(
                 onClick = { showResetLearnedWords = true },
                 labelColor = DictusColors.Destructive,
             )
+        }
+        // iOS's footer while the row is on (KeyboardSettingsView.swift:189-195): without it, the row
+        // missing in landscape reads as a bug.
+        if (numberRowSettingVisible && numberRowEnabled) {
+            SettingFooter(stringResource(R.string.settings_number_row_footer))
         }
 
         // ---------- Swipe typing (#432) ----------
@@ -498,6 +529,14 @@ fun SettingsScreen(
         }
 
         Spacer(modifier = Modifier.height(32.dp))
+    }
+
+    if (showActiveLanguages && activeLanguagesVisible) {
+        ActiveLanguagesDialog(
+            options = activeLanguageOptions,
+            onToggle = { code, active -> viewModel.setKeyboardLanguageActive(code, active) },
+            onDismiss = { showActiveLanguages = false },
+        )
     }
 
     if (showClearHistory) {
@@ -747,10 +786,11 @@ private fun SettingActionRow(
 private fun SettingNavRow(
     label: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     SettingRow(
         label = { SettingLabel(label) },
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier = modifier.clickable(onClick = onClick),
     ) {
         SettingChevron()
     }

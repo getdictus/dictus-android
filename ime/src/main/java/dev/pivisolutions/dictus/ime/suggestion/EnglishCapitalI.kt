@@ -21,9 +21,9 @@ object EnglishCapitalI {
 
     /**
      * The contractions of the pronoun typed without their apostrophe, which develop's iOS
-     * overrides write (`im` → `i'm`, iOS `English.swift`) and Hex fixes for sure. The Android
-     * profile lists them too ([dev.pivisolutions.dictus.ime.language.LanguageProfile.overrides])
-     * but no engine path reads that table, so the rule carries the two it needs.
+     * overrides write (`im` → `i'm`, iOS `English.swift`) and Hex fixes for sure. The engine
+     * reads them from [dev.pivisolutions.dictus.ime.language.LanguageProfile.overrides] since #509;
+     * the rule keeps its own copy of the two it needs for a caller that passes no decision.
      */
     private val missingApostrophe = mapOf("im" to "i'm", "ive" to "i've")
 

@@ -21,6 +21,7 @@ import dev.pivisolutions.dictus.ime.language.LanguageProfile
 import dev.pivisolutions.dictus.ime.language.SupportedLanguage
 import dev.pivisolutions.dictus.ime.language.allowsElided
 import dev.pivisolutions.dictus.ime.language.contextualSpelling
+import dev.pivisolutions.dictus.ime.language.languageOverride
 import dev.pivisolutions.dictus.ime.language.toNativeTrieLayout
 import dev.pivisolutions.dictus.trie.KeyboardProximity
 import dev.pivisolutions.dictus.trie.NativeTrie
@@ -157,6 +158,11 @@ class NativeTrieSuggestionEngine(
          * it and the check's rule. Null while the check is off. Carries no word.
          */
         val bilingual: BilingualTrace? = null,
+        /**
+         * [primaryCorrection] is the profile's override (#509, iOS `languageOverride`): it is written
+         * even over a learned word, as iOS reads the override before the user dictionary.
+         */
+        val languageOverride: Boolean = false,
     ) {
         /**
          * Space writes [primaryCorrection] in place of the typed word: the bar's row is iOS
@@ -167,8 +173,8 @@ class NativeTrieSuggestionEngine(
                 (!isKnownWord || knownInputDominance)
     }
     /**
-     * The English rules of #437, on while their debug switch is ([PreferenceKeys.DEBUG_ENGLISH_RULES]):
-     * the pronoun's capital ([EnglishCapitalI]) and the context choice ([EnglishContextChoice]).
+     * The English rules of #437: the pronoun's capital ([EnglishCapitalI]) and the context choice
+     * ([EnglishContextChoice]).
      * [hostAddsCapitals] is false for a field without a cap flag; [pairs] is the English typing
      * model, null when it could not be mapped (only `wont` and the capital then apply).
      * [systemSpelling] is the system spell checker's cache ([SystemDictionaryWords], #456), null
@@ -178,7 +184,23 @@ class NativeTrieSuggestionEngine(
         val hostAddsCapitals: Boolean,
         val pairs: EnglishContextChoice.WordPairs?,
         val systemSpelling: SystemSpelling? = null,
-    )
+    ) {
+        companion object {
+            /**
+             * The rules for a keyboard in [language]: on an English keyboard always, with no switch,
+             * as iOS Release (`KeyboardFeatureSettings.alwaysOnInRelease`); null on any other.
+             * [pairs] is read on an English keyboard only, so another keyboard never maps the English
+             * model.
+             */
+            fun forKeyboard(
+                language: SupportedLanguage,
+                hostAddsCapitals: Boolean,
+                pairs: () -> EnglishContextChoice.WordPairs?,
+                systemSpelling: SystemSpelling? = null,
+            ): EnglishRules? =
+                if (language == SupportedLanguage.ENGLISH) EnglishRules(hostAddsCapitals, pairs(), systemSpelling) else null
+        }
+    }
 
     /**
      * The bilingual check's path for a word (#433): the language that read it, the check's rule on
@@ -454,6 +476,7 @@ class NativeTrieSuggestionEngine(
         val ruleCorrection: Boolean = false,
         val keepsTypedWord: Boolean = false,
         val bilingual: BilingualTrace? = null,
+        val languageOverride: Boolean = false,
     )
 
     private data class NativeQuery(
@@ -465,6 +488,8 @@ class NativeTrieSuggestionEngine(
         val corrections: List<TrieCorrection>,
         val contextScores: Map<String, Int>,
         val contextIdentity: CorrectionContextIdentity?,
+        /** The profile's override of the word (#509), written in iOS's case, not the typed case. */
+        val languageOverride: String? = null,
     )
 
     private fun query(
@@ -536,7 +561,7 @@ class NativeTrieSuggestionEngine(
         // A brand among the candidates is written in its casing, not the typed case (#404):
         // `whatsap` gives `WhatsApp`. Capitals stay capitals, as for a typed brand (`IPHONE`).
         val restoreCase = { word: String ->
-            val typedCase = TypedCase.applyTo(word, input, locale)
+            val typedCase = if (word == nativeQuery.languageOverride) word else TypedCase.applyTo(word, input, locale)
             (CuratedNames.decision(typedCase) as? CuratedNames.Decision.Recase)?.casing ?: typedCase
         }
         val (nativeCandidates, primaryCorrection, offered, ambiguousAccents, replacesKnownInput) =
@@ -684,6 +709,7 @@ class NativeTrieSuggestionEngine(
                 .map(restoreCase),
             contextIdentity = contextIdentity,
             ruleCorrection = contextualSpelling != null || profileCorrection != null || contraction != null,
+            languageOverride = primaryCorrection != null && primaryCorrection == nativeQuery.languageOverride,
         )
     }
 
@@ -864,7 +890,7 @@ class NativeTrieSuggestionEngine(
         val reading = decide(nativeQuery, input.canonicalLookupKey(), learnedKeys, live.language)
         val locale = Locale.forLanguageTag(other.language.code)
         val restoreCase = { word: String ->
-            val typedCase = TypedCase.applyTo(word, input, locale)
+            val typedCase = if (word == nativeQuery.languageOverride) word else TypedCase.applyTo(word, input, locale)
             (CuratedNames.decision(typedCase) as? CuratedNames.Decision.Recase)?.casing ?: typedCase
         }
         return when {
@@ -929,7 +955,11 @@ class NativeTrieSuggestionEngine(
             elision?.word?.takeIf(String::isNotEmpty)?.let(handle::knowsWord) == true
         // Both spellings are dictionary words (`a` / `à`, `ma` / `m'a`), so only the words
         // before can choose; the choice is applied although the typed word is known.
+        // Then the profile's overrides, read before the trie and the learned words as iOS
+        // `languageOverride` (#509): `dont` is in the English list, yet it is always `don't`.
+        val languageOverride = profile.languageOverride(input)
         val contextualSpelling = textBeforeCursor?.let { profile.contextualSpelling(input, it) }
+            ?: languageOverride
         val profileCorrection = if (curated != null) null else AccentCollapseCandidateSelector.select(
             input = input,
             profile = profile,
@@ -1014,6 +1044,7 @@ class NativeTrieSuggestionEngine(
             corrections,
             scores,
             usableContext?.identity,
+            languageOverride,
         )
     }
 
@@ -1164,6 +1195,7 @@ class NativeTrieSuggestionEngine(
                     ruleCorrection = result.ruleCorrection,
                     keepsTypedWord = result.keepsTypedWord,
                     bilingual = result.bilingual,
+                    languageOverride = result.languageOverride,
                 )
             }
         }

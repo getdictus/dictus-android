@@ -73,6 +73,9 @@
     <!-- Settings: Row labels -->
     <string name="settings_language">Language</string>
     <string name="settings_keyboard_language">Keyboard language</string>
+    <string name="settings_active_languages">Active languages</string>
+    <string name="settings_number_row">Number row</string>
+    <string name="settings_number_row_footer">The number row is shown in portrait only.</string>
     <string name="settings_haptic_feedback">Haptic feedback</string>
     <string name="settings_keyboard_sounds">Keyboard sounds</string>
     <string name="settings_suggestions">Suggestions</string>
