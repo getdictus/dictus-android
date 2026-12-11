@@ -381,8 +381,6 @@ class DictusImeService : LifecycleInputMethodService() {
             revisionAnchorAfterSpace = { englishRules()?.pairs?.let { englishContextBeforeCursor() } }
         }
     }
-    // English rules from iOS 2.1 (#437): off unless their debug switch is on in a debuggable build.
-    @Volatile private var englishRulesEnabled = false
     // Bilingual autocorrect from iOS 2.1 (#433): on while it is asked for in a debuggable build and
     // the keyboard language has a partner (`BilingualAutocorrectSetting`).
     @Volatile private var bilingualEnabled = false
@@ -391,8 +389,8 @@ class DictusImeService : LifecycleInputMethodService() {
     private var bilingualTrace: Pair<String, NativeTrieSuggestionEngine.BilingualTrace>? = null
     // The two words the last repair across the space wrote (`it's raining`, #433). Main thread.
     private var lastAcrossSpaceRepair: String? = null
-    // The system spell checker's answers (#456), only while the English rules are on: off, no
-    // session is ever opened. Created and closed on the main thread.
+    // The system spell checker's answers (#456), only while its debug switch is on in a debuggable
+    // build: off, no session is ever opened. Created and closed on the main thread.
     @Volatile private var systemSpelling: SystemSpellingCache? = null
     private val englishPairs: TypingModel? by lazy {
         try {
@@ -618,6 +616,21 @@ class DictusImeService : LifecycleInputMethodService() {
         bindingScope.launch {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
             entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_SYSTEM_SPELLCHECKER] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    systemSpelling?.close()
+                    systemSpelling = if (enabled) {
+                        SystemSpellingCache(AndroidSystemSpellChecker(this@DictusImeService), ::systemSpellingAnswered)
+                    } else {
+                        null
+                    }
+                    if (debuggable) Timber.d("System spell checker: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
                 .map { debuggable && it[PreferenceKeys.DEBUG_PASTE_TRANSCRIPTION] == true }
                 .distinctUntilChanged()
                 .collect { enabled ->
@@ -625,22 +638,6 @@ class DictusImeService : LifecycleInputMethodService() {
                     // Off, the pill goes with whatever it was holding.
                     if (!enabled) clearRecoveredTranscription()
                     if (debuggable) Timber.d("Paste transcription: %s", if (enabled) "on" else "off")
-                }
-        }
-        bindingScope.launch {
-            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-            entryPoint.dataStore().data
-                .map { debuggable && it[PreferenceKeys.DEBUG_ENGLISH_RULES] == true }
-                .distinctUntilChanged()
-                .collect { enabled ->
-                    englishRulesEnabled = enabled
-                    systemSpelling?.close()
-                    systemSpelling = if (enabled) {
-                        SystemSpellingCache(AndroidSystemSpellChecker(this@DictusImeService), ::systemSpellingAnswered)
-                    } else {
-                        null
-                    }
-                    if (debuggable) Timber.d("English rules: %s", if (enabled) "on" else "off")
                 }
         }
         bindingScope.launch {
@@ -1057,13 +1054,16 @@ class DictusImeService : LifecycleInputMethodService() {
     }
 
     /**
-     * The English rules (#437) for the focused field, or null when their switch is off or the
-     * keyboard is not English. A field with no cap flag gets no capital the user did not type.
+     * The English rules (#437) for the focused field, or null when the keyboard is not English. A
+     * field with no cap flag gets no capital the user did not type.
      */
-    private fun englishRules(): NativeTrieSuggestionEngine.EnglishRules? {
-        if (!englishRulesEnabled || _activeKeyboardState.value.language != SupportedLanguage.ENGLISH) return null
-        return NativeTrieSuggestionEngine.EnglishRules(autoCapMode != AutoCapMode.NONE, englishPairs, systemSpelling)
-    }
+    private fun englishRules(): NativeTrieSuggestionEngine.EnglishRules? =
+        NativeTrieSuggestionEngine.EnglishRules.forKeyboard(
+            _activeKeyboardState.value.language,
+            autoCapMode != AutoCapMode.NONE,
+            { englishPairs },
+            systemSpelling,
+        )
 
     /**
      * The system spell checker answered [words] with a word among them (#456): when the word being

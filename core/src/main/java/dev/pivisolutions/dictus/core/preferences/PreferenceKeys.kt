@@ -195,12 +195,12 @@ object PreferenceKeys {
     val DEBUG_PASTE_TRANSCRIPTION = booleanPreferencesKey("debug_paste_transcription")
 
     /**
-     * English rules from iOS 2.1 (#437): on an English keyboard, `i` and `im` take the pronoun's
-     * capital mid-sentence, `wont` becomes `won't`, and `its`/`it's`, `id`/`I'd`, `well`/`we'll`…
-     * are chosen from the words around them. Read in debuggable builds only, shown in no settings
-     * screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     * The system spell checker on the English keyboard (#456, iOS #1113): a word the English list
+     * lacks is asked of the spell checker the user picked, and kept when it holds it. Read in
+     * debuggable builds only, shown in no settings screen, set with
+     * `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
      */
-    val DEBUG_ENGLISH_RULES = booleanPreferencesKey("debug_english_rules")
+    val DEBUG_SYSTEM_SPELLCHECKER = booleanPreferencesKey("debug_system_spellchecker")
 
     /**
      * Bilingual autocorrect from iOS 2.1 (#433), parts 1 to 4: a French keyboard also reads the
