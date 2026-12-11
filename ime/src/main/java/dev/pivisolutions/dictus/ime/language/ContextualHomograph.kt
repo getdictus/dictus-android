@@ -131,6 +131,23 @@ fun LanguageProfile.contextOverride(previousWord: String, word: String): String?
 }
 
 /**
+ * The forced correction of [word] from [LanguageProfile.overrides], or null (#509, iOS
+ * `applyOverride`, `OverrideLookup.swift:26-31`): `dont` → `don't`. A capital first letter gives
+ * the correction with a capital first letter and the rest as listed, so `DONT` → `Don't`, as on iOS.
+ *
+ * English only: the French table is not read on Android, as before #509.
+ */
+fun LanguageProfile.languageOverride(word: String): String? {
+    if (code != englishLanguageProfile.code) return null
+    val override = overrides[word.lowercase(Locale.ROOT)] ?: return null
+    return if (word.firstOrNull()?.isUpperCase() == true) {
+        override.replaceFirstChar { it.uppercase(Locale.ROOT) }
+    } else {
+        override
+    }
+}
+
+/**
  * The spelling the words before call for in place of [word], or null: the homograph pairs
  * first, then the previous-word overrides, as iOS `SupplementaryLexicon.earlyAnswer` orders them.
  * [context] is the text before the cursor and must end with [word].

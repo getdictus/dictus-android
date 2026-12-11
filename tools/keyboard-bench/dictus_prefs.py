@@ -11,16 +11,18 @@ the old file in memory.
 
 A value is written as a string, or as a boolean with --bool: the spatial autocorrect switch
 (#385), `debug_spatial_autocorrect`, is one, and so are the word before in spatial autocorrect
-(#438), `debug_spatial_context`, the English rules (#437), `debug_english_rules`, the capsule
-suggestion bar (#434), `debug_suggestion_capsules`, bilingual autocorrect (#433),
+(#438), `debug_spatial_context`, the system spell checker (#456), `debug_system_spellchecker`,
+the capsule suggestion bar (#434), `debug_suggestion_capsules`, bilingual autocorrect (#433),
 `debug_bilingual_autocorrect`, and the switch that shows its setting (#433 part 5),
 `debug_bilingual_setting_visible`, swipe typing (#432), `debug_swipe_typing`, and its trail,
 `debug_swipe_trail`, and the switch that shows swipe typing's rows in Réglages and hands the
 choice to them (`keyboard_swipe_typing`, `keyboard_swipe_trail`, on when unset),
-`debug_swipe_setting_visible`, What's new after an update (#442), `debug_whats_new_visible`, with
-the version it was last seen for, the string `last_version_seen`, and the switch that shows the
+`debug_swipe_setting_visible`, the iOS light keyboard colors (#498), `debug_light_keyboard_ios_colors`,
+What's new after an update (#442), `debug_whats_new_visible`, with
+the version it was last seen for, the string `last_version_seen`, the switch that shows the
 number row setting in Réglages and lets it act (#135, `keyboard_number_row`, off when unset),
-`debug_number_row_visible`, and shared voice notes in the history (#429),
+`debug_number_row_visible`, other apps' audio lowered during a dictation (#25),
+`debug_dictation_audio_focus`, and shared voice notes in the history (#429),
 `debug_voice_notes_in_history`.
 
 Usage:

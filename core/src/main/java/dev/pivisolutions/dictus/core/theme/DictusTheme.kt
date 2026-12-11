@@ -1,6 +1,7 @@
 package dev.pivisolutions.dictus.core.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -40,6 +41,22 @@ data class DictusColorScheme(
     val keySpecialBackground: Color,
     val iconBackground: Color,
     val returnActionBackground: Color,
+    /** The shift key while shift is on, and while caps lock is on. */
+    val shiftOnBackground: Color = DictusColors.Accent,
+    val capsLockBackground: Color = DictusColors.AccentHighlight,
+    /**
+     * The color of a filled arrow drawn on the shift key while shift or caps lock is on, as iOS
+     * draws `shift.fill`; null keeps the key's own label.
+     */
+    val shiftOnGlyph: Color? = null,
+    /** The labels and glyphs on the keys and their popups; [keyText] unless the theme says otherwise. */
+    val keyLabel: Color = keyText,
+    /** A pressed key's background; null blends the resting color toward [keyText]. */
+    val keyPressedBackground: Color? = null,
+    /** Whether the keys cast a shadow. */
+    val keyShadow: Boolean = true,
+    /** Whether caps lock draws a line under the shift arrow. */
+    val capsLockUnderline: Boolean = true,
 )
 
 /** Dark variant of custom Dictus colors. */
@@ -62,6 +79,23 @@ private val DictusLightExtraColors = DictusColorScheme(
     keySpecialBackground = DictusColors.LightKeySpecialBackground,
     iconBackground = DictusColors.LightBackground,
     returnActionBackground = DictusColors.LightReturnActionBlue,
+)
+
+/**
+ * Light variant with the keys of the iOS light keyboard (#498): every key white, as on iOS, the
+ * shift key included while shift or caps lock is on, with a filled black arrow; black labels;
+ * `#E7E8EC` under a finger; no shadow; caps lock drawn as shift is, as on the iPhone.
+ */
+private val DictusLightIosKeyboardExtraColors = DictusLightExtraColors.copy(
+    keyBackground = DictusColors.IosLightKeyBackground,
+    keySpecialBackground = DictusColors.IosLightKeyBackground,
+    shiftOnBackground = DictusColors.IosLightKeyBackground,
+    capsLockBackground = DictusColors.IosLightKeyBackground,
+    shiftOnGlyph = DictusColors.IosLightShiftGlyph,
+    keyLabel = DictusColors.IosLightKeyLabel,
+    keyPressedBackground = DictusColors.IosLightKeyPressedBackground,
+    keyShadow = false,
+    capsLockUnderline = false,
 )
 
 /**
@@ -111,6 +145,28 @@ private val DictusLightColorScheme = lightColorScheme(
     tertiary = DictusColors.AccentHighlight,
 )
 
+/** Light scheme on the board of the iOS light keyboard (#498), under the white keys. */
+private val DictusLightIosKeyboardColorScheme = DictusLightColorScheme.copy(
+    background = DictusColors.IosLightKeyboardBackground,
+)
+
+/**
+ * The custom colors of a theme. [iosLightKeyboard] changes the light theme only, and only on the
+ * keyboard: its keys and board take the iOS light keyboard's colors (#498).
+ */
+fun dictusExtraColors(useDark: Boolean, iosLightKeyboard: Boolean): DictusColorScheme = when {
+    useDark -> DictusDarkExtraColors
+    iosLightKeyboard -> DictusLightIosKeyboardExtraColors
+    else -> DictusLightExtraColors
+}
+
+/** The Material scheme of a theme, with the same [iosLightKeyboard] rule as [dictusExtraColors]. */
+internal fun dictusColorScheme(useDark: Boolean, iosLightKeyboard: Boolean): ColorScheme = when {
+    useDark -> DictusDarkColorScheme
+    iosLightKeyboard -> DictusLightIosKeyboardColorScheme
+    else -> DictusLightColorScheme
+}
+
 /**
  * Dictus application theme.
  *
@@ -119,11 +175,14 @@ private val DictusLightColorScheme = lightColorScheme(
  * custom Dictus color tokens respond to theme changes.
  *
  * @param themeMode The desired theme mode. Defaults to DARK for backward compatibility.
+ * @param iosLightKeyboard The keyboard's debug switch for the iOS light keyboard colors (#498).
+ *   Acts in the light theme only; the app's screens never pass it.
  * @param content The composable content to wrap with the theme.
  */
 @Composable
 fun DictusTheme(
     themeMode: ThemeMode = ThemeMode.DARK,
+    iosLightKeyboard: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val useDark = when (themeMode) {
@@ -132,11 +191,9 @@ fun DictusTheme(
         ThemeMode.AUTO -> isSystemInDarkTheme()
     }
 
-    val extraColors = if (useDark) DictusDarkExtraColors else DictusLightExtraColors
-
-    CompositionLocalProvider(LocalDictusColors provides extraColors) {
+    CompositionLocalProvider(LocalDictusColors provides dictusExtraColors(useDark, iosLightKeyboard)) {
         MaterialTheme(
-            colorScheme = if (useDark) DictusDarkColorScheme else DictusLightColorScheme,
+            colorScheme = dictusColorScheme(useDark, iosLightKeyboard),
             typography = DictusTypography,
             content = content,
         )

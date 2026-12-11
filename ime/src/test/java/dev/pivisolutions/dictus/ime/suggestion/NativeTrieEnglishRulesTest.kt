@@ -5,11 +5,13 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
+import dev.pivisolutions.dictus.ime.language.SupportedLanguage
 import dev.pivisolutions.dictus.ime.spatial.TypingModel
 import dev.pivisolutions.dictus.trie.TrieCorrection
 import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -82,6 +84,30 @@ class NativeTrieEnglishRulesTest {
     }
 
     @Test
+    fun `on by default on an English keyboard, with no switch written`() = runTest(dispatcher) {
+        start("en")
+        advanceUntilIdle()
+        // The keyboard's language is the only preference written: nothing turns the rules on.
+        assertEquals(setOf(PreferenceKeys.KEYBOARD_LANGUAGE), dataStore.data.first().asMap().keys)
+        val rules = requireNotNull(
+            NativeTrieSuggestionEngine.EnglishRules.forKeyboard(SupportedLanguage.ENGLISH, hostAddsCapitals = true, { pairs }),
+        )
+        assertEquals("I", result("i", "i", rules).primaryCorrection)
+        // `Its` starting a sentence, revised once the next word is kept (the service's contextRevision).
+        val revision = requireNotNull(
+            EnglishContextChoice.revision("Its raining", "raining", "Its ", requireNotNull(rules.pairs), rules.hostAddsCapitals) { true },
+        )
+        assertEquals("It's raining", "Its raining".dropLast(revision.span.length) + revision.replacement)
+        // Another keyboard gets no rules, and never maps the English model.
+        for (language in listOf(SupportedLanguage.FRENCH, SupportedLanguage.SPANISH, SupportedLanguage.GERMAN)) {
+            val rules = NativeTrieSuggestionEngine.EnglishRules.forKeyboard(language, hostAddsCapitals = true, {
+                throw AssertionError("English model read on a $language keyboard")
+            })
+            assertNull(rules)
+        }
+    }
+
+    @Test
     fun `wont and the context choice act on a word the engine keeps`() = runTest(dispatcher) {
         start("en")
         advanceUntilIdle()
@@ -97,11 +123,47 @@ class NativeTrieEnglishRulesTest {
     fun `switch off, nothing changes`() = runTest(dispatcher) {
         start("en")
         advanceUntilIdle()
-        for ((input, context) in listOf("i" to "so i", "im" to "so im", "wont" to "I wont", "its" to "I think its")) {
+        for ((input, context) in listOf("i" to "so i", "wont" to "I wont", "its" to "I think its")) {
             val kept = result(input, context, rules = null)
             assertNull(input, kept.primaryCorrection)
             assertFalse(input, kept.knownInputDominance)
         }
+        // `im` is in the profile's overrides, read with the rules off (#509): no capital without them.
+        assertEquals("i'm", result("im", "so im", rules = null).primaryCorrection)
+    }
+
+    @Test
+    fun `a contraction typed without its apostrophe takes it, with or without the rules (#509)`() = runTest(dispatcher) {
+        start("en")
+        advanceUntilIdle()
+        // `dont` is a word of the English list, as in the shipped trie: only the override changes it.
+        for (rules in listOf(null, on)) {
+            val dont = result("dont", "I dont", rules)
+            assertEquals("don't", dont.primaryCorrection)
+            assertTrue(dont.knownInputDominance)
+            assertTrue(dont.ruleCorrection)
+            assertEquals("don't", dont.suggestions.first())
+            assertEquals("Don't", result("Dont", "Dont", rules).primaryCorrection)
+            // iOS capitalises the first letter only (`OverrideLookupTests.swift:138-140`).
+            assertEquals("Don't", result("DONT", "DONT", rules).primaryCorrection)
+        }
+        // A contraction that is also a word stays out of the table (iOS `English.swift:15-18`).
+        for (word in listOf("well", "were", "hell", "shell")) {
+            assertNull(word, result(word, "we $word", rules = null).primaryCorrection)
+        }
+    }
+
+    @Test
+    fun `the override outranks a learned word, as on iOS`() = runTest(dispatcher) {
+        start("en")
+        advanceUntilIdle()
+        engine.personalDictionary.learnWord("dont")
+        advanceUntilIdle()
+        val dont = result("dont", "I dont", rules = null)
+        assertEquals("don't", dont.primaryCorrection)
+        // The marker the Space path reads to let the override past the learned-word veto.
+        assertTrue(dont.languageOverride)
+        assertFalse(result("well", "we well", rules = null).languageOverride)
     }
 
     @Test
@@ -130,6 +192,7 @@ class NativeTrieEnglishRulesTest {
         advanceUntilIdle()
         assertNull(result("i", "so i").primaryCorrection)
         assertNull(result("wont", "I wont").primaryCorrection)
+        assertNull(result("dont", "je dont", rules = null).primaryCorrection)
     }
 
     @Test
@@ -163,7 +226,7 @@ class NativeTrieEnglishRulesTest {
      * [corrections] are the trie's one reading of a word, at a cheap cost.
      */
     private class EnglishHandle(private val corrections: Map<String, String> = emptyMap()) : NativeTrieHandle {
-        private val known = setOf("i", "its", "id", "ill", "wont", "i'll", "i'd", "well")
+        private val known = setOf("i", "its", "id", "ill", "wont", "i'll", "i'd", "well", "dont")
         override val hasNgram = false
         override fun wordExists(word: String) = word in known
         override fun frequency(word: String) = if (word in known) 100 else 0

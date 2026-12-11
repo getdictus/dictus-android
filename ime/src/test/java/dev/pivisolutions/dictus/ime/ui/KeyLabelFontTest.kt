@@ -10,9 +10,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.core.theme.DmSans
-import dev.pivisolutions.dictus.ime.model.KeyDefinition
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -21,11 +21,11 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * The font the keys are drawn in (#135): the number row's digits in the system font, every other
- * key in the theme's DM Sans, as before.
+ * The font the keys are drawn in (#135, #501): every digit in the system font, on the number row
+ * and the 123 page, on the key and in its bubble; letters, symbols and page keys in DM Sans.
  */
 @RunWith(RobolectricTestRunner::class)
-class NumberRowFontTest {
+class KeyLabelFontTest {
     @get:Rule val composeRule = createComposeRule()
 
     private fun keyboard(numberRow: Boolean) = composeRule.setContent {
@@ -33,6 +33,11 @@ class NumberRowFontTest {
         CompositionLocalProvider(LocalKeyboardSizing provides sizing) {
             DictusTheme { KeyboardScreen({}, {}, onSendReturn = {}) }
         }
+    }
+
+    private fun openNumbersPage() {
+        composeRule.onNodeWithText("123", useUnmergedTree = true).performTouchInput { click() }
+        composeRule.waitForIdle()
     }
 
     /** The font a label was laid out with, as Compose resolved it. */
@@ -67,12 +72,20 @@ class NumberRowFontTest {
         fonts.forEach { assertEquals(DmSans, it) }
     }
 
-    @Test fun `on the 123 page a held digit's bubble keeps DM Sans with the number row on`() {
-        keyboard(numberRow = true)
-        composeRule.onNodeWithText("123", useUnmergedTree = true).performTouchInput { click() }
-        composeRule.waitForIdle()
+    @Test fun `on the 123 page a held digit's bubble is in the system font`() {
+        keyboard(numberRow = false)
+        openNumbersPage()
 
         val fonts = fontsWhileHeld("0")
+        assertEquals("the key and its bubble", 2, fonts.size)
+        fonts.forEach { assertEquals(FontFamily.Default, it) }
+    }
+
+    @Test fun `on the 123 page a held symbol's bubble keeps DM Sans`() {
+        keyboard(numberRow = false)
+        openNumbersPage()
+
+        val fonts = fontsWhileHeld("@")
         assertEquals("the key and its bubble", 2, fonts.size)
         fonts.forEach { assertEquals(DmSans, it) }
     }
@@ -85,13 +98,12 @@ class NumberRowFontTest {
         assertEquals("123", DmSans, fontOf("123"))
     }
 
-    @Test fun `the 123 page keeps DM Sans with the number row on`() {
-        keyboard(numberRow = true)
-        composeRule.onNodeWithText("123", useUnmergedTree = true).performTouchInput { click() }
-        composeRule.waitForIdle()
+    @Test fun `the 123 page draws its digits in the system font and its symbols in DM Sans`() {
+        keyboard(numberRow = false)
+        openNumbersPage()
 
-        for (digit in listOf("1", "0")) assertEquals(digit, DmSans, fontOf(digit))
-        assertEquals("@", DmSans, fontOf("@"))
+        for (digit in listOf("1", "5", "0")) assertEquals(digit, FontFamily.Default, fontOf(digit))
+        for (label in listOf("@", "-", "#+=", "ABC")) assertEquals(label, DmSans, fontOf(label))
     }
 
     @Test fun `with the number row off every key keeps DM Sans`() {
@@ -100,9 +112,19 @@ class NumberRowFontTest {
         for (label in listOf("a", "z", "m", "123")) assertEquals(label, DmSans, fontOf(label))
     }
 
-    @Test fun `only a key asking for the system font gets one`() {
-        assertEquals(FontFamily.Default, keyLabelFontFamily(KeyDefinition("0", systemFont = true)))
-        assertNull(keyLabelFontFamily(KeyDefinition("0")))
-        assertNull(keyLabelFontFamily(KeyDefinition("A", output = "a")))
+    @Test fun `a digit is in the system font and a letter in DM Sans`() {
+        for (digit in '0'..'9') assertEquals("$digit", FontFamily.Default, keyLabelFontFamily("$digit"))
+        for (label in listOf("O", "o", "a", "l", "I", "@", "€", "123", "#+=", "")) {
+            assertNull(label, keyLabelFontFamily(label))
+        }
+    }
+
+    @Test fun `an accent strip draws a digit in the system font and a letter in DM Sans`() {
+        composeRule.setContent {
+            DictusTheme { AccentPopup(listOf("0", "é"), highlightedIndex = null, cellWidth = 40.dp, onAccentSelected = {}) }
+        }
+
+        assertEquals(FontFamily.Default, fontOf("0"))
+        assertEquals(DmSans, fontOf("é"))
     }
 }

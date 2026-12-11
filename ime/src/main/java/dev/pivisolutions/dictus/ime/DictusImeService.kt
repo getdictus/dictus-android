@@ -89,6 +89,7 @@ import dev.pivisolutions.dictus.ime.ui.LocalApostropheReturnTaps
 import dev.pivisolutions.dictus.ime.ui.LocalIosTypingFixes
 import dev.pivisolutions.dictus.ime.ui.LocalSuggestionCapsules
 import dev.pivisolutions.dictus.ime.ui.LocalKeyboardSizing
+import dev.pivisolutions.dictus.ime.ui.LocalLightKeyboardIosColors
 import dev.pivisolutions.dictus.ime.ui.keyboardSizing
 import dev.pivisolutions.dictus.ime.ui.usesFullscreenMode
 import dev.pivisolutions.dictus.ime.ui.rememberKeyboardSizing
@@ -380,8 +381,6 @@ class DictusImeService : LifecycleInputMethodService() {
             revisionAnchorAfterSpace = { englishRules()?.pairs?.let { englishContextBeforeCursor() } }
         }
     }
-    // English rules from iOS 2.1 (#437): off unless their debug switch is on in a debuggable build.
-    @Volatile private var englishRulesEnabled = false
     // Bilingual autocorrect from iOS 2.1 (#433): on while it is asked for in a debuggable build and
     // the keyboard language has a partner (`BilingualAutocorrectSetting`).
     @Volatile private var bilingualEnabled = false
@@ -390,8 +389,8 @@ class DictusImeService : LifecycleInputMethodService() {
     private var bilingualTrace: Pair<String, NativeTrieSuggestionEngine.BilingualTrace>? = null
     // The two words the last repair across the space wrote (`it's raining`, #433). Main thread.
     private var lastAcrossSpaceRepair: String? = null
-    // The system spell checker's answers (#456), only while the English rules are on: off, no
-    // session is ever opened. Created and closed on the main thread.
+    // The system spell checker's answers (#456), only while its debug switch is on in a debuggable
+    // build: off, no session is ever opened. Created and closed on the main thread.
     @Volatile private var systemSpelling: SystemSpellingCache? = null
     private val englishPairs: TypingModel? by lazy {
         try {
@@ -467,6 +466,8 @@ class DictusImeService : LifecycleInputMethodService() {
 
     // iOS 2.1 suggestion bar (#434): off unless its debug switch is on in a debuggable build.
     private val _suggestionCapsulesEnabled = MutableStateFlow(false)
+    // iOS light keyboard colors (#498): off unless its debug switch is on in a debuggable build.
+    private val _lightKeyboardIosColors = MutableStateFlow(false)
     private val apostropheReturnTaps = ApostropheReturnTaps {
         currentInputConnection?.getTextBeforeCursor(APOSTROPHE_RETURN_CONTEXT, 0) ?: ""
     }
@@ -615,6 +616,21 @@ class DictusImeService : LifecycleInputMethodService() {
         bindingScope.launch {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
             entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_SYSTEM_SPELLCHECKER] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    systemSpelling?.close()
+                    systemSpelling = if (enabled) {
+                        SystemSpellingCache(AndroidSystemSpellChecker(this@DictusImeService), ::systemSpellingAnswered)
+                    } else {
+                        null
+                    }
+                    if (debuggable) Timber.d("System spell checker: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
                 .map { debuggable && it[PreferenceKeys.DEBUG_PASTE_TRANSCRIPTION] == true }
                 .distinctUntilChanged()
                 .collect { enabled ->
@@ -622,22 +638,6 @@ class DictusImeService : LifecycleInputMethodService() {
                     // Off, the pill goes with whatever it was holding.
                     if (!enabled) clearRecoveredTranscription()
                     if (debuggable) Timber.d("Paste transcription: %s", if (enabled) "on" else "off")
-                }
-        }
-        bindingScope.launch {
-            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-            entryPoint.dataStore().data
-                .map { debuggable && it[PreferenceKeys.DEBUG_ENGLISH_RULES] == true }
-                .distinctUntilChanged()
-                .collect { enabled ->
-                    englishRulesEnabled = enabled
-                    systemSpelling?.close()
-                    systemSpelling = if (enabled) {
-                        SystemSpellingCache(AndroidSystemSpellChecker(this@DictusImeService), ::systemSpellingAnswered)
-                    } else {
-                        null
-                    }
-                    if (debuggable) Timber.d("English rules: %s", if (enabled) "on" else "off")
                 }
         }
         bindingScope.launch {
@@ -664,6 +664,16 @@ class DictusImeService : LifecycleInputMethodService() {
                 .collect { enabled ->
                     _suggestionCapsulesEnabled.value = enabled
                     if (debuggable) Timber.d("Suggestion capsules: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_LIGHT_KEYBOARD_IOS_COLORS] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    _lightKeyboardIosColors.value = enabled
+                    if (debuggable) Timber.d("Light keyboard iOS colors: %s", if (enabled) "on" else "off")
                 }
         }
         bindingScope.launch {
@@ -764,6 +774,7 @@ class DictusImeService : LifecycleInputMethodService() {
                                 ruleCorrection = result.ruleCorrection,
                                 language = result.bilingual?.language?.code,
                                 otherLanguageKnowsWord = result.bilingual?.otherKnowsWord == true,
+                                languageOverride = result.languageOverride,
                             ),
                         )
                     }
@@ -775,7 +786,7 @@ class DictusImeService : LifecycleInputMethodService() {
                     typedWordRow.published(
                         keepsTypedWord = predictionPublication == null && result.keepsTypedWord,
                         correctsTypedWord = predictionPublication == null && result.correctsTypedWord &&
-                            !dictionaryEngine.personalDictionary.isLearned(result.input),
+                            (result.languageOverride || !dictionaryEngine.personalDictionary.isLearned(result.input)),
                     )
                     _completionPending.value = false
                     _suggestionTrace.value = SuggestionTrace(
@@ -1043,13 +1054,16 @@ class DictusImeService : LifecycleInputMethodService() {
     }
 
     /**
-     * The English rules (#437) for the focused field, or null when their switch is off or the
-     * keyboard is not English. A field with no cap flag gets no capital the user did not type.
+     * The English rules (#437) for the focused field, or null when the keyboard is not English. A
+     * field with no cap flag gets no capital the user did not type.
      */
-    private fun englishRules(): NativeTrieSuggestionEngine.EnglishRules? {
-        if (!englishRulesEnabled || _activeKeyboardState.value.language != SupportedLanguage.ENGLISH) return null
-        return NativeTrieSuggestionEngine.EnglishRules(autoCapMode != AutoCapMode.NONE, englishPairs, systemSpelling)
-    }
+    private fun englishRules(): NativeTrieSuggestionEngine.EnglishRules? =
+        NativeTrieSuggestionEngine.EnglishRules.forKeyboard(
+            _activeKeyboardState.value.language,
+            autoCapMode != AutoCapMode.NONE,
+            { englishPairs },
+            systemSpelling,
+        )
 
     /**
      * The system spell checker answered [words] with a word among them (#456): when the word being
@@ -1596,6 +1610,7 @@ class DictusImeService : LifecycleInputMethodService() {
         val spatialEnabled by _spatialEnabled.collectAsState()
         val iosTypingFixesEnabled by _iosTypingFixesEnabled.collectAsState()
         val suggestionCapsulesEnabled by _suggestionCapsulesEnabled.collectAsState()
+        val lightKeyboardIosColors by _lightKeyboardIosColors.collectAsState()
         val swipeTypingEnabled by _swipeTypingEnabled.collectAsState()
         val swipeTrailEnabled by _swipeTrailEnabled.collectAsState()
         CompositionLocalProvider(
@@ -1605,6 +1620,7 @@ class DictusImeService : LifecycleInputMethodService() {
             LocalIosTypingFixes provides iosTypingFixesEnabled,
             LocalApostropheReturnTaps provides apostropheReturnTaps.takeIf { iosTypingFixesEnabled },
             LocalSuggestionCapsules provides suggestionCapsulesEnabled,
+            LocalLightKeyboardIosColors provides lightKeyboardIosColors,
             LocalSwipeTyping provides swipeTyping.takeIf { swipeTypingEnabled },
             LocalSwipeTrail provides if (swipeTypingEnabled && swipeTrailEnabled) swipeTrail else null,
         ) {
@@ -1804,7 +1820,7 @@ class DictusImeService : LifecycleInputMethodService() {
                 // Wrap in DictusTheme so MaterialTheme.colorScheme.background
                 // resolves to the Dictus brand colors instead of Material 3 defaults
                 // (which have a pinkish/rose tint).
-                DictusTheme(themeMode = themeMode) {
+                DictusTheme(themeMode = themeMode, iosLightKeyboard = lightKeyboardIosColors) {
                     RecordingScreen(
                         elapsedMs = recording.elapsedMs,
                         energy = recording.energy,
@@ -1865,7 +1881,7 @@ class DictusImeService : LifecycleInputMethodService() {
             is DictationState.Transcribing -> {
                 // Wrap in DictusTheme so MaterialTheme.colorScheme.background
                 // resolves to the Dictus brand colors instead of Material 3 defaults.
-                DictusTheme(themeMode = themeMode) {
+                DictusTheme(themeMode = themeMode, iosLightKeyboard = lightKeyboardIosColors) {
                     TranscribingScreen()
                 }
             }
@@ -1875,7 +1891,7 @@ class DictusImeService : LifecycleInputMethodService() {
         // the keyboard's colour (#127). With gestures the bar is a 24 dp handle, but Android 13+
         // also draws the IME's ⌄ and ⌨ buttons there, reported as a 48 dp caption bar
         // (InputMethodService NavigationBarController.getImeCaptionBarHeight).
-        DictusTheme(themeMode = themeMode) {
+        DictusTheme(themeMode = themeMode, iosLightKeyboard = lightKeyboardIosColors) {
             Spacer(
                 modifier = Modifier
                     .fillMaxWidth()

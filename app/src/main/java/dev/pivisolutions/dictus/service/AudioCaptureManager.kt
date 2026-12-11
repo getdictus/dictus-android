@@ -18,7 +18,8 @@ import timber.log.Timber
  *
  * Audio samples accumulate in an in-memory buffer (ArrayList<Float>).
  * Each read chunk also feeds [WaveformEnergy], the iOS waveform pipeline, and [takeWriter]
- * when the take is kept on disk (#251).
+ * when the take is kept on disk (#251). With [audioFocus], other apps' audio is lowered for the
+ * length of the capture (#25).
  *
  * WHY Float32 (ENCODING_PCM_FLOAT): whisper.cpp expects float input.
  * Capturing directly in float avoids a PCM_16BIT-to-float conversion step.
@@ -30,6 +31,7 @@ import timber.log.Timber
 class AudioCaptureManager(
     private val audioManager: AudioManager? = null,
     private val takeWriter: TakeWriter? = null,
+    private val audioFocus: DictationAudioFocus? = null,
 ) : AudioCapture {
 
     companion object {
@@ -90,10 +92,12 @@ class AudioCaptureManager(
             val routeResult = audioManager?.let { manager ->
                 preferBuiltInMicrophone(AndroidAudioInputRouteBackend(manager, rec))
             } ?: AudioInputRouteResult.NoBuiltInMic
+            val focusHeld = audioFocus?.acquire()
             rec.startRecording()
             Timber.d(
                 "AudioRecord started: ${SAMPLE_RATE}Hz mono Float32, buffer=$bufferSize, " +
-                    "inputPreference=$routeResult, routedType=${rec.routedDevice?.type ?: "unknown"}",
+                    "inputPreference=$routeResult, routedType=${rec.routedDevice?.type ?: "unknown"}, " +
+                    "audioFocus=${focusHeld?.let { if (it) "held" else "denied" } ?: "off"}",
             )
         }
 
@@ -129,6 +133,7 @@ class AudioCaptureManager(
         captureJob = null
         activeRecorder?.release()
         recorder = null
+        audioFocus?.release()
         takeWriter?.close()
         Timber.d("AudioRecord stopped, captured ${samples.size} samples")
         val result: FloatArray
@@ -151,6 +156,7 @@ class AudioCaptureManager(
         captureJob = null
         activeRecorder?.release()
         recorder = null
+        audioFocus?.release()
         takeWriter?.close()
         synchronized(samples) {
             samples.clear()
