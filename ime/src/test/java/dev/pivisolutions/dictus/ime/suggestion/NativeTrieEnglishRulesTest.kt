@@ -90,7 +90,7 @@ class NativeTrieEnglishRulesTest {
         // The keyboard's language is the only preference written: nothing turns the rules on.
         assertEquals(setOf(PreferenceKeys.KEYBOARD_LANGUAGE), dataStore.data.first().asMap().keys)
         val rules = requireNotNull(
-            NativeTrieSuggestionEngine.EnglishRules.forKeyboard(SupportedLanguage.ENGLISH, hostAddsCapitals = true, pairs),
+            NativeTrieSuggestionEngine.EnglishRules.forKeyboard(SupportedLanguage.ENGLISH, hostAddsCapitals = true, { pairs }),
         )
         assertEquals("I", result("i", "i", rules).primaryCorrection)
         // `Its` starting a sentence, revised once the next word is kept (the service's contextRevision).
@@ -98,8 +98,12 @@ class NativeTrieEnglishRulesTest {
             EnglishContextChoice.revision("Its raining", "raining", "Its ", requireNotNull(rules.pairs), rules.hostAddsCapitals) { true },
         )
         assertEquals("It's raining", "Its raining".dropLast(revision.span.length) + revision.replacement)
+        // Another keyboard gets no rules, and never maps the English model.
         for (language in listOf(SupportedLanguage.FRENCH, SupportedLanguage.SPANISH, SupportedLanguage.GERMAN)) {
-            assertNull(NativeTrieSuggestionEngine.EnglishRules.forKeyboard(language, hostAddsCapitals = true, pairs))
+            val rules = NativeTrieSuggestionEngine.EnglishRules.forKeyboard(language, hostAddsCapitals = true, {
+                throw AssertionError("English model read on a $language keyboard")
+            })
+            assertNull(rules)
         }
     }
 

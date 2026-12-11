@@ -1047,7 +1047,7 @@ class DictusImeService : LifecycleInputMethodService() {
         NativeTrieSuggestionEngine.EnglishRules.forKeyboard(
             _activeKeyboardState.value.language,
             autoCapMode != AutoCapMode.NONE,
-            englishPairs,
+            { englishPairs },
             systemSpelling,
         )
 

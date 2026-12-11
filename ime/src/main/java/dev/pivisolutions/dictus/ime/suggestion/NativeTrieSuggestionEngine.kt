@@ -183,14 +183,16 @@ class NativeTrieSuggestionEngine(
             /**
              * The rules for a keyboard in [language]: on an English keyboard always, with no switch,
              * as iOS Release (`KeyboardFeatureSettings.alwaysOnInRelease`); null on any other.
+             * [pairs] is read on an English keyboard only, so another keyboard never maps the English
+             * model.
              */
             fun forKeyboard(
                 language: SupportedLanguage,
                 hostAddsCapitals: Boolean,
-                pairs: EnglishContextChoice.WordPairs?,
+                pairs: () -> EnglishContextChoice.WordPairs?,
                 systemSpelling: SystemSpelling? = null,
             ): EnglishRules? =
-                if (language == SupportedLanguage.ENGLISH) EnglishRules(hostAddsCapitals, pairs, systemSpelling) else null
+                if (language == SupportedLanguage.ENGLISH) EnglishRules(hostAddsCapitals, pairs(), systemSpelling) else null
         }
     }
 
