@@ -436,6 +436,8 @@ class DictationService : Service(), DictationController {
      */
     override fun stopRecording(): FloatArray {
         pendingStart = false
+        // Stops at once, without the post-roll of confirmAndTranscribe (#516): its callers, the
+        // keyboard's mic toggle and the debug test surface, transcribe nothing of these samples.
         val samples = recorder.stop()
         // The caller takes the samples: the service saves nothing of this take.
         takeFiles.detachLive()?.delete()
@@ -477,7 +479,20 @@ class DictationService : Service(), DictationController {
     override suspend fun confirmAndTranscribe(retention: TranscriptionRetention): TranscriptionOutcome {
         // 1. Stop recording and get audio samples
         pendingStart = false
-        val samples = recorder.stop()
+        // Transcribing from the tap, as on iOS: the surfaces leave the waveform at once, and no
+        // second ✓ or new start lands while the capture keeps the audio after the tap.
+        if (_state.value is DictationState.Recording) _state.value = DictationState.Transcribing
+        // Keeps at least 300 ms after the tap, so a last word said while tapping is not cut (#516).
+        // Suspends without blocking the main thread; ✕ stays immediate (cancelRecording).
+        val samples = try {
+            recorder.stopAfterPostRoll()
+        } catch (e: CancellationException) {
+            // The caller went away during the wait; the capture was discarded. Like a cancelled
+            // transcription, the take's file stays on disk for the next start (#251).
+            takeFiles.detachLive()
+            finishTranscription()
+            throw e
+        }
         // Deleted once the take is saved or rejected; kept when the transcription is cancelled
         // or the process dies, for the next service start to pick it up (#251).
         val takeFile = takeFiles.detachLive()
@@ -492,7 +507,7 @@ class DictationService : Service(), DictationController {
         if (soundEnabled) soundPlayer.playStop()
 
         Timber.i(
-            "Recording stopped: samples=%d, audioMs=%d, t+=%dms, transitioning to Transcribing",
+            "Recording stopped: samples=%d, audioMs=%d, t+=%dms, transcribing",
             samples.size,
             samples.size * 1_000L / RecordingDurationPolicy.SAMPLE_RATE_HZ,
             DictationTrace.elapsedMs(),

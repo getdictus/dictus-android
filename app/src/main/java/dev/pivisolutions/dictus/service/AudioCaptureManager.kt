@@ -8,10 +8,35 @@ import dev.pivisolutions.dictus.core.audio.WaveformEnergy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import timber.log.Timber
+
+/**
+ * The microphone as the capture loop reads it: [AudioRecord] on a device, a fake in unit tests.
+ */
+internal interface PcmRecorder {
+    /** Blocking read of up to [size] samples into [buffer]; returns the count read, or <= 0 when the input ended. */
+    fun read(buffer: FloatArray, size: Int): Int
+
+    /** Stop recording. A read blocked in [read] returns with what it holds. */
+    fun stop()
+
+    fun release()
+}
+
+private class AudioRecordPcm(private val record: AudioRecord) : PcmRecorder {
+    override fun read(buffer: FloatArray, size: Int): Int =
+        record.read(buffer, 0, size, AudioRecord.READ_BLOCKING)
+
+    override fun stop() = record.stop()
+
+    override fun release() = record.release()
+}
 
 /**
  * Wraps the Android AudioRecord API to capture 16kHz mono Float32 audio.
@@ -27,12 +52,26 @@ import timber.log.Timber
  *
  * WHY 16kHz: Whisper models expect 16kHz mono audio. Capturing at this rate
  * avoids resampling.
+ *
+ * [start], [stop], [stopAfterPostRoll] and [cancel] run on one thread (the main thread in the
+ * service); the read loop runs on [Dispatchers.Default].
+ *
+ * @param openRecorder opens and starts the recorder; the default opens the device microphone.
+ * @param nowMs a monotonic clock in ms, for the stop's post-roll (#516).
  */
-class AudioCaptureManager(
-    private val audioManager: AudioManager? = null,
-    private val takeWriter: TakeWriter? = null,
-    private val audioFocus: DictationAudioFocus? = null,
+class AudioCaptureManager internal constructor(
+    private val audioManager: AudioManager?,
+    private val takeWriter: TakeWriter?,
+    private val audioFocus: DictationAudioFocus?,
+    private val openRecorder: (() -> PcmRecorder?)?,
+    private val nowMs: () -> Long,
 ) : AudioCapture {
+
+    constructor(
+        audioManager: AudioManager? = null,
+        takeWriter: TakeWriter? = null,
+        audioFocus: DictationAudioFocus? = null,
+    ) : this(audioManager, takeWriter, audioFocus, null, { System.nanoTime() / 1_000_000L })
 
     companion object {
         private const val SAMPLE_RATE = RecordingDurationPolicy.SAMPLE_RATE_HZ
@@ -47,17 +86,28 @@ class AudioCaptureManager(
         internal const val READ_CHUNK_SAMPLES = 4096 * SAMPLE_RATE / 48_000
     }
 
-    private var recorder: AudioRecord? = null
+    private var recorder: PcmRecorder? = null
     private var captureJob: Job? = null
     private val samples = ArrayList<Float>()
     private val waveformEnergy = WaveformEnergy()
+
+    // Written by the read loop, read by the stop's post-roll.
+    @Volatile
+    private var lastReadAtMs = 0L
+
+    @Volatile
+    private var readCount = 0
+
+    // A post-roll stop is joining the read loop; a cancel meanwhile only marks the take abandoned.
+    private var collecting = false
+    private var abandonedWhileCollecting = false
 
     override var onEnergyUpdate: (() -> Unit)? = null
 
     /**
      * Start capturing audio.
      *
-     * Creates an AudioRecord instance and launches a coroutine that continuously
+     * Opens the recorder and launches a coroutine that continuously
      * reads samples into the in-memory buffer. Energy updates are posted via
      * [onEnergyUpdate].
      *
@@ -66,40 +116,8 @@ class AudioCaptureManager(
      *              doesn't block the main thread.
      */
     override fun start(scope: CoroutineScope) {
-        val minBufferSize = AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_FORMAT)
-        if (minBufferSize <= 0) {
-            Timber.e("AudioRecord.getMinBufferSize returned $minBufferSize -- device may not support ENCODING_PCM_FLOAT")
-            return
-        }
-
-        // Room for two read chunks, and never less than twice the minimum, so a chunk
-        // being processed cannot overrun the recorder's buffer.
-        val bufferSize = maxOf(minBufferSize * 2, READ_CHUNK_SAMPLES * Float.SIZE_BYTES * 2)
-
-        recorder = AudioRecord(
-            MediaRecorder.AudioSource.MIC,
-            SAMPLE_RATE,
-            CHANNEL_CONFIG,
-            AUDIO_FORMAT,
-            bufferSize,
-        ).also { rec ->
-            if (rec.state != AudioRecord.STATE_INITIALIZED) {
-                Timber.e("AudioRecord failed to initialize (state=${rec.state})")
-                rec.release()
-                recorder = null
-                return
-            }
-            val routeResult = audioManager?.let { manager ->
-                preferBuiltInMicrophone(AndroidAudioInputRouteBackend(manager, rec))
-            } ?: AudioInputRouteResult.NoBuiltInMic
-            val focusHeld = audioFocus?.acquire()
-            rec.startRecording()
-            Timber.d(
-                "AudioRecord started: ${SAMPLE_RATE}Hz mono Float32, buffer=$bufferSize, " +
-                    "inputPreference=$routeResult, routedType=${rec.routedDevice?.type ?: "unknown"}, " +
-                    "audioFocus=${focusHeld?.let { if (it) "held" else "denied" } ?: "off"}",
-            )
-        }
+        val activeRecorder = (openRecorder ?: ::openAudioRecord).invoke() ?: return
+        recorder = activeRecorder
 
         // Read loop on a background thread.
         // Each read produces a chunk of float samples. We accumulate them
@@ -107,7 +125,7 @@ class AudioCaptureManager(
         captureJob = scope.launch(Dispatchers.Default) {
             val readBuffer = FloatArray(READ_CHUNK_SAMPLES)
             while (isActive) {
-                val read = recorder?.read(readBuffer, 0, readBuffer.size, AudioRecord.READ_BLOCKING) ?: break
+                val read = activeRecorder.read(readBuffer, readBuffer.size)
                 if (read <= 0) break
                 takeWriter?.append(readBuffer, read)
                 synchronized(samples) {
@@ -115,14 +133,52 @@ class AudioCaptureManager(
                         samples.add(readBuffer[i])
                     }
                 }
+                lastReadAtMs = nowMs()
+                readCount++
                 waveformEnergy.push(readBuffer, read)
                 onEnergyUpdate?.invoke()
             }
         }
     }
 
+    private fun openAudioRecord(): PcmRecorder? {
+        val minBufferSize = AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_FORMAT)
+        if (minBufferSize <= 0) {
+            Timber.e("AudioRecord.getMinBufferSize returned $minBufferSize -- device may not support ENCODING_PCM_FLOAT")
+            return null
+        }
+
+        // Room for two read chunks, and never less than twice the minimum, so a chunk
+        // being processed cannot overrun the recorder's buffer.
+        val bufferSize = maxOf(minBufferSize * 2, READ_CHUNK_SAMPLES * Float.SIZE_BYTES * 2)
+
+        val rec = AudioRecord(
+            MediaRecorder.AudioSource.MIC,
+            SAMPLE_RATE,
+            CHANNEL_CONFIG,
+            AUDIO_FORMAT,
+            bufferSize,
+        )
+        if (rec.state != AudioRecord.STATE_INITIALIZED) {
+            Timber.e("AudioRecord failed to initialize (state=${rec.state})")
+            rec.release()
+            return null
+        }
+        val routeResult = audioManager?.let { manager ->
+            preferBuiltInMicrophone(AndroidAudioInputRouteBackend(manager, rec))
+        } ?: AudioInputRouteResult.NoBuiltInMic
+        val focusHeld = audioFocus?.acquire()
+        rec.startRecording()
+        Timber.d(
+            "AudioRecord started: ${SAMPLE_RATE}Hz mono Float32, buffer=$bufferSize, " +
+                "inputPreference=$routeResult, routedType=${rec.routedDevice?.type ?: "unknown"}, " +
+                "audioFocus=${focusHeld?.let { if (it) "held" else "denied" } ?: "off"}",
+        )
+        return AudioRecordPcm(rec)
+    }
+
     /**
-     * Stop capturing and return the collected audio samples.
+     * Stop capturing now and return the collected audio samples.
      *
      * @return FloatArray of all captured samples at 16kHz mono.
      */
@@ -130,6 +186,76 @@ class AudioCaptureManager(
         val job = captureJob
         val activeRecorder = recorder
         stopCaptureAndAwait(job) { activeRecorder?.stop() }
+        return finishStop(activeRecorder)
+    }
+
+    /**
+     * Stop after keeping at least [StopPostRoll.KEEP_AFTER_TAP_MS] of audio past this call, the
+     * stop tap, and return all the samples, the chunk in flight at the recorder's stop included
+     * (#516). Suspends without blocking the caller's thread. A [cancel] during the wait discards
+     * the take and returns an empty array; so does cancelling the caller.
+     */
+    override suspend fun stopAfterPostRoll(): FloatArray {
+        val job = captureJob ?: return stop()
+        val tapAtMs = nowMs()
+        val readsAtTap = readCount
+        val samplesAtTap = synchronized(samples) { samples.size }
+
+        var end: StopPostRoll.End? = null
+        try {
+            while (true) {
+                end = StopPostRoll.end(
+                    nowMs = nowMs(),
+                    tapAtMs = tapAtMs,
+                    lastReadAtMs = lastReadAtMs,
+                    readLoopEnded = job.isCompleted,
+                    abandoned = captureJob !== job,
+                )
+                if (end != null) break
+                delay(StopPostRoll.POLL_MS)
+            }
+        } finally {
+            // The caller was cancelled mid-wait: release the microphone, keep nothing.
+            if (end == null) cancel()
+        }
+        if (end == StopPostRoll.End.ABANDONED) {
+            logPostRoll(tapAtMs, readsAtTap, samplesAtTap, samplesAtTap, end)
+            return FloatArray(0)
+        }
+
+        val activeRecorder = recorder
+        collecting = true
+        withContext(NonCancellable) {
+            // Stopping the recorder releases the blocking read: its chunk lands before the join returns.
+            activeRecorder?.stop()
+            job.join()
+        }
+        collecting = false
+        val samplesAtEnd = synchronized(samples) { samples.size }
+        if (abandonedWhileCollecting) {
+            abandonedWhileCollecting = false
+            finishStop(activeRecorder)
+            logPostRoll(tapAtMs, readsAtTap, samplesAtTap, samplesAtTap, StopPostRoll.End.ABANDONED)
+            return FloatArray(0)
+        }
+        logPostRoll(tapAtMs, readsAtTap, samplesAtTap, samplesAtEnd, end!!)
+        return finishStop(activeRecorder)
+    }
+
+    // keptAfterTapMs: from the tap to the return of the last chunk kept, as iOS logs it.
+    private fun logPostRoll(tapAtMs: Long, readsAtTap: Int, samplesAtTap: Int, samplesAtEnd: Int, end: StopPostRoll.End) {
+        val readAfterTap = readCount > readsAtTap
+        val keptAfterTapMs = if (end == StopPostRoll.End.ABANDONED || !readAfterTap) 0L else lastReadAtMs - tapAtMs
+        Timber.i(
+            "stopTiming step=postRoll keptAfterTapMs=%d buffers=%d samplesAfterTapMs=%d ended=%s",
+            keptAfterTapMs,
+            readCount - readsAtTap,
+            (samplesAtEnd - samplesAtTap) * 1_000L / SAMPLE_RATE,
+            end.logName,
+        )
+    }
+
+    private fun finishStop(activeRecorder: PcmRecorder?): FloatArray {
         captureJob = null
         activeRecorder?.release()
         recorder = null
@@ -146,9 +272,15 @@ class AudioCaptureManager(
     }
 
     /**
-     * Cancel capturing and discard all audio data.
+     * Cancel capturing and discard all audio data, at once: it never waits for a post-roll.
      */
     override fun cancel() {
+        if (collecting) {
+            // The post-roll stop is joining the read loop: it releases everything and keeps nothing.
+            abandonedWhileCollecting = true
+            Timber.d("AudioRecord cancelled while its stop collects, samples discarded")
+            return
+        }
         val job = captureJob
         val activeRecorder = recorder
         job?.cancel()
