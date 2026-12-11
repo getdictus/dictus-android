@@ -1,0 +1,33 @@
+start: 2026-12-11T21:13:19+01:00
+booted: 2026-12-11T21:13:30+01:00
+## device
+google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+x86_64,arm64-v8a
+4
+MemTotal:        2531952 kB
+MemAvailable:     922912 kB
+model name	: Android virtual processor
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-46 5.8G 1.6G  4.0G  29% /data/user/0
+/tmp/dictus-492-nano/bin2/./: 3 files pushed, 0 skipped. 244.3 MB/s (30377032 bytes in 0.119s)
+/tmp/dictus-492-nano/segs/./: 42 files pushed, 0 skipped. 156.9 MB/s (14286478 bytes in 0.087s)
+/tmp/dictus-492-nano/clips.tsv: 1 file pushed, 0 skipped. 11.3 MB/s (2089 bytes in 0.000s)
+/tmp/dictus-492-nano/models/nano/encoder.onnx: 1 file pushed, 0 skipped. 251.6 MB/s (2434985 bytes in 0.009s)
+/tmp/dictus-492-nano/models/nano/encoder.onnx.data: 1 file pushed, 0 skipped. 351.8 MB/s (371791872 bytes in 1.008s)
+/tmp/dictus-492-nano/models/nano/decoder.onnx: 1 file pushed, 0 skipped. 186.7 MB/s (452998 bytes in 0.002s)
+/tmp/dictus-492-nano/models/nano/decoder.onnx.data: 1 file pushed, 0 skipped. 255.3 MB/s (143052800 bytes in 0.534s)
+/tmp/dictus-492-nano/models/nano/tokens.txt: 1 file pushed, 0 skipped. 178.9 MB/s (207432 bytes in 0.001s)
+5 files pushed, 0 skipped. 299.7 MB/s (517940087 bytes in 1.648s)
+/tmp/dictus-492-nano/models/parakeet/./: 4 files pushed, 0 skipped. 361.7 MB/s (670478772 bytes in 1.768s)
+505844	/data/local/tmp/dictus492/nano
+654796	/data/local/tmp/dictus492/parakeet
+pushed: 2026-12-11T21:13:53+01:00
+run parakeet-seg: 2026-12-11T21:13:53+01:00
+exit parakeet-seg: 0 2026-12-11T21:16:23+01:00
+run nano-seg: 2026-12-11T21:16:23+01:00
+exit nano-seg: 0 2026-12-11T21:20:30+01:00
+run nano-whole: 2026-12-11T21:20:30+01:00
+exit nano-whole: 0 2026-12-11T21:22:42+01:00
+run parakeet-whole: 2026-12-11T21:22:42+01:00
+exit parakeet-whole: 0 2026-12-11T21:24:22+01:00
+emulator stopped: 2026-12-11T21:24:24+01:00

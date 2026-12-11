@@ -1,0 +1,12 @@
+start: 2026-12-11T21:11:16+01:00
+booted: 2026-12-11T21:11:29+01:00
+pushed: 2026-12-11T21:11:54+01:00
+run parakeet-seg: 2026-12-11T21:11:54+01:00
+exit parakeet-seg: 1 2026-12-11T21:11:54+01:00
+run nano-seg: 2026-12-11T21:11:54+01:00
+exit nano-seg: 1 2026-12-11T21:11:54+01:00
+run nano-whole: 2026-12-11T21:11:54+01:00
+exit nano-whole: 1 2026-12-11T21:11:54+01:00
+run parakeet-whole: 2026-12-11T21:11:54+01:00
+exit parakeet-whole: 1 2026-12-11T21:11:54+01:00
+emulator stopped: 2026-12-11T21:11:56+01:00

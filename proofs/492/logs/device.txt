@@ -1,0 +1,11 @@
+## device
+google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+x86_64,arm64-v8a
+4
+MemTotal:        2531952 kB
+MemAvailable:     922912 kB
+model name	: Android virtual processor
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-46 5.8G 1.6G  4.0G  29% /data/user/0
+505844	/data/local/tmp/dictus492/nano
+654796	/data/local/tmp/dictus492/parakeet

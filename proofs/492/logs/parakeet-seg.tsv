@@ -1,0 +1,29 @@
+#kind=parakeet threads=2 mode=seg rss_before_kb=39028
+#load_s=2.303 rss_after_load_kb=744088 hwm_after_load_kb=761788
+1	fr-01-spoken-punctuation	fr	1	4.40	0.832	773924	9	dae762d7c37425f7
+1	fr-02-appointment-numbers	fr	1	4.80	0.900	777352	11	6bc8c8c20ea8bc5f
+1	fr-03-shopping	fr	1	4.08	0.781	777352	14	ed34648c6b77a558
+1	fr-04-question-mark	fr	1	5.12	0.970	779720	13	20ad4fd2777f909d
+1	en-01-move-meeting	en	1	4.16	0.832	779720	13	0a0c939c09801f66
+1	en-02-reminder	en	1	3.84	0.717	779720	15	54f0bdbcedc606c8
+1	en-03-train-edinburgh	en	1	4.16	0.697	779720	10	d1972396486dfc95
+1	fr-long-01-workday-sync-fix	fr	6	71.84	12.677	839368	181	3b347cd19d6286e4
+1	en-long-01-workday-retry-fix	en	6	71.76	12.688	839368	243	941c3f8374550368
+1	pierre-fr-01-reading-text-bloc1	fr	7	85.23	14.805	839368	213	e8c39689e96ae218
+1	pierre-fr-02-reading-wikipedia-swift-part1	fr	5	61.29	10.500	839368	131	54f69daccaee2b15
+1	pierre-fr-03-reading-wikipedia-swift-part2	fr	6	67.54	11.601	843076	134	4c47395de483c4e8
+1	pierre-fr-04-reading-wikipedia-swift-part3	fr	5	58.18	9.951	843076	132	06451afa853d996a
+2	fr-01-spoken-punctuation	fr	1	4.40	0.712	843076	9	dae762d7c37425f7
+2	fr-02-appointment-numbers	fr	1	4.80	0.781	843076	11	6bc8c8c20ea8bc5f
+2	fr-03-shopping	fr	1	4.08	0.676	843076	14	ed34648c6b77a558
+2	fr-04-question-mark	fr	1	5.12	0.826	843076	13	20ad4fd2777f909d
+2	en-01-move-meeting	en	1	4.16	0.698	843076	13	0a0c939c09801f66
+2	en-02-reminder	en	1	3.84	0.632	843076	15	54f0bdbcedc606c8
+2	en-03-train-edinburgh	en	1	4.16	0.675	843076	10	d1972396486dfc95
+2	fr-long-01-workday-sync-fix	fr	6	71.84	11.022	843196	181	3b347cd19d6286e4
+2	en-long-01-workday-retry-fix	en	6	71.76	11.013	843196	243	941c3f8374550368
+2	pierre-fr-01-reading-text-bloc1	fr	7	85.23	12.974	843196	213	e8c39689e96ae218
+2	pierre-fr-02-reading-wikipedia-swift-part1	fr	5	61.29	9.334	843196	131	54f69daccaee2b15
+2	pierre-fr-03-reading-wikipedia-swift-part2	fr	6	67.54	10.270	843196	134	4c47395de483c4e8
+2	pierre-fr-04-reading-wikipedia-swift-part3	fr	5	58.18	8.822	843196	132	06451afa853d996a
+#end hwm_kb=843196 rss_kb=721396

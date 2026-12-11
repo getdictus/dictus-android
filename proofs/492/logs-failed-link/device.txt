@@ -1,0 +1,11 @@
+## device
+google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+x86_64,arm64-v8a
+4
+/system/bin/sh: MemAvailable: inaccessible or not found
+grep: name: No such file or directory
+/proc/cpuinfo:model		: 6
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-46 5.8G 1.6G  4.0G  29% /data/user/0
+505844	/data/local/tmp/dictus492/nano
+654796	/data/local/tmp/dictus492/parakeet

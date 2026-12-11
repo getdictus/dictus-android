@@ -1,0 +1,16 @@
+#kind=parakeet threads=2 mode=whole rss_before_kb=39100
+#load_s=2.622 rss_after_load_kb=743852 hwm_after_load_kb=761476
+1	fr-01-spoken-punctuation	fr	1	4.40	0.804	773716	9	dae762d7c37425f7
+1	fr-02-appointment-numbers	fr	1	4.80	0.900	777044	11	6bc8c8c20ea8bc5f
+1	fr-03-shopping	fr	1	4.08	0.751	777044	14	ed34648c6b77a558
+1	fr-04-question-mark	fr	1	5.12	0.914	779416	13	20ad4fd2777f909d
+1	en-01-move-meeting	en	1	4.16	0.780	779416	13	0a0c939c09801f66
+1	en-02-reminder	en	1	3.84	0.712	779416	15	54f0bdbcedc606c8
+1	en-03-train-edinburgh	en	1	4.16	0.680	779416	10	d1972396486dfc95
+1	fr-long-01-workday-sync-fix	fr	6	71.84	15.981	1221000	83	e0ba04be32e086c7
+1	en-long-01-workday-retry-fix	en	6	71.76	16.014	1221000	243	9ac0c0871d7c1b96
+1	pierre-fr-01-reading-text-bloc1	fr	7	85.23	20.066	1309864	24	b468bfdf89032d3f
+1	pierre-fr-02-reading-wikipedia-swift-part1	fr	5	61.29	13.069	1309864	53	7244d8e6d2a4597d
+1	pierre-fr-03-reading-wikipedia-swift-part2	fr	6	67.54	14.744	1309864	83	c0b73163c4264891
+1	pierre-fr-04-reading-wikipedia-swift-part3	fr	5	58.18	11.954	1309864	120	baf531fbdad64491
+#end hwm_kb=1309864 rss_kb=748876

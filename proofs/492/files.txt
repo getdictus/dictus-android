@@ -1,0 +1,13 @@
+elevenlabs/fr/fr-01-spoken-punctuation.wav
+elevenlabs/fr/fr-02-appointment-numbers.wav
+elevenlabs/fr/fr-03-shopping.wav
+elevenlabs/fr/fr-04-question-mark.wav
+elevenlabs/en/en-01-move-meeting.wav
+elevenlabs/en/en-02-reminder.wav
+elevenlabs/en/en-03-train-edinburgh.wav
+elevenlabs/fr/fr-long-01-workday-sync-fix.wav
+elevenlabs/en/en-long-01-workday-retry-fix.wav
+pierre/fr/fr-01-reading-text-bloc1.wav
+pierre/fr/fr-02-reading-wikipedia-swift-part1.wav
+pierre/fr/fr-03-reading-wikipedia-swift-part2.wav
+pierre/fr/fr-04-reading-wikipedia-swift-part3.wav

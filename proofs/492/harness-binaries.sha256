@@ -1,0 +1,5 @@
+087e84297cad64acb823c3d901d6e0cc934e91add7cdb20da802cd1c0bea5c3e  bin2/libonnxruntime.so
+8285ecf2e6275374d4c8c5b46020cbb1de82db9bd6b6baad011fdc480cf10ba2  bin2/libsherpa-onnx-c-api.so
+baee3176361741567c384474c97d749982c2263cac43ff8ae9586c59ee95dcd0  bin2/nano_bench
+39003753ec293425ed56723ea9b972b98841a490af3311670c3060548d654330  dl-sherpa/sherpa-onnx-v2.0.1-android.tar.bz2
+a2736007bb9b69c984237257b486b7f4847126f3500f689719c6b520fc4cf07d  dl-sherpa/sherpa-onnx-v2.0.1-android-x86_64-termux-shared.tar.bz2

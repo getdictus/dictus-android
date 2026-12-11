@@ -1,0 +1,29 @@
+#kind=nano threads=2 mode=seg rss_before_kb=38268
+#load_s=1.178 rss_after_load_kb=97324 hwm_after_load_kb=97324
+1	fr-01-spoken-punctuation	fr	1	4.40	1.723	570352	8	1e88cbc1fc9c0e4b
+1	fr-02-appointment-numbers	fr	1	4.80	1.405	571588	11	6bc8c8c20ea8bc5f
+1	fr-03-shopping	fr	1	4.08	1.355	571588	14	ed34648c6b77a558
+1	fr-04-question-mark	fr	1	5.12	1.721	574936	14	96f4f64f3439212e
+1	en-01-move-meeting	en	1	4.16	1.210	574936	13	b7b3cb798efb6bc1
+1	en-02-reminder	en	1	3.84	1.181	574936	15	54f0bdbcedc606c8
+1	en-03-train-edinburgh	en	1	4.16	1.124	578136	10	3a3825361550e683
+1	fr-long-01-workday-sync-fix	fr	6	71.84	22.940	644044	226	cc5a0788f326a73b
+1	en-long-01-workday-retry-fix	en	6	71.76	19.714	647068	243	2df80c3015f94656
+1	pierre-fr-01-reading-text-bloc1	fr	7	85.23	22.752	652588	216	47042211b357e06c
+1	pierre-fr-02-reading-wikipedia-swift-part1	fr	5	61.29	17.888	652588	169	e532f3f81285519d
+1	pierre-fr-03-reading-wikipedia-swift-part2	fr	6	67.54	17.538	660484	142	a4af337cb5104a12
+1	pierre-fr-04-reading-wikipedia-swift-part3	fr	5	58.18	13.895	660484	119	ad7381aab0433420
+2	fr-01-spoken-punctuation	fr	1	4.40	1.041	660484	8	1e88cbc1fc9c0e4b
+2	fr-02-appointment-numbers	fr	1	4.80	1.346	660484	11	6bc8c8c20ea8bc5f
+2	fr-03-shopping	fr	1	4.08	1.299	660484	14	ed34648c6b77a558
+2	fr-04-question-mark	fr	1	5.12	1.709	660484	14	96f4f64f3439212e
+2	en-01-move-meeting	en	1	4.16	1.149	660484	13	b7b3cb798efb6bc1
+2	en-02-reminder	en	1	3.84	1.111	660484	15	54f0bdbcedc606c8
+2	en-03-train-edinburgh	en	1	4.16	1.140	660484	10	3a3825361550e683
+2	fr-long-01-workday-sync-fix	fr	6	71.84	22.273	668424	226	cc5a0788f326a73b
+2	en-long-01-workday-retry-fix	en	6	71.76	19.614	668424	243	2df80c3015f94656
+2	pierre-fr-01-reading-text-bloc1	fr	7	85.23	22.533	668424	216	47042211b357e06c
+2	pierre-fr-02-reading-wikipedia-swift-part1	fr	5	61.29	17.423	668424	169	e532f3f81285519d
+2	pierre-fr-03-reading-wikipedia-swift-part2	fr	6	67.54	17.260	670944	142	a4af337cb5104a12
+2	pierre-fr-04-reading-wikipedia-swift-part3	fr	5	58.18	13.473	670944	119	ad7381aab0433420
+#end hwm_kb=670944 rss_kb=568980
