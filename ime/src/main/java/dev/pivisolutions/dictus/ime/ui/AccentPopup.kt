@@ -60,6 +60,7 @@ fun AccentPopup(
                     text = accent,
                     color = LocalDictusColors.current.keyLabel,
                     fontSize = 22.sp,
+                    fontFamily = keyLabelFontFamily(accent),
                 )
             }
         }

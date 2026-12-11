@@ -10,8 +10,6 @@ package dev.pivisolutions.dictus.ime.model
  * @param widthMultiplier How wide this key is relative to a standard character key.
  *   For example, 1.5f means 50% wider than a normal key (used for Shift, Delete).
  * @param accents Optional list of accented character variants shown on long-press.
- * @param systemFont Draws the label in the system font (Roboto) instead of the theme's DM Sans.
- *   Only the number row's digits (#135): DM Sans draws a 0 that reads as an O.
  */
 data class KeyDefinition(
     val label: String,
@@ -19,5 +17,4 @@ data class KeyDefinition(
     val type: KeyType = KeyType.CHARACTER,
     val widthMultiplier: Float = 1.0f,
     val accents: List<String>? = null,
-    val systemFont: Boolean = false,
 )

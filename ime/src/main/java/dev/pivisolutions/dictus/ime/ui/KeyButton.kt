@@ -648,7 +648,7 @@ fun KeyButton(
                 text = displayLabel,
                 color = keyLabelColor,
                 fontSize = fontSize,
-                fontFamily = keyLabelFontFamily(key),
+                fontFamily = keyLabelFontFamily(displayLabel),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.alpha(labelAlpha),
             )
@@ -674,8 +674,7 @@ fun KeyButton(
                         color = keyLabelColor,
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Medium,
-                        // The bubble shows the key's own glyph: Roboto for the number row (#135).
-                        fontFamily = keyLabelFontFamily(key),
+                        fontFamily = keyLabelFontFamily(previewLabel),
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -742,8 +741,12 @@ internal fun returnKeyIcon(role: ReturnKeyRole): Int = when (role) {
 }
 
 /**
- * The label's font, on the key and in its preview bubble: the system font for the number row's
- * digits (#135), else null, which leaves the theme's DM Sans as before.
+ * The font of a key's glyph, on the key, in its preview bubble and in the accent strip: the system
+ * font (Roboto) for a digit, else null, which leaves the theme's DM Sans. DM Sans draws a 0 that
+ * reads as an O and has no alternate zero (#501). Pierre chose the digits only (08/12 for the
+ * number row, #135; every page since #501); iOS draws every key in the system font
+ * (Theme.swift:318-324, KeyView.swift:119-133), so letters and symbols in DM Sans are a deliberate
+ * difference. A page key such as 123 is a name, not a digit, and keeps DM Sans.
  */
-internal fun keyLabelFontFamily(key: KeyDefinition): FontFamily? =
-    if (key.systemFont) FontFamily.Default else null
+internal fun keyLabelFontFamily(label: String): FontFamily? =
+    if (label.length == 1 && label[0] in '0'..'9') FontFamily.Default else null
