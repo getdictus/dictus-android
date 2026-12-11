@@ -1,0 +1,24 @@
+12-11 21:07:40.154  3660  3660 D ModelInstaller: Model install requested for parakeet-tdt-0.6b-v3
+12-11 21:07:40.166  3660  3660 D WM-WorkerWrapper: Starting work for dev.pivisolutions.dictus.service.ModelInstallWorker
+12-11 21:07:40.166  3660  3708 D ModelInstallWorker: Model install started for parakeet-tdt-0.6b-v3 (attempt 0)
+12-11 21:07:40.170  3660  3708 D ModelInstallWorker: Model install phase downloading for parakeet-tdt-0.6b-v3
+12-11 21:07:40.548  3660  3708 I ResumableDownload: Download parakeet-tdt-0.6b-v3.encoder.int8.onnx.tmp.part: range offset=0 status=200
+12-11 21:08:45.373  3660  3708 I ResumableDownload: Download parakeet-tdt-0.6b-v3.encoder.int8.onnx.tmp.part: status=200 received=652184281 bytes, part=652184281 of 652184281 bytes in 65196 ms
+12-11 21:08:45.376  3660  3708 D ModelDownloader: Download took 65200 ms for parakeet-tdt-0.6b-v3.encoder.int8.onnx.tmp (652184281 bytes)
+12-11 21:08:45.532  3660  3708 I ResumableDownload: Download parakeet-tdt-0.6b-v3.decoder.int8.onnx.tmp.part: range offset=0 status=200
+12-11 21:08:46.634  3660  3708 I ResumableDownload: Download parakeet-tdt-0.6b-v3.decoder.int8.onnx.tmp.part: status=200 received=11845275 bytes, part=11845275 of 11845275 bytes in 1255 ms
+12-11 21:08:46.635  3660  3708 D ModelDownloader: Download took 1257 ms for parakeet-tdt-0.6b-v3.decoder.int8.onnx.tmp (11845275 bytes)
+12-11 21:08:46.802  3660  3708 I ResumableDownload: Download parakeet-tdt-0.6b-v3.joiner.int8.onnx.tmp.part: range offset=0 status=200
+12-11 21:08:47.333  3660  3708 I ResumableDownload: Download parakeet-tdt-0.6b-v3.joiner.int8.onnx.tmp.part: status=200 received=6355277 bytes, part=6355277 of 6355277 bytes in 697 ms
+12-11 21:08:47.334  3660  3708 D ModelDownloader: Download took 699 ms for parakeet-tdt-0.6b-v3.joiner.int8.onnx.tmp (6355277 bytes)
+12-11 21:08:47.479  3660  3708 I ResumableDownload: Download parakeet-tdt-0.6b-v3.tokens.txt.tmp.part: range offset=0 status=200
+12-11 21:08:47.498  3660  3708 I ResumableDownload: Download parakeet-tdt-0.6b-v3.tokens.txt.tmp.part: status=200 received=93939 bytes, part=93939 of -1 bytes in 163 ms
+12-11 21:08:47.499  3660  3708 D ModelDownloader: Download took 165 ms for parakeet-tdt-0.6b-v3.tokens.txt.tmp (93939 bytes)
+12-11 21:08:47.501  3660  4283 D ModelInstallWorker: Model install phase verifying for parakeet-tdt-0.6b-v3
+12-11 21:08:49.583  3660  3708 D ModelDownloader: Verification took 2083 ms for parakeet-tdt-0.6b-v3 (4 files)
+12-11 21:08:49.592  3660  4283 D ModelInstallWorker: Model install succeeded for parakeet-tdt-0.6b-v3 in 69418 ms
+12-11 21:08:49.594  3660  3698 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=155702a8-cbe8-47d7-93ba-40a03ffa06ce, tags={ dev.pivisolutions.dictus.service.ModelInstallWorker } ]
+12-11 21:08:49.617  3660  3660 I DictationService$onCreate: Active model changed to parakeet-tdt-0.6b-v3, prewarming
+12-11 21:08:49.748  3660  4283 D WhisperProvider: WhisperProvider released
+12-11 21:08:58.370  3660  4949 D ParakeetProvider: ParakeetProvider initialized (transducer) with model: /data/user/0/dev.pivisolutions.dictus/files/models/parakeet-tdt-0.6b-v3/encoder.int8.onnx
+12-11 21:08:58.371  3660  4283 D DictationService: Engine prewarm complete for model=parakeet-tdt-0.6b-v3

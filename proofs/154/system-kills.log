@@ -1,0 +1,2 @@
+12-11 21:02:52.845   174   174 I lowmemorykiller: Kill 'com.google.android.webview:webview_apk' (2774), uid 10152, oom_score_adj 999 to free 133308kB rss, 5888kB swap; reason: low watermark is breached
+12-11 21:02:52.883   174   174 I lowmemorykiller: Kill 'com.google.android.webview:webview_service' (2653), uid 10152, oom_score_adj 999 to free 109748kB rss, 6016kB swap; reason: low watermark is breached
