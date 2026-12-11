@@ -59,7 +59,9 @@ import dev.pivisolutions.dictus.core.ui.GlassCard
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNote
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteFailure
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteState
+import dev.pivisolutions.dictus.history.TranscriptionHistoryEntry
 import dev.pivisolutions.dictus.ui.settings.DictusToggle
+import kotlin.math.roundToInt
 
 /** iOS `.orange` (systemOrange, dark appearance), the failed card's warning sign. */
 private val SYSTEM_ORANGE = Color(0xFFFF9F0A)
@@ -73,6 +75,8 @@ fun VoiceNotesRoute(
     val queue by viewModel.queue.collectAsState()
     val switchOn by viewModel.switchOn.collectAsState()
     val isAvailable by viewModel.isAvailable.collectAsState()
+    val inHistory by viewModel.inHistory.collectAsState()
+    val historyNotes by viewModel.historyNotes.collectAsState()
     VoiceNotesScreen(
         notes = queue.notes,
         switchOn = switchOn,
@@ -81,6 +85,9 @@ fun VoiceNotesRoute(
         onSwitch = viewModel::setSwitch,
         onRetry = viewModel::retry,
         onDelete = viewModel::delete,
+        inHistory = inHistory,
+        historyNotes = historyNotes,
+        onDeleteFromHistory = viewModel::deleteFromHistory,
     )
 }
 
@@ -91,6 +98,9 @@ fun VoiceNotesRoute(
  * without the summary (Smart Mode, #627), which Android has no engine for.
  *
  * The feature's switch comes first, as on iOS's Voice notes screen.
+ *
+ * With [inHistory] (#429), [historyNotes] are the transcribed notes the history keeps and nobody has
+ * read yet, listed with the queue's by the time they were shared.
  */
 @Composable
 fun VoiceNotesScreen(
@@ -101,6 +111,9 @@ fun VoiceNotesScreen(
     onSwitch: (Boolean) -> Unit,
     onRetry: (VoiceNote) -> Unit,
     onDelete: (VoiceNote) -> Unit,
+    inHistory: Boolean = false,
+    historyNotes: List<TranscriptionHistoryEntry> = emptyList(),
+    onDeleteFromHistory: (TranscriptionHistoryEntry) -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -161,17 +174,23 @@ fun VoiceNotesScreen(
         )
 
         Spacer(modifier = Modifier.height(16.dp))
-        if (notes.isEmpty()) {
+        if (notes.isEmpty() && historyNotes.isEmpty()) {
             Caption(
-                stringResource(R.string.voice_notes_empty),
+                stringResource(if (inHistory) R.string.voice_notes_empty_unread else R.string.voice_notes_empty),
                 modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp),
             )
         }
-        notes.forEach { note ->
-            key(note.id) {
-                NoteCard(note, isAvailable, switchOn, onRetry = { onRetry(note) }, onDelete = { onDelete(note) })
-                Spacer(modifier = Modifier.height(12.dp))
+        val cards = notes.map { it.receivedAt to it } + historyNotes.map { it.createdAtEpochMillis to it }
+        cards.sortedByDescending { it.first }.forEach { (_, card) ->
+            when (card) {
+                is VoiceNote -> key(card.id) {
+                    NoteCard(card, isAvailable, switchOn, onRetry = { onRetry(card) }, onDelete = { onDelete(card) })
+                }
+                is TranscriptionHistoryEntry -> key(card.id) {
+                    HistoryNoteCard(card, onDelete = { onDeleteFromHistory(card) })
+                }
             }
+            Spacer(modifier = Modifier.height(12.dp))
         }
         Spacer(modifier = Modifier.height(32.dp))
     }
@@ -179,50 +198,73 @@ fun VoiceNotesScreen(
 
 @Composable
 private fun NoteCard(note: VoiceNote, isAvailable: Boolean, switchOn: Boolean, onRetry: () -> Unit, onDelete: () -> Unit) {
-    val context = LocalContext.current
     GlassCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .testTag("voice_note_${note.id}"),
     ) {
-        // iOS metadata line: icon, date, duration.
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = Icons.Default.GraphicEq,
-                contentDescription = null,
-                tint = LocalDictusColors.current.textSecondary,
-                modifier = Modifier.size(16.dp),
-            )
-            Caption(
-                listOfNotNull(
-                    DateUtils.formatDateTime(
-                        context,
-                        note.receivedAt,
-                        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_SHOW_TIME,
-                    ),
-                    note.durationSeconds?.let(::durationLabel),
-                ).joinToString(" · "),
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 6.dp),
-            )
-            if (note.state !is VoiceNoteState.Transcribing) {
-                IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = stringResource(R.string.voice_notes_delete),
-                        tint = LocalDictusColors.current.textSecondary,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
-        }
+        CardHeader(note.receivedAt, note.durationSeconds, canDelete = note.state !is VoiceNoteState.Transcribing, onDelete)
         Spacer(modifier = Modifier.height(8.dp))
         when (val state = note.state) {
             VoiceNoteState.Waiting, is VoiceNoteState.Transcribing -> Pending(state, isAvailable, switchOn)
             VoiceNoteState.Done -> Transcript(note.transcript.orEmpty())
             is VoiceNoteState.Failed -> Failed(state.failure, canRetry = state.failure.isRetryable && note.audioFileName != null, onRetry)
+        }
+    }
+}
+
+/** A transcribed note the history keeps (#429): the same card as a done note of the queue. */
+@Composable
+private fun HistoryNoteCard(entry: TranscriptionHistoryEntry, onDelete: () -> Unit) {
+    GlassCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .testTag("voice_note_history_${entry.id}"),
+    ) {
+        CardHeader(entry.createdAtEpochMillis, entry.durationSeconds, canDelete = true, onDelete)
+        Spacer(modifier = Modifier.height(8.dp))
+        Transcript(entry.text)
+    }
+}
+
+/** Rounded as the queue rounds a note's length, so a note reads the same before and after the history took it. */
+internal val TranscriptionHistoryEntry.durationSeconds: Int get() = (durationMillis / 1000.0).roundToInt()
+
+/** iOS metadata line: icon, date, duration. */
+@Composable
+internal fun CardHeader(sharedAt: Long, durationSeconds: Int?, canDelete: Boolean, onDelete: () -> Unit) {
+    val context = LocalContext.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = Icons.Default.GraphicEq,
+            contentDescription = null,
+            tint = LocalDictusColors.current.textSecondary,
+            modifier = Modifier.size(16.dp),
+        )
+        Caption(
+            listOfNotNull(
+                DateUtils.formatDateTime(
+                    context,
+                    sharedAt,
+                    DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_SHOW_TIME,
+                ),
+                durationSeconds?.let(::durationLabel),
+            ).joinToString(" · "),
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 6.dp),
+        )
+        if (canDelete) {
+            IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = stringResource(R.string.voice_notes_delete),
+                    tint = LocalDictusColors.current.textSecondary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
     }
 }
@@ -258,7 +300,7 @@ private fun Pending(state: VoiceNoteState, isAvailable: Boolean, switchOn: Boole
 }
 
 @Composable
-private fun Transcript(text: String) {
+internal fun Transcript(text: String) {
     val context = LocalContext.current
     var copied by remember(text) { mutableStateOf(false) }
     Row(

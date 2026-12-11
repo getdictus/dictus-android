@@ -101,5 +101,6 @@ class TranscriptionHistoryWriterTest {
         override suspend fun deleteById(id: Long): Boolean = false
 
         override suspend fun clear() = Unit
+        override suspend fun markOpened(id: Long, atMillis: Long): Boolean = false
     }
 }

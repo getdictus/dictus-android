@@ -159,6 +159,8 @@
     <string name="voice_notes_how_to">Share a voice message or an audio file to Dictus from WhatsApp, Telegram, Signal or Files: its text appears here.</string>
     <string name="voice_notes_off_footer">Voice notes are off: a voice message shared to Dictus is not transcribed. Your settings are kept.</string>
     <string name="voice_notes_empty">No voice notes yet.</string>
+    <string name="voice_notes_empty_unread">No unread voice notes. Voice notes you have read are in History.</string>
+    <string name="voice_note_title">Voice note</string>
     <string name="voice_notes_waiting">Waiting</string>
     <string name="voice_notes_transcribing">Transcribing…</string>
     <string name="voice_notes_paused">Transcribing voice notes is part of Dictus Pro. Waiting notes start again when Pro is active, and you can delete them at any time.</string>

@@ -14,6 +14,8 @@ import dev.pivisolutions.dictus.core.voicenotes.SharedAudioFormat
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNote
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteFailure
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteState
+import dev.pivisolutions.dictus.history.TranscriptionHistoryEntry
+import dev.pivisolutions.dictus.history.TranscriptionSource
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -51,6 +53,35 @@ class VoiceNotesScreenTest {
         val clipboard = ApplicationProvider.getApplicationContext<Context>().getSystemService(ClipboardManager::class.java)
         assertEquals("On se retrouve à midi.", clipboard.primaryClip!!.getItemAt(0).text.toString())
         composeRule.onNodeWithText("Copied!").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a voice note from the history shows its text and its length rounded as the queue rounds it`() {
+        val entry = TranscriptionHistoryEntry(
+            id = 4, text = "Note synthétique.", requestedLanguage = "fr", durationMillis = 2_890, modelKey = "tiny",
+            provider = "WHISPER", createdAtEpochMillis = 1_700_000_000_000, source = TranscriptionSource.SHARED_FILE,
+        )
+        composeRule.setContent {
+            DictusTheme {
+                VoiceNotesScreen(
+                    emptyList(), switchOn = true, isAvailable = true, onBack = {}, onSwitch = {}, onRetry = {}, onDelete = {},
+                    inHistory = true, historyNotes = listOf(entry),
+                )
+            }
+        }
+        composeRule.onNodeWithTag("voice_note_history_4").assertIsDisplayed()
+        composeRule.onNodeWithText("Note synthétique.").assertIsDisplayed()
+        composeRule.onNodeWithText("· 3s", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `with voice notes in the history, an empty screen says the read ones are in History`() {
+        composeRule.setContent {
+            DictusTheme {
+                VoiceNotesScreen(emptyList(), true, true, onBack = {}, onSwitch = {}, onRetry = {}, onDelete = {}, inHistory = true)
+            }
+        }
+        composeRule.onNodeWithText("No unread voice notes. Voice notes you have read are in History.").assertIsDisplayed()
     }
 
     @Test
