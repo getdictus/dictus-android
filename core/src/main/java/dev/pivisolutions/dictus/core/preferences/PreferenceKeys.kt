@@ -293,6 +293,15 @@ object PreferenceKeys {
      */
     val DEBUG_LAYOUT_PICKER_VISIBLE = booleanPreferencesKey("debug_layout_picker_visible")
 
+    /**
+     * Other apps' audio lowered while a dictation records (#25), as iOS `.duckOthers` does: transient
+     * audio focus that allows ducking, taken when the capture starts and abandoned when it stops or is
+     * cancelled. A player that pauses rather than ducks resumes then. Read in debuggable builds only,
+     * shown in no settings screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset:
+     * music keeps its volume, as before.
+     */
+    val DEBUG_DICTATION_AUDIO_FOCUS = booleanPreferencesKey("debug_dictation_audio_focus")
+
     // --- Dictus Pro (#3) ---
     /**
      * A purchase exists: the paid half of the Pro entitlement, iOS `SharedKeys.proActive`.
