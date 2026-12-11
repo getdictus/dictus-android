@@ -1,0 +1,38 @@
+2026-12-11T21:51:05.992+01:00 INFO    [SERVICE] DictationService d=485f44: Recording requested: source=app, t+=0ms
+2026-12-11T21:51:13.394+01:00 INFO    [UI] RecordingScreen d=485f44: Stop tapped: surface=app, t+=7401ms
+2026-12-11T21:51:13.396+01:00 INFO    [AUDIO] AudioCaptureManager d=485f44: stopTiming step=postRoll BEFORE-BUILD stop at the tap
+2026-12-11T21:51:13.425+01:00 INFO    [SERVICE] DictationService d=485f44: Recording stopped: samples=115456, audioMs=7216, t+=7433ms, transcribing
+2026-12-11T21:51:21.084+01:00 INFO    [STT] DictationTranscriber d=485f44: Transcription outcome: state=Text, segments=1, length=36, t+=15092ms
+2026-12-11T21:51:51.034+01:00 INFO    [SERVICE] DictationService d=f87b70: Recording requested: source=app, t+=0ms
+2026-12-11T21:51:54.502+01:00 INFO    [UI] RecordingScreen d=f87b70: Stop tapped: surface=app, t+=3467ms
+2026-12-11T21:51:54.504+01:00 INFO    [AUDIO] AudioCaptureManager d=f87b70: stopTiming step=postRoll BEFORE-BUILD stop at the tap
+2026-12-11T21:51:54.536+01:00 INFO    [SERVICE] DictationService d=f87b70: Recording stopped: samples=55296, audioMs=3456, t+=3501ms, transcribing
+2026-12-11T21:52:01.882+01:00 INFO    [STT] DictationTranscriber d=f87b70: Transcription outcome: state=Text, segments=1, length=35, t+=10848ms
+2026-12-11T21:52:23.568+01:00 INFO    [SERVICE] DictationService d=fd6518: Recording requested: source=app, t+=0ms
+2026-12-11T21:52:27.034+01:00 INFO    [UI] RecordingScreen d=fd6518: Stop tapped: surface=app, t+=3467ms
+2026-12-11T21:52:27.035+01:00 INFO    [AUDIO] AudioCaptureManager d=fd6518: stopTiming step=postRoll BEFORE-BUILD stop at the tap
+2026-12-11T21:52:27.055+01:00 INFO    [SERVICE] DictationService d=fd6518: Recording stopped: samples=54784, audioMs=3424, t+=3488ms, transcribing
+2026-12-11T21:52:38.718+01:00 INFO    [STT] DictationTranscriber d=fd6518: Transcription outcome: state=NoWordsDetected, segments=1, length=0, t+=15146ms
+2026-12-11T21:52:56.588+01:00 INFO    [SERVICE] DictationService d=6b037d: Recording requested: source=app, t+=0ms
+2026-12-11T21:53:00.087+01:00 INFO    [UI] RecordingScreen d=6b037d: Stop tapped: surface=app, t+=3501ms
+2026-12-11T21:53:00.089+01:00 INFO    [AUDIO] AudioCaptureManager d=6b037d: stopTiming step=postRoll BEFORE-BUILD stop at the tap
+2026-12-11T21:53:00.114+01:00 INFO    [SERVICE] DictationService d=6b037d: Recording stopped: samples=55296, audioMs=3456, t+=3530ms, transcribing
+2026-12-11T21:53:14.171+01:00 INFO    [STT] DictationTranscriber d=6b037d: Transcription outcome: state=Text, segments=1, length=35, t+=17587ms
+2026-12-11T21:53:35.108+01:00 INFO    [SERVICE] DictationService d=360364: Recording requested: source=app, t+=0ms
+2026-12-11T21:53:38.542+01:00 INFO    [UI] RecordingScreen d=360364: Stop tapped: surface=app, t+=3432ms
+2026-12-11T21:53:38.941+01:00 INFO    [AUDIO] AudioCaptureManager d=360364: stopTiming step=postRoll keptAfterTapMs=375 buffers=6 samplesAfterTapMs=368 ended=deadline
+2026-12-11T21:53:38.978+01:00 INFO    [SERVICE] DictationService d=360364: Recording stopped: samples=59136, audioMs=3696, t+=3869ms, transcribing
+2026-12-11T21:53:53.090+01:00 INFO    [STT] DictationTranscriber d=360364: Transcription outcome: state=Text, segments=1, length=36, t+=17981ms
+2026-12-11T21:54:07.615+01:00 INFO    [SERVICE] DictationService d=95cd6e: Recording requested: source=app, t+=0ms
+2026-12-11T21:54:11.116+01:00 INFO    [UI] RecordingScreen d=95cd6e: Stop tapped: surface=app, t+=3500ms
+2026-12-11T21:54:11.541+01:00 INFO    [AUDIO] AudioCaptureManager d=95cd6e: stopTiming step=postRoll keptAfterTapMs=417 buffers=7 samplesAfterTapMs=443 ended=deadline
+2026-12-11T21:54:11.552+01:00 INFO    [SERVICE] DictationService d=95cd6e: Recording stopped: samples=61696, audioMs=3856, t+=3937ms, transcribing
+2026-12-11T21:54:17.865+01:00 INFO    [STT] DictationTranscriber d=95cd6e: Transcription outcome: state=Text, segments=1, length=38, t+=10250ms
+2026-12-11T21:54:34.465+01:00 INFO    [SERVICE] DictationService d=fc34f8: Recording requested: source=app, t+=0ms
+2026-12-11T21:54:37.938+01:00 INFO    [UI] RecordingScreen d=fc34f8: Stop tapped: surface=app, t+=3472ms
+2026-12-11T21:54:38.295+01:00 INFO    [AUDIO] AudioCaptureManager d=fc34f8: stopTiming step=postRoll keptAfterTapMs=332 buffers=6 samplesAfterTapMs=363 ended=deadline
+2026-12-11T21:54:38.302+01:00 INFO    [SERVICE] DictationService d=fc34f8: Recording stopped: samples=60416, audioMs=3776, t+=3837ms, transcribing
+2026-12-11T21:54:45.971+01:00 INFO    [STT] DictationTranscriber d=fc34f8: Transcription outcome: state=Text, segments=1, length=41, t+=11506ms
+2026-12-11T21:55:17.264+01:00 INFO    [SERVICE] DictationService d=2ab7c3: Recording requested: source=app, t+=0ms
+2026-12-11T21:55:19.678+01:00 DEBUG   [AUDIO] AudioCaptureManager d=2ab7c3: AudioRecord cancelled, samples discarded
+2026-12-11T21:55:19.681+01:00 DEBUG   [SERVICE] DictationService d=2ab7c3: Recording cancelled, samples discarded

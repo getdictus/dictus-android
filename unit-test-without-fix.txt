@@ -1,0 +1,11 @@
+AudioCaptureManagerTest > stop keeps reading 300 ms after the tap and keeps the chunk in flight FAILED
+    java.lang.AssertionError at AudioCaptureManagerTest.kt:118
+AudioCaptureManagerTest > cancel during the post-roll abandons it and keeps nothing FAILED
+    java.lang.AssertionError at AudioCaptureManagerTest.kt:158
+AudioCaptureManagerTest > stop gives up 400 ms past the deadline when no chunk comes FAILED
+    java.lang.AssertionError at AudioCaptureManagerTest.kt:176
+> Task :app:testLibreDebugUnitTest FAILED
+BUILD FAILED in 29s
+<failure message="java.lang.AssertionError: recorder stopped 0 ms after the tap, expected &gt;= 300"
+<failure message="java.lang.AssertionError: expected:&lt;0&gt; but was:&lt;7507&gt;"
+<failure message="java.lang.AssertionError: recorder stopped 0 ms after the tap, expected ~700"
