@@ -58,7 +58,7 @@ fun AccentPopup(
             ) {
                 Text(
                     text = accent,
-                    color = LocalDictusColors.current.keyText,
+                    color = LocalDictusColors.current.keyLabel,
                     fontSize = 22.sp,
                 )
             }
