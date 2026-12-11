@@ -277,6 +277,15 @@ object PreferenceKeys {
     val DEBUG_WHATS_NEW_VISIBLE = booleanPreferencesKey("debug_whats_new_visible")
 
     /**
+     * The colors of the iOS light keyboard (#498) until Pierre has tried them on his phone: in the
+     * light theme, every key white, special keys included, on a darker board (1.28:1 between a key
+     * and the board, 1.09:1 off). Display only; the dark theme and the app's screens never change.
+     * Read in debuggable builds only, shown in no settings screen, set with
+     * `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     */
+    val DEBUG_LIGHT_KEYBOARD_IOS_COLORS = booleanPreferencesKey("debug_light_keyboard_ios_colors")
+
+    /**
      * « Langues actives » in Réglages › Clavier (#486) until Pierre has tried it on his phone. On:
      * the row shows and ☰ cycles only the languages of [KEYBOARD_ACTIVE_LANGUAGES]. Off: no row,
      * and ☰ cycles every language as before, whatever that key holds. Read in debuggable builds

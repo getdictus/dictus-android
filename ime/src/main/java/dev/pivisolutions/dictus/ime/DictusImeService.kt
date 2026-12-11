@@ -89,6 +89,7 @@ import dev.pivisolutions.dictus.ime.ui.LocalApostropheReturnTaps
 import dev.pivisolutions.dictus.ime.ui.LocalIosTypingFixes
 import dev.pivisolutions.dictus.ime.ui.LocalSuggestionCapsules
 import dev.pivisolutions.dictus.ime.ui.LocalKeyboardSizing
+import dev.pivisolutions.dictus.ime.ui.LocalLightKeyboardIosColors
 import dev.pivisolutions.dictus.ime.ui.keyboardSizing
 import dev.pivisolutions.dictus.ime.ui.usesFullscreenMode
 import dev.pivisolutions.dictus.ime.ui.rememberKeyboardSizing
@@ -467,6 +468,8 @@ class DictusImeService : LifecycleInputMethodService() {
 
     // iOS 2.1 suggestion bar (#434): off unless its debug switch is on in a debuggable build.
     private val _suggestionCapsulesEnabled = MutableStateFlow(false)
+    // iOS light keyboard colors (#498): off unless its debug switch is on in a debuggable build.
+    private val _lightKeyboardIosColors = MutableStateFlow(false)
     private val apostropheReturnTaps = ApostropheReturnTaps {
         currentInputConnection?.getTextBeforeCursor(APOSTROPHE_RETURN_CONTEXT, 0) ?: ""
     }
@@ -664,6 +667,16 @@ class DictusImeService : LifecycleInputMethodService() {
                 .collect { enabled ->
                     _suggestionCapsulesEnabled.value = enabled
                     if (debuggable) Timber.d("Suggestion capsules: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_LIGHT_KEYBOARD_IOS_COLORS] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    _lightKeyboardIosColors.value = enabled
+                    if (debuggable) Timber.d("Light keyboard iOS colors: %s", if (enabled) "on" else "off")
                 }
         }
         bindingScope.launch {
@@ -1596,6 +1609,7 @@ class DictusImeService : LifecycleInputMethodService() {
         val spatialEnabled by _spatialEnabled.collectAsState()
         val iosTypingFixesEnabled by _iosTypingFixesEnabled.collectAsState()
         val suggestionCapsulesEnabled by _suggestionCapsulesEnabled.collectAsState()
+        val lightKeyboardIosColors by _lightKeyboardIosColors.collectAsState()
         val swipeTypingEnabled by _swipeTypingEnabled.collectAsState()
         val swipeTrailEnabled by _swipeTrailEnabled.collectAsState()
         CompositionLocalProvider(
@@ -1605,6 +1619,7 @@ class DictusImeService : LifecycleInputMethodService() {
             LocalIosTypingFixes provides iosTypingFixesEnabled,
             LocalApostropheReturnTaps provides apostropheReturnTaps.takeIf { iosTypingFixesEnabled },
             LocalSuggestionCapsules provides suggestionCapsulesEnabled,
+            LocalLightKeyboardIosColors provides lightKeyboardIosColors,
             LocalSwipeTyping provides swipeTyping.takeIf { swipeTypingEnabled },
             LocalSwipeTrail provides if (swipeTypingEnabled && swipeTrailEnabled) swipeTrail else null,
         ) {
@@ -1804,7 +1819,7 @@ class DictusImeService : LifecycleInputMethodService() {
                 // Wrap in DictusTheme so MaterialTheme.colorScheme.background
                 // resolves to the Dictus brand colors instead of Material 3 defaults
                 // (which have a pinkish/rose tint).
-                DictusTheme(themeMode = themeMode) {
+                DictusTheme(themeMode = themeMode, iosLightKeyboard = lightKeyboardIosColors) {
                     RecordingScreen(
                         elapsedMs = recording.elapsedMs,
                         energy = recording.energy,
@@ -1865,7 +1880,7 @@ class DictusImeService : LifecycleInputMethodService() {
             is DictationState.Transcribing -> {
                 // Wrap in DictusTheme so MaterialTheme.colorScheme.background
                 // resolves to the Dictus brand colors instead of Material 3 defaults.
-                DictusTheme(themeMode = themeMode) {
+                DictusTheme(themeMode = themeMode, iosLightKeyboard = lightKeyboardIosColors) {
                     TranscribingScreen()
                 }
             }
@@ -1875,7 +1890,7 @@ class DictusImeService : LifecycleInputMethodService() {
         // the keyboard's colour (#127). With gestures the bar is a 24 dp handle, but Android 13+
         // also draws the IME's ⌄ and ⌨ buttons there, reported as a 48 dp caption bar
         // (InputMethodService NavigationBarController.getImeCaptionBarHeight).
-        DictusTheme(themeMode = themeMode) {
+        DictusTheme(themeMode = themeMode, iosLightKeyboard = lightKeyboardIosColors) {
             Spacer(
                 modifier = Modifier
                     .fillMaxWidth()
