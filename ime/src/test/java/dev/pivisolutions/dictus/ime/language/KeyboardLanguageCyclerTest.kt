@@ -87,6 +87,54 @@ class KeyboardLanguageCyclerTest {
         assertTrue(KeyboardLayoutPreference.isInherited(preferences, SupportedLanguage.ENGLISH))
     }
 
+    /** #486: with « Langues actives » visible, ☰ skips the unchecked languages. */
+    @Test
+    fun `cycle visits only the active languages once the list is visible`() = runTest {
+        val store = store("active")
+        store.edit { preferences ->
+            preferences[PreferenceKeys.DEBUG_LAYOUT_PICKER_VISIBLE] = true
+            preferences[PreferenceKeys.KEYBOARD_LANGUAGE] = "fr"
+            preferences[PreferenceKeys.KEYBOARD_ACTIVE_LANGUAGES] = setOf("fr", "de")
+        }
+
+        assertEquals(SupportedLanguage.GERMAN, cycleKeyboardLanguage(store, debuggable = true))
+        assertEquals("qwertz", store.data.first()[PreferenceKeys.KEYBOARD_LAYOUT])
+        assertEquals(SupportedLanguage.FRENCH, cycleKeyboardLanguage(store, debuggable = true))
+    }
+
+    /** #486: a single active language, and a tap on ☰ changes nothing. */
+    @Test
+    fun `cycle with a single active language leaves the language and layout alone`() = runTest {
+        val store = store("single")
+        store.edit { preferences ->
+            preferences[PreferenceKeys.DEBUG_LAYOUT_PICKER_VISIBLE] = true
+            preferences[PreferenceKeys.KEYBOARD_LANGUAGE] = "en"
+            preferences[PreferenceKeys.KEYBOARD_LAYOUT] = "qwerty"
+            preferences[PreferenceKeys.KEYBOARD_ACTIVE_LANGUAGES] = setOf("en")
+        }
+        val before = store.data.first()
+
+        assertEquals(SupportedLanguage.ENGLISH, cycleKeyboardLanguage(store, debuggable = true))
+        assertEquals(before, store.data.first())
+    }
+
+    /** #486, switch off: the stored list is ignored and the cycle is develop's, every language. */
+    @Test
+    fun `cycle ignores the active languages while the debug switch is off`() = runTest {
+        val store = store("switchOff")
+        store.edit { preferences ->
+            preferences[PreferenceKeys.KEYBOARD_LANGUAGE] = "fr"
+            preferences[PreferenceKeys.KEYBOARD_ACTIVE_LANGUAGES] = setOf("fr")
+        }
+
+        val visited = (1..4).map { cycleKeyboardLanguage(store, debuggable = true) }
+
+        assertEquals(
+            listOf(SupportedLanguage.ENGLISH, SupportedLanguage.SPANISH, SupportedLanguage.GERMAN, SupportedLanguage.FRENCH),
+            visited,
+        )
+    }
+
     private fun TestScope.store(name: String) = PreferenceDataStoreFactory.create(
         scope = TestScope(UnconfinedTestDispatcher(testScheduler)),
         produceFile = { File(tempFolder.root, "$name.preferences_pb") },

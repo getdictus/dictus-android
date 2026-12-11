@@ -34,6 +34,12 @@ object PreferenceKeys {
     val KEYBOARD_LAYOUTS_BY_LANGUAGE = stringSetPreferencesKey("keyboard_layouts_by_language")
     /** Keyboard correction language. Deliberately independent from ASR language. */
     val KEYBOARD_LANGUAGE = stringPreferencesKey("keyboard_language")
+    /**
+     * The keyboard languages ☰ cycles through (#486), as language codes ("fr", "en"). Unset means
+     * every language, so an install that never opened « Langues actives » keeps the full cycle.
+     * Read only while [DEBUG_LAYOUT_PICKER_VISIBLE] is on, through `ActiveKeyboardLanguages`.
+     */
+    val KEYBOARD_ACTIVE_LANGUAGES = stringSetPreferencesKey("keyboard_active_languages")
 
     // --- Model settings (Phase 3) ---
     val ACTIVE_MODEL = stringPreferencesKey("active_model")
@@ -120,6 +126,13 @@ object PreferenceKeys {
     val KEYBOARD_SWIPE_TRAIL = booleanPreferencesKey("keyboard_swipe_trail")
 
     /**
+     * The number row (#135): `1 2 3 4 5 6 7 8 9 0` above the letters, iOS
+     * `SharedKeys.numberRowEnabled` (SharedKeys.swift:44-51). Off when unset, as on iOS, and read
+     * only while [DEBUG_NUMBER_ROW_VISIBLE] is on: read it through [NumberRowSetting].
+     */
+    val KEYBOARD_NUMBER_ROW = booleanPreferencesKey("keyboard_number_row")
+
+    /**
      * Bilingual autocorrect (#433), iOS `SharedKeys.keyboardBilingualAutocorrect`: a French or English
      * keyboard also corrects and suggests in the other language. On when unset, as on iOS, but read
      * only while [DEBUG_BILINGUAL_SETTING_VISIBLE] is on. Read and written through
@@ -182,12 +195,12 @@ object PreferenceKeys {
     val DEBUG_PASTE_TRANSCRIPTION = booleanPreferencesKey("debug_paste_transcription")
 
     /**
-     * English rules from iOS 2.1 (#437): on an English keyboard, `i` and `im` take the pronoun's
-     * capital mid-sentence, `wont` becomes `won't`, and `its`/`it's`, `id`/`I'd`, `well`/`we'll`…
-     * are chosen from the words around them. Read in debuggable builds only, shown in no settings
-     * screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     * The system spell checker on the English keyboard (#456, iOS #1113): a word the English list
+     * lacks is asked of the spell checker the user picked, and kept when it holds it. Read in
+     * debuggable builds only, shown in no settings screen, set with
+     * `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
      */
-    val DEBUG_ENGLISH_RULES = booleanPreferencesKey("debug_english_rules")
+    val DEBUG_SYSTEM_SPELLCHECKER = booleanPreferencesKey("debug_system_spellchecker")
 
     /**
      * Bilingual autocorrect from iOS 2.1 (#433), parts 1 to 4: a French keyboard also reads the
@@ -249,12 +262,45 @@ object PreferenceKeys {
     val DEBUG_SWIPE_SETTING_VISIBLE = booleanPreferencesKey("debug_swipe_setting_visible")
 
     /**
+     * Shows the « Rangée de chiffres » switch in Réglages › Clavier and lets [KEYBOARD_NUMBER_ROW]
+     * act (#135), until Pierre has tried the row on his phone. Read in debuggable builds only, set
+     * with `tools/keyboard-bench/dictus_prefs.py`. Off when unset: no switch and no row.
+     */
+    val DEBUG_NUMBER_ROW_VISIBLE = booleanPreferencesKey("debug_number_row_visible")
+
+    /**
      * What's new (#442) until Pierre has tried it on his phone: the sheet after an update and the
      * « Nouveautés » row of Réglages. Off: neither shows, and [LAST_VERSION_SEEN] is never read or
      * written, so the real first showing stays intact. Read in debuggable builds only, set with
      * `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
      */
     val DEBUG_WHATS_NEW_VISIBLE = booleanPreferencesKey("debug_whats_new_visible")
+
+    /**
+     * The colors of the iOS light keyboard (#498) until Pierre has tried them on his phone: in the
+     * light theme, every key white, special keys included, on a darker board (1.28:1 between a key
+     * and the board, 1.09:1 off). Display only; the dark theme and the app's screens never change.
+     * Read in debuggable builds only, shown in no settings screen, set with
+     * `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     */
+    val DEBUG_LIGHT_KEYBOARD_IOS_COLORS = booleanPreferencesKey("debug_light_keyboard_ios_colors")
+
+    /**
+     * « Langues actives » in Réglages › Clavier (#486) until Pierre has tried it on his phone. On:
+     * the row shows and ☰ cycles only the languages of [KEYBOARD_ACTIVE_LANGUAGES]. Off: no row,
+     * and ☰ cycles every language as before, whatever that key holds. Read in debuggable builds
+     * only, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
+     */
+    val DEBUG_LAYOUT_PICKER_VISIBLE = booleanPreferencesKey("debug_layout_picker_visible")
+
+    /**
+     * Other apps' audio lowered while a dictation records (#25), as iOS `.duckOthers` does: transient
+     * audio focus that allows ducking, taken when the capture starts and abandoned when it stops or is
+     * cancelled. A player that pauses rather than ducks resumes then. Read in debuggable builds only,
+     * shown in no settings screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset:
+     * music keeps its volume, as before.
+     */
+    val DEBUG_DICTATION_AUDIO_FOCUS = booleanPreferencesKey("debug_dictation_audio_focus")
 
     // --- Dictus Pro (#3) ---
     /**

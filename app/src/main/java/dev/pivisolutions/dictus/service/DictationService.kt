@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.media.AudioManager
@@ -199,6 +200,9 @@ class DictationService : Service(), DictationController {
     private var soundEnabled: Boolean = false
     private var soundVolume: Float = 0.5f
 
+    // Other apps' audio lowered while a dictation records (#25): debug switch, off when unset.
+    private var audioFocusEnabled: Boolean = false
+
     // State machine exposed to the IME via the binder.
     // MutableStateFlow is thread-safe; updates from any coroutine are fine.
     private val _state = MutableStateFlow<DictationState>(DictationState.Idle)
@@ -212,9 +216,11 @@ class DictationService : Service(), DictationController {
     // Only an app take goes to disk: a keyboard take's text is for its field, and a stop
     // without confirm leaves it to the keyboard too.
     private val recorder = DictationRecorder(serviceScope, _state) { source ->
+        val audioManager = getSystemService(AudioManager::class.java)
         AudioCaptureManager(
-            getSystemService(AudioManager::class.java),
+            audioManager,
             if (source == DictationSource.APP) takeFiles.startLive() else null,
+            if (audioFocusEnabled && audioManager != null) DictationAudioFocus(AndroidAudioFocusBackend(audioManager)) else null,
         )
     }
 
@@ -281,6 +287,17 @@ class DictationService : Service(), DictationController {
             dataStore.data
                 .map { it[PreferenceKeys.SOUND_ENABLED] ?: false }
                 .collect { soundEnabled = it }
+        }
+
+        serviceScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            dataStore.data
+                .map { DictationAudioFocus.isEnabled(debuggable, it) }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    audioFocusEnabled = enabled
+                    if (debuggable) Timber.d("Dictation audio focus: %s", if (enabled) "on" else "off")
+                }
         }
 
         // Reactively observe volume changes.

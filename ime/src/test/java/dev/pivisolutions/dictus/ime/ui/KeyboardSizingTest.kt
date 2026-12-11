@@ -75,4 +75,45 @@ class KeyboardSizingTest {
         assertEquals(1.15f, sizing(393f, 830f, fontScale = 1.15f).labelFontScale, 0.001f)
         assertEquals(MAX_LABEL_FONT_SCALE, sizing(393f, 830f, fontScale = 2f).labelFontScale, 0.001f)
     }
+
+    // #135: the number row, off by default.
+    private val profiles = listOf(360f to 640f, 393f to 830f, 412f to 915f, 673f to 841f, 800f to 1280f)
+
+    @Test fun `with the number row off every screen keeps develop's sizing`() {
+        for ((w, h) in profiles + profiles.map { it.second to it.first }) {
+            val off = keyboardSizing(screenWidthDp = w, screenHeightDp = h, fontScale = 1f, numberRow = false)
+            assertEquals("$w x $h", sizing(w, h), off)
+            assertEquals("$w x $h", 4, off.keyRows)
+            assertEquals("$w x $h", off.rowHeightDp * 4 + 4f, off.keyAreaHeightDp, 0f)
+            assertEquals("$w x $h four-row pages", off.rowHeightDp, off.pageRowHeightDp(4), 0f)
+        }
+    }
+
+    @Test fun `in portrait the number row adds a row of the same height`() {
+        for ((w, h) in profiles) {
+            val off = sizing(w, h)
+            val on = keyboardSizing(screenWidthDp = w, screenHeightDp = h, fontScale = 1f, numberRow = true)
+            assertTrue("$w x $h", on.drawsNumberRow)
+            assertEquals("$w x $h keys keep their height", off.rowHeightDp, on.rowHeightDp, 0f)
+            assertEquals("$w x $h one more row", off.totalHeightDp + off.rowHeightDp, on.totalHeightDp, 0.01f)
+            assertTrue("$w x $h keys of at least 40 dp", on.rowHeightDp >= MIN_ROW_HEIGHT_DP)
+        }
+        // The Pixel 4: 53 dp rows, 321 dp in all, 39 % of the screen.
+        val pixel4 = keyboardSizing(screenWidthDp = 393f, screenHeightDp = 830f, fontScale = 1f, numberRow = true)
+        assertEquals(321f, pixel4.totalHeightDp, 0.5f)
+    }
+
+    @Test fun `in landscape the number row is never drawn`() {
+        for ((h, w) in profiles) {
+            val on = keyboardSizing(screenWidthDp = w, screenHeightDp = h, fontScale = 1f, numberRow = true)
+            assertEquals("$w x $h", sizing(w, h), on)
+        }
+    }
+
+    // iOS divides the grid by the page's own rows: 123 and #+= stretch their four into five rows' height.
+    @Test fun `a four-row page under the number row stretches its rows to the grid`() {
+        val on = keyboardSizing(screenWidthDp = 393f, screenHeightDp = 830f, fontScale = 1f, numberRow = true)
+        assertEquals(on.rowHeightDp, on.pageRowHeightDp(5), 0f)
+        assertEquals(on.rowHeightDp * 5, on.pageRowHeightDp(4) * 4, 0.01f)
+    }
 }

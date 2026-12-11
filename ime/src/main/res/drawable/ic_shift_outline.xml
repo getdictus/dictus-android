@@ -1,0 +1,14 @@
+<!-- The shift arrow at rest on the iOS light keyboard (#498), standing in for the SF Symbol "shift": the outline of ic_shift_filled, the same shape in the same frame. The path is that arrow moved in by half the stroke, and the mitered stroke's outer edge falls on its edges. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineJoin="miter"
+        android:strokeMiterLimit="4"
+        android:pathData="M12,4.56066L4.81066,11.75L8.75,11.75L8.75,19.25L15.25,19.25L15.25,11.75L19.18934,11.75Z" />
+</vector>

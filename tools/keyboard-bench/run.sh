@@ -11,10 +11,9 @@
 # Dictus is switched to each run's language by this script (dictus_prefs.py). Gboard is not:
 # leave its keyboard on the run's language (docs/keyboard-measurement.md, "Gboard").
 # --spatial on|off sets Dictus's spatial autocorrect switch (#385) before each run; without it
-# the switch stays as it is (off on a fresh install). --english-rules on|off does the same for the
-# English rules from iOS 2.1 (#437), --spatial-context on|off for the word before in spatial
-# autocorrect (#438, which acts only with --spatial on), and --bilingual on|off for bilingual
-# autocorrect (#433).
+# the switch stays as it is (off on a fresh install). --spatial-context on|off does the same for
+# the word before in spatial autocorrect (#438, which acts only with --spatial on), and
+# --bilingual on|off for bilingual autocorrect (#433).
 # A run named after its layout (`--langs fr-1109`, #438) is typed on that language's keyboard.
 #
 # A run types on the keyboard of its language: fr on the French keyboard, en on the English one.
@@ -36,7 +35,6 @@ LANGS="fr,en"
 MODE=replay
 SENTENCES=""
 SPATIAL=""
-ENGLISH=""
 CONTEXT=""
 BILINGUAL=""
 KEYBOARD_LANGUAGE=""
@@ -50,7 +48,6 @@ while [[ $# -gt 0 ]]; do
     --mode) MODE="$2"; shift 2 ;;
     --sentences) SENTENCES="$2"; shift 2 ;;
     --spatial) SPATIAL="$2"; shift 2 ;;
-    --english-rules) ENGLISH="$2"; shift 2 ;;
     --spatial-context) CONTEXT="$2"; shift 2 ;;
     --bilingual) BILINGUAL="$2"; shift 2 ;;
     --keyboard-language) KEYBOARD_LANGUAGE="$2"; shift 2 ;;
@@ -64,12 +61,6 @@ case "$SPATIAL" in
   on) SPATIAL=true ;;
   off) SPATIAL=false ;;
   *) echo "pass --spatial on|off" >&2; exit 2 ;;
-esac
-case "$ENGLISH" in
-  "") ;;
-  on) ENGLISH=true ;;
-  off) ENGLISH=false ;;
-  *) echo "pass --english-rules on|off" >&2; exit 2 ;;
 esac
 case "$CONTEXT" in
   "") ;;
@@ -123,9 +114,6 @@ for lang in "${langs[@]}"; do
     if [[ -n "$SPATIAL" ]]; then
       python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set --bool debug_spatial_autocorrect "$SPATIAL" >&2
     fi
-    if [[ -n "$ENGLISH" ]]; then
-      python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set --bool debug_english_rules "$ENGLISH" >&2
-    fi
     if [[ -n "$CONTEXT" ]]; then
       python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set --bool debug_spatial_context "$CONTEXT" >&2
     fi
@@ -155,7 +143,6 @@ done
 if [[ "$MODE" == replay ]]; then
   label="$KEYBOARD, emulator replay"
   [[ "$KEYBOARD" == dictus && -n "$SPATIAL" ]] && label="$label, spatial autocorrect $([[ "$SPATIAL" == true ]] && echo on || echo off)"
-  [[ "$KEYBOARD" == dictus && -n "$ENGLISH" ]] && label="$label, English rules $([[ "$ENGLISH" == true ]] && echo on || echo off)"
   [[ "$KEYBOARD" == dictus && -n "$CONTEXT" ]] && label="$label, spatial context $([[ "$CONTEXT" == true ]] && echo on || echo off)"
   [[ "$KEYBOARD" == dictus && -n "$BILINGUAL" ]] && label="$label, bilingual autocorrect $([[ "$BILINGUAL" == true ]] && echo on || echo off)"
   [[ -n "$KEYBOARD_LANGUAGE" ]] && label="$label, $KEYBOARD_LANGUAGE keyboard"
