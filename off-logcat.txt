@@ -1,0 +1,6 @@
+12-11 18:35:27.062 D/DictationService$onCreate( 8809): Dictation audio focus: off
+12-11 18:35:34.244 I/DictationService( 8809): Recording requested: source=app, t+=0ms
+12-11 18:35:34.335 D/AudioCaptureManager( 8809): AudioRecord started: 16000Hz mono Float32, buffer=10920, inputPreference=BuiltInMicPreferenceAccepted, routedType=15, audioFocus=off
+12-11 18:35:37.731 D/AudioCaptureManager( 8809): AudioRecord stopped, captured 53760 samples
+12-11 18:35:37.754 I/DictationService( 8809): Recording stopped: samples=53760, audioMs=3360, t+=3509ms, transitioning to Transcribing
+12-11 18:35:52.898 I/RecordingScreenKt$RecordingScreen( 8809): No words detected notice shown: surface=app
