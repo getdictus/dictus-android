@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -123,6 +124,10 @@ fun KeyboardToolbar(
         return
     }
     val view = LocalView.current
+    // The gesture handler below outlives recompositions: it reads the latest switch and actions
+    // here, so a switch read from the DataStore after the first touch still takes effect.
+    val menuTap by rememberUpdatedState(if (keyboardPanelEnabled) onPanelToggle else onCycleLanguage)
+    val menuLongPress by rememberUpdatedState(onOpenSettings)
     val micInteraction = remember { MutableInteractionSource() }
     val isMicPressed by micInteraction.collectIsPressedAsState()
     val pressProgress = animateFloatAsState(
@@ -207,8 +212,8 @@ fun KeyboardToolbar(
                                 HapticHelper.performKeyHaptic(view)
                                 tryAwaitRelease()
                             },
-                            onTap = { if (keyboardPanelEnabled) onPanelToggle() else onCycleLanguage() },
-                            onLongPress = { onOpenSettings() },
+                            onTap = { menuTap() },
+                            onLongPress = { menuLongPress() },
                         )
                     },
                 contentAlignment = Alignment.Center,

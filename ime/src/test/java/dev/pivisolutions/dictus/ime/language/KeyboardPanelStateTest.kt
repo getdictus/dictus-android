@@ -55,6 +55,21 @@ class KeyboardPanelStateTest {
         assertEquals(SupportedLanguage.entries, KeyboardPanelState.of(preferences, debuggable = false).rows.map { it.language })
     }
 
+    /** Réglages can activate an unchecked language: the panel still shows it, checked. */
+    @Test
+    fun `an unchecked active language is still listed and checked`() {
+        val preferences = preferencesOf(
+            PreferenceKeys.DEBUG_LAYOUT_PICKER_VISIBLE to true,
+            PreferenceKeys.KEYBOARD_ACTIVE_LANGUAGES to setOf("fr", "de"),
+            PreferenceKeys.KEYBOARD_LANGUAGE to "en",
+        )
+
+        val rows = KeyboardPanelState.of(preferences, debuggable = true).rows
+
+        assertEquals(listOf(SupportedLanguage.FRENCH, SupportedLanguage.ENGLISH, SupportedLanguage.GERMAN), rows.map { it.language })
+        assertEquals(SupportedLanguage.ENGLISH, rows.single { it.isActive }.language)
+    }
+
     @Test
     fun `choosing a language moves the check and applies that language's layout`() {
         val preferences = mutablePreferencesOf(

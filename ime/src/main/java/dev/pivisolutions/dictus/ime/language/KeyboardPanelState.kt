@@ -22,6 +22,8 @@ data class KeyboardPanelRow(
  *
  * WHY the rows are the « Langues actives » ones (#486): with its debug switch on, the user has said
  * which languages they type in; the panel lists only those. Off, every language, as iOS does.
+ * The active language is always listed, even unchecked (Réglages › « Langue du clavier » can pick
+ * one), so the panel always shows which language the keyboard types in.
  */
 data class KeyboardPanelState(val rows: List<KeyboardPanelRow>) {
 
@@ -37,8 +39,9 @@ data class KeyboardPanelState(val rows: List<KeyboardPanelRow>) {
         /** The panel as [preferences] describe it, in registry order. */
         fun of(preferences: Preferences, debuggable: Boolean): KeyboardPanelState {
             val active = KeyboardLayoutPreference.activeLanguage(preferences)
+            val listed = ActiveKeyboardLanguages.cycle(preferences, debuggable)
             return KeyboardPanelState(
-                ActiveKeyboardLanguages.cycle(preferences, debuggable).map { language ->
+                SupportedLanguage.entries.filter { it in listed || it == active }.map { language ->
                     KeyboardPanelRow(
                         language = language,
                         layout = KeyboardLayoutPreference.layout(preferences, language),

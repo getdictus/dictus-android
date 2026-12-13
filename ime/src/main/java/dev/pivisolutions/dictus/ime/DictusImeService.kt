@@ -1851,14 +1851,16 @@ class DictusImeService : LifecycleInputMethodService() {
                     panelState = keyboardPanelState,
                     onSelectPanelLanguage = { language ->
                         // The cycle's clean-up: the word in progress belongs to the old language.
-                        if (language != activeLanguage) {
+                        // Only the clean-up is gated: the edit itself compares with the stored
+                        // language, which may already be ahead of the loaded dictionary.
+                        if (keyboardPanelState.rows.none { it.isActive && it.language == language }) {
                             autocorrectCoordinator.onOtherInput()
                             clearSuggestionState()
                             dictionaryEngine.invalidateSuggestions()
-                            bindingScope.launch {
-                                entryPoint.dataStore().edit { KeyboardPanelState.selectLanguage(it, language) }
-                            }
                             Timber.d("Keyboard panel: language %s", language.code)
+                        }
+                        bindingScope.launch {
+                            entryPoint.dataStore().edit { KeyboardPanelState.selectLanguage(it, language) }
                         }
                     },
                     onSelectPanelLayout = { layout, language ->
