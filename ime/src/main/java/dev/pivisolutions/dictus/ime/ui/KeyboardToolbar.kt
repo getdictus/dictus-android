@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +54,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.pivisolutions.dictus.core.theme.DictusColors
@@ -74,7 +76,9 @@ import kotlin.math.PI
  *
  * ☰ keeps the Android actions of the language control it replaces until #209 and #191 land: a
  * tap cycles Dictus's correction language, a hold opens Dictus Settings. The active language
- * stays on the space bar.
+ * stays on the space bar. With [keyboardPanelEnabled] (#191, debug switch) the tap opens the
+ * keyboard panel instead, and while [isPanelOpen] the bar is iOS `ToolbarView.panelBar`: ✕ where ☰
+ * sits, the gear at the other end, no centre slot and no mic.
  * Mic pill ported from iOS `AnimatedMicButton(isPill: true, animatesIdleGlow: false)` (#239):
  * a 56x36 capsule inside the 66x46 `DictusHalo` glass ring, which stays still in the keyboard.
  * The ring sits 8dp from the bar's end, as ☰ does from its start (#358).
@@ -111,8 +115,19 @@ fun KeyboardToolbar(
     onPaste: () -> Unit = {},
     offersPasteTranscription: Boolean = false,
     onPasteTranscription: () -> Unit = {},
+    keyboardPanelEnabled: Boolean = false,
+    isPanelOpen: Boolean = false,
+    onPanelToggle: () -> Unit = {},
 ) {
+    if (isPanelOpen) {
+        KeyboardPanelBar(onClose = onPanelToggle, onOpenSettings = onOpenSettings, modifier = modifier)
+        return
+    }
     val view = LocalView.current
+    // The gesture handler below outlives recompositions: it reads the latest switch and actions
+    // here, so a switch read from the DataStore after the first touch still takes effect.
+    val menuTap by rememberUpdatedState(if (keyboardPanelEnabled) onPanelToggle else onCycleLanguage)
+    val menuLongPress by rememberUpdatedState(onOpenSettings)
     val micInteraction = remember { MutableInteractionSource() }
     val isMicPressed by micInteraction.collectIsPressedAsState()
     val pressProgress = animateFloatAsState(
@@ -179,9 +194,10 @@ fun KeyboardToolbar(
                     .height(44.dp)
                     .semantics {
                         contentDescription = menuDescription
-                        onClick(cycleLanguageLabel) {
+                        // The panel's tap has no custom label: TalkBack reads « Menu du clavier ».
+                        onClick(if (keyboardPanelEnabled) null else cycleLanguageLabel) {
                             HapticHelper.performKeyHaptic(view)
-                            onCycleLanguage()
+                            if (keyboardPanelEnabled) onPanelToggle() else onCycleLanguage()
                             true
                         }
                         onLongClick(openSettingsLabel) {
@@ -196,8 +212,8 @@ fun KeyboardToolbar(
                                 HapticHelper.performKeyHaptic(view)
                                 tryAwaitRelease()
                             },
-                            onTap = { onCycleLanguage() },
-                            onLongPress = { onOpenSettings() },
+                            onTap = { menuTap() },
+                            onLongPress = { menuLongPress() },
                         )
                     },
                 contentAlignment = Alignment.Center,
@@ -336,6 +352,95 @@ fun KeyboardToolbar(
                 },
                 tint = Color.White,
                 // 20dp draws the glyph 16dp tall, as SF mic.fill at 14 pt in the iOS pill.
+                modifier = Modifier.size(20.dp),
+            )
+        }
+    }
+}
+
+/**
+ * iOS `ToolbarView.panelBar` (#191): ✕ on the left, at ☰'s place and size so ☰ becomes ✕ with no
+ * geometry change, the gear at the right end. Same 52dp as the bar it replaces.
+ *
+ * No « Dictus Pro » pill: iOS shows it only while the paywall is visible, and
+ * `PremiumFlags.PAYWALL_VISIBLE` is false on Android until Play Billing (#5).
+ */
+@Composable
+private fun KeyboardPanelBar(
+    onClose: () -> Unit,
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(TOOLBAR_HEIGHT)
+            .background(MaterialTheme.colorScheme.background)
+            .padding(start = 8.dp, end = 8.dp, top = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PanelBarIcon(
+            iconRes = R.drawable.ic_close,
+            description = stringResource(R.string.ime_panel_close),
+            width = 56.dp,
+            onClick = onClose,
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        PanelBarIcon(
+            iconRes = R.drawable.ic_settings,
+            description = stringResource(R.string.ime_panel_open_dictus),
+            width = 36.dp,
+            onClick = onOpenSettings,
+        )
+    }
+}
+
+/**
+ * iOS `barIcon`: a glass shape 36dp tall, a capsule [width] wide (the ✕, the mic pill's size) or a
+ * circle (the gear), inside a touch target at least 44dp on each axis.
+ */
+@Composable
+private fun PanelBarIcon(
+    @DrawableRes iconRes: Int,
+    description: String,
+    width: Dp,
+    onClick: () -> Unit,
+) {
+    val view = LocalView.current
+    Box(
+        modifier = Modifier
+            .width(maxOf(width, 44.dp))
+            .height(44.dp)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) {
+                HapticHelper.performKeyHaptic(view)
+                onClick()
+            }
+            .clearAndSetSemantics {
+                contentDescription = description
+                role = Role.Button
+                onClick {
+                    HapticHelper.performKeyHaptic(view)
+                    onClick()
+                    true
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .width(width)
+                .height(36.dp)
+                .clip(CircleShape)
+                .keyboardGlass(CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = keyboardGlass().iconSecondary,
                 modifier = Modifier.size(20.dp),
             )
         }

@@ -22,7 +22,8 @@ What's new after an update (#442), `debug_whats_new_visible`, with
 the version it was last seen for, the string `last_version_seen`, the switch that shows the
 number row setting in Réglages and lets it act (#135, `keyboard_number_row`, off when unset),
 `debug_number_row_visible`, other apps' audio lowered during a dictation (#25),
-`debug_dictation_audio_focus`, and phone calls during a dictation (#523),
+`debug_dictation_audio_focus`, the keyboard panel that a tap on ☰ opens (#191),
+`debug_keyboard_panel`, and phone calls during a dictation (#523),
 `debug_dictation_call_guard`.
 
 Usage:

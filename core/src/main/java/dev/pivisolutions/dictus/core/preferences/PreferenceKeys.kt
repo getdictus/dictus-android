@@ -310,6 +310,14 @@ object PreferenceKeys {
      */
     val DEBUG_DICTATION_CALL_GUARD = booleanPreferencesKey("debug_dictation_call_guard")
 
+    /**
+     * The keyboard panel (#191), iOS `KeyboardPanelView`: a tap on ☰ opens the language list, each
+     * row with one pill per layout, in the key area under the bar. Read in debuggable builds only,
+     * shown in no settings screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset:
+     * a tap on ☰ cycles the language, as before.
+     */
+    val DEBUG_KEYBOARD_PANEL = booleanPreferencesKey("debug_keyboard_panel")
+
     // --- Dictus Pro (#3) ---
     /**
      * A purchase exists: the paid half of the Pro entitlement, iOS `SharedKeys.proActive`.
