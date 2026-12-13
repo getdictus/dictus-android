@@ -1,0 +1,8 @@
+avant-clair-accueil-portrait [] focus=? bars={'navigationBars': (0, 2214, 1080, 2280), 'statusBars': (0, 0, 1080, 66), 'tappableElement': (0, 0, 1080, 66)}
+avant-clair-reglages-portrait [] focus=? bars={'navigationBars': (0, 2214, 1080, 2280), 'statusBars': (0, 0, 1080, 66), 'tappableElement': (0, 0, 1080, 66)}
+avant-clair-reglages-paysage [] focus=? bars={'navigationBars': (0, 1014, 2280, 1080), 'statusBars': (0, 0, 2280, 66), 'tappableElement': (0, 0, 2280, 66)}
+avant-clair-accueil-paysage [] focus=? bars={'navigationBars': (0, 1014, 2280, 1080), 'statusBars': (0, 0, 2280, 66), 'tappableElement': (0, 0, 2280, 66)}
+apres-clair-accueil-portrait [] focus=? bars={'navigationBars': (0, 2214, 1080, 2280), 'statusBars': (0, 0, 1080, 66), 'tappableElement': (0, 0, 1080, 66)}
+apres-clair-reglages-portrait [] focus=? bars={'navigationBars': (0, 2214, 1080, 2280), 'statusBars': (0, 0, 1080, 66), 'tappableElement': (0, 0, 1080, 66)}
+apres-clair-reglages-paysage [] focus=? bars={'navigationBars': (0, 1014, 2280, 1080), 'statusBars': (0, 0, 2280, 66), 'tappableElement': (0, 0, 2280, 66)}
+apres-clair-accueil-paysage [] focus=? bars={'navigationBars': (0, 1014, 2280, 1080), 'statusBars': (0, 0, 2280, 66), 'tappableElement': (0, 0, 2280, 66)}
