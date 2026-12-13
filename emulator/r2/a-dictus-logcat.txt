@@ -1,0 +1,23 @@
+--------- beginning of main
+12-13 17:26:17.446 W/olutions.dictus( 7480): Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (unsupported, reflection, allowed)
+12-13 17:26:17.471 D/MainActivity( 7480): IME status: enabled=true, selected=true
+12-13 17:26:17.541 W/olutions.dictus( 7480): Cleared Reference was only reachable from finalizer (only reported once)
+12-13 17:26:17.740 D/BufferPoolAccessor2.0( 7480): Destruction - bufferpool2 0x7479effe3588 cached: 0/0M, 0/0% in use; allocs: 5, 0% recycled; transfers: 6, 50% unfetched
+12-13 17:26:17.740 D/BufferPoolAccessor2.0( 7480): Destruction - bufferpool2 0x7479effed518 cached: 0/0M, 0/0% in use; allocs: 5, 0% recycled; transfers: 12, 58% unfetched
+12-13 17:26:17.740 D/BufferPoolAccessor2.0( 7480): Destruction - bufferpool2 0x7479effefc68 cached: 0/0M, 0/0% in use; allocs: 5, 0% recycled; transfers: 6, 50% unfetched
+12-13 17:26:17.740 D/BufferPoolAccessor2.0( 7480): Destruction - bufferpool2 0x7479effeb4b8 cached: 0/0M, 0/0% in use; allocs: 5, 0% recycled; transfers: 12, 67% unfetched
+12-13 17:26:17.741 D/BufferPoolAccessor2.0( 7480): Destruction - bufferpool2 0x7479effeee88 cached: 0/0M, 0/0% in use; allocs: 5, 0% recycled; transfers: 12, 67% unfetched
+12-13 17:26:17.741 D/BufferPoolAccessor2.0( 7480): Destruction - bufferpool2 0x7479effebdf8 cached: 0/0M, 0/0% in use; allocs: 5, 0% recycled; transfers: 12, 67% unfetched
+12-13 17:26:17.749 I/EGL_emulation( 7480): Opening libGLESv1_CM_emulation.so
+12-13 17:26:17.749 I/EGL_emulation( 7480): Opening libGLESv2_emulation.so
+12-13 17:26:17.758 W/HWUI    ( 7480): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-13 17:26:17.807 I/Gralloc4( 7480): mapper 4.x is not supported
+12-13 17:26:18.012 I/Choreographer( 7480): Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-13 17:26:18.265 D/MainActivity( 7480): IME status: enabled=true, selected=true
+12-13 17:26:18.285 D/MainActivity$serviceConnection( 7480): Bound to DictationService
+12-13 17:26:18.783 W/WindowOnBackDispatcher( 7480): OnBackInvokedCallback is not enabled for the application.
+12-13 17:26:18.783 W/WindowOnBackDispatcher( 7480): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-13 17:26:18.801 I/HWUI    ( 7480): Davey! duration=1300ms; Flags=0, FrameTimelineVsyncId=36688, IntendedVsync=351838451063, Vsync=352355117709, InputEventId=0, HandleInputStart=352357996248, AnimationStart=352357997681, PerformTraversalsStart=352417634388, DrawStart=352600323744, FrameDeadline=352371784375, FrameInterval=352356514372, FrameStartTime=16666666, SyncQueued=352607909034, SyncStart=352607934031, IssueDrawCommandsStart=352607978234, SwapBuffers=353031267438, FrameCompleted=353138543858, DequeueBufferDuration=2485, QueueBufferDuration=131317, GpuCompleted=353138543858, SwapBuffersCompleted=353123280112, DisplayPresentTime=144115222452437076, CommandSubmissionCompleted=353031267438, 
+12-13 17:26:18.839 I/olutions.dictus( 7480): Compiler allocated 10MB to compile void dev.pivisolutions.dictus.recording.RecordingScreenKt.RecordingScreen(dev.pivisolutions.dictus.core.service.DictationController, androidx.datastore.core.DataStore, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int, int)
+12-13 17:26:18.888 D/DictusImeService( 7480): Editor session: package=dev.pivisolutions.dictus inputType=0x00000000 imeOptions=0x00000000 eligible=false learning=true
+12-13 17:26:18.892 W/RecordingScreenKt( 7480): App start refused: a call holds the microphone, notice shown

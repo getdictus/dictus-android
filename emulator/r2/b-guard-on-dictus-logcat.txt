@@ -1,0 +1,242 @@
+--------- beginning of main
+12-13 17:26:25.216 D/EGL_emulation( 7480): app_time_stats: avg=46.98ms min=4.27ms max=684.89ms count=18
+12-13 17:26:26.733 W/WindowOnBackDispatcher( 7480): OnBackInvokedCallback is not enabled for the application.
+12-13 17:26:26.733 W/WindowOnBackDispatcher( 7480): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-13 17:26:26.739 D/EGL_emulation( 7480): app_time_stats: avg=380.57ms min=19.21ms max=1453.08ms count=4
+12-13 17:26:26.761 I/DictationService( 7480): Recording requested: source=app, t+=0ms
+12-13 17:26:26.800 W/AudioRecord( 7480): restoreRecord_l(19) called from setInputDevice()
+12-13 17:26:26.804 D/AudioCaptureManager( 7480): AudioRecord started: 16000Hz mono Float32, buffer=10920, inputPreference=BuiltInMicPreferenceAccepted, routedType=15, audioFocus=off
+12-13 17:26:26.806 I/DictationService( 7480): DictationService started foreground with ACTION_START: source=APP, t+=44ms
+12-13 17:26:26.818 I/DictusImeService$serviceConnection$1$onServiceConnected( 7480): Keyboard mic refused: dictation in progress in the app
+12-13 17:26:27.834 D/EGL_emulation( 7480): app_time_stats: avg=49.46ms min=4.46ms max=748.08ms count=19
+12-13 17:26:28.833 D/UI      ( 7480): waveformHeartbeat surface=app processing=false renderTick=121 avgLevel=0.252 maxGapMs=16
+12-13 17:26:28.836 D/EGL_emulation( 7480): app_time_stats: avg=10.04ms min=4.11ms max=229.87ms count=48
+12-13 17:26:29.852 D/EGL_emulation( 7480): app_time_stats: avg=5.07ms min=4.13ms max=7.11ms count=61
+12-13 17:26:30.847 D/UI      ( 7480): waveformHeartbeat surface=app processing=false renderTick=242 avgLevel=0.139 maxGapMs=16
+12-13 17:26:30.853 D/EGL_emulation( 7480): app_time_stats: avg=5.50ms min=4.17ms max=7.51ms count=60
+12-13 17:26:31.401 I/olutions.dictus( 7480): Background concurrent mark compact GC freed 3712KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 8436KB/16MB, paused 210us,6.082ms total 63.922ms
+12-13 17:26:31.486 I/DictationService( 7480): Call during dictation: audioMode=1, state=Recording, samples=73710, decision=TRANSCRIBE_CAPTURED
+12-13 17:26:31.488 I/RecordingScreenKt$RecordingScreen( 7480): Call during dictation: stopped as by Stop, surface=app
+12-13 17:26:31.854 D/EGL_emulation( 7480): app_time_stats: avg=8.28ms min=4.21ms max=96.23ms count=52
+12-13 17:26:31.872 I/AudioCaptureManager( 7480): stopTiming step=postRoll keptAfterTapMs=380 buffers=7 samplesAfterTapMs=449 ended=deadline
+12-13 17:26:31.875 D/AudioCaptureManager( 7480): AudioRecord stopped, captured 80896 samples
+12-13 17:26:31.896 I/DictationService( 7480): Stop sound skipped: a call stopped the dictation
+12-13 17:26:31.897 I/DictationService( 7480): Recording stopped: samples=80896, audioMs=5056, t+=5136ms, transcribing
+12-13 17:26:31.899 I/DictationService( 7480): confirmAndTranscribe: model=tiny, engine=WHISPER, language=fr, t+=5138ms
+12-13 17:26:31.926 I/DictationTranscriber$transcribe$transcript( 7480): Transcription started: engine=whisper, model=tiny, samples=80896, audioMs=5056, factor=1.8, timeoutMs=120000, t+=5165ms
+12-13 17:26:31.927 I/PowerManagerTranscriptionWakeLock( 7480): Transcription wake lock acquired: timeoutMs=180000
+12-13 17:26:31.932 D/CpuInfo ( 7480): Binned cpu frequencies (frequency, count): {2=4}
+12-13 17:26:31.933 D/WhisperContext$Companion( 7480): Transcribing 80896 samples with 2 threads, language=fr
+12-13 17:26:31.934 I/JNI     ( 7480): About to run whisper_full with language='fr', threads=2, samples=80896
+12-13 17:26:32.856 D/EGL_emulation( 7480): app_time_stats: avg=9.45ms min=4.67ms max=49.45ms count=59
+12-13 17:26:33.528 D/UI      ( 7480): waveformHeartbeat surface=app processing=true renderTick=118 avgLevel=0.451 maxGapMs=49
+12-13 17:26:33.873 D/EGL_emulation( 7480): app_time_stats: avg=10.09ms min=4.56ms max=36.73ms count=60
+12-13 17:26:34.890 D/EGL_emulation( 7480): app_time_stats: avg=9.60ms min=4.93ms max=18.68ms count=60
+12-13 17:26:35.549 D/UI      ( 7480): waveformHeartbeat surface=app processing=true renderTick=239 avgLevel=0.451 maxGapMs=16
+12-13 17:26:35.908 D/EGL_emulation( 7480): app_time_stats: avg=8.38ms min=5.00ms max=11.78ms count=61
+12-13 17:26:36.923 D/EGL_emulation( 7480): app_time_stats: avg=9.04ms min=4.79ms max=18.72ms count=61
+12-13 17:26:37.563 D/UI      ( 7480): waveformHeartbeat surface=app processing=true renderTick=360 avgLevel=0.452 maxGapMs=16
+12-13 17:26:37.924 D/EGL_emulation( 7480): app_time_stats: avg=8.59ms min=4.77ms max=13.76ms count=60
+12-13 17:26:38.942 D/EGL_emulation( 7480): app_time_stats: avg=8.76ms min=4.97ms max=11.82ms count=61
+12-13 17:26:39.583 D/UI      ( 7480): waveformHeartbeat surface=app processing=true renderTick=481 avgLevel=0.452 maxGapMs=16
+12-13 17:26:39.942 D/EGL_emulation( 7480): app_time_stats: avg=8.74ms min=4.74ms max=12.36ms count=60
+12-13 17:26:39.990 I/WhisperContext$Companion( 7480): whisper_full returned 0 after 8056 ms
+12-13 17:26:39.993 D/WhisperContext$Companion( 7480): Transcription complete: 1 segments, 8058 ms, resultLength=36
+12-13 17:26:39.997 I/DictationTranscriber$transcribe$transcript( 7480): Transcription finished: engine=whisper, durationMs=8071, rawLength=36, segments=1, complete=true, t+=13236ms
+12-13 17:26:40.002 I/PowerManagerTranscriptionWakeLock( 7480): Transcription wake lock released: heldMs=8074
+12-13 17:26:40.015 I/CustomVocabulary( 7480): vocabularyApplied: enabled=yes entries=0 replacements=0 chars=36
+12-13 17:26:40.019 D/DictationTranscriber( 7480): Transcription processed: rawLength=36, processedLength=36, t+=13258ms
+12-13 17:26:40.053 I/DictationTranscriber( 7480): Transcription outcome: state=Text, segments=1, length=36, t+=13292ms
+12-13 17:26:40.105 I/DictationTranscriber( 7480): Dictation tally: added audioSeconds=5; today words=7, audioSeconds=5, timeSavedSeconds=3, t+=13343ms
+12-13 17:26:40.107 D/MediaCodecList( 7480): codecHandlesFormat: no format, so no extra checks
+12-13 17:26:40.107 D/CCodec  ( 7480): allocate(c2.android.raw.decoder)
+12-13 17:26:40.108 I/CCodec  ( 7480): setting up 'default' as default (vendor) store
+12-13 17:26:40.109 D/MediaCodecList( 7480): codecHandlesFormat: no format, so no extra checks
+12-13 17:26:40.109 D/CCodec  ( 7480): allocate(c2.android.raw.decoder)
+12-13 17:26:40.111 I/CCodec  ( 7480): setting up 'default' as default (vendor) store
+12-13 17:26:40.111 I/CCodec  ( 7480): Created component [c2.android.raw.decoder]
+12-13 17:26:40.111 D/CCodecConfig( 7480): read media type: audio/raw
+12-13 17:26:40.112 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: algo.buffers.max-count.values
+12-13 17:26:40.112 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: output.subscribed-indices.values
+12-13 17:26:40.112 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-13 17:26:40.113 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-13 17:26:40.113 I/CCodec  ( 7480): Created component [c2.android.raw.decoder]
+12-13 17:26:40.113 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-13 17:26:40.113 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: output.buffers.pool-ids.values
+12-13 17:26:40.113 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-13 17:26:40.114 D/CCodecConfig( 7480): read media type: audio/raw
+12-13 17:26:40.114 I/CCodecConfig( 7480): query failed after returning 9 values (BAD_INDEX)
+12-13 17:26:40.114 D/CCodecConfig( 7480): c2 config diff is Dict {
+12-13 17:26:40.114 D/CCodecConfig( 7480):   c2::u32 coded.bitrate.value = 64000
+12-13 17:26:40.114 D/CCodecConfig( 7480):   c2::u32 input.buffers.max-size.value = 65536
+12-13 17:26:40.114 D/CCodecConfig( 7480):   c2::u32 input.delay.value = 0
+12-13 17:26:40.114 D/CCodecConfig( 7480):   string input.media-type.value = "audio/raw"
+12-13 17:26:40.114 D/CCodecConfig( 7480):   c2::u32 output.large-frame.max-size = 0
+12-13 17:26:40.114 D/CCodecConfig( 7480):   c2::u32 output.large-frame.threshold-size = 0
+12-13 17:26:40.114 D/CCodecConfig( 7480):   string output.media-type.value = "audio/raw"
+12-13 17:26:40.114 D/CCodecConfig( 7480):   c2::u32 raw.channel-count.value = 2
+12-13 17:26:40.114 D/CCodecConfig( 7480):   c2::u32 raw.pcm-encoding.value = 0
+12-13 17:26:40.114 D/CCodecConfig( 7480):   c2::u32 raw.sample-rate.value = 44100
+12-13 17:26:40.114 D/CCodecConfig( 7480): }
+12-13 17:26:40.116 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: algo.buffers.max-count.values
+12-13 17:26:40.117 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: output.subscribed-indices.values
+12-13 17:26:40.117 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-13 17:26:40.117 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-13 17:26:40.117 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-13 17:26:40.117 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: output.buffers.pool-ids.values
+12-13 17:26:40.117 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-13 17:26:40.118 I/CCodecConfig( 7480): query failed after returning 9 values (BAD_INDEX)
+12-13 17:26:40.118 D/CCodecConfig( 7480): c2 config diff is Dict {
+12-13 17:26:40.118 D/CCodecConfig( 7480):   c2::u32 coded.bitrate.value = 64000
+12-13 17:26:40.118 D/CCodecConfig( 7480):   c2::u32 input.buffers.max-size.value = 65536
+12-13 17:26:40.118 D/CCodecConfig( 7480):   c2::u32 input.delay.value = 0
+12-13 17:26:40.118 D/CCodecConfig( 7480):   string input.media-type.value = "audio/raw"
+12-13 17:26:40.118 D/CCodecConfig( 7480):   c2::u32 output.large-frame.max-size = 0
+12-13 17:26:40.118 D/CCodecConfig( 7480):   c2::u32 output.large-frame.threshold-size = 0
+12-13 17:26:40.118 D/CCodecConfig( 7480):   string output.media-type.value = "audio/raw"
+12-13 17:26:40.118 D/CCodecConfig( 7480):   c2::u32 raw.channel-count.value = 2
+12-13 17:26:40.118 D/CCodecConfig( 7480):   c2::u32 raw.pcm-encoding.value = 0
+12-13 17:26:40.118 D/CCodecConfig( 7480):   c2::u32 raw.sample-rate.value = 44100
+12-13 17:26:40.118 D/CCodecConfig( 7480): }
+12-13 17:26:40.119 D/CCodec  ( 7480): [c2.android.raw.decoder] buffers are bound to CCodec for this session
+12-13 17:26:40.119 D/CCodecConfig( 7480): no c2 equivalents for durationUs
+12-13 17:26:40.119 D/CCodecConfig( 7480): no c2 equivalents for track-id
+12-13 17:26:40.119 D/CCodecConfig( 7480): no c2 equivalents for bits-per-sample
+12-13 17:26:40.119 D/CCodecConfig( 7480): no c2 equivalents for flags
+12-13 17:26:40.120 D/CCodec  ( 7480): [c2.android.raw.decoder] buffers are bound to CCodec for this session
+12-13 17:26:40.120 D/CCodecConfig( 7480): no c2 equivalents for durationUs
+12-13 17:26:40.120 D/CCodecConfig( 7480): no c2 equivalents for track-id
+12-13 17:26:40.120 D/CCodecConfig( 7480): no c2 equivalents for bits-per-sample
+12-13 17:26:40.120 D/CCodecConfig( 7480): c2 config diff is   c2::u32 raw.sample-rate.value = 48000
+12-13 17:26:40.120 W/Codec2Client( 7480): query -- param skipped: index = 1107298332.
+12-13 17:26:40.120 D/CCodec  ( 7480): encoding statistics level = 0
+12-13 17:26:40.120 D/CCodec  ( 7480): setup formats input: AMessage(what = 0x00000000) = {
+12-13 17:26:40.120 D/CCodec  ( 7480):   int32_t android._codec-pcm-encoding = 2
+12-13 17:26:40.120 D/CCodec  ( 7480):   int32_t bitrate = 64000
+12-13 17:26:40.120 D/CCodec  ( 7480):   int32_t channel-count = 2
+12-13 17:26:40.120 D/CCodec  ( 7480):   int32_t max-input-size = 65536
+12-13 17:26:40.120 D/CCodec  ( 7480):   string mime = "audio/raw"
+12-13 17:26:40.120 D/CCodec  ( 7480):   int32_t pcm-encoding = 2
+12-13 17:26:40.120 D/CCodec  ( 7480):   int32_t sample-rate = 48000
+12-13 17:26:40.120 D/CCodec  ( 7480): }
+12-13 17:26:40.120 D/CCodec  ( 7480): setup formats output: AMessage(what = 0x00000000) = {
+12-13 17:26:40.120 D/CCodec  ( 7480):   int32_t android._codec-pcm-encoding = 2
+12-13 17:26:40.120 D/CCodec  ( 7480):   int32_t buffer-batch-max-output-size = 0
+12-13 17:26:40.120 D/CCodec  ( 7480):   int32_t buffer-batch-threshold-output-size = 0
+12-13 17:26:40.120 D/CCodec  ( 7480):   int32_t channel-count = 2
+12-13 17:26:40.120 D/CCodec  ( 7480):   string mime = "audio/raw"
+12-13 17:26:40.120 D/CCodec  ( 7480):   int32_t pcm-encoding = 2
+12-13 17:26:40.120 D/CCodec  ( 7480):   int32_t sample-rate = 48000
+12-13 17:26:40.120 D/CCodec  ( 7480):   int32_t channel-mask = 0
+12-13 17:26:40.120 D/CCodec  ( 7480):   int32_t android._config-pcm-encoding = 2
+12-13 17:26:40.120 D/CCodec  ( 7480): }
+12-13 17:26:40.120 I/CCodecConfig( 7480): query failed after returning 9 values (BAD_INDEX)
+12-13 17:26:40.120 D/CCodecConfig( 7480): no c2 equivalents for flags
+12-13 17:26:40.121 W/Codec2Client( 7480): query -- param skipped: index = 1342179345.
+12-13 17:26:40.121 W/Codec2Client( 7480): query -- param skipped: index = 2415921170.
+12-13 17:26:40.121 D/CCodecConfig( 7480): c2 config diff is   c2::u32 raw.sample-rate.value = 48000
+12-13 17:26:40.121 W/Codec2Client( 7480): query -- param skipped: index = 1107298332.
+12-13 17:26:40.121 D/CCodec  ( 7480): encoding statistics level = 0
+12-13 17:26:40.121 D/CCodecBufferChannel( 7480): [c2.android.raw.decoder#863] Created input block pool with allocatorID 16 => poolID 23 - OK (0)
+12-13 17:26:40.122 I/CCodecBufferChannel( 7480): [c2.android.raw.decoder#863] Created output block pool with allocatorID 16 => poolID 113 - OK
+12-13 17:26:40.122 D/CCodecBufferChannel( 7480): [c2.android.raw.decoder#863] Configured output block pool ids 113 => OK
+12-13 17:26:40.123 D/CCodec  ( 7480): setup formats input: AMessage(what = 0x00000000) = {
+12-13 17:26:40.123 D/CCodec  ( 7480):   int32_t android._codec-pcm-encoding = 2
+12-13 17:26:40.123 D/CCodec  ( 7480):   int32_t bitrate = 64000
+12-13 17:26:40.123 D/CCodec  ( 7480):   int32_t channel-count = 2
+12-13 17:26:40.123 D/CCodec  ( 7480):   int32_t max-input-size = 65536
+12-13 17:26:40.123 D/CCodec  ( 7480):   string mime = "audio/raw"
+12-13 17:26:40.123 D/CCodec  ( 7480):   int32_t pcm-encoding = 2
+12-13 17:26:40.123 D/CCodec  ( 7480):   int32_t sample-rate = 48000
+12-13 17:26:40.123 D/CCodec  ( 7480): }
+12-13 17:26:40.123 D/CCodec  ( 7480): setup formats output: AMessage(what = 0x00000000) = {
+12-13 17:26:40.123 D/CCodec  ( 7480):   int32_t android._codec-pcm-encoding = 2
+12-13 17:26:40.123 D/CCodec  ( 7480):   int32_t buffer-batch-max-output-size = 0
+12-13 17:26:40.123 D/CCodec  ( 7480):   int32_t buffer-batch-threshold-output-size = 0
+12-13 17:26:40.123 D/CCodec  ( 7480):   int32_t channel-count = 2
+12-13 17:26:40.123 D/CCodec  ( 7480):   string mime = "audio/raw"
+12-13 17:26:40.123 D/CCodec  ( 7480):   int32_t pcm-encoding = 2
+12-13 17:26:40.123 D/CCodec  ( 7480):   int32_t sample-rate = 48000
+12-13 17:26:40.123 D/CCodec  ( 7480):   int32_t channel-mask = 0
+12-13 17:26:40.123 D/CCodec  ( 7480):   int32_t android._config-pcm-encoding = 2
+12-13 17:26:40.123 D/CCodec  ( 7480): }
+12-13 17:26:40.123 I/CCodecConfig( 7480): query failed after returning 9 values (BAD_INDEX)
+12-13 17:26:40.124 W/Codec2Client( 7480): query -- param skipped: index = 1342179345.
+12-13 17:26:40.124 W/Codec2Client( 7480): query -- param skipped: index = 2415921170.
+12-13 17:26:40.124 D/CCodecBufferChannel( 7480): [c2.android.raw.decoder#562] Created input block pool with allocatorID 16 => poolID 24 - OK (0)
+12-13 17:26:40.124 I/DictationService( 7480): Transcription history step done: retention=PERSIST_HISTORY, t+=13363ms
+12-13 17:26:40.124 I/CCodecBufferChannel( 7480): [c2.android.raw.decoder#562] Created output block pool with allocatorID 16 => poolID 114 - OK
+12-13 17:26:40.124 D/CCodecBufferChannel( 7480): [c2.android.raw.decoder#562] Configured output block pool ids 114 => OK
+12-13 17:26:40.133 I/DictationService( 7480): Transcription pipeline done, t+=13372ms
+12-13 17:26:40.143 D/CCodecBufferChannel( 7480): [c2.android.raw.decoder#863] MediaCodec discarded an unknown buffer
+12-13 17:26:40.144 I/hw-BpHwBinder( 7480): onLastStrongRef automatically unlinking death recipients
+12-13 17:26:40.145 D/CCodecBufferChannel( 7480): [c2.android.raw.decoder#562] MediaCodec discarded an unknown buffer
+12-13 17:26:40.145 D/CCodecBufferChannel( 7480): [c2.android.raw.decoder#562] MediaCodec discarded an unknown buffer
+12-13 17:26:40.145 D/CCodecBufferChannel( 7480): [c2.android.raw.decoder#562] MediaCodec discarded an unknown buffer
+12-13 17:26:40.148 I/hw-BpHwBinder( 7480): onLastStrongRef automatically unlinking death recipients
+12-13 17:26:40.154 D/MediaCodecList( 7480): codecHandlesFormat: no format, so no extra checks
+12-13 17:26:40.154 I/RecordingScreenKt$RecordingScreen( 7480): Dictation result shown: surface=app, noWords=false, t+=13393ms
+12-13 17:26:40.155 D/CCodec  ( 7480): allocate(c2.android.raw.decoder)
+12-13 17:26:40.155 I/CCodec  ( 7480): setting up 'default' as default (vendor) store
+12-13 17:26:40.156 I/CCodec  ( 7480): Created component [c2.android.raw.decoder]
+12-13 17:26:40.156 D/CCodecConfig( 7480): read media type: audio/raw
+12-13 17:26:40.157 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: algo.buffers.max-count.values
+12-13 17:26:40.157 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: output.subscribed-indices.values
+12-13 17:26:40.157 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-13 17:26:40.157 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-13 17:26:40.157 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-13 17:26:40.157 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: output.buffers.pool-ids.values
+12-13 17:26:40.157 D/ReflectedParamUpdater( 7480): extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-13 17:26:40.157 I/CCodecConfig( 7480): query failed after returning 9 values (BAD_INDEX)
+12-13 17:26:40.157 D/CCodecConfig( 7480): c2 config diff is Dict {
+12-13 17:26:40.157 D/CCodecConfig( 7480):   c2::u32 coded.bitrate.value = 64000
+12-13 17:26:40.157 D/CCodecConfig( 7480):   c2::u32 input.buffers.max-size.value = 65536
+12-13 17:26:40.157 D/CCodecConfig( 7480):   c2::u32 input.delay.value = 0
+12-13 17:26:40.157 D/CCodecConfig( 7480):   string input.media-type.value = "audio/raw"
+12-13 17:26:40.157 D/CCodecConfig( 7480):   c2::u32 output.large-frame.max-size = 0
+12-13 17:26:40.157 D/CCodecConfig( 7480):   c2::u32 output.large-frame.threshold-size = 0
+12-13 17:26:40.157 D/CCodecConfig( 7480):   string output.media-type.value = "audio/raw"
+12-13 17:26:40.157 D/CCodecConfig( 7480):   c2::u32 raw.channel-count.value = 2
+12-13 17:26:40.157 D/CCodecConfig( 7480):   c2::u32 raw.pcm-encoding.value = 0
+12-13 17:26:40.157 D/CCodecConfig( 7480):   c2::u32 raw.sample-rate.value = 44100
+12-13 17:26:40.157 D/CCodecConfig( 7480): }
+12-13 17:26:40.159 D/CCodec  ( 7480): [c2.android.raw.decoder] buffers are bound to CCodec for this session
+12-13 17:26:40.159 D/CCodecConfig( 7480): no c2 equivalents for durationUs
+12-13 17:26:40.159 D/CCodecConfig( 7480): no c2 equivalents for track-id
+12-13 17:26:40.159 D/CCodecConfig( 7480): no c2 equivalents for bits-per-sample
+12-13 17:26:40.159 D/CCodecConfig( 7480): no c2 equivalents for flags
+12-13 17:26:40.159 D/CCodecConfig( 7480): c2 config diff is   c2::u32 raw.sample-rate.value = 48000
+12-13 17:26:40.160 W/Codec2Client( 7480): query -- param skipped: index = 1107298332.
+12-13 17:26:40.160 D/CCodec  ( 7480): encoding statistics level = 0
+12-13 17:26:40.160 D/CCodec  ( 7480): setup formats input: AMessage(what = 0x00000000) = {
+12-13 17:26:40.160 D/CCodec  ( 7480):   int32_t android._codec-pcm-encoding = 2
+12-13 17:26:40.160 D/CCodec  ( 7480):   int32_t bitrate = 64000
+12-13 17:26:40.160 D/CCodec  ( 7480):   int32_t channel-count = 2
+12-13 17:26:40.160 D/CCodec  ( 7480):   int32_t max-input-size = 65536
+12-13 17:26:40.160 D/CCodec  ( 7480):   string mime = "audio/raw"
+12-13 17:26:40.160 D/CCodec  ( 7480):   int32_t pcm-encoding = 2
+12-13 17:26:40.160 D/CCodec  ( 7480):   int32_t sample-rate = 48000
+12-13 17:26:40.160 D/CCodec  ( 7480): }
+12-13 17:26:40.160 D/CCodec  ( 7480): setup formats output: AMessage(what = 0x00000000) = {
+12-13 17:26:40.160 D/CCodec  ( 7480):   int32_t android._codec-pcm-encoding = 2
+12-13 17:26:40.160 D/CCodec  ( 7480):   int32_t buffer-batch-max-output-size = 0
+12-13 17:26:40.160 D/CCodec  ( 7480):   int32_t buffer-batch-threshold-output-size = 0
+12-13 17:26:40.160 D/CCodec  ( 7480):   int32_t channel-count = 2
+12-13 17:26:40.160 D/CCodec  ( 7480):   string mime = "audio/raw"
+12-13 17:26:40.160 D/CCodec  ( 7480):   int32_t pcm-encoding = 2
+12-13 17:26:40.160 D/CCodec  ( 7480):   int32_t sample-rate = 48000
+12-13 17:26:40.160 D/CCodec  ( 7480):   int32_t channel-mask = 0
+12-13 17:26:40.160 D/CCodec  ( 7480):   int32_t android._config-pcm-encoding = 2
+12-13 17:26:40.160 D/CCodec  ( 7480): }
+12-13 17:26:40.160 I/CCodecConfig( 7480): query failed after returning 9 values (BAD_INDEX)
+12-13 17:26:40.160 W/Codec2Client( 7480): query -- param skipped: index = 1342179345.
+12-13 17:26:40.160 W/Codec2Client( 7480): query -- param skipped: index = 2415921170.
+12-13 17:26:40.164 D/CCodecBufferChannel( 7480): [c2.android.raw.decoder#412] Created input block pool with allocatorID 16 => poolID 25 - OK (0)
+12-13 17:26:40.165 I/CCodecBufferChannel( 7480): [c2.android.raw.decoder#412] Created output block pool with allocatorID 16 => poolID 116 - OK
+12-13 17:26:40.165 D/CCodecBufferChannel( 7480): [c2.android.raw.decoder#412] Configured output block pool ids 116 => OK
+12-13 17:26:40.179 D/CCodecBufferChannel( 7480): [c2.android.raw.decoder#412] MediaCodec discarded an unknown buffer
+12-13 17:26:40.179 D/CCodecBufferChannel( 7480): [c2.android.raw.decoder#412] MediaCodec discarded an unknown buffer
+12-13 17:26:40.179 D/CCodecBufferChannel( 7480): [c2.android.raw.decoder#412] MediaCodec discarded an unknown buffer
+12-13 17:26:40.179 I/hw-BpHwBinder( 7480): onLastStrongRef automatically unlinking death recipients
+12-13 17:26:45.122 D/BufferPoolAccessor2.0( 7480): bufferpool2 0x7479efffca38 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 3/6 (fetch/transfer)
+12-13 17:26:45.122 D/BufferPoolAccessor2.0( 7480): evictor expired: 1, evicted: 1

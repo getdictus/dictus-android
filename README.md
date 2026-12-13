@@ -30,3 +30,13 @@ Each step has `*-telephony.registry.txt` (`mCallState`: 1 ringing, 0 idle), `*-d
 ## Not proven here
 
 A real carrier call and a VoIP call on the Pixel; the keyboard sentence in French on a French system; the missing stop sound by ear (the emulator runs muted; the log line is the evidence).
+
+## Rerun after the review fixes (`emulator/r2/`)
+
+APK `1.5.0-352-g1718eca7-dirty`, i.e. the tree of `a85bd024` (CodeRabbit's three fixes: the watcher reads the switch on every turn, the fallback stop belongs to its take, a late surface stop joins the fallback's, and the switch is read synchronously on a start that comes before its first load). Same AVD, clip and call.
+
+| Files | Switch | What happens | Key lines |
+|---|---|---|---|
+| `a-*` | on | App process stopped by the preference write; the call rings; Dictus is launched and « Nouvelle dictée » is tapped right away: refused, iOS sentence on screen | `App start refused: a call holds the microphone, notice shown` |
+| `b-guard-on-*` | on | Same as the first run: stopped as by Stop 4.7 s in, no stop sound, « Résultat »; the service's fallback did not fire | `decision=TRANSCRIBE_CAPTURED`, `stopped as by Stop, surface=app`, `Stop sound skipped`; no `no surface stopped it` |
+| `b-guard-off-*` | off | Unchanged: still recording at 0:18 after the call, stopped only by a tap | `Dictation call guard: off`; no `Call during` line; `Stop tapped: surface=app, t+=18787ms` |
