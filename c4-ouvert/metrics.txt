@@ -1,0 +1,136 @@
+clair-n-app-01-welcome ime=None density=420 font=1.0 rot=0 
+clair-n-app-01b-welcome-paysage ime=None density=420 font=1.0 rot=1 
+clair-n-app-02-language ime=None density=420 font=1.0 rot=0 
+clair-n-app-02a-language-defile ime=None density=420 font=1.0 rot=0 
+clair-n-app-02b-language-paysage ime=None density=420 font=1.0 rot=1 
+clair-n-app-03-keyboardSetup ime=None density=420 font=1.0 rot=0 
+clair-n-app-04-firstDictation ime=(0, 1262, 1768, 2208) density=420 font=1.0 rot=0 
+clair-n-app-04a-firstDictation-clavier ime=(0, 1262, 1768, 2208) density=420 font=1.0 rot=0 
+clair-n-app-04b-firstDictation-paysage ime=(0, 822, 2208, 1768) density=420 font=1.0 rot=1 
+clair-n-app-05-completion ime=None density=420 font=1.0 rot=0 
+clair-n-app-08-accueil ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-n-app-08b-accueil-paysage ime=None density=420 font=1.0 rot=1 tabs=Accueil[339, 1659, 454, 1700],Modèles[1040, 1659, 1168, 1700],Réglages[1745, 1659, 1880, 1700] bars={'navigationBars': (0, 1684, 2208, 1768), 'statusBars': (0, 0, 2208, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-n-app-09-modeles ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-n-app-09b-modeles-bas ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-n-app-10-reglages ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-n-app-10b-reglages-defile1 ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-n-app-10c-reglages-defile2 ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-n-app-10d-reglages-defile3 ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-n-app-10e-reglages-defile4 ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-n-app-10f-reglages-defile5 ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-n-app-10g-reglages-defile6 ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-n-app-10z-reglages-paysage ime=None density=420 font=1.0 rot=1 tabs=Accueil[339, 1659, 454, 1700],Modèles[1040, 1659, 1168, 1700],Réglages[1745, 1659, 1880, 1700] bars={'navigationBars': (0, 1684, 2208, 1768), 'statusBars': (0, 0, 2208, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-n-kbd-portrait-1-lettres ime=(0, 1262, 1768, 2208) density=420 font=1.0 rot=0 bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-n-kbd-portrait-2-bonj ime=(0, 1262, 1768, 2208) density=420 font=1.0 rot=0 
+clair-n-kbd-portrait-3-accents-e ime=(35, 1309, 847, 1425) density=420 font=1.0 rot=0 
+clair-n-kbd-portrait-4-123 ime=(0, 1262, 1768, 2208) density=420 font=1.0 rot=0 
+clair-n-kbd-portrait-4b-retour-lettres ime=(0, 1262, 1768, 2208) density=420 font=1.0 rot=0 
+clair-n-kbd-portrait-5-emoji ime=(0, 1262, 1768, 2208) density=420 font=1.0 rot=0 
+clair-n-kbd-paysage-1-lettres ime=(0, 822, 2208, 1768) density=420 font=1.0 rot=1 bars={'navigationBars': (0, 1684, 2208, 1768), 'statusBars': (0, 0, 2208, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-n-kbd-paysage-2-bonj ime=(0, 822, 2208, 1768) density=420 font=1.0 rot=1 
+clair-n-kbd-paysage-3-accents-e ime=(145, 869, 957, 985) density=420 font=1.0 rot=1 
+clair-n-kbd-paysage-4-123 ime=(0, 822, 2208, 1768) density=420 font=1.0 rot=1 
+clair-n-kbd-paysage-4b-retour-lettres ime=(0, 822, 2208, 1768) density=420 font=1.0 rot=1 
+clair-n-kbd-paysage-5-emoji ime=(0, 822, 2208, 1768) density=420 font=1.0 rot=1 
+sombre-n-app-01-welcome ime=None density=420 font=1.0 rot=0 
+sombre-n-app-01b-welcome-paysage ime=None density=420 font=1.0 rot=1 
+sombre-n-app-02-language ime=None density=420 font=1.0 rot=0 
+sombre-n-app-02a-language-defile ime=None density=420 font=1.0 rot=0 
+sombre-n-app-02b-language-paysage ime=None density=420 font=1.0 rot=1 
+sombre-n-app-03-keyboardSetup ime=None density=420 font=1.0 rot=0 
+sombre-n-app-04-firstDictation ime=(0, 1262, 1768, 2208) density=420 font=1.0 rot=0 
+sombre-n-app-04a-firstDictation-clavier ime=(0, 1262, 1768, 2208) density=420 font=1.0 rot=0 
+sombre-n-app-04b-firstDictation-paysage ime=(0, 822, 2208, 1768) density=420 font=1.0 rot=1 
+sombre-n-app-05-completion ime=None density=420 font=1.0 rot=0 
+sombre-n-app-08-accueil ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-n-app-08b-accueil-paysage ime=None density=420 font=1.0 rot=1 tabs=Accueil[339, 1659, 454, 1700],Modèles[1040, 1659, 1168, 1700],Réglages[1745, 1659, 1880, 1700] bars={'navigationBars': (0, 1684, 2208, 1768), 'statusBars': (0, 0, 2208, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-n-app-09-modeles ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-n-app-09b-modeles-bas ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-n-app-10-reglages ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-n-app-10b-reglages-defile1 ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-n-app-10c-reglages-defile2 ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-n-app-10d-reglages-defile3 ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-n-app-10e-reglages-defile4 ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-n-app-10f-reglages-defile5 ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-n-app-10g-reglages-defile6 ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-n-app-10z-reglages-paysage ime=None density=420 font=1.0 rot=1 tabs=Accueil[339, 1659, 454, 1700],Modèles[1040, 1659, 1168, 1700],Réglages[1745, 1659, 1880, 1700] bars={'navigationBars': (0, 1684, 2208, 1768), 'statusBars': (0, 0, 2208, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-n-kbd-portrait-1-lettres ime=(0, 1262, 1768, 2208) density=420 font=1.0 rot=0 bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-n-kbd-portrait-2-bonj ime=(0, 1262, 1768, 2208) density=420 font=1.0 rot=0 
+sombre-n-kbd-portrait-3-accents-e ime=(35, 1309, 847, 1425) density=420 font=1.0 rot=0 
+sombre-n-kbd-portrait-4-123 ime=(0, 1262, 1768, 2208) density=420 font=1.0 rot=0 
+sombre-n-kbd-portrait-4b-retour-lettres ime=(0, 1262, 1768, 2208) density=420 font=1.0 rot=0 
+sombre-n-kbd-portrait-5-emoji ime=(0, 1262, 1768, 2208) density=420 font=1.0 rot=0 
+sombre-n-kbd-paysage-1-lettres ime=(0, 822, 2208, 1768) density=420 font=1.0 rot=1 bars={'navigationBars': (0, 1684, 2208, 1768), 'statusBars': (0, 0, 2208, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-n-kbd-paysage-2-bonj ime=(0, 822, 2208, 1768) density=420 font=1.0 rot=1 
+sombre-n-kbd-paysage-3-accents-e ime=(145, 869, 957, 985) density=420 font=1.0 rot=1 
+sombre-n-kbd-paysage-4-123 ime=(0, 822, 2208, 1768) density=420 font=1.0 rot=1 
+sombre-n-kbd-paysage-4b-retour-lettres ime=(0, 822, 2208, 1768) density=420 font=1.0 rot=1 
+sombre-n-kbd-paysage-5-emoji ime=(0, 822, 2208, 1768) density=420 font=1.0 rot=1 
+clair-p13-app-01-welcome ime=None density=420 font=1.3 rot=0 
+clair-p13-app-01b-welcome-paysage ime=None density=420 font=1.3 rot=1 
+clair-p13-app-02-language ime=None density=420 font=1.3 rot=0 
+clair-p13-app-02a-language-defile ime=None density=420 font=1.3 rot=0 
+clair-p13-app-02b-language-paysage ime=None density=420 font=1.3 rot=1 
+clair-p13-app-03-keyboardSetup ime=None density=420 font=1.3 rot=0 
+clair-p13-app-04-firstDictation ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 
+clair-p13-app-04a-firstDictation-clavier ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 
+clair-p13-app-04b-firstDictation-paysage ime=(0, 822, 2208, 1768) density=420 font=1.3 rot=1 
+clair-p13-app-05-completion ime=None density=420 font=1.3 rot=0 
+clair-p13-app-08-accueil ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-p13-app-08b-accueil-paysage ime=None density=420 font=1.3 rot=1 tabs=Accueil[323, 1652, 470, 1706],Modèles[1022, 1652, 1187, 1706],Réglages[1725, 1652, 1899, 1706] bars={'navigationBars': (0, 1684, 2208, 1768), 'statusBars': (0, 0, 2208, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-p13-app-09-modeles ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-p13-app-09b-modeles-bas ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-p13-app-10-reglages ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-p13-app-10b-reglages-defile1 ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-p13-app-10c-reglages-defile2 ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-p13-app-10d-reglages-defile3 ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-p13-app-10e-reglages-defile4 ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-p13-app-10f-reglages-defile5 ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-p13-app-10g-reglages-defile6 ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-p13-app-10z-reglages-paysage ime=None density=420 font=1.3 rot=1 tabs=Accueil[323, 1652, 470, 1706],Modèles[1022, 1652, 1187, 1706],Réglages[1725, 1652, 1899, 1706] bars={'navigationBars': (0, 1684, 2208, 1768), 'statusBars': (0, 0, 2208, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-p13-kbd-portrait-1-lettres ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-p13-kbd-portrait-2-bonj ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 
+clair-p13-kbd-portrait-3-accents-e ime=(35, 1309, 847, 1425) density=420 font=1.3 rot=0 
+clair-p13-kbd-portrait-4-123 ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 
+clair-p13-kbd-portrait-4b-retour-lettres ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 
+clair-p13-kbd-portrait-5-emoji ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 
+clair-p13-kbd-paysage-1-lettres ime=(0, 822, 2208, 1768) density=420 font=1.3 rot=1 bars={'navigationBars': (0, 1684, 2208, 1768), 'statusBars': (0, 0, 2208, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-p13-kbd-paysage-2-bonj ime=(0, 822, 2208, 1768) density=420 font=1.3 rot=1 
+clair-p13-kbd-paysage-3-accents-e ime=(145, 869, 957, 985) density=420 font=1.3 rot=1 
+clair-p13-kbd-paysage-4-123 ime=(0, 822, 2208, 1768) density=420 font=1.3 rot=1 
+clair-p13-kbd-paysage-4b-retour-lettres ime=(0, 822, 2208, 1768) density=420 font=1.3 rot=1 
+clair-p13-kbd-paysage-5-emoji ime=(0, 822, 2208, 1768) density=420 font=1.3 rot=1 
+sombre-p13-app-01-welcome ime=None density=420 font=1.3 rot=0 
+sombre-p13-app-01b-welcome-paysage ime=None density=420 font=1.3 rot=1 
+sombre-p13-app-02-language ime=None density=420 font=1.3 rot=0 
+sombre-p13-app-02a-language-defile ime=None density=420 font=1.3 rot=0 
+sombre-p13-app-02b-language-paysage ime=None density=420 font=1.3 rot=1 
+sombre-p13-app-03-keyboardSetup ime=None density=420 font=1.3 rot=0 
+sombre-p13-app-04-firstDictation ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 
+sombre-p13-app-04a-firstDictation-clavier ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 
+sombre-p13-app-04b-firstDictation-paysage ime=(0, 822, 2208, 1768) density=420 font=1.3 rot=1 
+sombre-p13-app-05-completion ime=None density=420 font=1.3 rot=0 
+sombre-p13-app-08-accueil ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-p13-app-08b-accueil-paysage ime=None density=420 font=1.3 rot=1 tabs=Accueil[323, 1652, 470, 1706],Modèles[1022, 1652, 1187, 1706],Réglages[1725, 1652, 1899, 1706] bars={'navigationBars': (0, 1684, 2208, 1768), 'statusBars': (0, 0, 2208, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-p13-app-09-modeles ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-p13-app-09b-modeles-bas ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-p13-app-10-reglages ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-p13-app-10b-reglages-defile1 ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-p13-app-10c-reglages-defile2 ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-p13-app-10d-reglages-defile3 ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-p13-app-10e-reglages-defile4 ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-p13-app-10f-reglages-defile5 ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-p13-app-10g-reglages-defile6 ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-p13-app-10z-reglages-paysage ime=None density=420 font=1.3 rot=1 tabs=Accueil[323, 1652, 470, 1706],Modèles[1022, 1652, 1187, 1706],Réglages[1725, 1652, 1899, 1706] bars={'navigationBars': (0, 1684, 2208, 1768), 'statusBars': (0, 0, 2208, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-p13-kbd-portrait-1-lettres ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 bars={'navigationBars': (0, 2124, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-p13-kbd-portrait-2-bonj ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 
+sombre-p13-kbd-portrait-3-accents-e ime=(35, 1309, 847, 1425) density=420 font=1.3 rot=0 
+sombre-p13-kbd-portrait-4-123 ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 
+sombre-p13-kbd-portrait-4b-retour-lettres ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 
+sombre-p13-kbd-portrait-5-emoji ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 
+sombre-p13-kbd-paysage-1-lettres ime=(0, 822, 2208, 1768) density=420 font=1.3 rot=1 bars={'navigationBars': (0, 1684, 2208, 1768), 'statusBars': (0, 0, 2208, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-p13-kbd-paysage-2-bonj ime=(0, 822, 2208, 1768) density=420 font=1.3 rot=1 
+sombre-p13-kbd-paysage-3-accents-e ime=(145, 869, 957, 985) density=420 font=1.3 rot=1 
+sombre-p13-kbd-paysage-4-123 ime=(0, 822, 2208, 1768) density=420 font=1.3 rot=1 
+sombre-p13-kbd-paysage-4b-retour-lettres ime=(0, 822, 2208, 1768) density=420 font=1.3 rot=1 
+sombre-p13-kbd-paysage-5-emoji ime=(0, 822, 2208, 1768) density=420 font=1.3 rot=1 

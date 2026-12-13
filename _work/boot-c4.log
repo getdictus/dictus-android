@@ -1,0 +1,6 @@
+15:27:10 waiting for /tmp/dictus-gradle.lock
+15:29:09 lock held
+booted in 31 s
+Success
+locale=fr-FR Physical size: 1768x2208  Physical density: 420  sdk=35 ime=dev.pivisolutions.dictus/.ime.DictusImeService nav=2 type=navigationBars frame=[0,2124][1768,2208]
+READY

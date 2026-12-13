@@ -1,0 +1,7 @@
+15:01:56 waiting: available=4014 MB qemu=0
+15:02:26 waiting for /tmp/dictus-gradle.lock
+15:02:30 lock held
+booted in 30 s
+Success
+locale=fr-FR Physical size: 1080x2400  Physical density: 420  sdk=35 ime=dev.pivisolutions.dictus/.ime.DictusImeService nav=0
+READY

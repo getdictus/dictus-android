@@ -1,0 +1,103 @@
+clair-n-plier-1a-messages-plie-bonj-avant ime=(0, 1457, 884, 2208) density=420 font=1.0 rot=0 
+clair-n-plier-1b-messages-plie-bonj ime=(0, 1457, 884, 2208) density=420 font=1.0 rot=0 
+clair-n-plier-1c-messages-ouvert-apres-depliage ime=None density=420 font=1.0 rot=0 
+clair-n-plier-1d-messages-ouvert-2s ime=None density=420 font=1.0 rot=0 
+clair-n-plier-1f-messages-plie-apres-pliage ime=None density=420 font=1.0 rot=0 
+clair-n-plier-2a-essayez-plie-clavier ime=(0, 1457, 884, 2208) density=420 font=1.0 rot=0 
+clair-n-plier-2b-essayez-ouvert-apres-depliage ime=(0, 1262, 1768, 2208) density=420 font=1.0 rot=0 
+clair-n-plier-2c-essayez-plie-apres-pliage ime=(0, 1457, 884, 2208) density=420 font=1.0 rot=0 
+clair-n-plier-3a-langue-plie-defile ime=None density=420 font=1.0 rot=0 
+clair-n-plier-3b-langue-ouvert-apres-depliage ime=None density=420 font=1.0 rot=0 
+clair-n-plier-3c-langue-plie-apres-pliage ime=None density=420 font=1.0 rot=0 
+clair-n-plier-4a-welcome-ouvert ime=None density=420 font=1.0 rot=0 
+clair-n-plier-4b-welcome-plie-apres-pliage ime=None density=420 font=1.0 rot=0 
+clair-n-plier-5a-keyboardSetup-ouvert ime=None density=420 font=1.0 rot=0 
+clair-n-plier-5b-keyboardSetup-plie-apres-pliage ime=None density=420 font=1.0 rot=0 
+clair-n-plier-6a-reglages-plie-defile ime=None density=420 font=1.0 rot=0 tabs=Accueil[118, 2099, 233, 2140],Modèles[378, 2099, 506, 2140],Réglages[641, 2099, 776, 2140] bars={'navigationBars': (0, 2124, 884, 2208), 'statusBars': (0, 0, 884, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-n-plier-6b-reglages-ouvert-apres-depliage ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2145, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-n-plier-6c-reglages-plie-apres-pliage ime=None density=420 font=1.0 rot=0 tabs=Accueil[118, 2099, 233, 2140],Modèles[378, 2099, 506, 2140],Réglages[641, 2099, 776, 2140] bars={'navigationBars': (0, 2124, 884, 2208), 'statusBars': (0, 0, 884, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-n-plier-7a-modeles-plie ime=None density=420 font=1.0 rot=0 
+clair-n-plier-7b-modeles-ouvert-apres-depliage ime=None density=420 font=1.0 rot=0 
+sombre-n-plier-1a-messages-plie-bonj-avant ime=(0, 1457, 884, 2208) density=420 font=1.0 rot=0 
+sombre-n-plier-1b-messages-plie-bonj ime=(0, 1457, 884, 2208) density=420 font=1.0 rot=0 
+sombre-n-plier-1c-messages-ouvert-apres-depliage ime=None density=420 font=1.0 rot=0 
+sombre-n-plier-1d-messages-ouvert-2s ime=None density=420 font=1.0 rot=0 
+sombre-n-plier-1f-messages-plie-apres-pliage ime=None density=420 font=1.0 rot=0 
+sombre-n-plier-2a-essayez-plie-clavier ime=(0, 1457, 884, 2208) density=420 font=1.0 rot=0 
+sombre-n-plier-2b-essayez-ouvert-apres-depliage ime=(0, 1262, 1768, 2208) density=420 font=1.0 rot=0 
+sombre-n-plier-2c-essayez-plie-apres-pliage ime=(0, 1457, 884, 2208) density=420 font=1.0 rot=0 
+sombre-n-plier-3a-langue-plie-defile ime=None density=420 font=1.0 rot=0 
+sombre-n-plier-3b-langue-ouvert-apres-depliage ime=None density=420 font=1.0 rot=0 
+sombre-n-plier-3c-langue-plie-apres-pliage ime=None density=420 font=1.0 rot=0 
+sombre-n-plier-4a-welcome-ouvert ime=None density=420 font=1.0 rot=0 
+sombre-n-plier-4b-welcome-plie-apres-pliage ime=None density=420 font=1.0 rot=0 
+sombre-n-plier-5a-keyboardSetup-ouvert ime=None density=420 font=1.0 rot=0 
+sombre-n-plier-5b-keyboardSetup-plie-apres-pliage ime=None density=420 font=1.0 rot=0 
+sombre-n-plier-6a-reglages-plie-defile ime=None density=420 font=1.0 rot=0 tabs=Accueil[118, 2099, 233, 2140],Modèles[378, 2099, 506, 2140],Réglages[641, 2099, 776, 2140] bars={'navigationBars': (0, 2124, 884, 2208), 'statusBars': (0, 0, 884, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-n-plier-6b-reglages-ouvert-apres-depliage ime=None density=420 font=1.0 rot=0 tabs=Accueil[266, 2099, 381, 2140],Modèles[821, 2099, 949, 2140],Réglages[1378, 2099, 1513, 2140] bars={'navigationBars': (0, 2145, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-n-plier-6c-reglages-plie-apres-pliage ime=None density=420 font=1.0 rot=0 tabs=Accueil[118, 2099, 233, 2140],Modèles[378, 2099, 506, 2140],Réglages[641, 2099, 776, 2140] bars={'navigationBars': (0, 2124, 884, 2208), 'statusBars': (0, 0, 884, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-n-plier-7a-modeles-plie ime=None density=420 font=1.0 rot=0 
+sombre-n-plier-7b-modeles-ouvert-apres-depliage ime=None density=420 font=1.0 rot=0 
+clair-p13-plier-1a-messages-plie-bonj-avant ime=(0, 1457, 884, 2208) density=420 font=1.3 rot=0 
+clair-p13-plier-1b-messages-plie-bonj ime=(0, 1457, 884, 2208) density=420 font=1.3 rot=0 
+clair-p13-plier-1c-messages-ouvert-apres-depliage ime=None density=420 font=1.3 rot=0 
+clair-p13-plier-1d-messages-ouvert-2s ime=None density=420 font=1.3 rot=0 
+clair-p13-plier-1f-messages-plie-apres-pliage ime=None density=420 font=1.3 rot=0 
+clair-p13-plier-2a-essayez-plie-clavier ime=(0, 1457, 884, 2208) density=420 font=1.3 rot=0 
+clair-p13-plier-2b-essayez-ouvert-apres-depliage ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 
+clair-p13-plier-2c-essayez-plie-apres-pliage ime=(0, 1457, 884, 2208) density=420 font=1.3 rot=0 
+clair-p13-plier-3a-langue-plie-defile ime=None density=420 font=1.3 rot=0 
+clair-p13-plier-3b-langue-ouvert-apres-depliage ime=None density=420 font=1.3 rot=0 
+clair-p13-plier-3c-langue-plie-apres-pliage ime=None density=420 font=1.3 rot=0 
+clair-p13-plier-4a-welcome-ouvert ime=None density=420 font=1.3 rot=0 
+clair-p13-plier-4b-welcome-plie-apres-pliage ime=None density=420 font=1.3 rot=0 
+clair-p13-plier-5a-keyboardSetup-ouvert ime=None density=420 font=1.3 rot=0 
+clair-p13-plier-5b-keyboardSetup-plie-apres-pliage ime=None density=420 font=1.3 rot=0 
+clair-p13-plier-6a-reglages-plie-defile ime=None density=420 font=1.3 rot=0 tabs=Accueil[102, 2092, 249, 2146],Modèles[359, 2092, 524, 2146],Réglages[622, 2092, 796, 2146] bars={'navigationBars': (0, 2124, 884, 2208), 'statusBars': (0, 0, 884, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-p13-plier-6b-reglages-ouvert-apres-depliage ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2145, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-p13-plier-6c-reglages-plie-apres-pliage ime=None density=420 font=1.3 rot=0 tabs=Accueil[102, 2092, 249, 2146],Modèles[359, 2092, 524, 2146],Réglages[622, 2092, 796, 2146] bars={'navigationBars': (0, 2124, 884, 2208), 'statusBars': (0, 0, 884, 63), 'tappableElement': (0, 0, 0, 0)}
+clair-p13-plier-7a-modeles-plie ime=None density=420 font=1.3 rot=0 
+clair-p13-plier-7b-modeles-ouvert-apres-depliage ime=None density=420 font=1.3 rot=0 
+sombre-p13-plier-1a-messages-plie-bonj-avant ime=(0, 1457, 884, 2208) density=420 font=1.3 rot=0 
+sombre-p13-plier-1b-messages-plie-bonj ime=(0, 1457, 884, 2208) density=420 font=1.3 rot=0 
+sombre-p13-plier-1c-messages-ouvert-apres-depliage ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 
+sombre-p13-plier-1d-messages-ouvert-2s ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 
+sombre-p13-plier-1e-messages-ouvert-tape-o ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 
+sombre-p13-plier-1f-messages-plie-apres-pliage ime=None density=420 font=1.3 rot=0 
+sombre-p13-plier-2a-essayez-plie-clavier ime=(0, 1457, 884, 2208) density=420 font=1.3 rot=0 
+sombre-p13-plier-2b-essayez-ouvert-apres-depliage ime=(0, 1262, 1768, 2208) density=420 font=1.3 rot=0 
+sombre-p13-plier-2c-essayez-plie-apres-pliage ime=(0, 1457, 884, 2208) density=420 font=1.3 rot=0 
+sombre-p13-plier-3a-langue-plie-defile ime=None density=420 font=1.3 rot=0 
+sombre-p13-plier-3b-langue-ouvert-apres-depliage ime=None density=420 font=1.3 rot=0 
+sombre-p13-plier-3c-langue-plie-apres-pliage ime=None density=420 font=1.3 rot=0 
+sombre-p13-plier-4a-welcome-ouvert ime=None density=420 font=1.3 rot=0 
+sombre-p13-plier-4b-welcome-plie-apres-pliage ime=None density=420 font=1.3 rot=0 
+sombre-p13-plier-5a-keyboardSetup-ouvert ime=None density=420 font=1.3 rot=0 
+sombre-p13-plier-5b-keyboardSetup-plie-apres-pliage ime=None density=420 font=1.3 rot=0 
+sombre-p13-plier-6a-reglages-plie-defile ime=None density=420 font=1.3 rot=0 tabs=Accueil[102, 2092, 249, 2146],Modèles[359, 2092, 524, 2146],Réglages[622, 2092, 796, 2146] bars={'navigationBars': (0, 2124, 884, 2208), 'statusBars': (0, 0, 884, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-p13-plier-6b-reglages-ouvert-apres-depliage ime=None density=420 font=1.3 rot=0 tabs=Accueil[250, 2092, 397, 2146],Modèles[802, 2092, 967, 2146],Réglages[1359, 2092, 1533, 2146] bars={'navigationBars': (0, 2145, 1768, 2208), 'statusBars': (0, 0, 1768, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-p13-plier-6c-reglages-plie-apres-pliage ime=None density=420 font=1.3 rot=0 tabs=Accueil[102, 2092, 249, 2146],Modèles[359, 2092, 524, 2146],Réglages[622, 2092, 796, 2146] bars={'navigationBars': (0, 2124, 884, 2208), 'statusBars': (0, 0, 884, 63), 'tappableElement': (0, 0, 0, 0)}
+sombre-p13-plier-7a-modeles-plie ime=None density=420 font=1.3 rot=0 
+sombre-p13-plier-7b-modeles-ouvert-apres-depliage ime=None density=420 font=1.3 rot=0 
+clair-n-plier-8a-retour-plie-clavier ime=(0, 1457, 884, 2208) density=420 font=1.0 rot=0 
+clair-n-plier-8b-retour-plie-bonj ime=(0, 1457, 884, 2208) density=420 font=1.0 rot=0 
+clair-n-plier-8c-retour-ouvert-apres-depliage ime=None density=420 font=1.0 rot=0 
+clair-n-plier-8d-retour-ouvert-2s ime=None density=420 font=1.0 rot=0 
+clair-n-plier-8f-retour-plie-apres-pliage ime=None density=420 font=1.0 rot=0 
+sombre-n-plier-8a-retour-plie-clavier ime=(0, 1457, 884, 2208) density=420 font=1.0 rot=0 
+sombre-n-plier-8b-retour-plie-bonj ime=(0, 1457, 884, 2208) density=420 font=1.0 rot=0 
+sombre-n-plier-8c-retour-ouvert-apres-depliage ime=None density=420 font=1.0 rot=0 
+sombre-n-plier-8d-retour-ouvert-2s ime=None density=420 font=1.0 rot=0 
+sombre-n-plier-8f-retour-plie-apres-pliage ime=None density=420 font=1.0 rot=0 
+clair-p13-plier-8a-retour-plie-clavier ime=(0, 1457, 884, 2208) density=420 font=1.3 rot=0 
+clair-p13-plier-8b-retour-plie-bonj ime=(0, 1457, 884, 2208) density=420 font=1.3 rot=0 
+clair-p13-plier-8c-retour-ouvert-apres-depliage ime=None density=420 font=1.3 rot=0 
+clair-p13-plier-8d-retour-ouvert-2s ime=None density=420 font=1.3 rot=0 
+clair-p13-plier-8f-retour-plie-apres-pliage ime=None density=420 font=1.3 rot=0 
+sombre-p13-plier-8a-retour-plie-clavier ime=(0, 1457, 884, 2208) density=420 font=1.3 rot=0 
+sombre-p13-plier-8b-retour-plie-bonj ime=(0, 1457, 884, 2208) density=420 font=1.3 rot=0 
+sombre-p13-plier-8c-retour-ouvert-apres-depliage ime=None density=420 font=1.3 rot=0 
+sombre-p13-plier-8d-retour-ouvert-2s ime=None density=420 font=1.3 rot=0 
+sombre-p13-plier-8f-retour-plie-apres-pliage ime=None density=420 font=1.3 rot=0 
+sombre-p13-plier-9a-retour-plie-clavier-avant-rotation ime=(0, 1457, 884, 2208) density=420 font=1.3 rot=0 
+sombre-p13-plier-9b-retour-plie-apres-rotation ime=None density=420 font=1.3 rot=1 
