@@ -32,7 +32,7 @@ class SystemBarsTest {
 
     @Test
     @Config(sdk = [35])
-    fun `Android 15 light theme sets dark icons and leaves bar colours to the system`() {
+    fun `Android 15 light theme sets dark icons over a transparent navigation bar`() {
         val window = window()
         @Suppress("DEPRECATION")
         val statusColorBefore = window.statusBarColor
@@ -42,6 +42,9 @@ class SystemBarsTest {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         assertTrue(controller.isAppearanceLightStatusBars)
         assertTrue(controller.isAppearanceLightNavigationBars)
+        assertFalse(window.isNavigationBarContrastEnforced)
+        @Suppress("DEPRECATION")
+        assertEquals(android.graphics.Color.TRANSPARENT, window.navigationBarColor)
         @Suppress("DEPRECATION")
         assertEquals(statusColorBefore, window.statusBarColor)
     }
