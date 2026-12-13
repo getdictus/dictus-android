@@ -18,6 +18,7 @@ import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
+import androidx.datastore.preferences.core.edit
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -144,6 +145,7 @@ import dev.pivisolutions.dictus.ime.input.readFrenchAdaptiveKeyState
 import dev.pivisolutions.dictus.ime.model.FrenchAdaptiveKey
 import dev.pivisolutions.dictus.ime.language.ActiveKeyboardLanguages
 import dev.pivisolutions.dictus.ime.language.KeyboardLayout
+import dev.pivisolutions.dictus.ime.language.KeyboardPanelState
 import dev.pivisolutions.dictus.ime.language.KeyboardPreferenceResolver
 import dev.pivisolutions.dictus.ime.language.SupportedLanguage
 import dev.pivisolutions.dictus.ime.language.cycleKeyboardLanguage
@@ -240,6 +242,11 @@ class DictusImeService : LifecycleInputMethodService() {
     // BackHandler (Compose) does not work in IME context -- back key is not dispatched through
     // the Compose back handler stack in an InputMethodService.
     private val _isEmojiPickerOpen = MutableStateFlow(false)
+
+    // The keyboard panel (#191): open only while its debug switch is on, closed by ✕, back or the gear.
+    private val _keyboardPanelEnabled = MutableStateFlow(false)
+    private val _isKeyboardPanelOpen = MutableStateFlow(false)
+    private val _keyboardPanelState = MutableStateFlow(KeyboardPanelState(emptyList()))
 
     // Transient editor-derived state only. Context text is never logged or persisted.
     private val _frenchAdaptiveKeyState = MutableStateFlow(FrenchAdaptiveKey.DEFAULT)
@@ -609,6 +616,21 @@ class DictusImeService : LifecycleInputMethodService() {
         bindingScope.launch {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
             entryPoint.dataStore().data
+                .map { KeyboardPanelState.isEnabled(it, debuggable) to KeyboardPanelState.of(it, debuggable) }
+                .distinctUntilChanged()
+                .collect { (enabled, state) ->
+                    if (enabled != _keyboardPanelEnabled.value && debuggable) {
+                        Timber.d("Keyboard panel: %s", if (enabled) "on" else "off")
+                    }
+                    _keyboardPanelEnabled.value = enabled
+                    _keyboardPanelState.value = state
+                    // Off, ☰ is the cycle again and nothing may be left open.
+                    if (!enabled) _isKeyboardPanelOpen.value = false
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
                 .map { ActiveKeyboardLanguages.next(it, debuggable) == null }
                 .distinctUntilChanged()
                 .collect { idle -> keyboardLanguageCycleIdle = idle }
@@ -852,6 +874,10 @@ class DictusImeService : LifecycleInputMethodService() {
         if (keyCode == KeyEvent.KEYCODE_BACK && _isEmojiPickerOpen.value) {
             _isEmojiPickerOpen.value = false
             return true // Consume the back key
+        }
+        if (keyCode == KeyEvent.KEYCODE_BACK && _isKeyboardPanelOpen.value) {
+            _isKeyboardPanelOpen.value = false
+            return true
         }
         return super.onKeyDown(keyCode, event)
     }
@@ -1490,6 +1516,9 @@ class DictusImeService : LifecycleInputMethodService() {
         val appDictationActive by _appDictationActive.collectAsState()
         val engineState by _engineState.collectAsState()
         val isEmojiPickerOpen by _isEmojiPickerOpen.collectAsState()
+        val keyboardPanelEnabled by _keyboardPanelEnabled.collectAsState()
+        val isKeyboardPanelOpen by _isKeyboardPanelOpen.collectAsState()
+        val keyboardPanelState by _keyboardPanelState.collectAsState()
         val currentWord by _currentWord.collectAsState()
         val suggestions by _suggestions.collectAsState()
         val autocorrectUndo by _autocorrectUndo.collectAsState()
@@ -1581,6 +1610,8 @@ class DictusImeService : LifecycleInputMethodService() {
             Unit
         }
         val openDictusSettings = {
+            // iOS leavePanel: the panel is a menu, not a place, so coming back finds the keys.
+            _isKeyboardPanelOpen.value = false
             autocorrectCoordinator.onOtherInput()
             clearSuggestionState()
             val authorization = SettingsLaunchAuthorization.issue()
@@ -1809,6 +1840,33 @@ class DictusImeService : LifecycleInputMethodService() {
                     keyboardSession = keyboardSession,
                     returnKeyStyle = returnKeyStyle,
                     onSwipedWord = { readings, shifted, capsLock -> commitSwipedWord(readings, shifted, capsLock) },
+                    keyboardPanelEnabled = keyboardPanelEnabled,
+                    isPanelOpen = isKeyboardPanelOpen,
+                    onPanelToggle = {
+                        autocorrectCoordinator.onOtherInput()
+                        // One area mode at a time, as iOS KeyboardAreaMode: the panel replaces emoji.
+                        _isEmojiPickerOpen.value = false
+                        _isKeyboardPanelOpen.value = !_isKeyboardPanelOpen.value
+                    },
+                    panelState = keyboardPanelState,
+                    onSelectPanelLanguage = { language ->
+                        // The cycle's clean-up: the word in progress belongs to the old language.
+                        if (language != activeLanguage) {
+                            autocorrectCoordinator.onOtherInput()
+                            clearSuggestionState()
+                            dictionaryEngine.invalidateSuggestions()
+                            bindingScope.launch {
+                                entryPoint.dataStore().edit { KeyboardPanelState.selectLanguage(it, language) }
+                            }
+                            Timber.d("Keyboard panel: language %s", language.code)
+                        }
+                    },
+                    onSelectPanelLayout = { layout, language ->
+                        bindingScope.launch {
+                            entryPoint.dataStore().edit { KeyboardPanelState.selectLayout(it, layout, language) }
+                        }
+                        Timber.d("Keyboard panel: %s on %s", language.code, layout.persistedValue)
+                    },
                 )
             }
             is DictationState.Recording -> {

@@ -25,7 +25,10 @@ import dev.pivisolutions.dictus.ime.model.FrenchAdaptiveKey
 import dev.pivisolutions.dictus.ime.input.DictationNotice
 import dev.pivisolutions.dictus.ime.input.NextWordPredictionToken
 import dev.pivisolutions.dictus.ime.input.ReturnKeyStyle
+import dev.pivisolutions.dictus.ime.language.KeyboardLayout
+import dev.pivisolutions.dictus.ime.language.KeyboardPanelState
 import dev.pivisolutions.dictus.ime.language.LanguageProfile
+import dev.pivisolutions.dictus.ime.language.SupportedLanguage
 import dev.pivisolutions.dictus.ime.language.frenchLanguageProfile
 import timber.log.Timber
 
@@ -93,6 +96,13 @@ fun KeyboardScreen(
     returnKeyStyle: ReturnKeyStyle = ReturnKeyStyle.NEWLINE,
     // A swipe read [readings], best first (#432): the best goes in with the shift as the finger lifted.
     onSwipedWord: (readings: List<String>, shifted: Boolean, capsLock: Boolean) -> Unit = { _, _, _ -> },
+    // The keyboard panel (#191): a tap on ☰ opens it only with its debug switch on.
+    keyboardPanelEnabled: Boolean = false,
+    isPanelOpen: Boolean = false,
+    onPanelToggle: () -> Unit = {},
+    panelState: KeyboardPanelState = KeyboardPanelState(emptyList()),
+    onSelectPanelLanguage: (SupportedLanguage) -> Unit = {},
+    onSelectPanelLayout: (KeyboardLayout, SupportedLanguage) -> Unit = { _, _ -> },
 ) {
     // Keyboard state — the keyboard always opens on letters (#288, no "open on 123" setting).
     var currentLayer by remember { mutableStateOf(KeyboardLayer.LETTERS) }
@@ -153,6 +163,9 @@ fun KeyboardScreen(
                 onPaste = onPaste,
                 offersPasteTranscription = offersPasteTranscription,
                 onPasteTranscription = onPasteTranscription,
+                keyboardPanelEnabled = keyboardPanelEnabled,
+                isPanelOpen = isPanelOpen,
+                onPanelToggle = onPanelToggle,
             )
 
             // Emoji picker in the key area, under the toolbar, as iOS KeyboardRootView
@@ -168,6 +181,13 @@ fun KeyboardScreen(
                     keyboardLayout = currentLayout,
                     languageCode = languageProfile.code,
                     onKeySound = onKeySound,
+                )
+            } else if (isPanelOpen) {
+                // The keyboard panel in the key area, at its height (#191, iOS KeyboardAreaMode.panel).
+                KeyboardPanel(
+                    state = panelState,
+                    onSelectLanguage = onSelectPanelLanguage,
+                    onSelectLayout = onSelectPanelLayout,
                 )
             } else {
                 // Four rows of LocalKeyboardSizing's height, five with the number row (#135), plus
