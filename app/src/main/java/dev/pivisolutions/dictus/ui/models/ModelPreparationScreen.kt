@@ -74,9 +74,9 @@ import dev.pivisolutions.dictus.service.ModelInstallState
 import dev.pivisolutions.dictus.ui.DictusLogo
 import kotlinx.coroutines.delay
 
-/** Where the screen is shown. Decides the caption's leave notice, as on iOS. */
+/** Where the screen is shown. Decides the subtitle. */
 enum class ModelPreparationContext {
-    /** Onboarding step 5: the download survives leaving the app, so the screen says so. */
+    /** Onboarding step 5. */
     Onboarding,
 
     /** The Models tab: download or switch. */
@@ -224,7 +224,6 @@ fun ModelPreparationScreen(
             Caption(
                 phase = phase,
                 target = target,
-                context = context,
                 colors = colors,
                 onRetry = {
                     if (target.install == ModelInstallState.Failed) onRetryInstall() else onLoadEngine()
@@ -446,7 +445,6 @@ private fun StepRow(state: ModelPreparationStepState, label: String, value: Stri
 private fun Caption(
     phase: ModelPreparationPhase,
     target: ModelPreparationTarget,
-    context: ModelPreparationContext,
     colors: PreparationColors,
     onRetry: () -> Unit,
     onClose: (() -> Unit)?,
@@ -495,7 +493,11 @@ private fun Caption(
                     style = TextStyle(fontFeatureSettings = "tnum"),
                     maxLines = 1,
                 )
-                val leaveNotice = if (context == ModelPreparationContext.Onboarding && phase is ModelPreparationPhase.Downloading) {
+                // WHY BOTH CONTEXTS, UNLIKE iOS: the Models tab and the onboarding start the same
+                // WorkManager foreground worker, so a download from either survives leaving the app.
+                // iOS keeps « stay » on its Models screen only because its variant was approved for
+                // the onboarding alone. Preparing and loading still ask the user to stay.
+                val leaveNotice = if (phase is ModelPreparationPhase.Downloading) {
                     R.string.model_preparation_download_continues
                 } else {
                     R.string.model_preparation_stay
