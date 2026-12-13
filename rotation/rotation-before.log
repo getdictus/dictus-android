@@ -1,0 +1,6 @@
+17:07:58 install before.apk: Success
+17:08:09 ime=dev.pivisolutions.dictus/.ime.DictusImeService
+17:08:31 before: mInputShown=true imeWindowVisible=True focusedEditText=['Bonj'] Physical size: 1080x2280 mCurrentRotation=ROTATION_0
+17:08:40 after rotation: mInputShown=false imeWindowVisible=False focusedEditText=[] Physical size: 1080x2280 mCurrentRotation=ROTATION_90
+17:08:48 after rotation back: mInputShown=false imeWindowVisible=False focusedEditText=[] Physical size: 1080x2280 mCurrentRotation=ROTATION_0
+17:08:57 done

@@ -1,0 +1,10 @@
+17:18:54 install after.apk: Success
+17:19:02 fold device_state=CLOSED
+17:19:09 ime=dev.pivisolutions.dictus/.ime.DictusImeService
+17:19:32 before: mInputShown=true imeWindowVisible=True focusedEditText=['Bonj'] Physical size: 1768x2208 Override size: 884x2208 mCurrentRotation=ROTATION_0
+17:19:38 unfold device_state=OPENED
+17:19:41 after unfold: mInputShown=true imeWindowVisible=True focusedEditText=['Bonj'] Physical size: 1768x2208 mCurrentRotation=ROTATION_0
+17:19:47 fold device_state=CLOSED
+17:19:50 after fold: mInputShown=true imeWindowVisible=True focusedEditText=['Bonj'] Physical size: 1768x2208 Override size: 884x2208 mCurrentRotation=ROTATION_0
+17:19:58 unfold device_state=OPENED
+17:20:02 done
