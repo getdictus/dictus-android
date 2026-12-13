@@ -17,7 +17,9 @@ import android.widget.EditText
 import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +35,7 @@ import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.core.theme.ThemeMode
 import dev.pivisolutions.dictus.navigation.AppNavHost
 import dev.pivisolutions.dictus.service.DictationService
+import dev.pivisolutions.dictus.ui.applyDictusSystemBars
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import timber.log.Timber
@@ -148,6 +151,10 @@ class MainActivity : AppCompatActivity() {
             }
 
             DictusTheme(themeMode = themeMode) {
+                // System bar icons follow the Dictus theme, and change with it (#526).
+                val background = MaterialTheme.colorScheme.background
+                SideEffect { window.applyDictusSystemBars(background) }
+
                 val controller by _controllerState.collectAsState()
 
                 // Bind DictationService on launch. The service binding itself is lightweight

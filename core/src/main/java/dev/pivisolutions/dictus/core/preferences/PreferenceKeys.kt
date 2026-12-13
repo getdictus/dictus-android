@@ -303,6 +303,14 @@ object PreferenceKeys {
     val DEBUG_DICTATION_AUDIO_FOCUS = booleanPreferencesKey("debug_dictation_audio_focus")
 
     /**
+     * The keyboard panel (#191), iOS `KeyboardPanelView`: a tap on ☰ opens the language list, each
+     * row with one pill per layout, in the key area under the bar. Read in debuggable builds only,
+     * shown in no settings screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset:
+     * a tap on ☰ cycles the language, as before.
+     */
+    val DEBUG_KEYBOARD_PANEL = booleanPreferencesKey("debug_keyboard_panel")
+
+    /**
      * Shared voice notes in the history (#429), as on iOS, until Pierre has tried it on his phone.
      * On: a transcribed note is saved in the history when the history is available (Pro and its
      * switch on), with a waveform in the list and its transcript on a tap, and « Messages vocaux »
