@@ -68,6 +68,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import dev.pivisolutions.dictus.asr.ParakeetProvider
 import dev.pivisolutions.dictus.model.AiProvider
@@ -216,8 +217,10 @@ class DictationService : Service(), DictationController {
     // Other apps' audio lowered while a dictation records (#25): debug switch, off when unset.
     private var audioFocusEnabled: Boolean = false
 
-    // Phone calls during a dictation (#523): debug switch, off when unset.
+    // Phone calls during a dictation (#523): debug switch, off when unset. Loaded once its first
+    // DataStore read has landed.
     private var callGuardEnabled: Boolean = false
+    private var callGuardLoaded = false
 
     // Polls the audio mode from a capture's start until the dictation is back to Idle (#523).
     private var callWatchJob: Job? = null
@@ -341,6 +344,7 @@ class DictationService : Service(), DictationController {
                 .distinctUntilChanged()
                 .collect { enabled ->
                     callGuardEnabled = enabled
+                    callGuardLoaded = true
                     if (debuggable) Timber.d("Dictation call guard: %s", if (enabled) "on" else "off")
                 }
         }
@@ -692,8 +696,16 @@ class DictationService : Service(), DictationController {
         return NonSpeechMarkers.spokenText(transcript.text).trim()
     }
 
-    override fun isCallHoldingMicrophone(): Boolean =
-        DictationCallGuard.refusesStart(callGuardEnabled, audioMode())
+    override fun isCallHoldingMicrophone(): Boolean {
+        // A start can come before the switch's first DataStore read (a mic tap right after the service
+        // is created): read it once, now. Only a debuggable build can have the switch on, so a release
+        // build never blocks here.
+        if (!callGuardLoaded && applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            callGuardEnabled = runBlocking { DictationCallGuard.isEnabled(true, dataStore.data.first()) }
+            callGuardLoaded = true
+        }
+        return DictationCallGuard.refusesStart(callGuardEnabled, audioMode())
+    }
 
     private fun audioMode(): Int =
         getSystemService(AudioManager::class.java)?.mode ?: AudioManager.MODE_NORMAL
