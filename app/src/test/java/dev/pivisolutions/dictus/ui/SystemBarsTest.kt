@@ -63,8 +63,9 @@ class SystemBarsTest {
     }
 
     @Test
-    @Config(sdk = [34])
-    fun `Android 14 paints both bars with the theme background`() {
+    // SDK 30, below Android 15, as the other Robolectric tests here: no extra android-all download.
+    @Config(sdk = [30])
+    fun `below Android 15 both bars are painted with the theme background`() {
         val window = window()
 
         window.applyDictusSystemBars(DictusColors.LightBackground)
