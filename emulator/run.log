@@ -1,0 +1,17 @@
+[15:28:06] boot dictus_api35 on emulator-5596
+[15:28:16] boot_completed=1
+[15:28:16] install develop APK
+Success
+[15:28:19] captured 0-baseline
+[15:28:35] captured 1-chrome-playing
+[15:28:35] launch Dictus (Accueil), idle
+[15:28:46] captured 2-dictus-foreground-idle
+[15:28:46] media key pause with Dictus in front
+[15:28:49] captured 3-after-media-pause
+[15:28:49] media key play with Dictus in front
+[15:28:52] captured 4-after-media-play
+[15:28:52] simulated incoming call (emulator gsm), Dictus idle
+[15:28:59] captured 5-call-ringing
+[15:29:04] captured 6-call-ended
+[15:29:04] done
+[15:29:09] cleanup done

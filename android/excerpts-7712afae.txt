@@ -1,0 +1,550 @@
+dictus-android origin/develop 7712afae3a403a199fb12551511cf28aa678acf7, excerpts with line numbers
+# app/src/main/java/dev/pivisolutions/dictus/service/AudioCaptureManager.kt
+## lines 118-178
+  118      override fun start(scope: CoroutineScope) {
+  119          val activeRecorder = (openRecorder ?: ::openAudioRecord).invoke() ?: return
+  120          recorder = activeRecorder
+  121  
+  122          // Read loop on a background thread.
+  123          // Each read produces a chunk of float samples. We accumulate them
+  124          // and feed the waveform pipeline.
+  125          captureJob = scope.launch(Dispatchers.Default) {
+  126              val readBuffer = FloatArray(READ_CHUNK_SAMPLES)
+  127              while (isActive) {
+  128                  val read = activeRecorder.read(readBuffer, readBuffer.size)
+  129                  if (read <= 0) break
+  130                  takeWriter?.append(readBuffer, read)
+  131                  synchronized(samples) {
+  132                      for (i in 0 until read) {
+  133                          samples.add(readBuffer[i])
+  134                      }
+  135                  }
+  136                  lastReadAtMs = nowMs()
+  137                  readCount++
+  138                  waveformEnergy.push(readBuffer, read)
+  139                  onEnergyUpdate?.invoke()
+  140              }
+  141          }
+  142      }
+  143  
+  144      private fun openAudioRecord(): PcmRecorder? {
+  145          val minBufferSize = AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_FORMAT)
+  146          if (minBufferSize <= 0) {
+  147              Timber.e("AudioRecord.getMinBufferSize returned $minBufferSize -- device may not support ENCODING_PCM_FLOAT")
+  148              return null
+  149          }
+  150  
+  151          // Room for two read chunks, and never less than twice the minimum, so a chunk
+  152          // being processed cannot overrun the recorder's buffer.
+  153          val bufferSize = maxOf(minBufferSize * 2, READ_CHUNK_SAMPLES * Float.SIZE_BYTES * 2)
+  154  
+  155          val rec = AudioRecord(
+  156              MediaRecorder.AudioSource.MIC,
+  157              SAMPLE_RATE,
+  158              CHANNEL_CONFIG,
+  159              AUDIO_FORMAT,
+  160              bufferSize,
+  161          )
+  162          if (rec.state != AudioRecord.STATE_INITIALIZED) {
+  163              Timber.e("AudioRecord failed to initialize (state=${rec.state})")
+  164              rec.release()
+  165              return null
+  166          }
+  167          val routeResult = audioManager?.let { manager ->
+  168              preferBuiltInMicrophone(AndroidAudioInputRouteBackend(manager, rec))
+  169          } ?: AudioInputRouteResult.NoBuiltInMic
+  170          val focusHeld = audioFocus?.acquire()
+  171          rec.startRecording()
+  172          Timber.d(
+  173              "AudioRecord started: ${SAMPLE_RATE}Hz mono Float32, buffer=$bufferSize, " +
+  174                  "inputPreference=$routeResult, routedType=${rec.routedDevice?.type ?: "unknown"}, " +
+  175                  "audioFocus=${focusHeld?.let { if (it) "held" else "denied" } ?: "off"}",
+  176          )
+  177          return AudioRecordPcm(rec)
+  178      }
+
+## lines 185-190
+  185      override fun stop(): FloatArray {
+  186          val job = captureJob
+  187          val activeRecorder = recorder
+  188          stopCaptureAndAwait(job) { activeRecorder?.stop() }
+  189          return finishStop(activeRecorder)
+  190      }
+
+## lines 258-298
+  258      private fun finishStop(activeRecorder: PcmRecorder?): FloatArray {
+  259          captureJob = null
+  260          activeRecorder?.release()
+  261          recorder = null
+  262          audioFocus?.release()
+  263          takeWriter?.close()
+  264          Timber.d("AudioRecord stopped, captured ${samples.size} samples")
+  265          val result: FloatArray
+  266          synchronized(samples) {
+  267              result = samples.toFloatArray()
+  268              samples.clear()
+  269          }
+  270          waveformEnergy.reset()
+  271          return result
+  272      }
+  273  
+  274      /**
+  275       * Cancel capturing and discard all audio data, at once: it never waits for a post-roll.
+  276       */
+  277      override fun cancel() {
+  278          if (collecting) {
+  279              // The post-roll stop is joining the read loop: it releases everything and keeps nothing.
+  280              abandonedWhileCollecting = true
+  281              Timber.d("AudioRecord cancelled while its stop collects, samples discarded")
+  282              return
+  283          }
+  284          val job = captureJob
+  285          val activeRecorder = recorder
+  286          job?.cancel()
+  287          stopCaptureAndAwait(job) { activeRecorder?.stop() }
+  288          captureJob = null
+  289          activeRecorder?.release()
+  290          recorder = null
+  291          audioFocus?.release()
+  292          takeWriter?.close()
+  293          synchronized(samples) {
+  294              samples.clear()
+  295          }
+  296          waveformEnergy.reset()
+  297          Timber.d("AudioRecord cancelled, samples discarded")
+  298      }
+
+# app/src/main/java/dev/pivisolutions/dictus/service/AudioInputRouting.kt
+## lines 1-67
+    1  package dev.pivisolutions.dictus.service
+    2  
+    3  import android.media.AudioDeviceInfo
+    4  import android.media.AudioManager
+    5  import android.media.AudioRecord
+    6  import timber.log.Timber
+    7  
+    8  /** Privacy-safe input metadata used by the deterministic routing policy. */
+    9  internal data class AudioInputDescriptor(
+   10      val id: Int,
+   11      val type: Int,
+   12  )
+   13  
+   14  /** Recorder-specific bridge around Android's audio-device APIs. */
+   15  internal interface AudioInputRouteBackend {
+   16      fun availableInputs(): List<AudioInputDescriptor>
+   17  
+   18      fun preferInput(deviceId: Int): Boolean
+   19  }
+   20  
+   21  internal enum class AudioInputRouteResult {
+   22      BuiltInMicPreferenceAccepted,
+   23      NoBuiltInMic,
+   24      PreferenceRejected,
+   25  }
+   26  
+   27  /**
+   28   * Requests the phone microphone without changing output or communication routing.
+   29   *
+   30   * Dictus intentionally does not start Bluetooth SCO: headset output and media
+   31   * controls remain owned by Android, while capture quality stays tied to the
+   32   * built-in microphone whenever the platform exposes one.
+   33   */
+   34  internal fun preferBuiltInMicrophone(backend: AudioInputRouteBackend): AudioInputRouteResult {
+   35      val builtInMic = backend.availableInputs()
+   36          .firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_MIC }
+   37          ?: return AudioInputRouteResult.NoBuiltInMic
+   38  
+   39      return if (backend.preferInput(builtInMic.id)) {
+   40          AudioInputRouteResult.BuiltInMicPreferenceAccepted
+   41      } else {
+   42          AudioInputRouteResult.PreferenceRejected
+   43      }
+   44  }
+   45  
+   46  internal class AndroidAudioInputRouteBackend(
+   47      private val audioManager: AudioManager,
+   48      private val recorder: AudioRecord,
+   49  ) : AudioInputRouteBackend {
+   50  
+   51      override fun availableInputs(): List<AudioInputDescriptor> = runCatching {
+   52          audioManager.getDevices(AudioManager.GET_DEVICES_INPUTS)
+   53              .filter(AudioDeviceInfo::isSource)
+   54              .map { device -> AudioInputDescriptor(id = device.id, type = device.type) }
+   55      }.onFailure {
+   56          Timber.w("Unable to enumerate audio inputs; using platform routing")
+   57      }.getOrDefault(emptyList())
+   58  
+   59      override fun preferInput(deviceId: Int): Boolean = runCatching {
+   60          val device = audioManager.getDevices(AudioManager.GET_DEVICES_INPUTS)
+   61              .firstOrNull { candidate -> candidate.isSource && candidate.id == deviceId }
+   62              ?: return false
+   63          recorder.setPreferredDevice(device)
+   64      }.onFailure {
+   65          Timber.w("Built-in microphone preference rejected; using platform routing")
+   66      }.getOrDefault(false)
+   67  }
+
+# app/src/main/java/dev/pivisolutions/dictus/service/DictationAudioFocus.kt
+## lines 1-82
+    1  package dev.pivisolutions.dictus.service
+    2  
+    3  import android.media.AudioAttributes
+    4  import android.media.AudioFocusRequest
+    5  import android.media.AudioManager
+    6  import androidx.datastore.preferences.core.Preferences
+    7  import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
+    8  import timber.log.Timber
+    9  
+   10  /** Platform side of [DictationAudioFocus]: one focus request and its abandon. */
+   11  interface AudioFocusBackend {
+   12      /** True when Android granted the focus. */
+   13      fun request(): Boolean
+   14  
+   15      fun abandon()
+   16  }
+   17  
+   18  /**
+   19   * Lowers other apps' audio while a dictation records, and gives it back when the capture ends (#25).
+   20   *
+   21   * iOS records under `.playAndRecord` with `.duckOthers` (`UnifiedAudioEngine.configureAudioSession`),
+   22   * so music keeps playing, quieter, under a dictation. Android's equivalent is transient focus that
+   23   * allows ducking: Android lowers a player that leaves ducking to the system, and an app that would
+   24   * rather pause (a podcast) pauses and resumes once the focus is abandoned.
+   25   *
+   26   * WHY only while recording: iOS keeps its session active through the warm window, up to 10 min after
+   27   * a dictation, and other apps stay ducked all that time. That is dictus-ios #809, a bug, not a
+   28   * behaviour to port. Android keeps no warm session, so the focus follows the capture.
+   29   *
+   30   * Holding focus moves no route and opens no MediaSession: output stays where Android put it, and
+   31   * media keys stay with the player.
+   32   */
+   33  class DictationAudioFocus(private val backend: AudioFocusBackend) {
+   34      private var held = false
+   35  
+   36      /** Request the focus once per capture; true while it is held. */
+   37      fun acquire(): Boolean {
+   38          if (!held) held = backend.request()
+   39          return held
+   40      }
+   41  
+   42      /** Abandon the focus if this capture holds it. Safe to call more than once. */
+   43      fun release() {
+   44          if (!held) return
+   45          held = false
+   46          backend.abandon()
+   47      }
+   48  
+   49      companion object {
+   50          /**
+   51           * The debug switch [PreferenceKeys.DEBUG_DICTATION_AUDIO_FOCUS]: off when unset, and off in a
+   52           * build that is not debuggable, until Pierre has tried it with Bluetooth earphones.
+   53           */
+   54          fun isEnabled(debuggable: Boolean, prefs: Preferences): Boolean =
+   55              debuggable && prefs[PreferenceKeys.DEBUG_DICTATION_AUDIO_FOCUS] == true
+   56      }
+   57  }
+   58  
+   59  internal class AndroidAudioFocusBackend(private val audioManager: AudioManager) : AudioFocusBackend {
+   60  
+   61      private val focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+   62          .setAudioAttributes(
+   63              AudioAttributes.Builder()
+   64                  .setUsage(AudioAttributes.USAGE_ASSISTANT)
+   65                  .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+   66                  .build(),
+   67          )
+   68          // A call or another app taking the focus mid-dictation: logged only, the capture goes on.
+   69          .setOnAudioFocusChangeListener { change -> Timber.d("Dictation audio focus changed: %d", change) }
+   70          .build()
+   71  
+   72      override fun request(): Boolean = runCatching {
+   73          audioManager.requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+   74      }.onFailure {
+   75          Timber.w("Dictation audio focus request failed; other audio left as is")
+   76      }.getOrDefault(false)
+   77  
+   78      override fun abandon() {
+   79          runCatching { audioManager.abandonAudioFocusRequest(focusRequest) }
+   80              .onFailure { Timber.w("Dictation audio focus abandon failed") }
+   81      }
+   82  }
+
+# app/src/main/java/dev/pivisolutions/dictus/service/DictationService.kt
+## lines 195-225
+  195      // Sound feedback for recording lifecycle events.
+  196      // Initialized in onCreate(); conditionally played based on SOUND_ENABLED preference.
+  197      // Sound names and volume are reactively observed from DataStore so changes in
+  198      // SoundSettingsScreen take effect without a service restart.
+  199      private lateinit var soundPlayer: DictationSoundPlayer
+  200      private var soundEnabled: Boolean = false
+  201      private var soundVolume: Float = 0.5f
+  202  
+  203      // Other apps' audio lowered while a dictation records (#25): debug switch, off when unset.
+  204      private var audioFocusEnabled: Boolean = false
+  205  
+  206      // State machine exposed to the IME via the binder.
+  207      // MutableStateFlow is thread-safe; updates from any coroutine are fine.
+  208      private val _state = MutableStateFlow<DictationState>(DictationState.Idle)
+  209  
+  210      /** Observable state for the IME to collect. */
+  211      override val state: StateFlow<DictationState> = _state.asStateFlow()
+  212  
+  213      // The app take's audio on disk while it records and transcribes (#251).
+  214      private val takeFiles by lazy { TakeFiles(File(noBackupFilesDir, "takes")) }
+  215  
+  216      // Only an app take goes to disk: a keyboard take's text is for its field, and a stop
+  217      // without confirm leaves it to the keyboard too.
+  218      private val recorder = DictationRecorder(serviceScope, _state) { source ->
+  219          val audioManager = getSystemService(AudioManager::class.java)
+  220          AudioCaptureManager(
+  221              audioManager,
+  222              if (source == DictationSource.APP) takeFiles.startLive() else null,
+  223              if (audioFocusEnabled && audioManager != null) DictationAudioFocus(AndroidAudioFocusBackend(audioManager)) else null,
+  224          )
+  225      }
+
+## lines 284-300
+  284          // Reactively observe the SOUND_ENABLED preference so changes take effect
+  285          // without a service restart. Runs on the service scope (Main dispatcher).
+  286          serviceScope.launch {
+  287              dataStore.data
+  288                  .map { it[PreferenceKeys.SOUND_ENABLED] ?: false }
+  289                  .collect { soundEnabled = it }
+  290          }
+  291  
+  292          serviceScope.launch {
+  293              val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+  294              dataStore.data
+  295                  .map { DictationAudioFocus.isEnabled(debuggable, it) }
+  296                  .distinctUntilChanged()
+  297                  .collect { enabled ->
+  298                      audioFocusEnabled = enabled
+  299                      if (debuggable) Timber.d("Dictation audio focus: %s", if (enabled) "on" else "off")
+  300                  }
+
+## lines 330-385
+  330  
+  331      override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+  332          when (intent?.action) {
+  333              ACTION_START -> {
+  334                  // CRITICAL: call startForeground() FIRST, before AudioRecord setup.
+  335                  // Android gives us ~10 seconds after startForegroundService() to call
+  336                  // startForeground(). AudioRecord init can be slow on some devices.
+  337                  createNotificationChannel()
+  338                  ServiceCompat.startForeground(
+  339                      this,
+  340                      NOTIFICATION_ID,
+  341                      buildNotification(),
+  342                      ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
+  343                  )
+  344                  if (recorder.isCapturing || !DictationStartGuard.canStartNewDictation(_state.value)) {
+  345                      // Backstop (#237): a live dictation owns the microphone and the foreground.
+  346                      Timber.w("ACTION_START refused: state=%s", _state.value::class.simpleName)
+  347                      return START_NOT_STICKY
+  348                  }
+  349                  if (!pendingStart) {
+  350                      // Cancelled before this start was delivered. startForeground() above is
+  351                      // still required after startForegroundService(), then nothing records.
+  352                      stopForeground(STOP_FOREGROUND_REMOVE)
+  353                      stopSelf()
+  354                      Timber.d("DictationService dropped ACTION_START cancelled before delivery")
+  355                      DictationTrace.end()
+  356                      return START_NOT_STICKY
+  357                  }
+  358                  pendingStart = false
+  359                  takeSource = pendingSource
+  360                  recorder.start(pendingSource)
+  361                  if (soundEnabled) soundPlayer.playStart()
+  362                  Timber.i(
+  363                      "DictationService started foreground with ACTION_START: source=%s, t+=%dms",
+  364                      pendingSource,
+  365                      DictationTrace.elapsedMs(),
+  366                  )
+  367              }
+  368              ACTION_STOP -> {
+  369                  pendingStart = false
+  370                  if (_state.value is DictationState.Transcribing) {
+  371                      // Stopping now would tear down the transcription that holds the take.
+  372                      Timber.i("ACTION_STOP ignored: transcription in progress")
+  373                      return START_NOT_STICKY
+  374                  }
+  375                  unconfirmedStop.stop(UnconfirmedStop.Reason.NOTIFICATION_STOP, cleanupScope, ::finishTranscription)?.let {
+  376                      unconfirmedJob = it
+  377                      if (soundEnabled) soundPlayer.playStop()
+  378                      return START_NOT_STICKY
+  379                  }
+  380                  discardRecording()
+  381                  stopForeground(STOP_FOREGROUND_REMOVE)
+  382                  stopSelf()
+  383                  Timber.d("DictationService stopped via ACTION_STOP")
+  384                  DictationTrace.end()
+  385              }
+
+## lines 397-427
+  397       * Refused while a dictation records, transcribes or is still being started (#237).
+  398       */
+  399      override fun startRecording(source: DictationSource): Boolean {
+  400          if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+  401              // A microphone foreground service without the permission throws on Android 14+.
+  402              // The callers check it first; this keeps a declined or revoked microphone from
+  403              // crashing the app (#220).
+  404              Timber.w("Recording start refused: source=%s, RECORD_AUDIO not granted", source)
+  405              return false
+  406          }
+  407          if (!DictationStartGuard.canStartNewDictation(_state.value, pendingStart)) {
+  408              Timber.w(
+  409                  "Recording start refused: source=%s, state=%s, pendingStart=%b",
+  410                  source,
+  411                  _state.value::class.simpleName,
+  412                  pendingStart,
+  413              )
+  414              return false
+  415          }
+  416          // Like iOS startDictation: the previous text must not pass for this dictation's (#245).
+  417          LastTranscriptionStore.instance.clear()
+  418          val intent = Intent(this, DictationService::class.java).apply {
+  419              action = ACTION_START
+  420          }
+  421          pendingStart = true
+  422          pendingSource = source
+  423          val trace = DictationTrace.onRecordingRequested(fallbackSource = source.name.lowercase())
+  424          Timber.i("Recording requested: source=%s, t+=%dms", trace.source, DictationTrace.elapsedMs())
+  425          startForegroundService(intent)
+  426          return true
+  427      }
+
+## lines 436-462
+  436       */
+  437      override fun stopRecording(): FloatArray {
+  438          pendingStart = false
+  439          // Stops at once, without the post-roll of confirmAndTranscribe (#516): its callers, the
+  440          // keyboard's mic toggle and the debug test surface, transcribe nothing of these samples.
+  441          val samples = recorder.stop()
+  442          // The caller takes the samples: the service saves nothing of this take.
+  443          takeFiles.detachLive()?.delete()
+  444          if (soundEnabled) soundPlayer.playStop()
+  445          _state.value = DictationState.Idle
+  446          stopForeground(STOP_FOREGROUND_REMOVE)
+  447          stopSelf()
+  448          Timber.d("Recording stopped, ${samples.size} samples captured")
+  449          DictationTrace.end()
+  450          return samples
+  451      }
+  452  
+  453      /**
+  454       * Cancel recording and discard all audio data.
+  455       *
+  456       * Used when the user taps the X button during recording.
+  457       * Returns to idle state without producing any audio output.
+  458       */
+  459      override fun cancelRecording() {
+  460          pendingStart = false
+  461          if (soundEnabled) soundPlayer.playCancel()
+  462          discardRecording()
+
+## lines 480-512
+  480          // 1. Stop recording and get audio samples
+  481          pendingStart = false
+  482          // Transcribing from the tap, as on iOS: the surfaces leave the waveform at once, and no
+  483          // second ✓ or new start lands while the capture keeps the audio after the tap.
+  484          if (_state.value is DictationState.Recording) _state.value = DictationState.Transcribing
+  485          // Keeps at least 300 ms after the tap, so a last word said while tapping is not cut (#516).
+  486          // Suspends without blocking the main thread; ✕ stays immediate (cancelRecording).
+  487          val samples = try {
+  488              recorder.stopAfterPostRoll()
+  489          } catch (e: CancellationException) {
+  490              // The caller went away during the wait; the capture was discarded. Like a cancelled
+  491              // transcription, the take's file stays on disk for the next start (#251).
+  492              takeFiles.detachLive()
+  493              finishTranscription()
+  494              throw e
+  495          }
+  496          // Deleted once the take is saved or rejected; kept when the transcription is cancelled
+  497          // or the process dies, for the next service start to pick it up (#251).
+  498          val takeFile = takeFiles.detachLive()
+  499  
+  500          transcriber.rejectBeforeEngine(samples)?.let { outcome ->
+  501              takeFile?.delete()
+  502              finishTranscription()
+  503              return outcome
+  504          }
+  505  
+  506          // Play stop cue when audio capture ends and transcription begins.
+  507          if (soundEnabled) soundPlayer.playStop()
+  508  
+  509          Timber.i(
+  510              "Recording stopped: samples=%d, audioMs=%d, t+=%dms, transcribing",
+  511              samples.size,
+  512              samples.size * 1_000L / RecordingDurationPolicy.SAMPLE_RATE_HZ,
+
+# app/src/main/java/dev/pivisolutions/dictus/service/DictationRecorder.kt
+## lines 55-76
+   55      fun start(source: DictationSource) {
+   56          cancel()
+   57          val capture = newCapture(source)
+   58          current = capture
+   59          elapsedMs = 0L
+   60          state.value = DictationState.Recording(source, elapsedMs = 0L, energy = emptyList())
+   61          capture.onEnergyUpdate = {
+   62              if (current === capture) {
+   63                  state.value = DictationState.Recording(source, elapsedMs, capture.getEnergyHistory())
+   64              }
+   65          }
+   66          capture.start(scope)
+   67          timerJob = scope.launch {
+   68              while (isActive) {
+   69                  delay(1000L)
+   70                  if (current !== capture) break
+   71                  elapsedMs += 1000L
+   72                  state.value = DictationState.Recording(source, elapsedMs, capture.getEnergyHistory())
+   73              }
+   74          }
+   75      }
+   76  
+
+# app/src/main/java/dev/pivisolutions/dictus/audio/DictationSoundPlayer.kt
+## lines 22-35
+   22   *   onDestroy() → release()
+   23   */
+   24  class DictationSoundPlayer(private val context: Context) {
+   25  
+   26      private val soundPool: SoundPool = SoundPool.Builder()
+   27          .setMaxStreams(2)
+   28          .setAudioAttributes(
+   29              AudioAttributes.Builder()
+   30                  .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+   31                  .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+   32                  .build()
+   33          )
+   34          .build()
+   35  
+
+# core/src/main/java/dev/pivisolutions/dictus/core/preferences/PreferenceKeys.kt
+## lines 295-303
+  295  
+  296      /**
+  297       * Other apps' audio lowered while a dictation records (#25), as iOS `.duckOthers` does: transient
+  298       * audio focus that allows ducking, taken when the capture starts and abandoned when it stops or is
+  299       * cancelled. A player that pauses rather than ducks resumes then. Read in debuggable builds only,
+  300       * shown in no settings screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset:
+  301       * music keeps its volume, as before.
+  302       */
+  303      val DEBUG_DICTATION_AUDIO_FOCUS = booleanPreferencesKey("debug_dictation_audio_focus")
+
+# app/src/main/AndroidManifest.xml
+## lines 1-14
+    1  <?xml version="1.0" encoding="utf-8"?>
+    2  <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    3      xmlns:tools="http://schemas.android.com/tools">
+    4  
+    5      <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    6      <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    7      <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    8      <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    9      <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+   10      <uses-permission android:name="android.permission.INTERNET" />
+   11      <!-- Partial wake lock while a dictation transcribes, so the screen can turn off (#225). -->
+   12      <uses-permission android:name="android.permission.WAKE_LOCK" />
+   13  
+   14      <application
+

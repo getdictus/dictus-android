@@ -1,0 +1,4 @@
+# grep over app/ ime/ core/ asr/ main sources (tests excluded), origin/develop 7712afae
+$ grep -rn -E "MediaSession|MEDIA_BUTTON|MediaButton|KEYCODE_MEDIA|KEYCODE_HEADSETHOOK|startBluetoothSco|setCommunicationDevice|MODE_IN_COMMUNICATION|TelephonyManager|TelephonyCallback|PhoneStateListener|READ_PHONE_STATE|setSpeakerphoneOn|AudioPlaybackCallback|AudioRecordingCallback|HEADSET_PLUG|BECOMING_NOISY|registerAudioDeviceCallback|AudioDeviceCallback|requestAudioFocus|setMode\(" app ime core asr | grep -v /test/
+app/src/main/java/dev/pivisolutions/dictus/service/DictationAudioFocus.kt:30: * Holding focus moves no route and opens no MediaSession: output stays where Android put it, and
+app/src/main/java/dev/pivisolutions/dictus/service/DictationAudioFocus.kt:73:        audioManager.requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED

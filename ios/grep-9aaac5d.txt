@@ -1,0 +1,22 @@
+# grep over dictus-ios develop 9aaac5d (Swift, tests/harness/tools excluded)
+$ grep -rn -E "MPRemoteCommandCenter|MPNowPlayingInfoCenter|beginReceivingRemoteControlEvents|setPreferredInput|allowBluetooth[^A]|allowBluetoothHFP|overrideOutputAudioPort|\.setMode\(|mixWithOthers|duckOthers|notifyOthersOnDeactivation|setCategory\(|CXCallObserver" --include=*.swift .
+DictusKeyboard/KeyboardCallGuard.swift:21:/// `CXCallObserver` is readable from an app extension, which is what makes declining in
+DictusKeyboard/KeyboardState.swift:21:    /// `CXCallObserver` has to be retained, and its `calls` array is not guaranteed
+DictusApp/Audio/UnifiedAudioEngine.swift:279:    /// WHY it is built here and not at the guard that reads it: `CXCallObserver` has to be
+DictusApp/Audio/UnifiedAudioEngine.swift:669:    /// WHY .allowBluetoothA2DP (not .allowBluetooth) — fix #85:
+DictusApp/Audio/UnifiedAudioEngine.swift:670:    /// .allowBluetooth enables HFP (Hands-Free Profile) which hijacks AirPods AVRCP
+DictusApp/Audio/UnifiedAudioEngine.swift:676:    /// WHY .duckOthers:
+DictusApp/Audio/UnifiedAudioEngine.swift:678:    /// The AirPods hijack was caused by HFP (.allowBluetooth), not ducking.
+DictusApp/Audio/UnifiedAudioEngine.swift:703:                try session.setCategory(.playAndRecord, options: [.allowBluetoothA2DP, .defaultToSpeaker, .duckOthers])
+DictusApp/Audio/UnifiedAudioEngine.swift:1023:        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+DictusApp/Audio/UnifiedAudioEngine.swift:1137:            options: .notifyOthersOnDeactivation
+DictusApp/Audio/UnifiedAudioEngine.swift:1863:    /// `CXCallObserver` answers the question directly, so the heuristic was deleted rather
+DictusApp/Audio/UnifiedAudioEngine.swift:1979:        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+DictusApp/Onboarding/ChecklistAudioSession.swift:13:/// the session is `.playback` with `.mixWithOthers`: whatever the user is listening to
+DictusApp/Onboarding/ChecklistAudioSession.swift:43:            try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+DictusApp/Onboarding/ChecklistAudioSession.swift:67:        try? session.setActive(false, options: .notifyOthersOnDeactivation)
+DictusCore/Sources/DictusCore/ActiveCallPolicy.swift:112:    /// - Parameter calls: every call `CXCallObserver.calls` reports, mapped to
+DictusCore/Sources/DictusCore/SystemCallObserver.swift:2:// The one place CallKit is imported: a retained CXCallObserver, reduced to a decision.
+DictusCore/Sources/DictusCore/SystemCallObserver.swift:12:/// `CXCallObserver` must be **retained**, and its `calls` array is not guaranteed to be
+DictusCore/Sources/DictusCore/SystemCallObserver.swift:35:    private let observer: CXCallObserver
+DictusCore/Sources/DictusCore/SystemCallObserver.swift:39:        observer = CXCallObserver()
