@@ -302,6 +302,14 @@ object PreferenceKeys {
      */
     val DEBUG_DICTATION_AUDIO_FOCUS = booleanPreferencesKey("debug_dictation_audio_focus")
 
+    /**
+     * Phone calls during a dictation (#523), as iOS does: a start is refused while a call holds the
+     * microphone, and a call arriving while recording stops the dictation as ✓ would, without the stop
+     * sound. Read in debuggable builds only, shown in no settings screen, set with
+     * `tools/keyboard-bench/dictus_prefs.py`. Off when unset: calls change nothing, as before.
+     */
+    val DEBUG_DICTATION_CALL_GUARD = booleanPreferencesKey("debug_dictation_call_guard")
+
     // --- Dictus Pro (#3) ---
     /**
      * A purchase exists: the paid half of the Pro entitlement, iOS `SharedKeys.proActive`.
