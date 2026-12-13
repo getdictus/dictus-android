@@ -1,0 +1,33 @@
+--------- beginning of main
+12-13 16:37:18.240 D/ProfileInstaller(10018): Installing profile for dev.pivisolutions.dictus
+12-13 16:37:18.482 D/BufferPoolAccessor2.0(10018): bufferpool2 0x7479effee0a8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 3/6 (fetch/transfer)
+12-13 16:37:18.482 D/BufferPoolAccessor2.0(10018): evictor expired: 1, evicted: 1
+12-13 16:37:18.870 W/WindowOnBackDispatcher(10018): OnBackInvokedCallback is not enabled for the application.
+12-13 16:37:18.870 W/WindowOnBackDispatcher(10018): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-13 16:37:18.959 D/EGL_emulation(10018): app_time_stats: avg=930.10ms min=7.93ms max=4698.56ms count=6
+12-13 16:37:18.965 I/DictationService(10018): Recording requested: source=app, t+=0ms
+12-13 16:37:19.025 W/AudioRecord(10018): restoreRecord_l(52) called from setInputDevice()
+12-13 16:37:19.035 D/AudioCaptureManager(10018): AudioRecord started: 16000Hz mono Float32, buffer=10920, inputPreference=BuiltInMicPreferenceAccepted, routedType=15, audioFocus=off
+12-13 16:37:19.038 I/DictationService(10018): DictationService started foreground with ACTION_START: source=APP, t+=72ms
+12-13 16:37:19.080 I/olutions.dictus(10018): Compiler allocated 10MB to compile void dev.pivisolutions.dictus.recording.RecordingScreenKt.RecordingScreen(dev.pivisolutions.dictus.core.service.DictationController, androidx.datastore.core.DataStore, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int, int)
+12-13 16:37:19.482 D/BufferPoolAccessor2.0(10018): bufferpool2 0x7479effe7898 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/12 (fetch/transfer)
+12-13 16:37:19.482 D/BufferPoolAccessor2.0(10018): bufferpool2 0x7479effebdf8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/12 (fetch/transfer)
+12-13 16:37:19.482 D/BufferPoolAccessor2.0(10018): bufferpool2 0x7479efffdcb8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/12 (fetch/transfer)
+12-13 16:37:19.482 D/BufferPoolAccessor2.0(10018): bufferpool2 0x7479efff4d58 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/12 (fetch/transfer)
+12-13 16:37:19.482 D/BufferPoolAccessor2.0(10018): bufferpool2 0x7479efff5698 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 3/6 (fetch/transfer)
+12-13 16:37:19.482 D/BufferPoolAccessor2.0(10018): evictor expired: 5, evicted: 5
+12-13 16:37:20.112 D/EGL_emulation(10018): app_time_stats: avg=126.10ms min=8.31ms max=819.56ms count=9
+12-13 16:37:21.105 D/UI      (10018): waveformHeartbeat surface=app processing=false renderTick=116 avgLevel=0.0 maxGapMs=66
+12-13 16:37:21.115 D/EGL_emulation(10018): app_time_stats: avg=501.08ms min=29.33ms max=972.84ms count=2
+12-13 16:37:22.097 I/RecordingScreenKt(10018): Stop tapped: surface=app, t+=3130ms
+12-13 16:37:22.122 D/EGL_emulation(10018): app_time_stats: avg=503.42ms min=13.75ms max=993.10ms count=2
+12-13 16:37:22.518 I/AudioCaptureManager(10018): stopTiming step=postRoll keptAfterTapMs=417 buffers=7 samplesAfterTapMs=470 ended=deadline
+12-13 16:37:22.528 D/AudioCaptureManager(10018): AudioRecord stopped, captured 55296 samples
+12-13 16:37:22.564 I/DictationService(10018): Recording stopped: samples=55296, audioMs=3456, t+=3598ms, transcribing
+12-13 16:37:22.575 I/DictationService(10018): confirmAndTranscribe: model=tiny, engine=WHISPER, language=fr, t+=3609ms
+12-13 16:37:22.610 I/DictationTranscriber$transcribe$transcript(10018): Transcription started: engine=whisper, model=tiny, samples=55296, audioMs=3456, factor=1.8, timeoutMs=120000, t+=3644ms
+12-13 16:37:22.611 I/PowerManagerTranscriptionWakeLock(10018): Transcription wake lock acquired: timeoutMs=180000
+12-13 16:37:22.617 D/CpuInfo (10018): Binned cpu frequencies (frequency, count): {2=4}
+12-13 16:37:22.617 D/WhisperContext$Companion(10018): Transcribing 55296 samples with 2 threads, language=fr
+12-13 16:37:22.618 I/JNI     (10018): About to run whisper_full with language='fr', threads=2, samples=55296
+12-13 16:37:23.152 D/EGL_emulation(10018): app_time_stats: avg=26.16ms min=5.79ms max=55.26ms count=36

@@ -1,0 +1,269 @@
+--------- beginning of main
+12-13 16:38:56.227 D/EGL_emulation(10864): app_time_stats: avg=2467.95ms min=44.62ms max=9049.20ms count=4
+12-13 16:38:56.229 I/DictusImeService(10864): Mic tap: state=Idle, bound=true, mic=granted, engine=Ready(modelKey=tiny)
+12-13 16:38:56.232 I/DictationService(10864): Recording requested: source=keyboard, t+=3ms
+12-13 16:38:56.232 D/DictationService(10864): Engine prewarm complete for model=tiny
+12-13 16:38:56.282 W/AudioRecord(10864): restoreRecord_l(66) called from setInputDevice()
+12-13 16:38:56.288 D/AudioCaptureManager(10864): AudioRecord started: 16000Hz mono Float32, buffer=10920, inputPreference=BuiltInMicPreferenceAccepted, routedType=15, audioFocus=off
+12-13 16:38:56.290 I/DictationService(10864): DictationService started foreground with ACTION_START: source=KEYBOARD, t+=61ms
+12-13 16:38:56.356 I/RecordingScreenKt(10864): App start skipped: a dictation is running, state=Recording
+12-13 16:38:56.382 I/olutions.dictus(10864): Compiler allocated 10MB to compile void dev.pivisolutions.dictus.recording.RecordingScreenKt.RecordingScreen(dev.pivisolutions.dictus.core.service.DictationController, androidx.datastore.core.DataStore, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int, int)
+12-13 16:38:56.525 D/EGL_emulation(10864): app_time_stats: avg=123.81ms min=8.20ms max=499.94ms count=8
+12-13 16:38:56.678 D/InsetsController(10864): hide(ime(), fromIme=false)
+12-13 16:38:56.679 I/ImeTracker(10864): dev.pivisolutions.dictus:c59722c4: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_BY_INSETS_API fromUser false
+12-13 16:38:56.680 I/ImeTracker(10864): dev.pivisolutions.dictus:5f5688a7: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_REQUEST_HIDE_WITH_CONTROL fromUser false
+12-13 16:38:56.695 I/ImeTracker(10864): dev.pivisolutions.dictus:c3fd235f: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+12-13 16:38:56.696 I/ImeTracker(10864): dev.pivisolutions.dictus:c59722c4: onHidden
+12-13 16:38:56.716 D/DictusImeService(10864): Keyboard hidden: finishingInput=false
+12-13 16:38:56.718 I/DictusImeService(10864): Editor restart: decision=focus package=dev.pivisolutions.dictus inputType=0x00000000 eligible=false
+12-13 16:38:56.753 D/InsetsController(10864): hide(ime(), fromIme=true)
+12-13 16:38:56.754 I/ImeTracker(10864): dev.pivisolutions.dictus:5f5688a7: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-13 16:38:56.776 E/FrameTracker(10864): force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@1@dev.pivisolutions.dictus>
+12-13 16:38:56.792 D/InsetsController(10864): hide(ime(), fromIme=true)
+12-13 16:38:56.792 I/ImeTracker(10864): dev.pivisolutions.dictus:c3fd235f: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-13 16:38:57.572 D/EGL_emulation(10864): app_time_stats: avg=60.08ms min=9.49ms max=416.07ms count=17
+12-13 16:38:58.344 D/UI      (10864): waveformHeartbeat surface=keyboard processing=false renderTick=100 avgLevel=0.25 maxGapMs=33
+12-13 16:38:58.382 D/UI      (10864): waveformHeartbeat surface=app processing=false renderTick=101 avgLevel=0.257 maxGapMs=33
+12-13 16:38:58.573 D/EGL_emulation(10864): app_time_stats: avg=16.03ms min=6.25ms max=28.85ms count=48
+12-13 16:38:59.591 D/EGL_emulation(10864): app_time_stats: avg=16.10ms min=4.63ms max=29.83ms count=47
+12-13 16:39:00.382 D/UI      (10864): waveformHeartbeat surface=keyboard processing=false renderTick=192 avgLevel=0.163 maxGapMs=33
+12-13 16:39:00.395 D/UI      (10864): waveformHeartbeat surface=app processing=false renderTick=192 avgLevel=0.132 maxGapMs=33
+12-13 16:39:00.591 D/EGL_emulation(10864): app_time_stats: avg=19.24ms min=6.32ms max=31.96ms count=44
+12-13 16:39:01.150 I/DictationService(10864): Call during dictation: audioMode=1, state=Recording, samples=76440, decision=TRANSCRIBE_CAPTURED
+12-13 16:39:01.153 I/DictusImeService$serviceConnection$1$onServiceConnected(10864): Call during dictation: stopped as by ✓, surface=keyboard
+12-13 16:39:01.184 D/BufferPoolAccessor2.0(10864): bufferpool2 0x7479efff07f8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/12 (fetch/transfer)
+12-13 16:39:01.184 D/BufferPoolAccessor2.0(10864): Destruction - bufferpool2 0x7479efff07f8 cached: 0/0M, 0/0% in use; allocs: 5, 0% recycled; transfers: 12, 67% unfetched
+12-13 16:39:01.185 D/BufferPoolAccessor2.0(10864): bufferpool2 0x7479effeec38 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 3/6 (fetch/transfer)
+12-13 16:39:01.185 D/BufferPoolAccessor2.0(10864): Destruction - bufferpool2 0x7479effeec38 cached: 0/0M, 0/0% in use; allocs: 5, 0% recycled; transfers: 6, 50% unfetched
+12-13 16:39:01.185 D/BufferPoolAccessor2.0(10864): bufferpool2 0x7479effef578 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/12 (fetch/transfer)
+12-13 16:39:01.185 D/BufferPoolAccessor2.0(10864): Destruction - bufferpool2 0x7479effef578 cached: 0/0M, 0/0% in use; allocs: 5, 0% recycled; transfers: 12, 67% unfetched
+12-13 16:39:01.185 D/BufferPoolAccessor2.0(10864): bufferpool2 0x7479effec298 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 3/6 (fetch/transfer)
+12-13 16:39:01.185 D/BufferPoolAccessor2.0(10864): Destruction - bufferpool2 0x7479effec298 cached: 0/0M, 0/0% in use; allocs: 5, 0% recycled; transfers: 6, 50% unfetched
+12-13 16:39:01.185 D/BufferPoolAccessor2.0(10864): bufferpool2 0x7479effef7c8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/12 (fetch/transfer)
+12-13 16:39:01.185 D/BufferPoolAccessor2.0(10864): Destruction - bufferpool2 0x7479effef7c8 cached: 0/0M, 0/0% in use; allocs: 5, 0% recycled; transfers: 12, 67% unfetched
+12-13 16:39:01.185 D/BufferPoolAccessor2.0(10864): bufferpool2 0x7479effeb268 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/12 (fetch/transfer)
+12-13 16:39:01.185 D/BufferPoolAccessor2.0(10864): Destruction - bufferpool2 0x7479effeb268 cached: 0/0M, 0/0% in use; allocs: 5, 0% recycled; transfers: 12, 67% unfetched
+12-13 16:39:01.599 I/AudioCaptureManager(10864): stopTiming step=postRoll keptAfterTapMs=439 buffers=7 samplesAfterTapMs=502 ended=deadline
+12-13 16:39:01.602 D/AudioCaptureManager(10864): AudioRecord stopped, captured 84480 samples
+12-13 16:39:01.615 D/EGL_emulation(10864): app_time_stats: avg=25.11ms min=6.65ms max=202.42ms count=35
+12-13 16:39:01.646 I/DictationService(10864): Stop sound skipped: a call stopped the dictation
+12-13 16:39:01.647 I/DictationService(10864): Recording stopped: samples=84480, audioMs=5280, t+=5417ms, transcribing
+12-13 16:39:01.656 I/DictationService(10864): confirmAndTranscribe: model=tiny, engine=WHISPER, language=fr, t+=5427ms
+12-13 16:39:01.708 I/DictationTranscriber$transcribe$transcript(10864): Transcription started: engine=whisper, model=tiny, samples=84480, audioMs=5280, factor=1.8, timeoutMs=120000, t+=5479ms
+12-13 16:39:01.709 I/PowerManagerTranscriptionWakeLock(10864): Transcription wake lock acquired: timeoutMs=180000
+12-13 16:39:01.714 D/CpuInfo (10864): Binned cpu frequencies (frequency, count): {2=4}
+12-13 16:39:01.715 D/WhisperContext$Companion(10864): Transcribing 84480 samples with 2 threads, language=fr
+12-13 16:39:01.716 I/JNI     (10864): About to run whisper_full with language='fr', threads=2, samples=84480
+12-13 16:39:02.640 D/EGL_emulation(10864): app_time_stats: avg=25.51ms min=6.93ms max=50.06ms count=36
+12-13 16:39:03.236 D/UI      (10864): waveformHeartbeat surface=keyboard processing=true renderTick=75 avgLevel=0.451 maxGapMs=83
+12-13 16:39:03.249 D/UI      (10864): waveformHeartbeat surface=app processing=true renderTick=75 avgLevel=0.451 maxGapMs=83
+12-13 16:39:03.660 D/EGL_emulation(10864): app_time_stats: avg=25.24ms min=6.62ms max=50.48ms count=37
+12-13 16:39:04.684 D/EGL_emulation(10864): app_time_stats: avg=24.65ms min=7.35ms max=44.70ms count=37
+12-13 16:39:05.264 D/UI      (10864): waveformHeartbeat surface=keyboard processing=true renderTick=150 avgLevel=0.452 maxGapMs=49
+12-13 16:39:05.266 D/UI      (10864): waveformHeartbeat surface=app processing=true renderTick=150 avgLevel=0.452 maxGapMs=49
+12-13 16:39:05.687 D/EGL_emulation(10864): app_time_stats: avg=23.63ms min=6.96ms max=45.63ms count=38
+12-13 16:39:06.188 D/BufferPoolAccessor2.0(10864): evictor expired: 6, evicted: 0
+12-13 16:39:06.692 D/EGL_emulation(10864): app_time_stats: avg=23.64ms min=7.08ms max=44.42ms count=37
+12-13 16:39:06.989 E/FrameTracker(10864): force finish cuj, time out: J<IME_INSETS_HIDE_ANIMATION::1@1@dev.pivisolutions.dictus>
+12-13 16:39:07.289 D/UI      (10864): waveformHeartbeat surface=keyboard processing=true renderTick=224 avgLevel=0.453 maxGapMs=49
+12-13 16:39:07.292 D/UI      (10864): waveformHeartbeat surface=app processing=true renderTick=224 avgLevel=0.453 maxGapMs=49
+12-13 16:39:07.719 D/EGL_emulation(10864): app_time_stats: avg=24.83ms min=7.20ms max=46.96ms count=37
+12-13 16:39:08.745 D/EGL_emulation(10864): app_time_stats: avg=24.18ms min=6.31ms max=45.06ms count=38
+12-13 16:39:09.334 D/UI      (10864): waveformHeartbeat surface=keyboard processing=true renderTick=300 avgLevel=0.454 maxGapMs=49
+12-13 16:39:09.336 D/UI      (10864): waveformHeartbeat surface=app processing=true renderTick=300 avgLevel=0.454 maxGapMs=49
+12-13 16:39:09.793 D/EGL_emulation(10864): app_time_stats: avg=24.52ms min=7.52ms max=48.76ms count=38
+12-13 16:39:10.037 I/WhisperContext$Companion(10864): whisper_full returned 0 after 8320 ms
+12-13 16:39:10.039 D/WhisperContext$Companion(10864): Transcription complete: 1 segments, 8322 ms, resultLength=31
+12-13 16:39:10.122 I/DictationTranscriber$transcribe$transcript(10864): Transcription finished: engine=whisper, durationMs=8414, rawLength=31, segments=1, complete=true, t+=13893ms
+12-13 16:39:10.124 I/PowerManagerTranscriptionWakeLock(10864): Transcription wake lock released: heldMs=8415
+12-13 16:39:10.154 I/CustomVocabulary(10864): vocabularyApplied: enabled=yes entries=0 replacements=0 chars=31
+12-13 16:39:10.155 D/DictationTranscriber(10864): Transcription processed: rawLength=31, processedLength=31, t+=13926ms
+12-13 16:39:10.180 I/DictationTranscriber(10864): Transcription outcome: state=Text, segments=1, length=31, t+=13951ms
+12-13 16:39:10.313 I/DictationTranscriber(10864): Dictation tally: added audioSeconds=5; today words=17, audioSeconds=29, timeSavedSeconds=0, t+=14084ms
+12-13 16:39:10.318 D/MediaCodecList(10864): codecHandlesFormat: no format, so no extra checks
+12-13 16:39:10.320 D/MediaCodecList(10864): codecHandlesFormat: no format, so no extra checks
+12-13 16:39:10.321 D/CCodec  (10864): allocate(c2.android.raw.decoder)
+12-13 16:39:10.321 D/CCodec  (10864): allocate(c2.android.raw.decoder)
+12-13 16:39:10.322 I/CCodec  (10864): setting up 'default' as default (vendor) store
+12-13 16:39:10.322 I/CCodec  (10864): setting up 'default' as default (vendor) store
+12-13 16:39:10.324 I/CCodec  (10864): Created component [c2.android.raw.decoder]
+12-13 16:39:10.324 D/CCodecConfig(10864): read media type: audio/raw
+12-13 16:39:10.324 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: algo.buffers.max-count.values
+12-13 16:39:10.324 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: output.subscribed-indices.values
+12-13 16:39:10.324 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-13 16:39:10.324 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-13 16:39:10.324 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-13 16:39:10.324 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: output.buffers.pool-ids.values
+12-13 16:39:10.324 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-13 16:39:10.325 I/CCodec  (10864): Created component [c2.android.raw.decoder]
+12-13 16:39:10.326 D/CCodecConfig(10864): read media type: audio/raw
+12-13 16:39:10.326 I/CCodecConfig(10864): query failed after returning 9 values (BAD_INDEX)
+12-13 16:39:10.326 D/CCodecConfig(10864): c2 config diff is Dict {
+12-13 16:39:10.326 D/CCodecConfig(10864):   c2::u32 coded.bitrate.value = 64000
+12-13 16:39:10.326 D/CCodecConfig(10864):   c2::u32 input.buffers.max-size.value = 65536
+12-13 16:39:10.326 D/CCodecConfig(10864):   c2::u32 input.delay.value = 0
+12-13 16:39:10.326 D/CCodecConfig(10864):   string input.media-type.value = "audio/raw"
+12-13 16:39:10.326 D/CCodecConfig(10864):   c2::u32 output.large-frame.max-size = 0
+12-13 16:39:10.326 D/CCodecConfig(10864):   c2::u32 output.large-frame.threshold-size = 0
+12-13 16:39:10.326 D/CCodecConfig(10864):   string output.media-type.value = "audio/raw"
+12-13 16:39:10.326 D/CCodecConfig(10864):   c2::u32 raw.channel-count.value = 2
+12-13 16:39:10.326 D/CCodecConfig(10864):   c2::u32 raw.pcm-encoding.value = 0
+12-13 16:39:10.326 D/CCodecConfig(10864):   c2::u32 raw.sample-rate.value = 44100
+12-13 16:39:10.326 D/CCodecConfig(10864): }
+12-13 16:39:10.327 D/CCodec  (10864): [c2.android.raw.decoder] buffers are bound to CCodec for this session
+12-13 16:39:10.327 D/CCodecConfig(10864): no c2 equivalents for durationUs
+12-13 16:39:10.327 D/CCodecConfig(10864): no c2 equivalents for track-id
+12-13 16:39:10.327 D/CCodecConfig(10864): no c2 equivalents for bits-per-sample
+12-13 16:39:10.327 D/CCodecConfig(10864): no c2 equivalents for flags
+12-13 16:39:10.327 D/CCodecConfig(10864): c2 config diff is   c2::u32 raw.sample-rate.value = 48000
+12-13 16:39:10.329 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: algo.buffers.max-count.values
+12-13 16:39:10.329 W/Codec2Client(10864): query -- param skipped: index = 1107298332.
+12-13 16:39:10.329 D/CCodec  (10864): encoding statistics level = 0
+12-13 16:39:10.329 D/CCodec  (10864): setup formats input: AMessage(what = 0x00000000) = {
+12-13 16:39:10.329 D/CCodec  (10864):   int32_t android._codec-pcm-encoding = 2
+12-13 16:39:10.329 D/CCodec  (10864):   int32_t bitrate = 64000
+12-13 16:39:10.329 D/CCodec  (10864):   int32_t channel-count = 2
+12-13 16:39:10.329 D/CCodec  (10864):   int32_t max-input-size = 65536
+12-13 16:39:10.329 D/CCodec  (10864):   string mime = "audio/raw"
+12-13 16:39:10.329 D/CCodec  (10864):   int32_t pcm-encoding = 2
+12-13 16:39:10.329 D/CCodec  (10864):   int32_t sample-rate = 48000
+12-13 16:39:10.329 D/CCodec  (10864): }
+12-13 16:39:10.329 D/CCodec  (10864): setup formats output: AMessage(what = 0x00000000) = {
+12-13 16:39:10.329 D/CCodec  (10864):   int32_t android._codec-pcm-encoding = 2
+12-13 16:39:10.329 D/CCodec  (10864):   int32_t buffer-batch-max-output-size = 0
+12-13 16:39:10.329 D/CCodec  (10864):   int32_t buffer-batch-threshold-output-size = 0
+12-13 16:39:10.329 D/CCodec  (10864):   int32_t channel-count = 2
+12-13 16:39:10.329 D/CCodec  (10864):   string mime = "audio/raw"
+12-13 16:39:10.329 D/CCodec  (10864):   int32_t pcm-encoding = 2
+12-13 16:39:10.329 D/CCodec  (10864):   int32_t sample-rate = 48000
+12-13 16:39:10.329 D/CCodec  (10864):   int32_t channel-mask = 0
+12-13 16:39:10.329 D/CCodec  (10864):   int32_t android._config-pcm-encoding = 2
+12-13 16:39:10.329 D/CCodec  (10864): }
+12-13 16:39:10.329 I/CCodecConfig(10864): query failed after returning 9 values (BAD_INDEX)
+12-13 16:39:10.329 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: output.subscribed-indices.values
+12-13 16:39:10.329 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-13 16:39:10.329 W/Codec2Client(10864): query -- param skipped: index = 1342179345.
+12-13 16:39:10.329 W/Codec2Client(10864): query -- param skipped: index = 2415921170.
+12-13 16:39:10.330 D/CCodecBufferChannel(10864): [c2.android.raw.decoder#202] Created input block pool with allocatorID 16 => poolID 23 - OK (0)
+12-13 16:39:10.330 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-13 16:39:10.330 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-13 16:39:10.330 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: output.buffers.pool-ids.values
+12-13 16:39:10.330 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-13 16:39:10.330 I/CCodecBufferChannel(10864): [c2.android.raw.decoder#202] Created output block pool with allocatorID 16 => poolID 165 - OK
+12-13 16:39:10.330 D/CCodecBufferChannel(10864): [c2.android.raw.decoder#202] Configured output block pool ids 165 => OK
+12-13 16:39:10.332 I/DictationService(10864): Transcription history step done: retention=EPHEMERAL, t+=14103ms
+12-13 16:39:10.333 I/CCodecConfig(10864): query failed after returning 9 values (BAD_INDEX)
+12-13 16:39:10.333 D/CCodecConfig(10864): c2 config diff is Dict {
+12-13 16:39:10.333 D/CCodecConfig(10864):   c2::u32 coded.bitrate.value = 64000
+12-13 16:39:10.333 D/CCodecConfig(10864):   c2::u32 input.buffers.max-size.value = 65536
+12-13 16:39:10.333 D/CCodecConfig(10864):   c2::u32 input.delay.value = 0
+12-13 16:39:10.333 D/CCodecConfig(10864):   string input.media-type.value = "audio/raw"
+12-13 16:39:10.333 D/CCodecConfig(10864):   c2::u32 output.large-frame.max-size = 0
+12-13 16:39:10.333 D/CCodecConfig(10864):   c2::u32 output.large-frame.threshold-size = 0
+12-13 16:39:10.333 D/CCodecConfig(10864):   string output.media-type.value = "audio/raw"
+12-13 16:39:10.333 D/CCodecConfig(10864):   c2::u32 raw.channel-count.value = 2
+12-13 16:39:10.333 D/CCodecConfig(10864):   c2::u32 raw.pcm-encoding.value = 0
+12-13 16:39:10.333 D/CCodecConfig(10864):   c2::u32 raw.sample-rate.value = 44100
+12-13 16:39:10.333 D/CCodecConfig(10864): }
+12-13 16:39:10.335 D/CCodec  (10864): [c2.android.raw.decoder] buffers are bound to CCodec for this session
+12-13 16:39:10.335 D/CCodecConfig(10864): no c2 equivalents for durationUs
+12-13 16:39:10.335 D/CCodecConfig(10864): no c2 equivalents for track-id
+12-13 16:39:10.335 D/CCodecConfig(10864): no c2 equivalents for bits-per-sample
+12-13 16:39:10.335 D/CCodecConfig(10864): no c2 equivalents for flags
+12-13 16:39:10.336 D/CCodecConfig(10864): c2 config diff is   c2::u32 raw.sample-rate.value = 48000
+12-13 16:39:10.337 W/Codec2Client(10864): query -- param skipped: index = 1107298332.
+12-13 16:39:10.337 D/CCodec  (10864): encoding statistics level = 0
+12-13 16:39:10.337 D/CCodec  (10864): setup formats input: AMessage(what = 0x00000000) = {
+12-13 16:39:10.337 D/CCodec  (10864):   int32_t android._codec-pcm-encoding = 2
+12-13 16:39:10.337 D/CCodec  (10864):   int32_t bitrate = 64000
+12-13 16:39:10.337 D/CCodec  (10864):   int32_t channel-count = 2
+12-13 16:39:10.337 D/CCodec  (10864):   int32_t max-input-size = 65536
+12-13 16:39:10.337 D/CCodec  (10864):   string mime = "audio/raw"
+12-13 16:39:10.337 D/CCodec  (10864):   int32_t pcm-encoding = 2
+12-13 16:39:10.337 D/CCodec  (10864):   int32_t sample-rate = 48000
+12-13 16:39:10.337 D/CCodec  (10864): }
+12-13 16:39:10.337 D/CCodec  (10864): setup formats output: AMessage(what = 0x00000000) = {
+12-13 16:39:10.337 D/CCodec  (10864):   int32_t android._codec-pcm-encoding = 2
+12-13 16:39:10.337 D/CCodec  (10864):   int32_t buffer-batch-max-output-size = 0
+12-13 16:39:10.337 D/CCodec  (10864):   int32_t buffer-batch-threshold-output-size = 0
+12-13 16:39:10.337 D/CCodec  (10864):   int32_t channel-count = 2
+12-13 16:39:10.337 D/CCodec  (10864):   string mime = "audio/raw"
+12-13 16:39:10.337 D/CCodec  (10864):   int32_t pcm-encoding = 2
+12-13 16:39:10.337 D/CCodec  (10864):   int32_t sample-rate = 48000
+12-13 16:39:10.337 D/CCodec  (10864):   int32_t channel-mask = 0
+12-13 16:39:10.337 D/CCodec  (10864):   int32_t android._config-pcm-encoding = 2
+12-13 16:39:10.337 D/CCodec  (10864): }
+12-13 16:39:10.337 I/CCodecConfig(10864): query failed after returning 9 values (BAD_INDEX)
+12-13 16:39:10.339 I/DictationService(10864): Transcription pipeline done, t+=14110ms
+12-13 16:39:10.343 I/hw-BpHwBinder(10864): onLastStrongRef automatically unlinking death recipients
+12-13 16:39:10.345 I/INSERT  (10864): Dictation inserted: d=a9960a, length=31, committed=true, t+=14116ms
+12-13 16:39:10.347 W/Codec2Client(10864): query -- param skipped: index = 1342179345.
+12-13 16:39:10.347 W/Codec2Client(10864): query -- param skipped: index = 2415921170.
+12-13 16:39:10.348 D/CCodecBufferChannel(10864): [c2.android.raw.decoder#674] Created input block pool with allocatorID 16 => poolID 24 - OK (0)
+12-13 16:39:10.349 I/CCodecBufferChannel(10864): [c2.android.raw.decoder#674] Created output block pool with allocatorID 16 => poolID 166 - OK
+12-13 16:39:10.349 D/CCodecBufferChannel(10864): [c2.android.raw.decoder#674] Configured output block pool ids 166 => OK
+12-13 16:39:10.355 D/MediaCodecList(10864): codecHandlesFormat: no format, so no extra checks
+12-13 16:39:10.356 D/CCodec  (10864): allocate(c2.android.raw.decoder)
+12-13 16:39:10.356 I/CCodec  (10864): setting up 'default' as default (vendor) store
+12-13 16:39:10.357 I/CCodec  (10864): Created component [c2.android.raw.decoder]
+12-13 16:39:10.357 D/CCodecConfig(10864): read media type: audio/raw
+12-13 16:39:10.358 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: algo.buffers.max-count.values
+12-13 16:39:10.358 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: output.subscribed-indices.values
+12-13 16:39:10.358 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-13 16:39:10.358 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-13 16:39:10.358 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-13 16:39:10.358 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: output.buffers.pool-ids.values
+12-13 16:39:10.358 D/ReflectedParamUpdater(10864): extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-13 16:39:10.359 I/CCodecConfig(10864): query failed after returning 9 values (BAD_INDEX)
+12-13 16:39:10.359 D/CCodecConfig(10864): c2 config diff is Dict {
+12-13 16:39:10.359 D/CCodecConfig(10864):   c2::u32 coded.bitrate.value = 64000
+12-13 16:39:10.359 D/CCodecConfig(10864):   c2::u32 input.buffers.max-size.value = 65536
+12-13 16:39:10.359 D/CCodecConfig(10864):   c2::u32 input.delay.value = 0
+12-13 16:39:10.359 D/CCodecConfig(10864):   string input.media-type.value = "audio/raw"
+12-13 16:39:10.359 D/CCodecConfig(10864):   c2::u32 output.large-frame.max-size = 0
+12-13 16:39:10.359 D/CCodecConfig(10864):   c2::u32 output.large-frame.threshold-size = 0
+12-13 16:39:10.359 D/CCodecConfig(10864):   string output.media-type.value = "audio/raw"
+12-13 16:39:10.359 D/CCodecConfig(10864):   c2::u32 raw.channel-count.value = 2
+12-13 16:39:10.359 D/CCodecConfig(10864):   c2::u32 raw.pcm-encoding.value = 0
+12-13 16:39:10.359 D/CCodecConfig(10864):   c2::u32 raw.sample-rate.value = 44100
+12-13 16:39:10.359 D/CCodecConfig(10864): }
+12-13 16:39:10.360 D/CCodec  (10864): [c2.android.raw.decoder] buffers are bound to CCodec for this session
+12-13 16:39:10.360 D/CCodecConfig(10864): no c2 equivalents for durationUs
+12-13 16:39:10.360 D/CCodecConfig(10864): no c2 equivalents for track-id
+12-13 16:39:10.360 D/CCodecConfig(10864): no c2 equivalents for bits-per-sample
+12-13 16:39:10.360 D/CCodecConfig(10864): no c2 equivalents for flags
+12-13 16:39:10.360 D/CCodecConfig(10864): c2 config diff is   c2::u32 raw.sample-rate.value = 48000
+12-13 16:39:10.360 W/Codec2Client(10864): query -- param skipped: index = 1107298332.
+12-13 16:39:10.360 D/CCodec  (10864): encoding statistics level = 0
+12-13 16:39:10.360 D/CCodec  (10864): setup formats input: AMessage(what = 0x00000000) = {
+12-13 16:39:10.360 D/CCodec  (10864):   int32_t android._codec-pcm-encoding = 2
+12-13 16:39:10.360 D/CCodec  (10864):   int32_t bitrate = 64000
+12-13 16:39:10.360 D/CCodec  (10864):   int32_t channel-count = 2
+12-13 16:39:10.360 D/CCodec  (10864):   int32_t max-input-size = 65536
+12-13 16:39:10.360 D/CCodec  (10864):   string mime = "audio/raw"
+12-13 16:39:10.360 D/CCodec  (10864):   int32_t pcm-encoding = 2
+12-13 16:39:10.360 D/CCodec  (10864):   int32_t sample-rate = 48000
+12-13 16:39:10.360 D/CCodec  (10864): }
+12-13 16:39:10.360 D/CCodec  (10864): setup formats output: AMessage(what = 0x00000000) = {
+12-13 16:39:10.360 D/CCodec  (10864):   int32_t android._codec-pcm-encoding = 2
+12-13 16:39:10.360 D/CCodec  (10864):   int32_t buffer-batch-max-output-size = 0
+12-13 16:39:10.360 D/CCodec  (10864):   int32_t buffer-batch-threshold-output-size = 0
+12-13 16:39:10.360 D/CCodec  (10864):   int32_t channel-count = 2
+12-13 16:39:10.360 D/CCodec  (10864):   string mime = "audio/raw"
+12-13 16:39:10.360 D/CCodec  (10864):   int32_t pcm-encoding = 2
+12-13 16:39:10.360 D/CCodec  (10864):   int32_t sample-rate = 48000
+12-13 16:39:10.360 D/CCodec  (10864):   int32_t channel-mask = 0
+12-13 16:39:10.360 D/CCodec  (10864):   int32_t android._config-pcm-encoding = 2
+12-13 16:39:10.360 D/CCodec  (10864): }
+12-13 16:39:10.360 I/CCodecConfig(10864): query failed after returning 9 values (BAD_INDEX)
+12-13 16:39:10.365 W/Codec2Client(10864): query -- param skipped: index = 1342179345.
+12-13 16:39:10.365 W/Codec2Client(10864): query -- param skipped: index = 2415921170.
+12-13 16:39:10.366 D/CCodecBufferChannel(10864): [c2.android.raw.decoder#413] Created input block pool with allocatorID 16 => poolID 25 - OK (0)
+12-13 16:39:10.367 I/CCodecBufferChannel(10864): [c2.android.raw.decoder#413] Created output block pool with allocatorID 16 => poolID 168 - OK
+12-13 16:39:10.367 D/CCodecBufferChannel(10864): [c2.android.raw.decoder#413] Configured output block pool ids 168 => OK
+12-13 16:39:10.370 I/hw-BpHwBinder(10864): onLastStrongRef automatically unlinking death recipients
+12-13 16:39:10.376 D/CCodecBufferChannel(10864): [c2.android.raw.decoder#413] MediaCodec discarded an unknown buffer
+12-13 16:39:10.376 D/CCodecBufferChannel(10864): [c2.android.raw.decoder#413] MediaCodec discarded an unknown buffer
+12-13 16:39:10.376 D/CCodecBufferChannel(10864): [c2.android.raw.decoder#413] MediaCodec discarded an unknown buffer
+12-13 16:39:10.377 I/hw-BpHwBinder(10864): onLastStrongRef automatically unlinking death recipients
+12-13 16:39:10.431 D/DictusImeService$KeyboardContent(10864): Suggestion bar: slot=DictationUndo mode=COMPLETION computed=- received=0 shown=0 reason=hidden by DictationUndo

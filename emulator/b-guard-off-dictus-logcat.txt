@@ -1,0 +1,45 @@
+--------- beginning of main
+12-13 16:37:56.927 W/WindowOnBackDispatcher(10018): OnBackInvokedCallback is not enabled for the application.
+12-13 16:37:56.927 W/WindowOnBackDispatcher(10018): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-13 16:37:56.932 D/EGL_emulation(10018): app_time_stats: avg=383.76ms min=18.71ms max=1460.21ms count=4
+12-13 16:37:56.956 I/DictationService(10018): Recording requested: source=app, t+=0ms
+12-13 16:37:56.972 W/AudioRecord(10018): restoreRecord_l(58) called from setInputDevice()
+12-13 16:37:56.979 D/AudioCaptureManager(10018): AudioRecord started: 16000Hz mono Float32, buffer=10920, inputPreference=BuiltInMicPreferenceAccepted, routedType=15, audioFocus=off
+12-13 16:37:56.981 I/DictationService(10018): DictationService started foreground with ACTION_START: source=APP, t+=24ms
+12-13 16:37:58.010 D/EGL_emulation(10018): app_time_stats: avg=55.63ms min=6.28ms max=682.03ms count=18
+12-13 16:37:59.015 D/UI      (10018): waveformHeartbeat surface=app processing=false renderTick=107 avgLevel=0.275 maxGapMs=33
+12-13 16:37:59.028 D/EGL_emulation(10018): app_time_stats: avg=22.45ms min=6.36ms max=204.18ms count=38
+12-13 16:38:00.030 D/EGL_emulation(10018): app_time_stats: avg=17.10ms min=5.99ms max=30.76ms count=47
+12-13 16:38:01.029 D/UI      (10018): waveformHeartbeat surface=app processing=false renderTick=198 avgLevel=0.164 maxGapMs=33
+12-13 16:38:01.047 D/EGL_emulation(10018): app_time_stats: avg=18.54ms min=6.13ms max=34.03ms count=44
+12-13 16:38:01.745 D/BufferPoolAccessor2.0(10018): bufferpool2 0x7479effee0a8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 3/6 (fetch/transfer)
+12-13 16:38:01.745 D/BufferPoolAccessor2.0(10018): Destruction - bufferpool2 0x7479effee0a8 cached: 0/0M, 0/0% in use; allocs: 5, 0% recycled; transfers: 6, 50% unfetched
+12-13 16:38:01.745 D/BufferPoolAccessor2.0(10018): bufferpool2 0x7479effe7898 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/12 (fetch/transfer)
+12-13 16:38:01.747 D/BufferPoolAccessor2.0(10018): Destruction - bufferpool2 0x7479effe7898 cached: 0/0M, 0/0% in use; allocs: 5, 0% recycled; transfers: 12, 67% unfetched
+12-13 16:38:01.747 D/BufferPoolAccessor2.0(10018): bufferpool2 0x7479effebdf8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/12 (fetch/transfer)
+12-13 16:38:01.747 D/BufferPoolAccessor2.0(10018): Destruction - bufferpool2 0x7479effebdf8 cached: 0/0M, 0/0% in use; allocs: 5, 0% recycled; transfers: 12, 67% unfetched
+12-13 16:38:01.748 D/BufferPoolAccessor2.0(10018): bufferpool2 0x7479efff4d58 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/12 (fetch/transfer)
+12-13 16:38:01.748 D/BufferPoolAccessor2.0(10018): Destruction - bufferpool2 0x7479efff4d58 cached: 0/0M, 0/0% in use; allocs: 5, 0% recycled; transfers: 12, 67% unfetched
+12-13 16:38:01.748 D/BufferPoolAccessor2.0(10018): bufferpool2 0x7479efff5698 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 3/6 (fetch/transfer)
+12-13 16:38:01.748 D/BufferPoolAccessor2.0(10018): Destruction - bufferpool2 0x7479efff5698 cached: 0/0M, 0/0% in use; allocs: 5, 0% recycled; transfers: 6, 50% unfetched
+12-13 16:38:01.750 D/BufferPoolAccessor2.0(10018): bufferpool2 0x7479efffdcb8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/12 (fetch/transfer)
+12-13 16:38:01.751 D/BufferPoolAccessor2.0(10018): Destruction - bufferpool2 0x7479efffdcb8 cached: 0/0M, 0/0% in use; allocs: 5, 0% recycled; transfers: 12, 67% unfetched
+12-13 16:38:02.124 D/EGL_emulation(10018): app_time_stats: avg=42.49ms min=6.34ms max=563.97ms count=23
+12-13 16:38:03.038 D/UI      (10018): waveformHeartbeat surface=app processing=false renderTick=310 avgLevel=0.0 maxGapMs=66
+12-13 16:38:04.099 D/EGL_emulation(10018): app_time_stats: avg=489.11ms min=17.23ms max=978.18ms count=4
+12-13 16:38:05.055 D/UI      (10018): waveformHeartbeat surface=app processing=false renderTick=431 avgLevel=0.0 maxGapMs=16
+12-13 16:38:05.113 D/EGL_emulation(10018): app_time_stats: avg=337.86ms min=11.03ms max=984.42ms count=3
+12-13 16:38:06.114 D/EGL_emulation(10018): app_time_stats: avg=500.47ms min=19.15ms max=981.79ms count=2
+12-13 16:38:06.746 D/BufferPoolAccessor2.0(10018): evictor expired: 1, evicted: 0
+12-13 16:38:07.071 D/UI      (10018): waveformHeartbeat surface=app processing=false renderTick=552 avgLevel=0.0 maxGapMs=16
+12-13 16:38:07.746 D/BufferPoolAccessor2.0(10018): evictor expired: 5, evicted: 0
+12-13 16:38:08.093 D/EGL_emulation(10018): app_time_stats: avg=659.25ms min=18.34ms max=980.33ms count=3
+12-13 16:38:09.088 D/UI      (10018): waveformHeartbeat surface=app processing=false renderTick=673 avgLevel=0.0 maxGapMs=16
+12-13 16:38:09.094 D/EGL_emulation(10018): app_time_stats: avg=500.23ms min=31.26ms max=969.21ms count=2
+12-13 16:38:10.114 D/EGL_emulation(10018): app_time_stats: avg=339.73ms min=17.21ms max=982.13ms count=3
+12-13 16:38:11.105 D/UI      (10018): waveformHeartbeat surface=app processing=false renderTick=794 avgLevel=0.0 maxGapMs=16
+12-13 16:38:11.125 D/EGL_emulation(10018): app_time_stats: avg=505.66ms min=31.35ms max=979.97ms count=2
+12-13 16:38:13.093 D/EGL_emulation(10018): app_time_stats: avg=656.05ms min=23.42ms max=973.44ms count=3
+12-13 16:38:13.122 D/UI      (10018): waveformHeartbeat surface=app processing=false renderTick=915 avgLevel=0.0 maxGapMs=16
+12-13 16:38:14.122 D/EGL_emulation(10018): app_time_stats: avg=342.12ms min=17.69ms max=980.17ms count=3
+12-13 16:38:15.138 D/UI      (10018): waveformHeartbeat surface=app processing=false renderTick=1036 avgLevel=0.0 maxGapMs=16

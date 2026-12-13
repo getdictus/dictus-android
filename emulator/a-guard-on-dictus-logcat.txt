@@ -1,0 +1,7 @@
+12-13 16:33:20.267 D/DictationService$onCreate( 7563): Dictation call guard: on
+12-13 16:33:24.667 W/RecordingScreenKt( 7563): App start refused: a call holds the microphone, notice shown
+12-13 16:34:02.147 I/DictusImeService( 7563): Mic tap: state=Idle, bound=true, mic=granted, engine=Ready(modelKey=tiny)
+12-13 16:34:02.148 W/DictusImeService( 7563): Mic tap refused: a call holds the microphone, notice shown
+12-13 16:37:13.736 D/DictationService$onCreate(10018): Dictation call guard: off
+12-13 16:38:34.809 D/DictationService$onCreate(10864): Dictation call guard: on
+12-13 16:38:56.229 I/DictusImeService(10864): Mic tap: state=Idle, bound=true, mic=granted, engine=Ready(modelKey=tiny)

@@ -1,0 +1,18 @@
+--------- beginning of main
+12-13 16:35:18.089 I/olutions.dictus( 7563): Background concurrent mark compact GC freed 9533KB AllocSpace bytes, 6(424KB) LOS objects, 49% free, 9443KB/18MB, paused 176us,5.667ms total 62.809ms
+12-13 16:35:18.464 I/DictationService( 7563): Call during dictation: audioMode=1, state=Recording, samples=8190, decision=TRANSCRIBE_CAPTURED
+12-13 16:35:18.466 I/RecordingScreenKt$RecordingScreen( 7563): Call during dictation: stopped as by Stop, surface=app
+12-13 16:35:18.863 D/EGL_emulation( 7563): app_time_stats: avg=33.31ms min=6.01ms max=280.40ms count=28
+12-13 16:35:18.864 I/AudioCaptureManager( 7563): stopTiming step=postRoll keptAfterTapMs=372 buffers=6 samplesAfterTapMs=368 ended=deadline
+12-13 16:35:18.870 D/AudioCaptureManager( 7563): AudioRecord stopped, captured 14080 samples
+12-13 16:35:18.871 I/DictationService( 7563): Stop sound skipped: a call stopped the dictation
+12-13 16:35:18.872 I/DictationService( 7563): Recording stopped: samples=14080, audioMs=880, t+=1004ms, transcribing
+12-13 16:35:18.899 I/DictationService( 7563): confirmAndTranscribe: model=tiny, engine=WHISPER, language=fr, t+=1031ms
+12-13 16:35:18.902 I/DictationTranscriber$transcribe$transcript( 7563): Transcription started: engine=whisper, model=tiny, samples=14080, audioMs=880, factor=1.8, timeoutMs=120000, t+=1034ms
+12-13 16:35:18.903 I/PowerManagerTranscriptionWakeLock( 7563): Transcription wake lock acquired: timeoutMs=180000
+12-13 16:35:18.906 D/CpuInfo ( 7563): Binned cpu frequencies (frequency, count): {2=4}
+12-13 16:35:18.906 D/WhisperContext$Companion( 7563): Transcribing 14080 samples with 2 threads, language=fr
+12-13 16:35:18.907 I/JNI     ( 7563): About to run whisper_full with language='fr', threads=2, samples=14080
+12-13 16:35:19.869 D/EGL_emulation( 7563): app_time_stats: avg=24.14ms min=4.79ms max=44.11ms count=38
+12-13 16:35:20.502 D/UI      ( 7563): waveformHeartbeat surface=app processing=true renderTick=75 avgLevel=0.451 maxGapMs=66
+12-13 16:35:20.890 D/EGL_emulation( 7563): app_time_stats: avg=24.00ms min=7.06ms max=45.52ms count=37

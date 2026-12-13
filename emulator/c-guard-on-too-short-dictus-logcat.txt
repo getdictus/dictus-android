@@ -1,0 +1,64 @@
+--------- beginning of main
+12-13 16:35:55.351 W/WindowOnBackDispatcher( 7563): OnBackInvokedCallback is not enabled for the application.
+12-13 16:35:55.351 W/WindowOnBackDispatcher( 7563): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-13 16:35:55.358 D/EGL_emulation( 7563): app_time_stats: avg=954.70ms min=5.22ms max=15968.38ms count=17
+12-13 16:35:55.366 I/DictationService( 7563): Recording requested: source=app, t+=0ms
+12-13 16:35:55.412 W/AudioRecord( 7563): restoreRecord_l(37) called from setInputDevice()
+12-13 16:35:55.419 D/AudioCaptureManager( 7563): AudioRecord started: 16000Hz mono Float32, buffer=10920, inputPreference=BuiltInMicPreferenceAccepted, routedType=15, audioFocus=off
+12-13 16:35:55.422 I/DictationService( 7563): DictationService started foreground with ACTION_START: source=APP, t+=55ms
+12-13 16:35:55.431 I/DictusImeService$serviceConnection$1$onServiceConnected( 7563): Keyboard mic refused: dictation in progress in the app
+12-13 16:35:55.454 D/DictusImeService$KeyboardContent( 7563): Suggestion bar: slot=AppDictationInProgress mode=COMPLETION computed=- received=0 shown=0 reason=hidden by AppDictationInProgress
+12-13 16:35:55.819 I/DictationService( 7563): Call during dictation: audioMode=1, state=Recording, samples=5460, decision=DISCARD_TOO_SHORT
+12-13 16:35:55.821 I/RecordingScreenKt$RecordingScreen( 7563): Call during dictation: stopped as by Stop, surface=app
+12-13 16:35:56.165 I/AudioCaptureManager( 7563): stopTiming step=postRoll keptAfterTapMs=337 buffers=6 samplesAfterTapMs=378 ended=deadline
+12-13 16:35:56.166 D/AudioCaptureManager( 7563): AudioRecord stopped, captured 11520 samples
+12-13 16:35:56.168 I/DictationService( 7563): Stop sound skipped: a call stopped the dictation
+12-13 16:35:56.168 I/DictationService( 7563): Recording stopped: samples=11520, audioMs=720, t+=802ms, transcribing
+12-13 16:35:56.169 I/DictationService( 7563): confirmAndTranscribe: model=tiny, engine=WHISPER, language=fr, t+=803ms
+12-13 16:35:56.171 I/DictationTranscriber$transcribe$transcript( 7563): Transcription started: engine=whisper, model=tiny, samples=11520, audioMs=720, factor=1.8, timeoutMs=120000, t+=805ms
+12-13 16:35:56.173 I/PowerManagerTranscriptionWakeLock( 7563): Transcription wake lock acquired: timeoutMs=180000
+12-13 16:35:56.180 D/CpuInfo ( 7563): Binned cpu frequencies (frequency, count): {2=4}
+12-13 16:35:56.180 D/WhisperContext$Companion( 7563): Transcribing 11520 samples with 2 threads, language=fr
+12-13 16:35:56.181 I/JNI     ( 7563): About to run whisper_full with language='fr', threads=2, samples=11520
+12-13 16:35:56.361 D/EGL_emulation( 7563): app_time_stats: avg=27.63ms min=6.93ms max=166.29ms count=32
+12-13 16:35:57.386 D/EGL_emulation( 7563): app_time_stats: avg=25.62ms min=6.94ms max=47.27ms count=36
+12-13 16:35:57.873 D/UI      ( 7563): waveformHeartbeat surface=app processing=true renderTick=74 avgLevel=0.451 maxGapMs=66
+12-13 16:35:58.410 D/EGL_emulation( 7563): app_time_stats: avg=23.28ms min=5.99ms max=42.94ms count=39
+12-13 16:35:59.425 D/EGL_emulation( 7563): app_time_stats: avg=30.80ms min=7.24ms max=89.46ms count=31
+12-13 16:35:59.910 D/UI      ( 7563): waveformHeartbeat surface=app processing=true renderTick=146 avgLevel=0.451 maxGapMs=133
+12-13 16:36:00.445 D/EGL_emulation( 7563): app_time_stats: avg=19.02ms min=6.71ms max=34.97ms count=43
+12-13 16:36:01.459 D/EGL_emulation( 7563): app_time_stats: avg=20.14ms min=7.22ms max=45.77ms count=43
+12-13 16:36:01.942 D/UI      ( 7563): waveformHeartbeat surface=app processing=true renderTick=232 avgLevel=0.452 maxGapMs=33
+12-13 16:36:02.479 D/EGL_emulation( 7563): app_time_stats: avg=19.48ms min=6.59ms max=33.97ms count=43
+12-13 16:36:03.494 D/EGL_emulation( 7563): app_time_stats: avg=19.07ms min=5.92ms max=33.17ms count=44
+12-13 16:36:03.960 D/UI      ( 7563): waveformHeartbeat surface=app processing=true renderTick=319 avgLevel=0.453 maxGapMs=49
+12-13 16:36:04.501 D/EGL_emulation( 7563): app_time_stats: avg=18.91ms min=6.83ms max=44.24ms count=44
+12-13 16:36:05.524 D/EGL_emulation( 7563): app_time_stats: avg=18.67ms min=7.15ms max=34.42ms count=45
+12-13 16:36:05.995 D/UI      ( 7563): waveformHeartbeat surface=app processing=true renderTick=409 avgLevel=0.453 maxGapMs=33
+12-13 16:36:06.557 D/EGL_emulation( 7563): app_time_stats: avg=19.18ms min=7.03ms max=36.96ms count=45
+12-13 16:36:07.577 D/EGL_emulation( 7563): app_time_stats: avg=19.41ms min=7.00ms max=35.21ms count=44
+12-13 16:36:08.009 D/UI      ( 7563): waveformHeartbeat surface=app processing=true renderTick=496 avgLevel=0.454 maxGapMs=49
+12-13 16:36:08.610 D/EGL_emulation( 7563): app_time_stats: avg=19.19ms min=7.00ms max=36.90ms count=45
+12-13 16:36:09.624 D/EGL_emulation( 7563): app_time_stats: avg=18.53ms min=6.91ms max=35.06ms count=45
+12-13 16:36:10.043 D/UI      ( 7563): waveformHeartbeat surface=app processing=true renderTick=585 avgLevel=0.455 maxGapMs=33
+12-13 16:36:10.628 D/EGL_emulation( 7563): app_time_stats: avg=19.28ms min=6.91ms max=35.36ms count=44
+12-13 16:36:11.636 D/EGL_emulation( 7563): app_time_stats: avg=19.01ms min=6.92ms max=35.12ms count=44
+12-13 16:36:12.066 D/UI      ( 7563): waveformHeartbeat surface=app processing=true renderTick=673 avgLevel=0.455 maxGapMs=33
+12-13 16:36:12.637 D/EGL_emulation( 7563): app_time_stats: avg=19.83ms min=6.91ms max=36.62ms count=43
+12-13 16:36:13.660 D/EGL_emulation( 7563): app_time_stats: avg=19.58ms min=6.79ms max=39.54ms count=44
+12-13 16:36:14.095 D/UI      ( 7563): waveformHeartbeat surface=app processing=true renderTick=760 avgLevel=0.456 maxGapMs=49
+12-13 16:36:14.666 D/EGL_emulation( 7563): app_time_stats: avg=19.43ms min=7.13ms max=36.72ms count=44
+12-13 16:36:15.675 D/EGL_emulation( 7563): app_time_stats: avg=19.23ms min=6.97ms max=33.61ms count=43
+12-13 16:36:15.840 I/WhisperContext$Companion( 7563): whisper_full returned 0 after 19659 ms
+12-13 16:36:15.842 D/WhisperContext$Companion( 7563): Transcription complete: 1 segments, 19660 ms, resultLength=10
+12-13 16:36:15.861 I/DictationTranscriber$transcribe$transcript( 7563): Transcription finished: engine=whisper, durationMs=19689, rawLength=10, segments=1, complete=true, t+=20495ms
+12-13 16:36:15.863 I/PowerManagerTranscriptionWakeLock( 7563): Transcription wake lock released: heldMs=19690
+12-13 16:36:15.898 I/CustomVocabulary( 7563): vocabularyApplied: enabled=yes entries=0 replacements=0 chars=0
+12-13 16:36:15.898 D/DictationTranscriber( 7563): Transcription processed: rawLength=10, processedLength=0, t+=20532ms
+12-13 16:36:15.915 I/DictationTranscriber( 7563): Transcription outcome: state=NoWordsDetected, segments=1, length=0, t+=20548ms
+12-13 16:36:15.918 I/DictationTranscriber( 7563): confirmAndTranscribe: no words detected, nothing saved
+12-13 16:36:15.921 I/DictationService( 7563): Transcription pipeline done, t+=20554ms
+12-13 16:36:15.923 I/RecordingScreenKt$RecordingScreen$confirmStop( 7563): No words detected notice shown: surface=app
+12-13 16:36:15.944 I/RecordingScreenKt$RecordingScreen( 7563): Dictation result shown: surface=app, noWords=true, t+=20577ms
+12-13 16:36:15.963 D/DictusImeService$KeyboardContent( 7563): Suggestion bar: slot=Empty mode=COMPLETION computed=- received=0 shown=0 reason=cleared
+12-13 16:36:16.003 I/olutions.dictus( 7563): Background concurrent mark compact GC freed 9416KB AllocSpace bytes, 5(100KB) LOS objects, 49% free, 9379KB/18MB, paused 133us,6.098ms total 80.903ms
