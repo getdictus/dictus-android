@@ -85,6 +85,13 @@ fun FeedbackScreen(
         }
     }
     var askingForLog by remember { mutableStateOf(false) }
+    val fieldFocus = rememberFeedbackFieldFocus()
+    RestoreFeedbackFieldFocus(fieldFocus, enabled = state.phase != Phase.Sent)
+    // The log preview is a screen of its own: coming back from it must not reopen the keyboard.
+    val seeLog = {
+        fieldFocus.forget()
+        onSeeLog()
+    }
     val shareLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         viewModel.shareEnded()
     }
@@ -131,7 +138,8 @@ fun FeedbackScreen(
             FeedbackForm(
                 state = state,
                 viewModel = viewModel,
-                onSeeLog = onSeeLog,
+                fieldFocus = fieldFocus,
+                onSeeLog = seeLog,
                 onShare = { shareLauncher.launch(viewModel.shareIntent()) },
             )
         }
@@ -149,7 +157,7 @@ fun FeedbackScreen(
             },
             onSeeLog = {
                 askingForLog = false
-                onSeeLog()
+                seeLog()
             },
             onDismiss = { askingForLog = false },
         )
@@ -160,6 +168,7 @@ fun FeedbackScreen(
 private fun FeedbackForm(
     state: FeedbackViewModel.State,
     viewModel: FeedbackViewModel,
+    fieldFocus: FeedbackFieldFocus,
     onSeeLog: () -> Unit,
     onShare: () -> Unit,
 ) {
@@ -207,6 +216,7 @@ private fun FeedbackForm(
                 label = stringResource(R.string.feedback_name),
                 enabled = editable,
                 tag = "feedback.name",
+                focus = fieldFocus,
                 keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                 onChange = { value -> viewModel.updateDraft { it.copy(name = value) } },
             )
@@ -215,6 +225,7 @@ private fun FeedbackForm(
                 label = stringResource(R.string.feedback_email),
                 enabled = editable,
                 tag = "feedback.email",
+                focus = fieldFocus,
                 keyboard = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false),
                 onChange = { value -> viewModel.updateDraft { it.copy(email = value) } },
             )
@@ -244,6 +255,7 @@ private fun FeedbackForm(
                 label = messagePrompt(draft.kind),
                 enabled = editable,
                 tag = "feedback.message",
+                focus = fieldFocus,
                 keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 singleLine = false,
                 onChange = { value -> viewModel.updateDraft { it.copy(message = value) } },
@@ -477,6 +489,7 @@ private fun Field(
     label: String,
     enabled: Boolean,
     tag: String,
+    focus: FeedbackFieldFocus,
     keyboard: KeyboardOptions,
     onChange: (String) -> Unit,
     singleLine: Boolean = true,
@@ -493,6 +506,7 @@ private fun Field(
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 6.dp)
             .then(if (singleLine) Modifier else Modifier.heightIn(min = 140.dp))
+            .then(focus.modifier(tag))
             .testTag(tag),
     )
 }
