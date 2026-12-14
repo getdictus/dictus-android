@@ -20,10 +20,8 @@ data class KeyboardPanelRow(
  * before its ~200 ms key grid rebuild. Here the panel draws straight from the DataStore flow, which
  * emits the edit at once, and the key grid is hidden under the panel anyway.
  *
- * WHY the rows are the « Langues actives » ones (#486): with its debug switch on, the user has said
- * which languages they type in; the panel lists only those. Off, every language, as iOS does.
- * The active language is always listed, even unchecked (Réglages › « Langue du clavier » can pick
- * one), so the panel always shows which language the keyboard types in.
+ * WHY every language, whatever « Langues actives » stores (#486): the panel is the one place to
+ * change language or layout, as on iOS, which lists `SupportedLanguage.allCases`.
  */
 data class KeyboardPanelState(val rows: List<KeyboardPanelRow>) {
 
@@ -37,11 +35,10 @@ data class KeyboardPanelState(val rows: List<KeyboardPanelRow>) {
             debuggable && preferences[PreferenceKeys.DEBUG_KEYBOARD_PANEL] == true
 
         /** The panel as [preferences] describe it, in registry order. */
-        fun of(preferences: Preferences, debuggable: Boolean): KeyboardPanelState {
+        fun of(preferences: Preferences): KeyboardPanelState {
             val active = KeyboardLayoutPreference.activeLanguage(preferences)
-            val listed = ActiveKeyboardLanguages.cycle(preferences, debuggable)
             return KeyboardPanelState(
-                SupportedLanguage.entries.filter { it in listed || it == active }.map { language ->
+                SupportedLanguage.entries.map { language ->
                     KeyboardPanelRow(
                         language = language,
                         layout = KeyboardLayoutPreference.layout(preferences, language),
