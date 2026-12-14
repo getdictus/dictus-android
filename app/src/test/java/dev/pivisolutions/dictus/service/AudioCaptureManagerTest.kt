@@ -1,5 +1,6 @@
 package dev.pivisolutions.dictus.service
 
+import android.media.AudioRecord
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -66,12 +67,13 @@ class AudioCaptureManagerTest {
      * A microphone that returns a full chunk every [chunkMs], each filled with its own index.
      * Like AudioRecord, stop() releases the read in flight: it returns a half chunk of [IN_FLIGHT],
      * and the next read ends the input. [stallAfterMs] stops delivering chunks (a stuck route);
-     * [endAfterChunks] ends the input on its own (a recorder error).
+     * [endAfterChunks] ends the input on its own with [endCode] (a recorder error).
      */
     private inner class FakeMic(
         private val chunkMs: Long = 20L,
         private val stallAfterMs: Long = Long.MAX_VALUE,
         private val endAfterChunks: Int = Int.MAX_VALUE,
+        private val endCode: Int = -1,
     ) : PcmRecorder {
         private val openedAt = now()
 
@@ -83,7 +85,8 @@ class AudioCaptureManagerTest {
         val chunkReturnedAtMs = CopyOnWriteArrayList<Long>()
 
         override fun read(buffer: FloatArray, size: Int): Int {
-            if (inFlightGiven || chunkReturnedAtMs.size >= endAfterChunks) return -1
+            if (inFlightGiven) return -1
+            if (chunkReturnedAtMs.size >= endAfterChunks) return endCode
             val until = now() + chunkMs
             while (now() < until || now() - openedAt >= stallAfterMs) {
                 if (stopAtMs >= 0) {
@@ -187,6 +190,37 @@ class AudioCaptureManagerTest {
         assertTrue("recorder stopped $stopDelayMs ms after the tap, expected ~700", stopDelayMs in 700..1_500)
         val chunk = AudioCaptureManager.READ_CHUNK_SAMPLES
         assertEquals(chunksBeforeTap * chunk + chunk / 2, samples.size)
+    }
+
+    // --- The input ending on an error, the audio server's death (#525) ---
+
+    private fun managerReportingFailures(mic: FakeMic, failures: MutableList<Int>) =
+        managerOn(mic).apply { onInputFailed = { code -> failures += code } }
+
+    @Test
+    fun `an input that ends on an error is reported once with its code and keeps the audio`() = runBlocking {
+        val failures = CopyOnWriteArrayList<Int>()
+        val manager = managerReportingFailures(FakeMic(endAfterChunks = 3, endCode = AudioRecord.ERROR_DEAD_OBJECT), failures)
+        manager.start(readScope)
+        delay(150)
+
+        assertEquals(listOf(AudioRecord.ERROR_DEAD_OBJECT), failures)
+        assertEquals(3 * AudioCaptureManager.READ_CHUNK_SAMPLES, manager.capturedSampleCount)
+        assertEquals(3 * AudioCaptureManager.READ_CHUNK_SAMPLES, manager.stopAfterPostRoll().size)
+        assertEquals(1, failures.size)
+    }
+
+    @Test
+    fun `a stop or a cancel ends the input without reporting an error`() = runBlocking {
+        val failures = CopyOnWriteArrayList<Int>()
+        for (end in listOf<suspend (AudioCaptureManager) -> Unit>({ it.stopAfterPostRoll() }, { it.stop() }, { it.cancel() })) {
+            val manager = managerReportingFailures(FakeMic(), failures)
+            manager.start(readScope)
+            delay(60)
+            end(manager)
+        }
+
+        assertTrue(failures.isEmpty())
     }
 
     @Test

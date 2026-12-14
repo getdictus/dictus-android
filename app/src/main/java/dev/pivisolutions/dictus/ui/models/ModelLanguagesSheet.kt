@@ -36,6 +36,7 @@ import dev.pivisolutions.dictus.core.theme.LocalDictusColors
 import dev.pivisolutions.dictus.model.LanguageCoverage
 import dev.pivisolutions.dictus.model.ModelInfo
 import dev.pivisolutions.dictus.model.ModelLanguages
+import dev.pivisolutions.dictus.ui.boundedSheetMaxWidth
 import java.text.Collator
 import java.util.Locale
 
@@ -53,6 +54,7 @@ fun ModelLanguagesSheet(model: ModelInfo, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,
+        sheetMaxWidth = boundedSheetMaxWidth(),
     ) {
         ModelLanguagesContent(model)
     }

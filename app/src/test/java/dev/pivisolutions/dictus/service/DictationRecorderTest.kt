@@ -23,6 +23,7 @@ class DictationRecorderTest {
 
     private class FakeCapture(private val samples: FloatArray = floatArrayOf(0.1f, 0.2f)) : AudioCapture {
         override var onEnergyUpdate: (() -> Unit)? = null
+        override var onInputFailed: ((code: Int) -> Unit)? = null
         var started = false
         var stopped = false
         var cancelled = false
@@ -53,13 +54,45 @@ class DictationRecorderTest {
 
         /** A chunk read by this capture's loop, as AudioCaptureManager reports it. */
         fun emitChunk() = onEnergyUpdate?.invoke()
+
+        /** The read loop ending on an error, as AudioCaptureManager reports it (#525). */
+        fun failInput(code: Int) = onInputFailed?.invoke(code)
     }
 
     private val state = MutableStateFlow<DictationState>(DictationState.Idle)
     private val captures = mutableListOf<FakeCapture>()
 
+    private val failures = mutableListOf<Pair<DictationSource, Int>>()
+
     private fun recorder(scope: CoroutineScope) =
-        DictationRecorder(scope, state) { FakeCapture().also { captures += it } }
+        DictationRecorder(scope, state, { source, code -> failures += source to code }) {
+            FakeCapture().also { captures += it }
+        }
+
+    @Test
+    fun `an input error of the live capture reaches the service with its source`() = runTest(StandardTestDispatcher()) {
+        val recorder = recorder(backgroundScope)
+        recorder.start(DictationSource.KEYBOARD)
+
+        captures[0].failInput(-6)
+        runCurrent()
+
+        assertEquals(listOf(DictationSource.KEYBOARD to -6), failures)
+        recorder.cancel()
+    }
+
+    @Test
+    fun `an input error of a stopped or replaced capture reports nothing`() = runTest(StandardTestDispatcher()) {
+        val recorder = recorder(backgroundScope)
+        recorder.start(DictationSource.KEYBOARD)
+        recorder.start(DictationSource.APP)
+        captures[0].failInput(-6)
+        recorder.stop()
+        captures[1].failInput(-6)
+        runCurrent()
+
+        assertTrue(failures.isEmpty())
+    }
 
     @Test
     fun `a second start releases the first capture instead of orphaning it`() = runTest(StandardTestDispatcher()) {

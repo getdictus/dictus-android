@@ -42,6 +42,7 @@ import dev.pivisolutions.dictus.core.releasenotes.ReleaseNotes
 import dev.pivisolutions.dictus.core.theme.DictusColors
 import dev.pivisolutions.dictus.core.theme.LocalDictusColors
 import dev.pivisolutions.dictus.ui.DictusLogo
+import dev.pivisolutions.dictus.ui.boundedSheetMaxWidth
 import dev.pivisolutions.dictus.ui.onboarding.OnboardingMetrics
 import dev.pivisolutions.dictus.ui.onboarding.OnboardingPrimaryButton
 import kotlinx.coroutines.flow.first
@@ -74,6 +75,7 @@ fun WhatsNewSheet(notes: ReleaseNotes, onShown: () -> Unit, onFinish: () -> Unit
         onDismissRequest = onFinish,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,
+        sheetMaxWidth = boundedSheetMaxWidth(),
         modifier = Modifier.testTag("whatsNew.notes"),
     ) {
         Column(

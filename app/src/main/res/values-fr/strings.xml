@@ -74,7 +74,6 @@
     <string name="settings_language">Langue</string>
     <string name="settings_silence_auto_stop">Arrêt après 2 s de silence</string>
     <string name="settings_keyboard_language">Langue du clavier</string>
-    <string name="settings_active_languages">Langues actives</string>
     <string name="settings_number_row">Rangée de chiffres</string>
     <string name="settings_number_row_footer">La rangée de chiffres s’affiche uniquement en mode portrait.</string>
     <string name="settings_haptic_feedback">Retour haptique</string>
