@@ -39,6 +39,13 @@ object PreferenceKeys {
     val ACTIVE_MODEL = stringPreferencesKey("active_model")
     val TRANSCRIPTION_LANGUAGE = stringPreferencesKey("transcription_language")
 
+    /**
+     * Stop a dictation by itself after about 2 s of silence once speech was heard, and insert the
+     * text as the ✓ does (#485). An Android addition decided by Pierre: iOS has no such setting.
+     * Off when unset.
+     */
+    val SILENCE_AUTO_STOP = booleanPreferencesKey("silence_auto_stop")
+
     // --- Onboarding (Phase 4) ---
     val HAS_COMPLETED_ONBOARDING = booleanPreferencesKey("has_completed_onboarding")
 

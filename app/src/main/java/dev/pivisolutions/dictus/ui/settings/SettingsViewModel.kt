@@ -157,6 +157,11 @@ class SettingsViewModel @Inject constructor(
         .map { it[PreferenceKeys.HAPTICS_ENABLED] ?: true }
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
+    /** Silence auto-stop (#485): a dictation stops by itself after about 2 s of silence. Off by default. */
+    val silenceAutoStopEnabled: StateFlow<Boolean> = dataStore.data
+        .map { it[PreferenceKeys.SILENCE_AUTO_STOP] ?: false }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
     /** Whether platform keyboard sound effects are enabled for IME key presses. */
     val keySoundsEnabled: StateFlow<Boolean> = dataStore.data
         .map { it[PreferenceKeys.KEY_SOUNDS_ENABLED] ?: true }
@@ -315,6 +320,14 @@ class SettingsViewModel @Inject constructor(
     }
 
     /** Toggle haptic feedback on/off and persist the new value. */
+    fun toggleSilenceAutoStop() {
+        viewModelScope.launch {
+            dataStore.edit { prefs ->
+                prefs[PreferenceKeys.SILENCE_AUTO_STOP] = !(prefs[PreferenceKeys.SILENCE_AUTO_STOP] ?: false)
+            }
+        }
+    }
+
     fun toggleHaptics() {
         viewModelScope.launch {
             dataStore.edit { prefs ->

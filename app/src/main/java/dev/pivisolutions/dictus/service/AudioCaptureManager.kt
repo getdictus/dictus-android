@@ -61,6 +61,8 @@ private class AudioRecordPcm(private val record: AudioRecord) : PcmRecorder {
  *
  * @param openRecorder opens and starts the recorder; the default opens the device microphone.
  * @param nowMs a monotonic clock in ms, for the stop's post-roll (#516).
+ * @param silenceAutoStop when the user setting is on (#485), judges each chunk; [onSilence] is called
+ *   once, from the read loop, when the dictation must stop.
  */
 class AudioCaptureManager internal constructor(
     private val audioManager: AudioManager?,
@@ -68,13 +70,17 @@ class AudioCaptureManager internal constructor(
     private val audioFocus: DictationAudioFocus?,
     private val openRecorder: (() -> PcmRecorder?)?,
     private val nowMs: () -> Long,
+    private val silenceAutoStop: SilenceAutoStop? = null,
+    private val onSilence: () -> Unit = {},
 ) : AudioCapture {
 
     constructor(
         audioManager: AudioManager? = null,
         takeWriter: TakeWriter? = null,
         audioFocus: DictationAudioFocus? = null,
-    ) : this(audioManager, takeWriter, audioFocus, null, { System.nanoTime() / 1_000_000L })
+        silenceAutoStop: SilenceAutoStop? = null,
+        onSilence: () -> Unit = {},
+    ) : this(audioManager, takeWriter, audioFocus, null, { System.nanoTime() / 1_000_000L }, silenceAutoStop, onSilence)
 
     companion object {
         private const val SAMPLE_RATE = RecordingDurationPolicy.SAMPLE_RATE_HZ
@@ -155,6 +161,7 @@ class AudioCaptureManager internal constructor(
                 readCount++
                 waveformEnergy.push(readBuffer, read)
                 onEnergyUpdate?.invoke()
+                if (silenceAutoStop?.push(readBuffer, read) == true) onSilence()
             }
         }
     }

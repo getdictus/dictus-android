@@ -65,4 +65,11 @@ interface DictationController {
      */
     val recordingInterruptions: Flow<DictationSource>
         get() = emptyFlow()
+
+    /**
+     * The user stopped talking while recording, with the silence auto-stop setting on (#485): emits the
+     * source of the dictation. The surface that started it stops it as its ✓ would. Empty by default.
+     */
+    val silenceStops: Flow<DictationSource>
+        get() = emptyFlow()
 }

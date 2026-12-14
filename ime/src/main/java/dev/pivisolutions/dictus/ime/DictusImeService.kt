@@ -229,6 +229,10 @@ class DictusImeService : LifecycleInputMethodService() {
     private var stateCollectionJob: Job? = null
     private var engineCollectionJob: Job? = null
     private var recordingInterruptionJob: Job? = null
+    private var silenceStopJob: Job? = null
+
+    // A keyboard stop is between its request and its outcome (see confirmKeyboardDictation). Main thread only.
+    private var keyboardStopClaimed = false
     private val bindingScope = MainScope()
 
     // Local mirror of the DictationService state, observed by Compose via collectAsState().
@@ -530,6 +534,16 @@ class DictusImeService : LifecycleInputMethodService() {
                             }
                         }
                     }
+                    // The user stopped talking, silence auto-stop on (#485): the same ✓ stop.
+                    silenceStopJob = bindingScope.launch {
+                        service.silenceStops.collect { source ->
+                            val recording = service.state.value as? DictationState.Recording
+                            if (source == DictationSource.KEYBOARD && recording?.source == DictationSource.KEYBOARD) {
+                                Timber.i("Silence after speech: stopped as by ✓, surface=keyboard")
+                                confirmKeyboardDictation()
+                            }
+                        }
+                    }
                 } else {
                     Timber.w("DictationService binder does not implement DictationController")
                 }
@@ -547,6 +561,8 @@ class DictusImeService : LifecycleInputMethodService() {
             engineCollectionJob = null
             recordingInterruptionJob?.cancel()
             recordingInterruptionJob = null
+            silenceStopJob?.cancel()
+            silenceStopJob = null
             _serviceState.value = DictationState.Idle
             _appDictationActive.value = false
             _engineState.value = SttEngineState.Cold
@@ -855,6 +871,7 @@ class DictusImeService : LifecycleInputMethodService() {
         stateCollectionJob?.cancel()
         engineCollectionJob?.cancel()
         recordingInterruptionJob?.cancel()
+        silenceStopJob?.cancel()
         if (isBound) {
             unbindService(serviceConnection)
             isBound = false
@@ -1518,14 +1535,27 @@ class DictusImeService : LifecycleInputMethodService() {
 
     /**
      * The keyboard's ✓: stop, transcribe, insert or offer the text, or show why there is none. A call that
-     * arrives while recording takes the same path (#523), so its text lands where ✓ would put it.
+     * arrives while recording takes the same path (#523), so its text lands where ✓ would put it, and so does
+     * the silence auto-stop (#485).
      */
     private fun confirmKeyboardDictation() {
         val controller = dictationController
         if (controller != null) {
+            // Held from the request to the outcome: a ✓ tap and a silence auto-stop queued together confirm
+            // the take once (#485). A second confirmation would find no audio and end the take while the
+            // first one transcribes.
+            if (keyboardStopClaimed) {
+                Timber.i("Stop ignored: this take is already being stopped, surface=keyboard")
+                return
+            }
+            keyboardStopClaimed = true
             val retention = transcriptionRetentionSession.consume()
             bindingScope.launch {
-                val outcome = controller.confirmAndTranscribe(retention)
+                val outcome = try {
+                    controller.confirmAndTranscribe(retention)
+                } finally {
+                    keyboardStopClaimed = false
+                }
                 dictationFeedback.onOutcome(outcome) { text ->
                     val delivery = DictationDelivery.decide(
                         enabled = pasteTranscriptionEnabled,
