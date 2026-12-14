@@ -1,0 +1,5 @@
+kbd/kbd-01-lettres-paysage.png: IDENTICAL below the status bar
+kbd/kbd-01-lettres-portrait.png: 10 px differ (0.00 %), bbox (392, 2176, 687, 2186) below the status bar
+kbd/kbd-02-bonj-paysage.png: IDENTICAL below the status bar
+kbd/kbd-02-bonj-portrait.png: 10 px differ (0.00 %), bbox (392, 2176, 687, 2186) below the status bar
+kbd/kbd-03-emoji-portrait.png: 10 px differ (0.00 %), bbox (392, 2176, 687, 2186) below the status bar
