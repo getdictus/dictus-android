@@ -48,4 +48,12 @@
     <string name="ime_panel_open_dictus">Open Dictus</string>
     <!-- Recording panel globe: opens the system keyboard picker (#190). -->
     <string name="ime_recording_switch_keyboard">Switch keyboard</string>
+    <!-- Shared voice note reader (#428), iOS DictusKeyboard/Localizable.xcstrings. -->
+    <string name="ime_voice_note_open_reader">Read the waiting voice note</string>
+    <string name="ime_voice_note_close">Close</string>
+    <string name="ime_voice_note_delete">Delete voice note</string>
+    <string name="ime_voice_note_open_in_dictus">Open in Dictus</string>
+    <string name="ime_voice_note_insert">Insert</string>
+    <string name="ime_voice_note_empty_title">No recent voice note</string>
+    <string name="ime_voice_note_empty_body">Share a voice message to Dictus from a messaging app, and its transcript will show up here.</string>
 </resources>

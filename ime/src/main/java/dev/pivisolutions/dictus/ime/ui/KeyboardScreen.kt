@@ -103,6 +103,9 @@ fun KeyboardScreen(
     panelState: KeyboardPanelState = KeyboardPanelState(emptyList()),
     onSelectPanelLanguage: (SupportedLanguage) -> Unit = {},
     onSelectPanelLayout: (KeyboardLayout, SupportedLanguage) -> Unit = { _, _ -> },
+    // A shared voice note is waiting (#428): ☰ glows and its tap opens the reader.
+    menuHalo: Boolean = false,
+    onOpenVoiceNotes: () -> Unit = {},
 ) {
     // Keyboard state — the keyboard always opens on letters (#288, no "open on 123" setting).
     var currentLayer by remember { mutableStateOf(KeyboardLayer.LETTERS) }
@@ -166,6 +169,8 @@ fun KeyboardScreen(
                 keyboardPanelEnabled = keyboardPanelEnabled,
                 isPanelOpen = isPanelOpen,
                 onPanelToggle = onPanelToggle,
+                menuHalo = menuHalo,
+                onOpenVoiceNotes = onOpenVoiceNotes,
             )
 
             // Emoji picker in the key area, under the toolbar, as iOS KeyboardRootView

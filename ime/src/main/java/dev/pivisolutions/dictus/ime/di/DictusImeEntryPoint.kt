@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dev.pivisolutions.dictus.core.voicenotes.KeyboardVoiceNoteStore
 
 /**
  * Hilt entry point for DictusImeService.
@@ -21,4 +22,7 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 interface DictusImeEntryPoint {
     fun dataStore(): DataStore<Preferences>
+
+    /** Shared voice note transcripts offered to the keyboard (#428), published by the app. */
+    fun keyboardVoiceNotes(): KeyboardVoiceNoteStore
 }
