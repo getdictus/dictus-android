@@ -6,11 +6,14 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.pivisolutions.dictus.core.ui.LargeScreen
 
@@ -40,3 +43,16 @@ fun BoundedAppWidth(background: Color, content: @Composable () -> Unit) {
         }
     }
 }
+
+/**
+ * The widest a modal bottom sheet may be, for its `sheetMaxWidth` (#365).
+ *
+ * A `ModalBottomSheet` opens in its own window, outside [BoundedAppWidth], so it needs the bound
+ * itself: [LargeScreen.APP_MAX_WIDTH_DP] on a large screen, under the app's column. On a phone it
+ * is Material's default, [BottomSheetDefaults.SheetMaxWidth], so a phone's sheets do not change.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun boundedSheetMaxWidth(): Dp =
+    LargeScreen.appMaxWidthDp(LocalConfiguration.current.smallestScreenWidthDp)?.dp
+        ?: BottomSheetDefaults.SheetMaxWidth
