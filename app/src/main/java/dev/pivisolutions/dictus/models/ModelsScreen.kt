@@ -51,6 +51,7 @@ import androidx.compose.material3.MaterialTheme
 import dev.pivisolutions.dictus.core.ui.GlassCard
 import dev.pivisolutions.dictus.model.ModelInfo
 import dev.pivisolutions.dictus.ui.applyDictusSystemBars
+import dev.pivisolutions.dictus.ui.boundedSheetMaxWidth
 import dev.pivisolutions.dictus.ui.models.ModelCard
 import dev.pivisolutions.dictus.ui.models.ModelPreparationContext
 import dev.pivisolutions.dictus.ui.models.ModelPreparationScreen
@@ -243,6 +244,7 @@ fun ModelsScreen(
             },
             sheetState = sheetState,
             containerColor = MaterialTheme.colorScheme.surface,
+            sheetMaxWidth = boundedSheetMaxWidth(),
         ) {
             DeleteConfirmationSheet(
                 modelName = pendingDelete.info.displayName,

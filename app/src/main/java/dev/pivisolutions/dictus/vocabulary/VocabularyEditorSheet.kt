@@ -39,6 +39,7 @@ import dev.pivisolutions.dictus.core.theme.DictusColors
 import dev.pivisolutions.dictus.core.theme.LocalDictusColors
 import dev.pivisolutions.dictus.core.vocabulary.VocabularyEntry
 import dev.pivisolutions.dictus.core.vocabulary.VocabularyStore
+import dev.pivisolutions.dictus.ui.boundedSheetMaxWidth
 import java.util.UUID
 
 /** iOS `.orange`: the merge goes through, but its variant waits for the term's switch. */
@@ -117,6 +118,7 @@ fun VocabularyEditorSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,
+        sheetMaxWidth = boundedSheetMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
             // iOS toolbar: Cancel, the title, Save.
