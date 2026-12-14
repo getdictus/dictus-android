@@ -3,7 +3,6 @@ package dev.pivisolutions.dictus.voicenotes
 import dev.pivisolutions.dictus.core.voicenotes.KeyboardVoiceNoteStore
 import dev.pivisolutions.dictus.history.TranscriptionHistoryRepository
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import timber.log.Timber
@@ -23,9 +22,13 @@ class KeyboardVoiceNoteReceipts @Inject constructor(
     private val keyboard: KeyboardVoiceNoteStore,
     private val history: TranscriptionHistoryRepository,
 ) {
-    /** Applies every receipt as it arrives, for the life of the process. */
+    /**
+     * Applies every receipt as it arrives, for the life of the process. A receipt that failed is
+     * tried again on every change of the keyboard's notes (a page shown, an arrival), as iOS
+     * reconciles on every way into the app: not only when a new receipt lands.
+     */
     suspend fun run() {
-        keyboard.state.map { it.receipts }.distinctUntilChanged().collect { apply(it) }
+        keyboard.state.map { it.receipts }.collect { apply(it) }
     }
 
     internal suspend fun apply(receipts: Map<String, Long>) {
@@ -39,7 +42,7 @@ class KeyboardVoiceNoteReceipts @Inject constructor(
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (failure: Exception) {
-            // The receipts stay and are applied at the next change. Never log a row.
+            // The receipts stay and are tried again at the next change of the keyboard's notes. Never log a row.
             Timber.e("Keyboard voice note receipts failed (%s)", failure::class.java.simpleName)
         }
     }
