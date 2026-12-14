@@ -86,9 +86,16 @@ data class KeyboardVoiceNotes(
     fun withdrawExpired(now: Long): KeyboardVoiceNotes =
         notes.filter { it.isExpired(now, lastUsed[it.id]) }.fold(this) { all, note -> all.withdraw(note.id) }
 
-    /** A use never moves the clock back. */
-    fun used(id: String, at: Long): KeyboardVoiceNotes =
-        if ((lastUsed[id] ?: Long.MIN_VALUE) >= at) this else copy(lastUsed = lastUsed + (id to at))
+    /**
+     * A use never moves the clock back, and never brings back a note whose window already ran
+     * out: a page left open in the reader past its 15 minutes stays out of the keyboard.
+     */
+    fun used(id: String, at: Long): KeyboardVoiceNotes {
+        val previous = lastUsed[id]
+        if ((previous ?: Long.MIN_VALUE) >= at) return this
+        if (notes.firstOrNull { it.id == id }?.isExpired(at, previous) == true) return this
+        return copy(lastUsed = lastUsed + (id to at))
+    }
 
     fun markPresented(ids: Collection<String>): KeyboardVoiceNotes = copy(presented = presented + ids)
 

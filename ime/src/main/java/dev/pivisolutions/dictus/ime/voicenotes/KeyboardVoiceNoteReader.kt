@@ -104,9 +104,18 @@ class KeyboardVoiceNoteReader(
         log("readerClosed", "reason=$reason waiting=${_waiting.value.size}")
     }
 
-    /** The reader put this page on screen: a use, and a read. Only the page actually shown. */
+    /**
+     * The reader put this page on screen: a use, and a read. Only the page actually shown, and only
+     * while the note is still offered: a page whose 15 minutes ran out while the reader sat open is
+     * neither renewed nor read.
+     */
     fun pageShown(id: String) {
         if (_reader.value?.pages?.any { it.id == id } != true) return
+        reload()
+        if (_waiting.value.none { it.id == id }) {
+            log("pageIgnored", "id=${id.take(8)} reason=expired")
+            return
+        }
         store.noteUsed(id)
         store.acknowledge(id)
         log("pageShown", "id=${id.take(8)}")
@@ -155,13 +164,17 @@ class KeyboardVoiceNoteReader(
         close("openInDictus")
     }
 
-    /** The store changed: a new note rings ☰ and joins an open reader as its last page. */
+    /**
+     * The store changed: a new note rings ☰ and joins an open reader as its last page. Not a reader
+     * left open behind a hidden keyboard: nobody sees that page, and the next appearance closes that
+     * reader, then opens a new one for the note it has never shown.
+     */
     private fun notesChanged() {
         reload()
         val fresh = _waiting.value.filter { it.id !in announced }
         if (fresh.isEmpty()) return
         announced.addAll(fresh.map { it.id })
-        _reader.value?.let { reader ->
+        _reader.value?.takeIf { isKeyboardVisible }?.let { reader ->
             val shown = reader.pages.mapTo(HashSet()) { it.id }
             val pages = reader.pages + fresh.filter { it.id !in shown }
             _reader.value = Reader(pages)

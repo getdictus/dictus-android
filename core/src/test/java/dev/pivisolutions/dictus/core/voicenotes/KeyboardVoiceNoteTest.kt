@@ -45,6 +45,13 @@ class KeyboardVoiceNoteTest {
     }
 
     @Test
+    fun `a use after the 15 minutes ran out does not bring the note back`() {
+        val notes = KeyboardVoiceNotes().publish(note("a", transcribedAt = 0)).used("a", 16 * minute)
+        assertTrue(notes.pending(16 * minute).isEmpty())
+        assertNull(notes.lastUsed["a"])
+    }
+
+    @Test
     fun `a use dated before the transcript, a clock change, counts as none`() {
         val notes = KeyboardVoiceNotes().publish(note("a", transcribedAt = 10 * minute)).used("a", minute)
         assertEquals(25 * minute, notes.nextExpiry(0))

@@ -169,6 +169,8 @@ class KeyboardVoiceNoteReaderTest {
         val reader = reader()
         store.publish(note("a", sharedAt = 1))
         runCurrent()
+        // The service says the keyboard is on screen before it reports the appearance.
+        reader.isKeyboardVisible = true
         reader.shown()
 
         store.publish(note("b", sharedAt = 2))
@@ -178,5 +180,42 @@ class KeyboardVoiceNoteReaderTest {
         reader.close("close")
         reader.shown()
         assertNull(reader.reader.value)
+    }
+
+    @Test
+    fun `a note that lands behind a hidden keyboard opens the reader at the next appearance`() = runTest {
+        val reader = reader()
+        store.publish(note("a", sharedAt = 1))
+        runCurrent()
+        reader.isKeyboardVisible = true
+        reader.shown()
+        // Hidden with the reader still open, then a second note lands.
+        reader.isKeyboardVisible = false
+        store.publish(note("b", sharedAt = 2))
+        runCurrent()
+
+        reader.isKeyboardVisible = true
+        reader.shown()
+
+        assertEquals(listOf("b", "a"), reader.reader.value!!.pages.map { it.id })
+    }
+
+    @Test
+    fun `a page whose 15 minutes ran out while the reader sat open is neither renewed nor read`() = runTest {
+        val reader = reader()
+        store.publish(note("a", sharedAt = 1))
+        store.publish(note("b", sharedAt = 2))
+        runCurrent()
+        reader.isKeyboardVisible = true
+        reader.shown()
+        // The reader opened on "b"; "a" was never on screen.
+        clock += 16 * minute
+
+        reader.pageShown("a")
+
+        assertNull(store.state.value.lastUsed["a"])
+        assertFalse("a" in store.state.value.receipts)
+        reader.insert("a") { written += it; true }
+        assertTrue(written.isEmpty())
     }
 }
