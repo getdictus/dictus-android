@@ -11,7 +11,8 @@ import kotlinx.coroutines.launch
 /**
  * The line the keyboard toolbar shows after a dictation that inserted nothing: "No words
  * detected" (#153) or "The dictation failed" (#182), or after a mic tap without the microphone
- * permission (#307). Without it the user cannot tell any of them from a dictation that never ran.
+ * permission (#307) or during a phone call (#523). Without it the user cannot tell any of them from
+ * a dictation that never ran.
  *
  * Mirrors the iOS keyboard toolbar (ToolbarView.swift, iOS #313): a plain grey line, not an
  * alarm, gone after [Message.durationMs] (iOS StatusMessageLifetime.displayDuration). Anything
@@ -23,6 +24,7 @@ class DictationNotice(private val scope: CoroutineScope) {
         NoWordsDetected(DISPLAY_DURATION_MS),
         Failed(DISPLAY_DURATION_MS),
         MicrophoneRefused(ACTION_DISPLAY_DURATION_MS),
+        CallHoldsMicrophone(DISPLAY_DURATION_MS),
     }
 
     private val _message = MutableStateFlow<Message?>(null)
