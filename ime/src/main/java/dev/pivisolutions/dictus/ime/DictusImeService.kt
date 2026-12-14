@@ -94,6 +94,7 @@ import dev.pivisolutions.dictus.ime.ui.LocalLightKeyboardIosColors
 import dev.pivisolutions.dictus.ime.ui.keyboardSizing
 import dev.pivisolutions.dictus.ime.ui.usesFullscreenMode
 import dev.pivisolutions.dictus.ime.ui.rememberKeyboardSizing
+import dev.pivisolutions.dictus.ime.ui.BoundedKeyboardWidth
 import dev.pivisolutions.dictus.ime.ui.SuggestionBarTrace
 import dev.pivisolutions.dictus.ime.ui.SuggestionPresentationMode
 import dev.pivisolutions.dictus.ime.ui.SuggestionTrace
@@ -1394,6 +1395,7 @@ class DictusImeService : LifecycleInputMethodService() {
             screenHeightDp = configuration.screenHeightDp.toFloat(),
             fontScale = configuration.fontScale,
             numberRow = _numberRowEnabled.value,
+            smallestScreenWidthDp = configuration.smallestScreenWidthDp,
         )
         return (screenHeightPx() - top - band) / density - sizing.totalHeightDp
     }
@@ -1720,6 +1722,8 @@ class DictusImeService : LifecycleInputMethodService() {
             LocalSwipeTrail provides if (swipeTypingEnabled && swipeTrailEnabled) swipeTrail else null,
         ) {
         Column(modifier = Modifier.fillMaxWidth()) {
+        // A tablet or an open foldable centres the keyboard at a capped width; a phone is unchanged (#365).
+        BoundedKeyboardWidth(sizing.maxWidthDp, themeMode, lightKeyboardIosColors) {
         Box(modifier = Modifier.fillMaxWidth()) {
             // An app dictation shows the keyboard, mic disabled, never its recording UI or ✓ (#248).
             when (if (appDictationActive) DictationState.Idle else dictationState) {
@@ -1967,6 +1971,7 @@ class DictusImeService : LifecycleInputMethodService() {
                 }
             }
             }
+        }
         }
         // The navigation bar draws over the bottom of the IME window: the keys stay above it, on
         // the keyboard's colour (#127). With gestures the bar is a 24 dp handle, but Android 13+

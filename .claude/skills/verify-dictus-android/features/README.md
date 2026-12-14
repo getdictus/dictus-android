@@ -164,6 +164,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `keyboard.language-switch` | Free | present — tap on ☰ (FR→EN→ES→DE); with `debug_keyboard_panel` on, the tap opens the panel (#191) | no |
 | `keyboard.layout` | Free | partial — one layout per language, QWERTZ for German (#134); no picker until #191 | no |
 | `keyboard.number-row` | Free | absent | no |
+| `keyboard.large-screen` | Free | present, Android-only — keys at most 600 dp wide and 54 dp rows on tablets and open foldables (#365) | no |
 | `keyboard.default-page` | Free | retired (#288) — the keyboard always opens on letters; iOS removes it in getdictus/dictus-ios#888, not shipped yet | no |
 | `keyboard.transcription-language` | Free | present — « Suivre la langue du clavier » (default, #186), `Automatique` or a fixed language | no |
 | `keyboard.open-app` | Free | present — long press on ☰ → Settings, back arrow or back gesture → the typing app (#416) | no |
