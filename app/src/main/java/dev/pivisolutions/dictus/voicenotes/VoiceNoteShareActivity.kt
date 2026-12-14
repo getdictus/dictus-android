@@ -33,7 +33,8 @@ import javax.inject.Inject
 /**
  * Receives audio shared from another app (#204), iOS `ShareViewController`: `ACTION_SEND` with one
  * file, `ACTION_SEND_MULTIPLE` with several. Accepted files join the voice note queue, which is
- * transcribed in the background, and the share closes: Dictus does not come to the front (#428).
+ * transcribed in the background under [VoiceNoteTranscriptionService], and the share closes:
+ * Dictus does not come to the front (#428).
  * The transcript reaches the keyboard and, when it takes it, the history. A refusal is said in a
  * dialog over the sharing app, with iOS's sentences.
  *
@@ -114,7 +115,9 @@ class VoiceNoteShareActivity : ComponentActivity() {
         }
         // Some files were taken, others not: a toast says why one is missing.
         refusalMessage?.let { Toast.makeText(applicationContext, it, Toast.LENGTH_LONG).show() }
-        processor.kick()
+        // Started while this screen is still visible, which Android 12+ requires of a foreground
+        // service: the transcription then outlives the share (#428).
+        if (!VoiceNoteTranscriptionService.start(this)) processor.kick()
         finish()
     }
 

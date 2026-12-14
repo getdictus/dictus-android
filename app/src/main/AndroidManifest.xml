@@ -62,6 +62,12 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- Keeps the process alive while shared voice notes are transcribed (#428). -->
+        <service
+            android:name=".voicenotes.VoiceNoteTranscriptionService"
+            android:foregroundServiceType="dataSync"
+            android:exported="false" />
+
         <service
             android:name=".service.DictationService"
             android:foregroundServiceType="microphone"
