@@ -241,6 +241,7 @@ fun KeyboardToolbar(
             is ToolbarCentreSlot.Error -> when (centreSlot.notice) {
                 DictationNotice.Message.NoWordsDetected -> DictationNoticeText(CoreR.string.dictation_no_words_detected)
                 DictationNotice.Message.Failed -> DictationNoticeText(CoreR.string.dictation_failed)
+                DictationNotice.Message.CallHoldsMicrophone -> DictationNoticeText(CoreR.string.dictation_call_holds_microphone)
                 DictationNotice.Message.MicrophoneRefused -> {
                     DictationNoticeText(R.string.ime_mic_refused_notice)
                     ToolbarAccentPill(

@@ -104,6 +104,8 @@ class AudioCaptureManager internal constructor(
 
     override var onEnergyUpdate: (() -> Unit)? = null
 
+    override val capturedSampleCount: Int get() = synchronized(samples) { samples.size }
+
     /**
      * Start capturing audio.
      *

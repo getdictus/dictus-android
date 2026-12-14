@@ -23,6 +23,9 @@ interface AudioCapture {
     /** Discard the capture at once, also during a [stopAfterPostRoll] wait. */
     fun cancel()
     fun getEnergyHistory(): List<Float>
+
+    /** The samples captured so far, read by the call guard (#523). */
+    val capturedSampleCount: Int get() = 0
 }
 
 /**
@@ -51,6 +54,9 @@ class DictationRecorder(
     private var stopping: AudioCapture? = null
 
     val isCapturing: Boolean get() = current != null
+
+    /** The samples the live capture holds; 0 when nothing records. */
+    val capturedSampleCount: Int get() = current?.capturedSampleCount ?: 0
 
     fun start(source: DictationSource) {
         cancel()
