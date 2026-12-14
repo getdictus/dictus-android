@@ -7,6 +7,11 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.history.TranscriptionHistoryEntry
@@ -47,5 +52,17 @@ class VoiceNoteScreensTest {
         composeRule.onNodeWithText("its text appears in the Dictus keyboard", substring = true).assertIsDisplayed()
         composeRule.onNodeWithTag("voice_notes_switch").performClick()
         assertEquals(listOf(false), flips)
+    }
+
+    @Test
+    fun `in a window too short for it, the caption can be scrolled to`() {
+        composeRule.setContent {
+            DictusTheme {
+                Box(Modifier.height(120.dp)) { VoiceNoteSettingsScreen(switchOn = true, onSwitch = {}, onBack = {}) }
+            }
+        }
+        composeRule.onNodeWithText("its text appears in the Dictus keyboard", substring = true)
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 }

@@ -355,6 +355,7 @@ private fun MainTabsScreen(
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: AppDestination.Home.route
+    val voiceNoteRequest = rememberSaveable(saver = VoiceNoteLaunchRequest.Saver) { VoiceNoteLaunchRequest(openVoiceNoteId) }
     // Outside the NavHost, the owner is the activity rather than a back stack entry.
     val activityViewModelOwner = checkNotNull(LocalViewModelStoreOwner.current)
     // One Pro state for Home's card, Settings' row and the hub (#207).
@@ -478,6 +479,8 @@ private fun MainTabsScreen(
                 // Opened from the hub, the screen carries the History switch at its top (iOS
                 // `HistoryView(isPushed: true)`); from Home it does not.
                 val fromHub = navController.previousBackStackEntry?.destination?.route == AppDestination.ProHub.route
+                // The keyboard's note goes to this entry only, kept across its recompositions.
+                val requestedVoiceNoteId by rememberSaveable { mutableStateOf(voiceNoteRequest.take()) }
                 HistoryRoute(
                     // Opened from the keyboard, the History is the graph's start: back then leads Home.
                     onBack = {
@@ -489,7 +492,7 @@ private fun MainTabsScreen(
                     },
                     historySwitch = if (fromHub) proState.switches[ProFeature.HISTORY] ?: true else null,
                     onHistorySwitchChange = { proViewModel.setSwitch(ProFeature.HISTORY, it) },
-                    openVoiceNoteId = openVoiceNoteId,
+                    openVoiceNoteId = requestedVoiceNoteId,
                 )
             }
             composable(AppDestination.ProHub.route) {
