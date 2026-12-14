@@ -406,6 +406,12 @@ class DictationService : Service(), DictationController {
                 }
                 pendingStart = false
                 takeSource = pendingSource
+                // Like iOS DictationCoordinator (#524): the start sound plays before the microphone
+                // opens, without waiting for it to end. Refused starts returned above: no beep.
+                if (soundEnabled) {
+                    soundPlayer.playStart()
+                    Timber.d("Dictation start sound played")
+                }
                 recorder.start(pendingSource)
                 stopSoundSuppressed = false
                 takeNumber++
@@ -413,7 +419,6 @@ class DictationService : Service(), DictationController {
                 callStopFallbackJob = null
                 callStop = null
                 watchCalls()
-                if (soundEnabled) soundPlayer.playStart()
                 Timber.i(
                     "DictationService started foreground with ACTION_START: source=%s, t+=%dms",
                     pendingSource,
