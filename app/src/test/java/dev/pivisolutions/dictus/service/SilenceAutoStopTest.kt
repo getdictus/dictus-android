@@ -116,21 +116,45 @@ class SilenceAutoStopTest {
     }
 
     @Test
-    fun `long speech without a pause does not pass for silence`() {
+    fun `long speech without a pause does not raise its own threshold`() {
         val detector = SilenceAutoStop()
         detector.feed(quiet, 500)
-        // A perfectly steady voice for 7 s: real speech dips between phrases, which pulls the floor back.
-        assertNull(detector.feed(voice, 7_000))
+        // A perfectly steady voice for 18 s, the worst case: speech holds the floor, so the voice stays
+        // speech (CodeRabbit on #538: with the floor rising under it, it was rejected at about 8 s).
+        assertNull(detector.feed(voice, 18_000))
         assertNull(detector.feed(quiet, 300))
-        assertNull(detector.feed(voice, 7_000))
+        assertNull(detector.feed(voice, 18_000))
+    }
+
+    @Test
+    fun `a word said right at the tap still counts as speech`() {
+        val detector = SilenceAutoStop()
+        // Six reads of speech from the very first one, then quiet: the first read set the floor at the
+        // voice's level (CodeRabbit on #538), the first pause judges them again.
+        assertNull(detector.feed(voice, 6 * chunkMs))
+
+        val firedAt = detector.feed(quiet, 5_000)
+
+        assertTrue("fired at $firedAt ms of silence", firedAt != null)
+        assertTrue(firedAt!! < SilenceAutoStop.SILENCE_TO_STOP_MS + chunkMs)
+    }
+
+    @Test
+    fun `noise from the start that dips a little is still not speech`() {
+        val detector = SilenceAutoStop()
+        detector.feed(0.05f, 3_000)
+        // The floor falls to the dip: the opening's noise is judged again, and is not 3 times louder.
+        assertNull(detector.feed(0.045f, 30_000))
     }
 
     @Test
     fun `noise that starts before any speech still ends the dictation`() {
         val detector = SilenceAutoStop()
         detector.feed(quiet, 1_000)
-        // A loud noise starts mid-dictation: it reads as speech until the floor has risen to it.
-        assertTrue(detector.feed(0.05f, 60_000) != null)
+        // A loud noise starts mid-dictation: it reads as speech for SPEECH_HOLDS_FLOOR_MS, then the floor
+        // rises to it and it counts as silence.
+        val firedAt = detector.feed(0.05f, 60_000)
+        assertTrue("fired at $firedAt ms into the noise", firedAt != null && firedAt < 40_000)
     }
 
     @Test
@@ -146,10 +170,11 @@ class SilenceAutoStopTest {
         detector.feed(quiet, 500)
         detector.feed(voice, 2_000)
 
-        // Steady noise begins as the user stops talking: the floor rises to it, then it counts as silence.
+        // Steady noise begins as the user stops talking: it reads as speech for SPEECH_HOLDS_FLOOR_MS, then
+        // the floor rises to it and it counts as silence.
         val firedAt = detector.feed(0.03f, 60_000)
 
-        assertTrue("fired at $firedAt ms into the noise", firedAt != null && firedAt < 15_000)
+        assertTrue("fired at $firedAt ms into the noise", firedAt != null && firedAt < 40_000)
     }
 
     @Test

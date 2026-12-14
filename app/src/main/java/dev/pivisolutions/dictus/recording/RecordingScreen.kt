@@ -79,6 +79,7 @@ import dev.pivisolutions.dictus.ui.ModelLoadingOverlay
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import dev.pivisolutions.dictus.core.R as CoreR
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Standalone recording screen — triggered from Home via "Nouvelle dictée".
@@ -282,17 +283,30 @@ fun RecordingScreen(
 
     val noResultLabel = stringResource(R.string.recording_no_result)
 
+    // Held from a stop's request to its outcome: a Stop tap and a silence auto-stop queued together
+    // confirm the take once (#485). A second confirmation would find no audio and end the take while
+    // the first one transcribes.
+    val stopClaim = remember { AtomicBoolean(false) }
+
     // The Stop button: transcribe and show the result or why there is none. A call that arrives while an
-    // app dictation records takes the same path (#523).
+    // app dictation records takes the same path (#523), and so does the silence auto-stop (#485).
     fun confirmStop() {
+        if (!stopClaim.compareAndSet(false, true)) {
+            Timber.i("Stop ignored: this take is already being stopped, surface=app")
+            return
+        }
         startPending = false
         // A keyboard dictation may come from a field that must not be kept
         // (password, incognito): the app cannot tell, so its history keeps nothing.
         val fromApp = (dictationController?.state?.value as? DictationState.Recording)?.source == DictationSource.APP
         scope.launch {
-            val outcome = dictationController?.confirmAndTranscribe(
-                if (fromApp) TranscriptionRetention.PERSIST_HISTORY else TranscriptionRetention.EPHEMERAL,
-            )
+            val outcome = try {
+                dictationController?.confirmAndTranscribe(
+                    if (fromApp) TranscriptionRetention.PERSIST_HISTORY else TranscriptionRetention.EPHEMERAL,
+                )
+            } finally {
+                stopClaim.set(false)
+            }
             when (outcome) {
                 is TranscriptionOutcome.Transcribed -> {
                     transcriptionResult = outcome.text

@@ -230,6 +230,9 @@ class DictusImeService : LifecycleInputMethodService() {
     private var engineCollectionJob: Job? = null
     private var recordingInterruptionJob: Job? = null
     private var silenceStopJob: Job? = null
+
+    // A keyboard stop is between its request and its outcome (see confirmKeyboardDictation). Main thread only.
+    private var keyboardStopClaimed = false
     private val bindingScope = MainScope()
 
     // Local mirror of the DictationService state, observed by Compose via collectAsState().
@@ -1538,9 +1541,21 @@ class DictusImeService : LifecycleInputMethodService() {
     private fun confirmKeyboardDictation() {
         val controller = dictationController
         if (controller != null) {
+            // Held from the request to the outcome: a ✓ tap and a silence auto-stop queued together confirm
+            // the take once (#485). A second confirmation would find no audio and end the take while the
+            // first one transcribes.
+            if (keyboardStopClaimed) {
+                Timber.i("Stop ignored: this take is already being stopped, surface=keyboard")
+                return
+            }
+            keyboardStopClaimed = true
             val retention = transcriptionRetentionSession.consume()
             bindingScope.launch {
-                val outcome = controller.confirmAndTranscribe(retention)
+                val outcome = try {
+                    controller.confirmAndTranscribe(retention)
+                } finally {
+                    keyboardStopClaimed = false
+                }
                 dictationFeedback.onOutcome(outcome) { text ->
                     val delivery = DictationDelivery.decide(
                         enabled = pasteTranscriptionEnabled,
