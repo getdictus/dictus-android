@@ -56,6 +56,7 @@ import dev.pivisolutions.dictus.core.theme.DictusColors
 import dev.pivisolutions.dictus.core.theme.LocalDictusColors
 import dev.pivisolutions.dictus.debug.TranscriptionDebugEntry
 import dev.pivisolutions.dictus.debug.TranscriptionDebugMetrics
+import dev.pivisolutions.dictus.ui.boundedSheetMaxWidth
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -220,6 +221,7 @@ fun TranscriptionDebugScreen(
             onDismissRequest = { selected = null },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = MaterialTheme.colorScheme.surface,
+            sheetMaxWidth = boundedSheetMaxWidth(),
         ) {
             EntryDetail(entry)
         }
