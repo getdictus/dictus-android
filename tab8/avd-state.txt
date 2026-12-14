@@ -1,0 +1,3 @@
+before: ime=dev.pivisolutions.dictus/.ime.DictusImeService night=yes acc=0 rot=0 hardkbd=1
+screen: Physical size: 800x1280  Physical density: 160  sdk=33 nav=0
+after: ime=dev.pivisolutions.dictus/.ime.DictusImeService night=Night mode: yes

@@ -1,0 +1,10 @@
+app/app-01-onboarding-paysage.png: IDENTICAL below the status bar
+app/app-01-onboarding-portrait.png: IDENTICAL below the status bar
+app/app-02-accueil-paysage.png: IDENTICAL below the status bar
+app/app-02-accueil-portrait.png: IDENTICAL below the status bar
+app/app-03-reglages-paysage.png: IDENTICAL below the status bar
+app/app-03-reglages-portrait.png: IDENTICAL below the status bar
+  app/app-04-dialogue-paysage.png: dialog card (740, 115, 1540, 833): IDENTICAL
+app/app-04-dialogue-paysage.png: IDENTICAL below the status bar
+  app/app-04-dialogue-portrait.png: dialog card (140, 715, 940, 1433): IDENTICAL
+app/app-04-dialogue-portrait.png: 250811 px differ (10.49 %), bbox (44, 19, 1036, 1950) below the status bar
