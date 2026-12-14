@@ -307,14 +307,14 @@ fun RecordingScreen(
         }
     }
 
-    // A call arrived during an app dictation (#523): stopped as by Stop. A keyboard dictation shown here
+    // A call or an audio error ended an app dictation (#523, #525): stopped as by Stop. A keyboard dictation shown here
     // is the keyboard's to stop, so its text reaches its field.
     LaunchedEffect(dictationController) {
         val controller = dictationController ?: return@LaunchedEffect
-        controller.callInterruptions.collect { source ->
+        controller.recordingInterruptions.collect { source ->
             val recording = controller.state.value as? DictationState.Recording
             if (source == DictationSource.APP && recording?.source == DictationSource.APP) {
-                Timber.i("Call during dictation: stopped as by Stop, surface=app")
+                Timber.i("Recording interrupted: stopped as by Stop, surface=app")
                 confirmStop()
             }
         }

@@ -20,7 +20,10 @@ import timber.log.Timber
  * The microphone as the capture loop reads it: [AudioRecord] on a device, a fake in unit tests.
  */
 internal interface PcmRecorder {
-    /** Blocking read of up to [size] samples into [buffer]; returns the count read, or <= 0 when the input ended. */
+    /**
+     * Blocking read of up to [size] samples into [buffer]; returns the count read, or <= 0 when the input
+     * ended: after [stop], or on an error such as `AudioRecord.ERROR_DEAD_OBJECT` when the audio server dies.
+     */
     fun read(buffer: FloatArray, size: Int): Int
 
     /** Stop recording. A read blocked in [read] returns with what it holds. */
@@ -98,11 +101,17 @@ class AudioCaptureManager internal constructor(
     @Volatile
     private var readCount = 0
 
+    // Set before the recorder is stopped: an input that ends without it ended on an error (#525).
+    @Volatile
+    private var stopRequested = false
+
     // A post-roll stop is joining the read loop; a cancel meanwhile only marks the take abandoned.
     private var collecting = false
     private var abandonedWhileCollecting = false
 
     override var onEnergyUpdate: (() -> Unit)? = null
+
+    override var onInputFailed: ((code: Int) -> Unit)? = null
 
     override val capturedSampleCount: Int get() = synchronized(samples) { samples.size }
 
@@ -120,6 +129,7 @@ class AudioCaptureManager internal constructor(
     override fun start(scope: CoroutineScope) {
         val activeRecorder = (openRecorder ?: ::openAudioRecord).invoke() ?: return
         recorder = activeRecorder
+        stopRequested = false
 
         // Read loop on a background thread.
         // Each read produces a chunk of float samples. We accumulate them
@@ -128,7 +138,13 @@ class AudioCaptureManager internal constructor(
             val readBuffer = FloatArray(READ_CHUNK_SAMPLES)
             while (isActive) {
                 val read = activeRecorder.read(readBuffer, readBuffer.size)
-                if (read <= 0) break
+                if (read <= 0) {
+                    if (!stopRequested) {
+                        Timber.e("AudioRecord read ended without a stop: code=%d, samples=%d", read, capturedSampleCount)
+                        onInputFailed?.invoke(read)
+                    }
+                    break
+                }
                 takeWriter?.append(readBuffer, read)
                 synchronized(samples) {
                     for (i in 0 until read) {
@@ -187,7 +203,7 @@ class AudioCaptureManager internal constructor(
     override fun stop(): FloatArray {
         val job = captureJob
         val activeRecorder = recorder
-        stopCaptureAndAwait(job) { activeRecorder?.stop() }
+        stopCaptureAndAwait(job) { stopRecorder(activeRecorder) }
         return finishStop(activeRecorder)
     }
 
@@ -229,7 +245,7 @@ class AudioCaptureManager internal constructor(
         collecting = true
         withContext(NonCancellable) {
             // Stopping the recorder releases the blocking read: its chunk lands before the join returns.
-            activeRecorder?.stop()
+            stopRecorder(activeRecorder)
             job.join()
         }
         collecting = false
@@ -255,6 +271,11 @@ class AudioCaptureManager internal constructor(
             (samplesAtEnd - samplesAtTap) * 1_000L / SAMPLE_RATE,
             end.logName,
         )
+    }
+
+    private fun stopRecorder(activeRecorder: PcmRecorder?) {
+        stopRequested = true
+        activeRecorder?.stop()
     }
 
     private fun finishStop(activeRecorder: PcmRecorder?): FloatArray {
@@ -286,7 +307,7 @@ class AudioCaptureManager internal constructor(
         val job = captureJob
         val activeRecorder = recorder
         job?.cancel()
-        stopCaptureAndAwait(job) { activeRecorder?.stop() }
+        stopCaptureAndAwait(job) { stopRecorder(activeRecorder) }
         captureJob = null
         activeRecorder?.release()
         recorder = null

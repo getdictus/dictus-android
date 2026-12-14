@@ -59,9 +59,10 @@ interface DictationController {
     fun isCallHoldingMicrophone(): Boolean = false
 
     /**
-     * A call arrived while recording (#523): emits the source of the dictation it ended. The surface
-     * that started it stops it as its ✓ would, so the text reaches the same place. Empty by default.
+     * A call arrived while recording (#523), or the microphone's input ended on an error (#525): emits the
+     * source of the dictation it ended. The surface that started it stops it as its ✓ would, so the text
+     * reaches the same place. Empty by default.
      */
-    val callInterruptions: Flow<DictationSource>
+    val recordingInterruptions: Flow<DictationSource>
         get() = emptyFlow()
 }

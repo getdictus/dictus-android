@@ -228,7 +228,7 @@ class DictusImeService : LifecycleInputMethodService() {
     private var isBound = false
     private var stateCollectionJob: Job? = null
     private var engineCollectionJob: Job? = null
-    private var callInterruptionJob: Job? = null
+    private var recordingInterruptionJob: Job? = null
     private val bindingScope = MainScope()
 
     // Local mirror of the DictationService state, observed by Compose via collectAsState().
@@ -519,13 +519,13 @@ class DictusImeService : LifecycleInputMethodService() {
                             _engineState.value = state
                         }
                     }
-                    // A call arrived during a keyboard dictation (#523): stop it as ✓ would. The app
-                    // stops its own; a dictation that already left Recording has been stopped.
-                    callInterruptionJob = bindingScope.launch {
-                        service.callInterruptions.collect { source ->
+                    // A call or an audio error ended a keyboard dictation (#523, #525): stop it as ✓ would.
+                    // The app stops its own; a dictation that already left Recording has been stopped.
+                    recordingInterruptionJob = bindingScope.launch {
+                        service.recordingInterruptions.collect { source ->
                             val recording = service.state.value as? DictationState.Recording
                             if (source == DictationSource.KEYBOARD && recording?.source == DictationSource.KEYBOARD) {
-                                Timber.i("Call during dictation: stopped as by ✓, surface=keyboard")
+                                Timber.i("Recording interrupted: stopped as by ✓, surface=keyboard")
                                 confirmKeyboardDictation()
                             }
                         }
@@ -545,8 +545,8 @@ class DictusImeService : LifecycleInputMethodService() {
             stateCollectionJob = null
             engineCollectionJob?.cancel()
             engineCollectionJob = null
-            callInterruptionJob?.cancel()
-            callInterruptionJob = null
+            recordingInterruptionJob?.cancel()
+            recordingInterruptionJob = null
             _serviceState.value = DictationState.Idle
             _appDictationActive.value = false
             _engineState.value = SttEngineState.Cold
@@ -854,7 +854,7 @@ class DictusImeService : LifecycleInputMethodService() {
         clipboardManager.removePrimaryClipChangedListener(clipChangedListener)
         stateCollectionJob?.cancel()
         engineCollectionJob?.cancel()
-        callInterruptionJob?.cancel()
+        recordingInterruptionJob?.cancel()
         if (isBound) {
             unbindService(serviceConnection)
             isBound = false
