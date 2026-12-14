@@ -240,6 +240,13 @@ class DictationService : Service(), DictationController {
 
     override val callInterruptions: Flow<DictationSource> = _callInterruptions.asSharedFlow()
 
+    // Silence auto-stop (#485): the user setting, off when unset.
+    private var silenceAutoStopEnabled: Boolean = false
+
+    private val _silenceStops = MutableSharedFlow<DictationSource>(extraBufferCapacity = 1)
+
+    override val silenceStops: Flow<DictationSource> = _silenceStops.asSharedFlow()
+
     // State machine exposed to the IME via the binder.
     // MutableStateFlow is thread-safe; updates from any coroutine are fine.
     private val _state = MutableStateFlow<DictationState>(DictationState.Idle)
@@ -258,6 +265,8 @@ class DictationService : Service(), DictationController {
             audioManager,
             if (source == DictationSource.APP) takeFiles.startLive() else null,
             if (audioFocusEnabled && audioManager != null) DictationAudioFocus(AndroidAudioFocusBackend(audioManager)) else null,
+            if (silenceAutoStopEnabled) SilenceAutoStop() else null,
+            onSilence = { serviceScope.launch { onSilenceAfterSpeech(source) } },
         )
     }
 
@@ -346,6 +355,16 @@ class DictationService : Service(), DictationController {
                     callGuardEnabled = enabled
                     callGuardLoaded = true
                     if (debuggable) Timber.d("Dictation call guard: %s", if (enabled) "on" else "off")
+                }
+        }
+
+        serviceScope.launch {
+            dataStore.data
+                .map { SilenceAutoStop.isEnabled(it) }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    silenceAutoStopEnabled = enabled
+                    Timber.d("Silence auto-stop: %s", if (enabled) "on" else "off")
                 }
         }
 
@@ -789,6 +808,22 @@ class DictationService : Service(), DictationController {
             val outcome = stop.await()
             Timber.i("Call stop from the service done: outcome=%s", outcome.javaClass.simpleName)
         }
+    }
+
+    /**
+     * The user stopped talking (#485): the surface that started this dictation stops it as its ✓ would, so
+     * the text reaches the same place. Called on the main thread, after the capture's read loop saw the
+     * silence; a dictation already stopped or replaced meanwhile is left alone.
+     */
+    private fun onSilenceAfterSpeech(source: DictationSource) {
+        val recording = _state.value as? DictationState.Recording
+        if (recording?.source != source || !recorder.isCapturing) return
+        Timber.i(
+            "Silence after speech: auto-stop, source=%s, silenceMs=%d",
+            source,
+            SilenceAutoStop.SILENCE_TO_STOP_MS,
+        )
+        _silenceStops.tryEmit(source)
     }
 
     /** Every confirmAndTranscribe exit: back to Idle and out of the foreground. */

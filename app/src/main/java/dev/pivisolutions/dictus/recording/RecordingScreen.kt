@@ -320,6 +320,18 @@ fun RecordingScreen(
         }
     }
 
+    // The user stopped talking, silence auto-stop on (#485): an app dictation stops as by Stop.
+    LaunchedEffect(dictationController) {
+        val controller = dictationController ?: return@LaunchedEffect
+        controller.silenceStops.collect { source ->
+            val recording = controller.state.value as? DictationState.Recording
+            if (source == DictationSource.APP && recording?.source == DictationSource.APP) {
+                Timber.i("Silence after speech: stopped as by Stop, surface=app")
+                confirmStop()
+            }
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()

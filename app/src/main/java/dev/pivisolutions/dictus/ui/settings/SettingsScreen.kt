@@ -131,6 +131,7 @@ fun SettingsScreen(
     val swipeTrailEnabled by viewModel.swipeTrailEnabled.collectAsState()
     val bilingualRow by viewModel.bilingualRow.collectAsState()
     val hapticsEnabled by viewModel.hapticsEnabled.collectAsState()
+    val silenceAutoStopEnabled by viewModel.silenceAutoStopEnabled.collectAsState()
     val keySoundsEnabled by viewModel.keySoundsEnabled.collectAsState()
     val learnedWordCount by viewModel.learnedWordCount.collectAsState()
     val theme by viewModel.theme.collectAsState()
@@ -222,6 +223,14 @@ fun SettingsScreen(
                 ),
                 selected = language,
                 onSelect = { viewModel.setLanguage(it) },
+            )
+            // Android addition decided by Pierre (#485): iOS has no silence auto-stop.
+            SettingDivider()
+            SettingToggleRow(
+                label = stringResource(R.string.settings_silence_auto_stop),
+                checked = silenceAutoStopEnabled,
+                onToggle = { viewModel.toggleSilenceAutoStop() },
+                modifier = Modifier.testTag("settings.transcription.silenceAutoStop"),
             )
             // iOS SettingsView, last row of Transcription (#202): for a user entitled to the
             // history, and for anyone who still has something to delete, saved transcriptions or
