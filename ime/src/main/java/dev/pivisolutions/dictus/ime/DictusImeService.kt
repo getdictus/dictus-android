@@ -630,7 +630,7 @@ class DictusImeService : LifecycleInputMethodService() {
         bindingScope.launch {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
             entryPoint.dataStore().data
-                .map { KeyboardPanelState.isEnabled(it, debuggable) to KeyboardPanelState.of(it, debuggable) }
+                .map { KeyboardPanelState.isEnabled(it, debuggable) to KeyboardPanelState.of(it) }
                 .distinctUntilChanged()
                 .collect { (enabled, state) ->
                     if (enabled != _keyboardPanelEnabled.value && debuggable) {

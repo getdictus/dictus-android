@@ -3,6 +3,7 @@ package dev.pivisolutions.dictus.ime.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.ime.language.KeyboardLayout
 import dev.pivisolutions.dictus.ime.language.KeyboardPanelRow
@@ -51,6 +53,24 @@ class KeyboardPanelUiTest {
         composeRule.runOnIdle {
             assertEquals(0, cycles)
             assertEquals(1, toggles)
+        }
+    }
+
+    // #486: with the panel on, TalkBack's activation opens it too, and its hold still opens Réglages.
+    @Test fun `with the panel on TalkBack's actions never cycle the language`() {
+        var cycles = 0
+        var toggles = 0
+        var settings = 0
+        setBar(panelEnabled = true, onCycle = { cycles++ }, onToggle = { toggles++ }, onSettings = { settings++ })
+
+        val menu = composeRule.onNodeWithContentDescription("Keyboard menu")
+        menu.performSemanticsAction(SemanticsActions.OnClick)
+        menu.performSemanticsAction(SemanticsActions.OnLongClick)
+
+        composeRule.runOnIdle {
+            assertEquals(0, cycles)
+            assertEquals(1, toggles)
+            assertEquals(1, settings)
         }
     }
 
@@ -140,12 +160,12 @@ class KeyboardPanelUiTest {
         }
     }
 
-    private fun setBar(panelEnabled: Boolean, onCycle: () -> Unit, onToggle: () -> Unit) {
+    private fun setBar(panelEnabled: Boolean, onCycle: () -> Unit, onToggle: () -> Unit, onSettings: () -> Unit = {}) {
         composeRule.setContent {
             DictusTheme {
                 KeyboardToolbar(
                     onCycleLanguage = onCycle,
-                    onOpenSettings = {},
+                    onOpenSettings = onSettings,
                     keyboardPanelEnabled = panelEnabled,
                     onPanelToggle = onToggle,
                 )
