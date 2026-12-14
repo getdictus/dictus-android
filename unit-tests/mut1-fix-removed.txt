@@ -1,0 +1,5 @@
+AudioCaptureManagerTest > an input that ends on an error is reported once with its code and keeps the audio FAILED
+DictationRecorderTest > an input error of the live capture reaches the service with its source FAILED
+DictationTranscriberTest > a failed capture under half a second fails instead of no words FAILED
+63 tests completed, 3 failed
+> Task :app:testPlaystoreDebugUnitTest FAILED

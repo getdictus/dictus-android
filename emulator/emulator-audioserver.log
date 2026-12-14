@@ -1,0 +1,69 @@
+12-14 08:27:42.800 D/DictationService$onCreate( 7351): Dictation audio focus: off
+12-14 08:27:42.803 D/DictusImeService$serviceConnection( 7351): Bound to DictationService
+12-14 08:27:42.831 D/DictationService$onCreate( 7351): Dictation call guard: off
+12-14 08:27:43.032 D/DictationService( 7351): Engine prewarm complete for model=tiny
+12-14 08:27:53.204 D/MainActivity$serviceConnection( 7351): Bound to DictationService
+12-14 08:28:05.705 I/DictationService( 7351): Recording requested: source=app, t+=0ms
+12-14 08:28:05.855 W/AudioRecord( 7351): restoreRecord_l(16) called from setInputDevice()
+12-14 08:28:05.871 D/AudioCaptureManager( 7351): AudioRecord started: 16000Hz mono Float32, buffer=10920, inputPreference=BuiltInMicPreferenceAccepted, routedType=15, audioFocus=off
+12-14 08:28:05.872 I/DictationService( 7351): DictationService started foreground with ACTION_START: source=APP, t+=166ms
+12-14 08:28:08.655 W/AudioRecord( 7351): restoreRecord_l(17) called from obtainBuffer()
+12-14 08:28:08.770 I/init    (    0): Service 'audioserver' (pid 452) received signal 9
+12-14 08:28:08.837 I/init    (    0): ... started service 'audioserver' has pid 7546
+12-14 08:28:09.023 I/audioserver( 7546): main: initialization done in 190.261 ms, joining thread pool
+12-14 08:28:09.744 D/AudioRecord( 7351): releaseBuffer is no-op due to IAudioRecord sequence mismatch 2 != 3
+12-14 08:28:47.329 I/RecordingScreenKt( 7351): Stop tapped: surface=app, t+=41623ms
+12-14 08:28:47.685 I/AudioCaptureManager( 7351): stopTiming step=postRoll keptAfterTapMs=350 buffers=6 samplesAfterTapMs=367 ended=deadline
+12-14 08:28:47.698 D/AudioCaptureManager( 7351): AudioRecord stopped, captured 651520 samples
+12-14 08:28:47.726 I/DictationService( 7351): Recording stopped: samples=651520, audioMs=40720, t+=42020ms, transcribing
+12-14 08:28:47.727 I/DictationService( 7351): confirmAndTranscribe: model=tiny, engine=WHISPER, language=fr, t+=42022ms
+12-14 08:29:02.033 I/DictationService( 7351): Transcription history step done: retention=PERSIST_HISTORY, t+=56327ms
+12-14 08:29:02.041 I/DictationService( 7351): Transcription pipeline done, t+=56336ms
+12-14 08:29:02.065 I/RecordingScreenKt$RecordingScreen( 7351): Dictation result shown: surface=app, noWords=false, t+=56359ms
+12-14 08:29:59.149 I/DictationService( 7351): Recording requested: source=app, t+=0ms
+12-14 08:29:59.172 W/AudioRecord( 7351): restoreRecord_l(19) called from setInputDevice()
+12-14 08:29:59.183 D/AudioCaptureManager( 7351): AudioRecord started: 16000Hz mono Float32, buffer=10920, inputPreference=BuiltInMicPreferenceAccepted, routedType=15, audioFocus=off
+12-14 08:29:59.184 I/DictationService( 7351): DictationService started foreground with ACTION_START: source=APP, t+=35ms
+12-14 08:30:02.178 W/AudioRecord( 7351): restoreRecord_l(20) called from obtainBuffer()
+12-14 08:30:02.299 I/init    (    0): Service 'audioserver' (pid 7546) received signal 9
+12-14 08:30:14.845 I/init    (    0): ... started service 'audioserver' has pid 7773
+12-14 08:30:14.868 I/audioserver( 7773): main: initialization done in 101.267 ms, joining thread pool
+12-14 08:30:15.226 D/AudioRecord( 7351): releaseBuffer is no-op due to IAudioRecord sequence mismatch 2 != 3
+12-14 08:31:21.924 D/AudioCaptureManager( 7351): AudioRecord cancelled, samples discarded
+12-14 08:31:21.926 D/DictationService( 7351): Recording cancelled, samples discarded
+12-14 08:31:28.111 I/init    (    0): Service 'audioserver' (pid 7773) received signal 9
+12-14 08:31:28.157 I/init    (    0): ... started service 'audioserver' has pid 7861
+12-14 08:31:28.177 I/init    (    0): Service 'audioserver' (pid 7861) received signal 9
+12-14 08:31:33.185 I/init    (    0): ... started service 'audioserver' has pid 8101
+12-14 08:31:33.226 I/init    (    0): Service 'audioserver' (pid 8101) received signal 9
+12-14 08:31:38.165 I/init    (    0): ... started service 'audioserver' has pid 8349
+12-14 08:31:38.186 I/init    (    0): Service 'audioserver' (pid 8349) received signal 9
+12-14 08:31:43.189 I/init    (    0): ... started service 'audioserver' has pid 8594
+12-14 08:31:43.210 I/init    (    0): Service 'audioserver' (pid 8594) received signal 9
+12-14 08:31:48.185 I/init    (    0): ... started service 'audioserver' has pid 8792
+12-14 08:31:48.184 I/audioserver( 8792): main: initialization done in 89.715 ms, joining thread pool
+12-14 08:32:04.006 I/DictationService( 7351): Recording requested: source=app, t+=0ms
+12-14 08:32:04.031 W/AudioRecord( 7351): restoreRecord_l(16) called from setInputDevice()
+12-14 08:32:04.038 D/AudioCaptureManager( 7351): AudioRecord started: 16000Hz mono Float32, buffer=10920, inputPreference=BuiltInMicPreferenceAccepted, routedType=15, audioFocus=off
+12-14 08:32:04.039 I/DictationService( 7351): DictationService started foreground with ACTION_START: source=APP, t+=32ms
+12-14 08:32:07.038 W/AudioRecord( 7351): restoreRecord_l(17) called from obtainBuffer()
+12-14 08:32:07.155 I/init    (    0): Service 'audioserver' (pid 8792) received signal 9
+12-14 08:32:07.255 I/init    (    0): ... started service 'audioserver' has pid 8872
+12-14 08:32:07.309 I/init    (    0): Service 'audioserver' (pid 8872) received signal 9
+12-14 08:32:12.285 I/init    (    0): ... started service 'audioserver' has pid 9101
+12-14 08:32:12.304 I/init    (    0): Service 'audioserver' (pid 9101) received signal 9
+12-14 08:32:17.281 I/init    (    0): ... started service 'audioserver' has pid 9340
+12-14 08:32:17.319 I/init    (    0): Service 'audioserver' (pid 9340) received signal 9
+12-14 08:32:22.284 I/init    (    0): ... started service 'audioserver' has pid 9582
+12-14 08:32:22.301 I/init    (    0): Service 'audioserver' (pid 9582) received signal 9
+12-14 08:32:27.295 I/init    (    0): ... started service 'audioserver' has pid 9816
+12-14 08:32:27.297 I/audioserver( 9816): main: initialization done in 91.903 ms, joining thread pool
+12-14 08:32:28.081 D/AudioRecord( 7351): releaseBuffer is no-op due to IAudioRecord sequence mismatch 2 != 3
+12-14 08:32:48.762 I/RecordingScreenKt( 7351): Stop tapped: surface=app, t+=44755ms
+12-14 08:32:49.181 I/AudioCaptureManager( 7351): stopTiming step=postRoll keptAfterTapMs=413 buffers=7 samplesAfterTapMs=458 ended=deadline
+12-14 08:32:49.182 D/AudioCaptureManager( 7351): AudioRecord stopped, captured 385439 samples
+12-14 08:32:49.195 I/DictationService( 7351): Recording stopped: samples=385439, audioMs=24089, t+=45188ms, transcribing
+12-14 08:32:49.199 I/DictationService( 7351): confirmAndTranscribe: model=tiny, engine=WHISPER, language=fr, t+=45192ms
+12-14 08:32:56.914 I/DictationService( 7351): Transcription history step done: retention=PERSIST_HISTORY, t+=52907ms
+12-14 08:32:56.918 I/DictationService( 7351): Transcription pipeline done, t+=52911ms
+12-14 08:32:56.946 I/RecordingScreenKt$RecordingScreen( 7351): Dictation result shown: surface=app, noWords=false, t+=52939ms

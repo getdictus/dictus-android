@@ -1,0 +1,3 @@
+AudioCaptureManagerTest > a stop or a cancel ends the input without reporting an error FAILED
+12 tests completed, 1 failed
+> Task :app:testPlaystoreDebugUnitTest FAILED
