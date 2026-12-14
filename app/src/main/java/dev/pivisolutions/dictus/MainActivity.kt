@@ -35,6 +35,7 @@ import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.core.theme.ThemeMode
 import dev.pivisolutions.dictus.navigation.AppNavHost
 import dev.pivisolutions.dictus.service.DictationService
+import dev.pivisolutions.dictus.ui.BoundedAppWidth
 import dev.pivisolutions.dictus.ui.applyDictusSystemBars
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -167,22 +168,25 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
 
-                AppNavHost(
-                    dataStore = dataStore,
-                    dictationController = controller,
-                    imeEnabled = imeEnabled,
-                    imeSelected = imeSelected,
-                    onOpenKeyboardSettings = { openKeyboardSettings() },
-                    onShowKeyboardPicker = { showKeyboardPicker() },
-                    onOpenAppSettings = { openAppSettings() },
-                    openSettingsRequested = restrictedSettingsLaunch,
-                    // Finishing, not moving the task back: the next launch from the launcher
-                    // must open the full app, not this restricted instance again (#416).
-                    onCloseSettings = { finish() },
-                    openModelsRequested = intent?.action == AppLaunchContract.ACTION_OPEN_MODELS,
-                    microphoneRequested = intent?.action == AppLaunchContract.ACTION_REQUEST_MICROPHONE,
-                    openVoiceNotesRequested = intent?.action == AppLaunchContract.ACTION_OPEN_VOICE_NOTES,
-                )
+                // A readable width on tablets and open foldables, phones unchanged (#365).
+                BoundedAppWidth(background = background) {
+                    AppNavHost(
+                        dataStore = dataStore,
+                        dictationController = controller,
+                        imeEnabled = imeEnabled,
+                        imeSelected = imeSelected,
+                        onOpenKeyboardSettings = { openKeyboardSettings() },
+                        onShowKeyboardPicker = { showKeyboardPicker() },
+                        onOpenAppSettings = { openAppSettings() },
+                        openSettingsRequested = restrictedSettingsLaunch,
+                        // Finishing, not moving the task back: the next launch from the launcher
+                        // must open the full app, not this restricted instance again (#416).
+                        onCloseSettings = { finish() },
+                        openModelsRequested = intent?.action == AppLaunchContract.ACTION_OPEN_MODELS,
+                        microphoneRequested = intent?.action == AppLaunchContract.ACTION_REQUEST_MICROPHONE,
+                        openVoiceNotesRequested = intent?.action == AppLaunchContract.ACTION_OPEN_VOICE_NOTES,
+                    )
+                }
             }
         }
     }

@@ -262,6 +262,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | [`appearance`](appearance.md) | Free | present — theme and interface language | yes |
 | `appearance.theme` | Free | present | yes |
 | `appearance.ui-language` | Free | present | yes |
+| `appearance.large-screen` | Free | present — app at most 600 dp wide, centred, on tablets and open foldables (#365) | no |
 | `dictation.notification` | Free | present — « Dictus – Enregistrement » notification + « Arrêter » (not visible on the Pixel: notifications denied) | yes |
 | `dictation.switch-keyboard` | Free | present — globe « Changer de clavier » during a recording → keyboard picker (#190) | yes |
 | `typing.trackpad` | Free | present — long press on space + drag | yes |

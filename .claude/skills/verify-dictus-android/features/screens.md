@@ -2,6 +2,8 @@
 
 One stable ID per screen, `<surface>.<area>[.<sub>]`, **the same IDs as the iOS screen map** when the screen exists on both: `app` (the Dictus app), `kbd` (the Dictus keyboard, drawn over any app), `sys` (Android system screens Dictus depends on), `share` and `widget` (iOS only today). Android-only screens get new IDs in the same format and are listed last.
 
+On a tablet or an open foldable (smallest width 600 dp or more) every `app.*` screen is the same screen at most 600 dp wide, centred (#365, `appearance.large-screen`); the captures below are the phone's.
+
 Captures are in [`../screens/`](../screens/), one `<screen-id>.png` each: Pixel 4, LineageOS, French, with Pierre's own theme and settings, taken with `helpers/screen.sh` (adb screencap, resized to 1140 px high, quantized). Re-take one with `helpers/screen.sh <screen-id>` (see `../SKILL.md`, Evidence). Recipes use the labels of `../SKILL.md` → Drive.
 
 | Screen ID | Screen | How to reach it | Features | States | Capture |
