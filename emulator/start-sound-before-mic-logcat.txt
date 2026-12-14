@@ -1,0 +1,6 @@
+12-14 08:21:14.373 I/DictationService( 7508): Recording requested: source=app, t+=0ms
+12-14 08:21:14.405 D/DictationService( 7508): Dictation start sound played
+12-14 08:21:14.492 D/AudioCaptureManager( 7508): AudioRecord started: 16000Hz mono Float32, buffer=10920, inputPreference=BuiltInMicPreferenceAccepted, routedType=15, audioFocus=off
+12-14 08:21:14.493 I/DictationService( 7508): DictationService started foreground with ACTION_START: source=APP, t+=119ms
+12-14 08:21:20.700 D/AudioCaptureManager( 7508): AudioRecord cancelled, samples discarded
+12-14 08:21:20.702 D/DictationService( 7508): Recording cancelled, samples discarded
