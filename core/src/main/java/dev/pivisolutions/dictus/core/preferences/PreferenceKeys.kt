@@ -314,9 +314,9 @@ object PreferenceKeys {
     /**
      * Shared voice notes in the history (#429), as on iOS, until Pierre has tried it on his phone.
      * On: a transcribed note is saved in the history when the history is available (Pro and its
-     * switch on), with a waveform in the list and its transcript on a tap, and « Messages vocaux »
-     * keeps only the notes not yet read. Off: nothing is written to the history and both screens
-     * are as before. Read in debuggable builds only, set with `tools/keyboard-bench/dictus_prefs.py`.
+     * switch on), with a waveform in the list and its transcript on a tap. Off: nothing is written
+     * to the history, and the note stays in the queue, which only the keyboard offers since #428.
+     * Read in debuggable builds only, set with `tools/keyboard-bench/dictus_prefs.py`.
      * Off when unset.
      */
     val DEBUG_VOICE_NOTES_IN_HISTORY = booleanPreferencesKey("debug_voice_notes_in_history")

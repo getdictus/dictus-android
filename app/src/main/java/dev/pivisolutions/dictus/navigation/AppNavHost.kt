@@ -89,7 +89,7 @@ import dev.pivisolutions.dictus.ui.settings.SoundSettingsScreen
 import dev.pivisolutions.dictus.ui.settings.TranscriptionDebugScreen
 import dev.pivisolutions.dictus.vocabulary.VocabularyRoute
 import dev.pivisolutions.dictus.vocabulary.VocabularySuggestionsRoute
-import dev.pivisolutions.dictus.voicenotes.VoiceNotesRoute
+import dev.pivisolutions.dictus.voicenotes.VoiceNoteSettingsScreen
 import dev.pivisolutions.dictus.whatsnew.ReleaseNotesScreen
 import dev.pivisolutions.dictus.whatsnew.WhatsNewSheet
 import dev.pivisolutions.dictus.whatsnew.WhatsNewViewModel
@@ -122,7 +122,7 @@ import kotlinx.coroutines.flow.map
  * @param onCloseSettings Leaves that Settings screen for the app the user was typing in (#416).
  * @param openModelsRequested Start on the Models tab: the keyboard's mic tap with no model (#247).
  * @param microphoneRequested Ask for the microphone on Home: the keyboard's refused-mic notice (#307).
- * @param openVoiceNotesRequested Start on « Messages vocaux »: audio was just shared to Dictus (#204).
+ * @param openVoiceNoteId Start on the History, on this shared voice note: the keyboard's « Ouvrir dans Dictus » (#428).
  */
 @Composable
 fun AppNavHost(
@@ -137,7 +137,7 @@ fun AppNavHost(
     onCloseSettings: () -> Unit = {},
     openModelsRequested: Boolean = false,
     microphoneRequested: Boolean = false,
-    openVoiceNotesRequested: Boolean = false,
+    openVoiceNoteId: String? = null,
 ) {
     val hasCompletedOnboarding by dataStore.data
         .map { it[PreferenceKeys.HAS_COMPLETED_ONBOARDING] ?: false }
@@ -194,13 +194,14 @@ fun AppNavHost(
                 onOpenAppSettings = onOpenAppSettings,
                 startDestination = when {
                     openModelsRequested -> AppDestination.Models.route
-                    openVoiceNotesRequested -> AppDestination.VoiceNotes.route
+                    openVoiceNoteId != null -> AppDestination.History.route
                     else -> AppDestination.Home.route
                 },
                 microphoneRequested = microphoneRequested,
+                openVoiceNoteId = openVoiceNoteId,
                 // These launches ask for a screen of their own: What's new waits for the next
                 // activation, as iOS does for a URL (#442).
-                activationOpenedByIntent = openModelsRequested || microphoneRequested || openVoiceNotesRequested,
+                activationOpenedByIntent = openModelsRequested || microphoneRequested || openVoiceNoteId != null,
             )
         }
     }
@@ -349,6 +350,7 @@ private fun MainTabsScreen(
     onCloseSettings: (() -> Unit)? = null,
     microphoneRequested: Boolean = false,
     activationOpenedByIntent: Boolean = false,
+    openVoiceNoteId: String? = null,
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -393,7 +395,7 @@ private fun MainTabsScreen(
         currentRoute != AppDestination.SoundSettings.route &&
         currentRoute != AppDestination.Vocabulary.route &&
         currentRoute != AppDestination.VocabularySuggestions.route &&
-        currentRoute != AppDestination.VoiceNotes.route &&
+        currentRoute != AppDestination.VoiceNoteSettings.route &&
         !currentRoute.startsWith("sound_picker")
 
     // What's new may take the screen over a tab only: no dictation, no pushed screen (#442).
@@ -477,9 +479,17 @@ private fun MainTabsScreen(
                 // `HistoryView(isPushed: true)`); from Home it does not.
                 val fromHub = navController.previousBackStackEntry?.destination?.route == AppDestination.ProHub.route
                 HistoryRoute(
-                    onBack = { navController.popBackStack() },
+                    // Opened from the keyboard, the History is the graph's start: back then leads Home.
+                    onBack = {
+                        if (!navController.popBackStack()) {
+                            navController.navigate(AppDestination.Home.route) {
+                                popUpTo(AppDestination.History.route) { inclusive = true }
+                            }
+                        }
+                    },
                     historySwitch = if (fromHub) proState.switches[ProFeature.HISTORY] ?: true else null,
                     onHistorySwitchChange = { proViewModel.setSwitch(ProFeature.HISTORY, it) },
+                    openVoiceNoteId = openVoiceNoteId,
                 )
             }
             composable(AppDestination.ProHub.route) {
@@ -492,7 +502,7 @@ private fun MainTabsScreen(
                             ProFeature.VOCABULARY ->
                                 navController.navigate(AppDestination.Vocabulary.route) { launchSingleTop = true }
                             ProFeature.VOICE_NOTES ->
-                                navController.navigate(AppDestination.VoiceNotes.route) { launchSingleTop = true }
+                                navController.navigate(AppDestination.VoiceNoteSettings.route) { launchSingleTop = true }
                             // Not listed by the hub until it ships (`ProHub.listedFeatures`).
                             ProFeature.SMART_MODE -> Unit
                         }
@@ -614,16 +624,11 @@ private fun MainTabsScreen(
             composable(AppDestination.VocabularySuggestions.route) {
                 VocabularySuggestionsRoute(onBack = { navController.popBackStack() })
             }
-            composable(AppDestination.VoiceNotes.route) {
-                // Opened from a share, the screen is the graph's start: back then leads Home.
-                VoiceNotesRoute(
-                    onBack = {
-                        if (!navController.popBackStack()) {
-                            navController.navigate(AppDestination.Home.route) {
-                                popUpTo(AppDestination.VoiceNotes.route) { inclusive = true }
-                            }
-                        }
-                    },
+            composable(AppDestination.VoiceNoteSettings.route) {
+                VoiceNoteSettingsScreen(
+                    switchOn = proState.switches[ProFeature.VOICE_NOTES] ?: true,
+                    onSwitch = { proViewModel.setSwitch(ProFeature.VOICE_NOTES, it) },
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable(AppDestination.Recording.route) {

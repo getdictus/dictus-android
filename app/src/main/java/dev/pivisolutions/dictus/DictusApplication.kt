@@ -6,15 +6,21 @@ import androidx.datastore.preferences.core.Preferences
 import dagger.hilt.android.HiltAndroidApp
 import dev.pivisolutions.dictus.core.logging.TimberSetup
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
+import dev.pivisolutions.dictus.core.premium.ProFeature
+import dev.pivisolutions.dictus.core.premium.ProFeatureSwitches
 import dev.pivisolutions.dictus.core.premium.ProStatus
 import dev.pivisolutions.dictus.ime.haptics.HapticHelper
 import dev.pivisolutions.dictus.ime.language.KeyboardLayoutPreference
 import dev.pivisolutions.dictus.ui.settings.LogExporter
+import dev.pivisolutions.dictus.voicenotes.KeyboardVoiceNoteReceipts
+import dev.pivisolutions.dictus.voicenotes.VoiceNoteProcessor
 import dev.pivisolutions.dictus.voicenotes.VoiceNoteShareTarget
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -34,6 +40,15 @@ class DictusApplication : Application() {
 
     @Inject
     lateinit var proStatus: ProStatus
+
+    @Inject
+    lateinit var proFeatureSwitches: ProFeatureSwitches
+
+    @Inject
+    lateinit var voiceNoteProcessor: VoiceNoteProcessor
+
+    @Inject
+    lateinit var keyboardVoiceNoteReceipts: KeyboardVoiceNoteReceipts
 
     override fun onCreate() {
         super.onCreate()
@@ -65,5 +80,13 @@ class DictusApplication : Application() {
         scope.launch {
             proStatus.isPro.collect { VoiceNoteShareTarget.setVisible(this@DictusApplication, it) }
         }
+        // Notes left waiting resume when the process comes back (the keyboard's included) and when
+        // Pro or the switch does: nothing in the app has to be opened for them any more (#428). A
+        // queue with nothing waiting returns at once, without binding the dictation service.
+        scope.launch {
+            proFeatureSwitches.isAvailable(ProFeature.VOICE_NOTES).distinctUntilChanged().filter { it }.collect { voiceNoteProcessor.kick() }
+        }
+        // What the keyboard showed or inserted becomes « read » in the history (#428).
+        scope.launch { keyboardVoiceNoteReceipts.run() }
     }
 }

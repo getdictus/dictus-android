@@ -184,7 +184,8 @@ class MainActivity : AppCompatActivity() {
                         onCloseSettings = { finish() },
                         openModelsRequested = intent?.action == AppLaunchContract.ACTION_OPEN_MODELS,
                         microphoneRequested = intent?.action == AppLaunchContract.ACTION_REQUEST_MICROPHONE,
-                        openVoiceNotesRequested = intent?.action == AppLaunchContract.ACTION_OPEN_VOICE_NOTES,
+                        openVoiceNoteId = intent?.takeIf { it.action == AppLaunchContract.ACTION_OPEN_VOICE_NOTE }
+                            ?.getStringExtra(AppLaunchContract.EXTRA_VOICE_NOTE_ID),
                     )
                 }
             }
