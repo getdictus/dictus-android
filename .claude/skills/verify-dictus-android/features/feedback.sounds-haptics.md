@@ -12,6 +12,7 @@ Dictation start, stop and cancel can play a sound chosen per event at a set volu
 - `sounds.toggle`: « Activer les sons » in Réglages → Sons, with the note « Les sons respectent le mode silencieux du téléphone. » — présent
 - `sounds.volume`: « Volume » slider. — présent
 - `sounds.per-event`: under « SONS PAR ÉVÉNEMENT », « Début », « Fin », « Annuler », each a list of sounds played on tap. — présent
+- `sounds.start-order`: the start sound plays right before the microphone opens, without waiting for it to end, as on iOS (#524); a refused start plays nothing. Stop and cancel sounds play after the capture stops. — présent
 - `haptics.toggle`: « Retour haptique » in Réglages → CLAVIER: every Dictus vibration (keys, mic, language tap and long press, ✕, ✓, keyboard switch on the recording screen, and one light tick when a keyboard dictation inserts its text, #238), and the app's « Nouvelle dictée » screen (medium on start, light on stop and ✕, soft when the transcription reaches the card, #244); off means none at all (#246). — présent
 - `sounds.key-clicks` *(Spécifique Android)*: « Sons du clavier »: a click on each key, distinct from the dictation sounds.
 
@@ -33,4 +34,4 @@ Preconditions: Launch and Doctor OK. Note the switches' states: they must be the
 - Rows read `Début / Electronic 01F`: the current sound is part of the label.
 - Toggling « Activer les sons » off again writes `sound_enabled=false` explicitly in the DataStore where it was absent before: same behaviour (default is off), but `cleanup.sh` reports `PREFS differ`.
 - Tapping a sound in the picker selects it and plays it: go back with `Retour` instead.
-- Hearing a sound or feeling a vibration cannot be captured; only the preference is provable.
+- Hearing a sound or feeling a vibration cannot be captured; the preference is provable, and with sounds on the start order is in logcat (debug build): `D/DictationService: Dictation start sound played` comes before `D/AudioCaptureManager: AudioRecord started` (#524).
