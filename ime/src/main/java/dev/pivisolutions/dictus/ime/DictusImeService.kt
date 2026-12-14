@@ -228,6 +228,7 @@ class DictusImeService : LifecycleInputMethodService() {
     private var isBound = false
     private var stateCollectionJob: Job? = null
     private var engineCollectionJob: Job? = null
+    private var callInterruptionJob: Job? = null
     private val bindingScope = MainScope()
 
     // Local mirror of the DictationService state, observed by Compose via collectAsState().
@@ -521,6 +522,17 @@ class DictusImeService : LifecycleInputMethodService() {
                             _engineState.value = state
                         }
                     }
+                    // A call arrived during a keyboard dictation (#523): stop it as ✓ would. The app
+                    // stops its own; a dictation that already left Recording has been stopped.
+                    callInterruptionJob = bindingScope.launch {
+                        service.callInterruptions.collect { source ->
+                            val recording = service.state.value as? DictationState.Recording
+                            if (source == DictationSource.KEYBOARD && recording?.source == DictationSource.KEYBOARD) {
+                                Timber.i("Call during dictation: stopped as by ✓, surface=keyboard")
+                                confirmKeyboardDictation()
+                            }
+                        }
+                    }
                 } else {
                     Timber.w("DictationService binder does not implement DictationController")
                 }
@@ -536,6 +548,8 @@ class DictusImeService : LifecycleInputMethodService() {
             stateCollectionJob = null
             engineCollectionJob?.cancel()
             engineCollectionJob = null
+            callInterruptionJob?.cancel()
+            callInterruptionJob = null
             _serviceState.value = DictationState.Idle
             _appDictationActive.value = false
             _engineState.value = SttEngineState.Cold
@@ -616,7 +630,7 @@ class DictusImeService : LifecycleInputMethodService() {
         bindingScope.launch {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
             entryPoint.dataStore().data
-                .map { KeyboardPanelState.isEnabled(it, debuggable) to KeyboardPanelState.of(it, debuggable) }
+                .map { KeyboardPanelState.isEnabled(it, debuggable) to KeyboardPanelState.of(it) }
                 .distinctUntilChanged()
                 .collect { (enabled, state) ->
                     if (enabled != _keyboardPanelEnabled.value && debuggable) {
@@ -850,6 +864,7 @@ class DictusImeService : LifecycleInputMethodService() {
         clipboardManager.removePrimaryClipChangedListener(clipChangedListener)
         stateCollectionJob?.cancel()
         engineCollectionJob?.cancel()
+        callInterruptionJob?.cancel()
         if (isBound) {
             unbindService(serviceConnection)
             isBound = false
@@ -1510,6 +1525,55 @@ class DictusImeService : LifecycleInputMethodService() {
         }
     }
 
+    /**
+     * The keyboard's ✓: stop, transcribe, insert or offer the text, or show why there is none. A call that
+     * arrives while recording takes the same path (#523), so its text lands where ✓ would put it.
+     */
+    private fun confirmKeyboardDictation() {
+        val controller = dictationController
+        if (controller != null) {
+            val retention = transcriptionRetentionSession.consume()
+            bindingScope.launch {
+                val outcome = controller.confirmAndTranscribe(retention)
+                dictationFeedback.onOutcome(outcome) { text ->
+                    val delivery = DictationDelivery.decide(
+                        enabled = pasteTranscriptionEnabled,
+                        hasEditor = currentInputConnection != null,
+                        isKeyboardShown = isInputViewShown,
+                        editorSessionAtStart = dictationEditorSession,
+                        editorSession = editorSession,
+                    )
+                    if (delivery is DictationDelivery.Decision.Offer) {
+                        offerRecoveredTranscription(text, delivery.reason)
+                        return@onOutcome
+                    }
+                    val committed = insertDictation(text)
+                    insertHaptic.onInserted(committed)
+                    Timber.tag(LogCategory.INSERT.name).i(
+                        PrivacySafeLog.dictationInserted(
+                            text,
+                            committed,
+                            DictationTrace.lastId(),
+                            DictationTrace.elapsedMs(),
+                        ),
+                    )
+                    // Clear suggestions after voice transcription so the bar
+                    // does not show stale suggestions from the last typed word.
+                    // Suggestions resume when user types on keyboard.
+                    _suggestions.value = emptyList()
+                    _currentWord.value = ""
+                }
+                when (outcome) {
+                    TranscriptionOutcome.NoWordsDetected ->
+                        Timber.i("No words detected notice shown: surface=keyboard")
+                    TranscriptionOutcome.Failed ->
+                        Timber.w("Transcription failed, nothing inserted")
+                    is TranscriptionOutcome.Transcribed -> Unit
+                }
+            }
+        }
+    }
+
     @Composable
     override fun KeyboardContent() {
         val dictationState by _serviceState.collectAsState()
@@ -1889,50 +1953,7 @@ class DictusImeService : LifecycleInputMethodService() {
                             transcriptionRetentionSession.reset()
                             Timber.d("Recording cancelled")
                         },
-                        onConfirm = {
-                            val controller = dictationController
-                            if (controller != null) {
-                                val retention = transcriptionRetentionSession.consume()
-                                bindingScope.launch {
-                                    val outcome = controller.confirmAndTranscribe(retention)
-                                    dictationFeedback.onOutcome(outcome) { text ->
-                                        val delivery = DictationDelivery.decide(
-                                            enabled = pasteTranscriptionEnabled,
-                                            hasEditor = currentInputConnection != null,
-                                            isKeyboardShown = isInputViewShown,
-                                            editorSessionAtStart = dictationEditorSession,
-                                            editorSession = editorSession,
-                                        )
-                                        if (delivery is DictationDelivery.Decision.Offer) {
-                                            offerRecoveredTranscription(text, delivery.reason)
-                                            return@onOutcome
-                                        }
-                                        val committed = insertDictation(text)
-                                        insertHaptic.onInserted(committed)
-                                        Timber.tag(LogCategory.INSERT.name).i(
-                                            PrivacySafeLog.dictationInserted(
-                                                text,
-                                                committed,
-                                                DictationTrace.lastId(),
-                                                DictationTrace.elapsedMs(),
-                                            ),
-                                        )
-                                        // Clear suggestions after voice transcription so the bar
-                                        // does not show stale suggestions from the last typed word.
-                                        // Suggestions resume when user types on keyboard.
-                                        _suggestions.value = emptyList()
-                                        _currentWord.value = ""
-                                    }
-                                    when (outcome) {
-                                        TranscriptionOutcome.NoWordsDetected ->
-                                            Timber.i("No words detected notice shown: surface=keyboard")
-                                        TranscriptionOutcome.Failed ->
-                                            Timber.w("Transcription failed, nothing inserted")
-                                        is TranscriptionOutcome.Transcribed -> Unit
-                                    }
-                                }
-                            }
-                        },
+                        onConfirm = ::confirmKeyboardDictation,
                         onSwitchKeyboard = switchKeyboard,
                         onMicTap = gatedMicTap,
                     )
@@ -1984,6 +2005,13 @@ class DictusImeService : LifecycleInputMethodService() {
         if (controller == null) {
             // A dead mic button and an unused keyboard must not leave the same empty log (#112).
             Timber.w("Mic tap dropped: DictationService not bound")
+            return
+        }
+        if (controller.isCallHoldingMicrophone()) {
+            // iOS KeyboardCallGuard: the tap is declined in place, with the app's sentence (#523).
+            Timber.w("Mic tap refused: a call holds the microphone, notice shown")
+            dictationNotice.show(DictationNotice.Message.CallHoldsMicrophone)
+            DictationTrace.end()
             return
         }
         controller.prewarmEngine()

@@ -1,7 +1,9 @@
 package dev.pivisolutions.dictus.ime.language
 
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.preferencesOf
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,7 +28,7 @@ class KeyboardPanelStateTest {
             PreferenceKeys.KEYBOARD_LAYOUTS_BY_LANGUAGE to setOf("fr=qwerty"),
         )
 
-        val state = KeyboardPanelState.of(preferences, debuggable = true)
+        val state = KeyboardPanelState.of(preferences)
 
         assertEquals(
             listOf(
@@ -39,35 +41,22 @@ class KeyboardPanelStateTest {
         )
     }
 
-    /** #486: with « Langues actives » on, the panel lists the checked languages only. */
+    /**
+     * #486, as iOS: the panel is the only way to change language, so it lists all four even when
+     * « Langues actives » (#502) stored a single one. Raw keys: they outlive the setting on disk.
+     */
     @Test
-    fun `with the active languages list on, only the checked languages are listed`() {
+    fun `every language is listed whatever the stored active languages`() {
         val preferences = preferencesOf(
-            PreferenceKeys.DEBUG_LAYOUT_PICKER_VISIBLE to true,
-            PreferenceKeys.KEYBOARD_ACTIVE_LANGUAGES to setOf("fr", "de"),
-            PreferenceKeys.KEYBOARD_LANGUAGE to "fr",
+            booleanPreferencesKey("debug_layout_picker_visible") to true,
+            stringSetPreferencesKey("keyboard_active_languages") to setOf("de"),
+            PreferenceKeys.KEYBOARD_LANGUAGE to "de",
         )
 
-        val listed = KeyboardPanelState.of(preferences, debuggable = true).rows.map { it.language }
+        val rows = KeyboardPanelState.of(preferences).rows
 
-        assertEquals(listOf(SupportedLanguage.FRENCH, SupportedLanguage.GERMAN), listed)
-        // Its switch off, or a release build: the stored list is ignored.
-        assertEquals(SupportedLanguage.entries, KeyboardPanelState.of(preferences, debuggable = false).rows.map { it.language })
-    }
-
-    /** Réglages can activate an unchecked language: the panel still shows it, checked. */
-    @Test
-    fun `an unchecked active language is still listed and checked`() {
-        val preferences = preferencesOf(
-            PreferenceKeys.DEBUG_LAYOUT_PICKER_VISIBLE to true,
-            PreferenceKeys.KEYBOARD_ACTIVE_LANGUAGES to setOf("fr", "de"),
-            PreferenceKeys.KEYBOARD_LANGUAGE to "en",
-        )
-
-        val rows = KeyboardPanelState.of(preferences, debuggable = true).rows
-
-        assertEquals(listOf(SupportedLanguage.FRENCH, SupportedLanguage.ENGLISH, SupportedLanguage.GERMAN), rows.map { it.language })
-        assertEquals(SupportedLanguage.ENGLISH, rows.single { it.isActive }.language)
+        assertEquals(SupportedLanguage.entries, rows.map { it.language })
+        assertEquals(SupportedLanguage.GERMAN, rows.single { it.isActive }.language)
     }
 
     @Test
@@ -82,7 +71,7 @@ class KeyboardPanelStateTest {
 
         assertEquals("de", preferences[PreferenceKeys.KEYBOARD_LANGUAGE])
         assertEquals("qwertz", preferences[PreferenceKeys.KEYBOARD_LAYOUT])
-        val checked = KeyboardPanelState.of(preferences, debuggable = true).rows.single { it.isActive }
+        val checked = KeyboardPanelState.of(preferences).rows.single { it.isActive }
         assertEquals(SupportedLanguage.GERMAN, checked.language)
     }
 
@@ -107,7 +96,7 @@ class KeyboardPanelStateTest {
 
         assertEquals("fr", preferences[PreferenceKeys.KEYBOARD_LANGUAGE])
         assertEquals("azerty", preferences[PreferenceKeys.KEYBOARD_LAYOUT])
-        val english = KeyboardPanelState.of(preferences, debuggable = true).rows.single { it.language == SupportedLanguage.ENGLISH }
+        val english = KeyboardPanelState.of(preferences).rows.single { it.language == SupportedLanguage.ENGLISH }
         assertEquals(KeyboardLayout.AZERTY, english.layout)
         // The next time English is chosen, it comes with AZERTY.
         KeyboardPanelState.selectLanguage(preferences, SupportedLanguage.ENGLISH)

@@ -18,4 +18,5 @@
     <string name="dictation_no_words_detected">Aucun mot détecté</string>
     <string name="transcription_slow_hint">Modèle lent\u00a0: essayez un modèle plus léger dans Modèles</string>
     <string name="dictation_failed">La dictée a échoué. Touchez le micro pour réessayer.</string>
+    <string name="dictation_call_holds_microphone">Le micro est occupé par un appel. Réessayez une fois l’appel terminé.</string>
 </resources>

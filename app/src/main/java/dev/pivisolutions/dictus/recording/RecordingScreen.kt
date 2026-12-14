@@ -126,6 +126,9 @@ fun RecordingScreen(
     var startPending by rememberSaveable { mutableStateOf(false) }
     var autoStarted by rememberSaveable { mutableStateOf(false) }
 
+    // The last start was refused because a call holds the microphone (#523): the idle layout says so.
+    var callRefused by remember { mutableStateOf(false) }
+
     fun runGateCommand(command: MicGateCommand) {
         when (command) {
             MicGateCommand.PREWARM -> dictationController?.prewarmEngine()
@@ -137,6 +140,9 @@ fun RecordingScreen(
                 if (dictationController?.startRecording(DictationSource.APP) == true) {
                     startPending = true
                     HapticHelper.performMicHaptic(view)
+                } else if (dictationController?.isCallHoldingMicrophone() == true) {
+                    // A tap queued behind the engine, refused by a call that began meanwhile (#523).
+                    callRefused = true
                 }
             MicGateCommand.NONE -> Unit
         }
@@ -218,6 +224,11 @@ fun RecordingScreen(
             Timber.i("App start skipped: a dictation is running, state=%s", state::class.simpleName)
             return
         }
+        callRefused = dictationController?.isCallHoldingMicrophone() == true
+        if (callRefused) {
+            Timber.w("App start refused: a call holds the microphone, notice shown")
+            return
+        }
         runGateCommand(micGate.request(engineState))
     }
 
@@ -239,6 +250,7 @@ fun RecordingScreen(
     fun requestNewDictation() {
         transcriptionResult = null
         noWordsDetected = false
+        callRefused = false
         copied = false
         requestStart()
     }
@@ -269,6 +281,44 @@ fun RecordingScreen(
         overlayEngineState is SttEngineState.Failed
 
     val noResultLabel = stringResource(R.string.recording_no_result)
+
+    // The Stop button: transcribe and show the result or why there is none. A call that arrives while an
+    // app dictation records takes the same path (#523).
+    fun confirmStop() {
+        startPending = false
+        // A keyboard dictation may come from a field that must not be kept
+        // (password, incognito): the app cannot tell, so its history keeps nothing.
+        val fromApp = (dictationController?.state?.value as? DictationState.Recording)?.source == DictationSource.APP
+        scope.launch {
+            val outcome = dictationController?.confirmAndTranscribe(
+                if (fromApp) TranscriptionRetention.PERSIST_HISTORY else TranscriptionRetention.EPHEMERAL,
+            )
+            when (outcome) {
+                is TranscriptionOutcome.Transcribed -> {
+                    transcriptionResult = outcome.text
+                    HapticHelper.performInsertHaptic(view)
+                }
+                TranscriptionOutcome.NoWordsDetected -> {
+                    noWordsDetected = true
+                    Timber.i("No words detected notice shown: surface=app")
+                }
+                TranscriptionOutcome.Failed, null -> transcriptionResult = noResultLabel
+            }
+        }
+    }
+
+    // A call arrived during an app dictation (#523): stopped as by Stop. A keyboard dictation shown here
+    // is the keyboard's to stop, so its text reaches its field.
+    LaunchedEffect(dictationController) {
+        val controller = dictationController ?: return@LaunchedEffect
+        controller.callInterruptions.collect { source ->
+            val recording = controller.state.value as? DictationState.Recording
+            if (source == DictationSource.APP && recording?.source == DictationSource.APP) {
+                Timber.i("Call during dictation: stopped as by Stop, surface=app")
+                confirmStop()
+            }
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -386,7 +436,9 @@ fun RecordingScreen(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
-                        text = stringResource(R.string.recording_idle_body),
+                        text = stringResource(
+                            if (callRefused) CoreR.string.dictation_call_holds_microphone else R.string.recording_idle_body,
+                        ),
                         color = LocalDictusColors.current.textSecondary,
                         fontSize = 15.sp,
                         lineHeight = (15 * 1.5).sp,
@@ -495,27 +547,8 @@ fun RecordingScreen(
                             .background(DictusColors.Recording)
                             .clickable {
                                 HapticHelper.performKeyHaptic(view)
-                                startPending = false
                                 Timber.i("Stop tapped: surface=app, t+=%dms", DictationTrace.elapsedMs())
-                                // A keyboard dictation may come from a field that must not be kept
-                                // (password, incognito): the app cannot tell, so its history keeps nothing.
-                                val fromApp = (dictationState as? DictationState.Recording)?.source == DictationSource.APP
-                                scope.launch {
-                                    val outcome = dictationController?.confirmAndTranscribe(
-                                        if (fromApp) TranscriptionRetention.PERSIST_HISTORY else TranscriptionRetention.EPHEMERAL,
-                                    )
-                                    when (outcome) {
-                                        is TranscriptionOutcome.Transcribed -> {
-                                            transcriptionResult = outcome.text
-                                            HapticHelper.performInsertHaptic(view)
-                                        }
-                                        TranscriptionOutcome.NoWordsDetected -> {
-                                            noWordsDetected = true
-                                            Timber.i("No words detected notice shown: surface=app")
-                                        }
-                                        TranscriptionOutcome.Failed, null -> transcriptionResult = noResultLabel
-                                    }
-                                }
+                                confirmStop()
                             },
                         contentAlignment = Alignment.Center,
                     ) {
