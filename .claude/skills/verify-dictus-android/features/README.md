@@ -262,8 +262,10 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | [`appearance`](appearance.md) | Free | present — theme and interface language | yes |
 | `appearance.theme` | Free | present | yes |
 | `appearance.ui-language` | Free | present | yes |
+| `appearance.large-screen` | Free | present — app and its sheets at most 600 dp wide, centred, on tablets and open foldables (#365) | yes |
 | `dictation.notification` | Free | present — « Dictus – Enregistrement » notification + « Arrêter » (not visible on the Pixel: notifications denied) | yes |
 | `dictation.switch-keyboard` | Free | present — globe « Changer de clavier » during a recording → keyboard picker (#190) | yes |
+| `keyboard.large-screen` | Free | present — keys at most 600 dp wide and 54 dp rows on tablets and open foldables (#365) | yes |
 | `typing.trackpad` | Free | present — long press on space + drag | yes |
 | `typing.adaptive-accent-key` | Free | present — AZERTY ' key → é à ù î ô | yes |
 | `typing.suggestions-toggle` | Free | present | yes |
@@ -283,7 +285,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `sys.settings.ime` | Free | present | yes |
 | `sys.notification.recording` | Free | present | yes |
 
-**Count** (211 IDs: 188 iOS + 23 Android-only): present **104**, partial **17**, absent **39**, iOS-only (N/A) **27**, retired **1**, Android-only **23**.
+**Count** (213 IDs: 188 iOS + 25 Android-only): present **106**, partial **17**, absent **39**, iOS-only (N/A) **27**, retired **1**, Android-only **25**.
 
 Of the 157 iOS IDs that apply to Android: 102 present, 17 partial, 38 absent. 23 of these absent IDs are iOS Pro features (Smart Modes, history, vocabulary, voice notes, subscription, with their screens); the other 15 are free on iOS.
 
