@@ -9,6 +9,7 @@ import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteDecodeException
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteFailure
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteQueueStore
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteState
+import dev.pivisolutions.dictus.history.TranscriptionHistoryEntry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -33,7 +34,7 @@ import kotlin.math.roundToInt
  * @param decode a file to 16 kHz mono samples, [dev.pivisolutions.dictus.core.voicenotes.SharedAudioDecoder]
  *   in the app; blocking, so it is called on [scope]'s dispatcher, which is not the main one.
  * @param saveToHistory a finished note, its transcript, its length in milliseconds and what read its
- *   last chunk; true when the history took it ([VoiceNoteHistoryRecorder], #429).
+ *   last chunk; the history's row when it took it, else null ([VoiceNoteHistoryRecorder], #429).
  * @param keyboard where a finished transcript is offered to the keyboard (#428).
  * @param progress shown while a note is transcribed, hidden when the run ends, however it ends.
  */
@@ -42,7 +43,7 @@ class VoiceNoteProcessor(
     private val engine: VoiceNoteEngine,
     private val mayTranscribe: suspend () -> Boolean,
     private val decode: (File) -> FloatArray,
-    private val saveToHistory: suspend (VoiceNote, String, Long, VoiceNoteReading) -> Boolean,
+    private val saveToHistory: suspend (VoiceNote, String, Long, VoiceNoteReading) -> TranscriptionHistoryEntry?,
     private val keyboard: KeyboardVoiceNoteStore,
     private val progress: VoiceNoteProgress,
     private val scope: CoroutineScope,
@@ -144,7 +145,8 @@ class VoiceNoteProcessor(
         // Truncated, not rounded: the card rounds it to seconds, and two roundings would read
         // 2.4995 s as 3 s in the history where the queue said 2 s.
         val millis = samples.size * 1000L / SharedAudioDecoding.SAMPLE_RATE
-        val saved = saveToHistory(note, transcript, millis, readWith)
+        val row = saveToHistory(note, transcript, millis, readWith)
+        val saved = row != null
         if (!store.mutate { if (saved) it.remove(note.id) else it.complete(note.id, transcript) }) {
             // The note goes back to waiting on the next run, its audio kept: transcribed again
             // rather than lost. A note the history already took finds its row there and adds none.
@@ -152,14 +154,15 @@ class VoiceNoteProcessor(
             return false
         }
         // Persist first, signal second, as iOS: the transcript is durable in the history or the
-        // queue before the keyboard can show it.
+        // queue before the keyboard can show it. The history's text when it has the note: a row
+        // kept from an earlier pass wins over this one.
         val offered = keyboard.publish(
             KeyboardVoiceNote(
                 id = note.id.toString(),
-                transcript = transcript,
+                transcript = row?.text ?: transcript,
                 sharedAt = note.receivedAt,
                 transcribedAt = now(),
-                language = readWith.language,
+                language = row?.requestedLanguage ?: readWith.language,
                 durationSeconds = seconds.roundToInt(),
                 inHistory = saved,
             ),
