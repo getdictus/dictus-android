@@ -22,6 +22,7 @@ import dev.pivisolutions.dictus.core.service.SttEngineState
 import dev.pivisolutions.dictus.core.service.TranscriptionOutcome
 import dev.pivisolutions.dictus.core.service.TranscriptionRetention
 import dev.pivisolutions.dictus.core.theme.DictusTheme
+import dev.pivisolutions.dictus.navigation.swipeBack
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.Assert.assertEquals
@@ -106,6 +107,24 @@ class RecordingScreenKeyboardDictationTest {
 
         assertEquals(1, controller.cancelRecordingCallCount)
         assertEquals(DictationState.Idle, controller.state.value)
+        assertEquals(1, backCount)
+    }
+
+    @Test
+    fun `a back swipe does what close does once released, and nothing when cancelled`() {
+        val controller = GuardedController(SttEngineState.Ready("tiny"))
+        controller.startRecording(DictationSource.KEYBOARD)
+        setRecordingScreen(controller)
+        val dispatcher = composeTestRule.activity.onBackPressedDispatcher
+
+        composeTestRule.runOnUiThread { dispatcher.swipeBack(cancel = true) }
+        composeTestRule.waitForIdle()
+        assertEquals(0, controller.cancelRecordingCallCount)
+        assertEquals(0, backCount)
+
+        composeTestRule.runOnUiThread { dispatcher.swipeBack() }
+        composeTestRule.waitForIdle()
+        assertEquals(1, controller.cancelRecordingCallCount)
         assertEquals(1, backCount)
     }
 

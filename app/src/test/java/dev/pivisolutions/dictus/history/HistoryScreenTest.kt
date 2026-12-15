@@ -1,5 +1,7 @@
 package dev.pivisolutions.dictus.history
 
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -15,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.pivisolutions.dictus.core.theme.DictusTheme
+import dev.pivisolutions.dictus.navigation.swipeBack
 import java.util.Locale
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -166,6 +169,39 @@ class HistoryScreenTest {
         composeRule.onNodeWithText("Cancel").performClick()
         assertEquals(1, cancelled)
         assertEquals(0, confirmed)
+    }
+
+    @Test
+    fun `a back swipe on the detail returns to the list once released, not when cancelled`() {
+        var backs = 0
+        var state by mutableStateOf(
+            HistoryUiState(isLoading = false, entries = listOf(entry(9, "Synthetic text")), selectedEntryId = 9),
+        )
+        lateinit var dispatcher: OnBackPressedDispatcher
+        composeRule.setContent {
+            dispatcher = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            DictusTheme {
+                HistoryScreen(
+                    state = state,
+                    onBack = { backs++ },
+                    onOpenDetail = {},
+                    onCloseDetail = { state = state.copy(selectedEntryId = null) },
+                    onCopy = {},
+                    onShare = {},
+                    onRequestDelete = {},
+                    onCancelDelete = {},
+                    onConfirmDelete = {},
+                )
+            }
+        }
+
+        composeRule.runOnUiThread { dispatcher.swipeBack(cancel = true) }
+        composeRule.onNodeWithTag("history_detail").assertIsDisplayed()
+
+        composeRule.runOnUiThread { dispatcher.swipeBack() }
+        composeRule.onNodeWithTag("history_list").assertIsDisplayed()
+        // The detail's handler took the swipe: History itself stays open.
+        assertEquals(0, backs)
     }
 
     @Test
