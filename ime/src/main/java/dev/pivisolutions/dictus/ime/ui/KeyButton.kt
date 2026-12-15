@@ -497,8 +497,9 @@ fun KeyButton(
                                 delay(400L)
                                 showAccentPopup = true
                                 // The hold completing is felt, as the space bar's (#311). iOS has
-                                // this one only: moving between accents gives no tick there.
-                                HapticHelper.performMicHaptic(view)
+                                // this one only: moving between accents gives no tick there. Only
+                                // when a strip is drawn: the adaptive key's accents can empty mid-hold.
+                                if (!currentAccentChars.value.isNullOrEmpty()) HapticHelper.performMicHaptic(view)
                             }
                         }
                         // Positions are in the touch area's frame, placement in the drawn key's (#413).

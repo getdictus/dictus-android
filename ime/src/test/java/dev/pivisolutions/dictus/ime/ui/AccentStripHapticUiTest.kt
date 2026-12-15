@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalView
@@ -36,6 +37,7 @@ class AccentStripHapticUiTest {
     private val played = mutableListOf<Int>()
     private val picked = mutableListOf<String>()
     private val accents = listOf("é", "è", "ê", "ë")
+    private val liveAccents = mutableStateOf<List<String>?>(accents)
 
     @Before
     fun showKey() {
@@ -54,7 +56,7 @@ class AccentStripHapticUiTest {
                         key = KeyDefinition(label = "e"),
                         isShifted = false,
                         onPress = {},
-                        accentChars = accents,
+                        accentChars = liveAccents.value,
                         onAccentSelected = { picked += it },
                         modifier = Modifier.testTag(KEY_TAG),
                     )
@@ -129,6 +131,20 @@ class AccentStripHapticUiTest {
         composeRule.mainClock.advanceTimeBy(450L)
 
         composeRule.runOnIdle { assertEquals(listOf(HapticFeedbackConstants.KEYBOARD_TAP), played) }
+    }
+
+    @Test
+    fun `accents emptied during the hold open no strip and play no long-press haptic`() {
+        // The French adaptive key loses its variants when the editor selects text mid-hold.
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput { down(center) }
+        composeRule.runOnIdle { liveAccents.value = null }
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput { advanceEventTime(450L) }
+        composeRule.mainClock.advanceTimeBy(450L)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(accents.first()).assertDoesNotExist()
+        composeRule.runOnIdle { assertEquals(listOf(HapticFeedbackConstants.KEYBOARD_TAP), played) }
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput { up() }
     }
 
     @Test
