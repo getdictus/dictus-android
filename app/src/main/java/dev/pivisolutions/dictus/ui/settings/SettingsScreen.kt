@@ -117,8 +117,6 @@ fun SettingsScreen(
     val language by viewModel.language.collectAsState()
     val activeModel by viewModel.activeModel.collectAsState()
     val keyboardLanguage by viewModel.keyboardLanguage.collectAsState()
-    val activeLanguagesVisible by viewModel.activeLanguagesVisible.collectAsState()
-    val activeLanguageOptions by viewModel.activeLanguageOptions.collectAsState()
     val suggestionsEnabled by viewModel.suggestionsEnabled.collectAsState()
     val autocorrectEnabled by viewModel.autocorrectEnabled.collectAsState()
     val pasteOfferEnabled by viewModel.pasteOfferEnabled.collectAsState()
@@ -131,6 +129,7 @@ fun SettingsScreen(
     val swipeTrailEnabled by viewModel.swipeTrailEnabled.collectAsState()
     val bilingualRow by viewModel.bilingualRow.collectAsState()
     val hapticsEnabled by viewModel.hapticsEnabled.collectAsState()
+    val silenceAutoStopEnabled by viewModel.silenceAutoStopEnabled.collectAsState()
     val keySoundsEnabled by viewModel.keySoundsEnabled.collectAsState()
     val learnedWordCount by viewModel.learnedWordCount.collectAsState()
     val theme by viewModel.theme.collectAsState()
@@ -141,7 +140,6 @@ fun SettingsScreen(
 
     var showResetLearnedWords by remember { mutableStateOf(false) }
     var showClearHistory by remember { mutableStateOf(false) }
-    var showActiveLanguages by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -223,6 +221,14 @@ fun SettingsScreen(
                 selected = language,
                 onSelect = { viewModel.setLanguage(it) },
             )
+            // Android addition decided by Pierre (#485): iOS has no silence auto-stop.
+            SettingDivider()
+            SettingToggleRow(
+                label = stringResource(R.string.settings_silence_auto_stop),
+                checked = silenceAutoStopEnabled,
+                onToggle = { viewModel.toggleSilenceAutoStop() },
+                modifier = Modifier.testTag("settings.transcription.silenceAutoStop"),
+            )
             // iOS SettingsView, last row of Transcription (#202): for a user entitled to the
             // history, and for anyone who still has something to delete, saved transcriptions or
             // the debug log, Pro or not (`HistoryAvailability.clearRowIsVisible`, iOS #906). The
@@ -261,15 +267,6 @@ fun SettingsScreen(
                 onSelect = { viewModel.setKeyboardLanguage(it) },
             )
             SettingDivider()
-            // The languages ☰ cycles through (#486), hidden until `debug_layout_picker_visible`.
-            if (activeLanguagesVisible) {
-                SettingNavRow(
-                    label = stringResource(R.string.settings_active_languages),
-                    onClick = { showActiveLanguages = true },
-                    modifier = Modifier.testTag("settings.keyboard.activeLanguages"),
-                )
-                SettingDivider()
-            }
             // iOS `layoutSection` (KeyboardSettingsView.swift:184-186): the number row comes right
             // after the language and layout, for every language. Hidden until the debug switch
             // `debug_number_row_visible` is on (#135).
@@ -531,14 +528,6 @@ fun SettingsScreen(
         Spacer(modifier = Modifier.height(32.dp))
     }
 
-    if (showActiveLanguages && activeLanguagesVisible) {
-        ActiveLanguagesDialog(
-            options = activeLanguageOptions,
-            onToggle = { code, active -> viewModel.setKeyboardLanguageActive(code, active) },
-            onDismiss = { showActiveLanguages = false },
-        )
-    }
-
     if (showClearHistory) {
         AlertDialog(
             onDismissRequest = { showClearHistory = false },
@@ -786,11 +775,10 @@ private fun SettingActionRow(
 private fun SettingNavRow(
     label: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     SettingRow(
         label = { SettingLabel(label) },
-        modifier = modifier.clickable(onClick = onClick),
+        modifier = Modifier.clickable(onClick = onClick),
     ) {
         SettingChevron()
     }

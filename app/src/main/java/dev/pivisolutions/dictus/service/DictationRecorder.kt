@@ -13,6 +13,9 @@ import kotlinx.coroutines.launch
 interface AudioCapture {
     /** Called after each read chunk, once the waveform levels include it. */
     var onEnergyUpdate: (() -> Unit)?
+
+    /** Called from the read loop when the input ends without a stop, with the read's code (#525). */
+    var onInputFailed: ((code: Int) -> Unit)?
     fun start(scope: CoroutineScope)
     /** Stop at once and return the samples. */
     fun stop(): FloatArray
@@ -37,10 +40,14 @@ interface AudioCapture {
  * first, and a capture's callbacks and timer write only while it is the current one.
  *
  * [start], [stop] and [cancel] run on the main thread. Energy callbacks arrive from the read loop.
+ *
+ * @param onCaptureFailed called on [scope] when the live capture's input ends on an error (#525), with
+ *   the capture still current: a capture already stopped or replaced reports nothing.
  */
 class DictationRecorder(
     private val scope: CoroutineScope,
     private val state: MutableStateFlow<DictationState>,
+    private val onCaptureFailed: (source: DictationSource, code: Int) -> Unit = { _, _ -> },
     private val newCapture: (DictationSource) -> AudioCapture,
 ) {
     @Volatile
@@ -68,6 +75,9 @@ class DictationRecorder(
             if (current === capture) {
                 state.value = DictationState.Recording(source, elapsedMs, capture.getEnergyHistory())
             }
+        }
+        capture.onInputFailed = { code ->
+            scope.launch { if (current === capture) onCaptureFailed(source, code) }
         }
         capture.start(scope)
         timerJob = scope.launch {

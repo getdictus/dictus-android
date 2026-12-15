@@ -245,6 +245,21 @@ class DictationTranscriberTest {
         assertNull(transcriber().rejectBeforeEngine(halfSecond))
     }
 
+    // #525: the microphone's input ended on an error (the audio server died), iOS InterruptedDictationPolicy.
+
+    @Test
+    fun `a failed capture of half a second is still transcribed`() {
+        assertNull(transcriber().rejectBeforeEngine(halfSecond, captureFailed = true))
+    }
+
+    @Test
+    fun `a failed capture under half a second fails instead of no words`() {
+        val short = FloatArray(RecordingDurationPolicy.MINIMUM_SAMPLE_COUNT - 1)
+
+        assertEquals(TranscriptionOutcome.Failed, transcriber().rejectBeforeEngine(short, captureFailed = true))
+        assertEquals(TranscriptionOutcome.Failed, transcriber().rejectBeforeEngine(FloatArray(0), captureFailed = true))
+    }
+
     @Test
     fun `empty engine text is no words`() = runTest {
         val outcome = transcriber(engine = { _, _ -> "" }).transcribe(halfSecond, "tiny", fixed("fr"))

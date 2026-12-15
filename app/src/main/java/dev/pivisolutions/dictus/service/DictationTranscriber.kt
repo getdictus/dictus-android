@@ -62,21 +62,20 @@ internal class DictationTranscriber(
     /**
      * Before the engine runs: an empty or too-short take has no words (iOS does the same at
      * 0.5 s). Null means the take is worth transcribing.
+     *
+     * @param captureFailed the microphone's input ended on an error (#525). A too-short take then
+     *   fails: « no words » would say the user stopped a beat early, which is not what happened
+     *   (iOS `InterruptedDictationPolicy`, cause `mediaServicesReset`).
      */
-    fun rejectBeforeEngine(samples: FloatArray): TranscriptionOutcome? {
-        if (samples.isEmpty()) {
-            Timber.w("confirmAndTranscribe: no audio samples captured")
-            return TranscriptionOutcome.NoWordsDetected
-        }
-        if (!RecordingDurationPolicy.canTranscribe(samples.size)) {
-            Timber.w(
-                "confirmAndTranscribe: clip too short (%d samples, minimum=%d)",
-                samples.size,
-                RecordingDurationPolicy.MINIMUM_SAMPLE_COUNT,
-            )
-            return TranscriptionOutcome.NoWordsDetected
-        }
-        return null
+    fun rejectBeforeEngine(samples: FloatArray, captureFailed: Boolean = false): TranscriptionOutcome? {
+        if (RecordingDurationPolicy.canTranscribe(samples.size)) return null
+        Timber.w(
+            "confirmAndTranscribe: clip too short (%d samples, minimum=%d), captureFailed=%b",
+            samples.size,
+            RecordingDurationPolicy.MINIMUM_SAMPLE_COUNT,
+            captureFailed,
+        )
+        return if (captureFailed) TranscriptionOutcome.Failed else TranscriptionOutcome.NoWordsDetected
     }
 
     /**

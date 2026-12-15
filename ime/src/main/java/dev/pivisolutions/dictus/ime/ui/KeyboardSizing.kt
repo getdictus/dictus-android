@@ -6,6 +6,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.pivisolutions.dictus.core.ui.LargeScreen
 
 /**
  * The keyboard's height, from the screen it is on (#127).
@@ -30,6 +31,12 @@ import androidx.compose.ui.unit.dp
  * floor and a fifth would leave the app too little. The rule above is computed for four rows in
  * every case, so with the row off nothing changes.
  *
+ * Tablets and open foldables (#365, [LargeScreen]): from a smallest width of 600 dp, a row is at
+ * most [LargeScreen.KEYBOARD_MAX_ROW_HEIGHT_DP] instead of [MAX_ROW_HEIGHT_DP], and the toolbar and
+ * keys are at most [LargeScreen.KEYBOARD_MAX_WIDTH_DP] wide, centred ([maxWidthDp]): keys capped at
+ * a 60 dp column instead of 67 to 128 dp. Phones stay under 600 dp in both orientations and keep
+ * the rule above to the bit.
+ *
  * The toolbar stays 52 dp, as iOS. The navigation bar is not part of this height: the surface
  * adds its inset below the keys. The system font size scales the labels, not the keys, and only
  * up to [MAX_LABEL_FONT_SCALE] so a label never overflows its key.
@@ -39,6 +46,8 @@ internal data class KeyboardSizing(
     val labelFontScale: Float,
     /** Whether the letter pages carry the number row (#135): asked for, and in portrait. */
     val drawsNumberRow: Boolean = false,
+    /** The toolbar and keys at most this wide, centred; null on a phone: the whole width (#365). */
+    val maxWidthDp: Int? = null,
 ) {
     /** The key grid's rows: four, five with the number row. */
     val keyRows: Int get() = if (drawsNumberRow) KEY_ROWS + 1 else KEY_ROWS
@@ -83,16 +92,24 @@ internal fun keyboardSizing(
     screenHeightDp: Float,
     fontScale: Float,
     numberRow: Boolean = false,
+    // Configuration.smallestScreenWidthDp; tests may leave it to the screen's narrow side.
+    smallestScreenWidthDp: Int = minOf(screenWidthDp, screenHeightDp).toInt(),
 ): KeyboardSizing {
     val isLandscape = screenWidthDp > screenHeightDp
+    val maxRow = if (LargeScreen.isLarge(smallestScreenWidthDp)) {
+        LargeScreen.KEYBOARD_MAX_ROW_HEIGHT_DP
+    } else {
+        MAX_ROW_HEIGHT_DP
+    }
     val preferredRow = ROW_SHARE_OF_NARROW_SIDE * minOf(screenWidthDp, screenHeightDp)
     val maxShare = if (isLandscape) MAX_SHARE_LANDSCAPE else MAX_SHARE_PORTRAIT
     val cappedRow = (maxShare * screenHeightDp - TOOLBAR_HEIGHT_DP - KEY_AREA_PADDING_DP) / KEY_ROWS
-    val row = minOf(preferredRow, cappedRow, MAX_ROW_HEIGHT_DP).coerceAtLeast(MIN_ROW_HEIGHT_DP)
+    val row = minOf(preferredRow, cappedRow, maxRow).coerceAtLeast(MIN_ROW_HEIGHT_DP)
     return KeyboardSizing(
         rowHeightDp = row,
         labelFontScale = minOf(fontScale, MAX_LABEL_FONT_SCALE),
         drawsNumberRow = numberRow && !isLandscape,
+        maxWidthDp = LargeScreen.keyboardMaxWidthDp(smallestScreenWidthDp),
     )
 }
 
@@ -109,12 +126,19 @@ internal val LocalKeyboardSizing = staticCompositionLocalOf {
 @Composable
 internal fun rememberKeyboardSizing(numberRow: Boolean = false): KeyboardSizing {
     val configuration = LocalConfiguration.current
-    return remember(configuration.screenWidthDp, configuration.screenHeightDp, configuration.fontScale, numberRow) {
+    return remember(
+        configuration.screenWidthDp,
+        configuration.screenHeightDp,
+        configuration.smallestScreenWidthDp,
+        configuration.fontScale,
+        numberRow,
+    ) {
         keyboardSizing(
             screenWidthDp = configuration.screenWidthDp.toFloat(),
             screenHeightDp = configuration.screenHeightDp.toFloat(),
             fontScale = configuration.fontScale,
             numberRow = numberRow,
+            smallestScreenWidthDp = configuration.smallestScreenWidthDp,
         )
     }
 }
