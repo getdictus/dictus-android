@@ -5,6 +5,10 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import dev.pivisolutions.dictus.core.voicenotes.KeyboardVoiceNote
 import dev.pivisolutions.dictus.core.voicenotes.KeyboardVoiceNoteStore
+import dev.pivisolutions.dictus.core.voicenotes.SharedAudioFormat
+import dev.pivisolutions.dictus.core.voicenotes.VoiceNote
+import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteQueueStore
+import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteState
 import dev.pivisolutions.dictus.history.RoomTranscriptionHistoryRepository
 import dev.pivisolutions.dictus.history.TranscriptionHistoryDatabase
 import dev.pivisolutions.dictus.history.TranscriptionHistoryEntry
@@ -19,6 +23,8 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -39,6 +45,8 @@ class KeyboardVoiceNoteReceiptsTest {
         TranscriptionHistoryDatabase::class.java,
     ).allowMainThreadQueries().build()
     private val history = RoomTranscriptionHistoryRepository(database.transcriptionHistoryDao())
+    private val queueFolder by lazy { folder.newFolder("queue") }
+    private val queue by lazy { VoiceNoteQueueStore(queueFolder) }
 
     @After
     fun close() = database.close()
@@ -58,7 +66,7 @@ class KeyboardVoiceNoteReceiptsTest {
             keyboard.acknowledge(id)
         }
 
-        KeyboardVoiceNoteReceipts(keyboard, history).apply(keyboard.state.value.receipts)
+        KeyboardVoiceNoteReceipts(keyboard, history, queue).apply(keyboard.state.value.receipts)
 
         assertEquals(42L, history.observeAll().first().single().openedAtEpochMillis)
         assertTrue(keyboard.state.value.receipts.isEmpty())
@@ -85,7 +93,7 @@ class KeyboardVoiceNoteReceiptsTest {
                 return history.markOpened(id, atMillis)
             }
         }
-        val run = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { KeyboardVoiceNoteReceipts(keyboard, flaky).run() }
+        val run = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { KeyboardVoiceNoteReceipts(keyboard, flaky, queue).run() }
 
         keyboard.acknowledge("a")
         assertEquals(setOf("a"), keyboard.state.value.receipts.keys)
@@ -102,5 +110,36 @@ class KeyboardVoiceNoteReceiptsTest {
         assertEquals(42L, read.single().openedAtEpochMillis)
         withContext(Dispatchers.Default) { withTimeout(5_000) { keyboard.state.first { it.receipts.isEmpty() } } }
         run.cancel()
+    }
+
+    @Test
+    fun `a queue note read in the keyboard leaves queue json with its audio, an unread one stays`() = runTest {
+        // History off: both notes stayed in the queue, done. Their audio is kept here only to show
+        // the removal takes it too (a done note normally lost it when its transcript was saved).
+        val notes = queue.admit(
+            listOf("read", "unread").map { name ->
+                queue.incomingFile().apply { writeText(name) } to
+                    VoiceNote(receivedAt = 1, audioFileName = null, format = SharedAudioFormat.OGG)
+            },
+        )
+        queue.mutate { all -> notes.fold(all) { q, n -> q.update(n.id) { it.copy(state = VoiceNoteState.Done, transcript = "t") } } }
+        val (read, unread) = notes
+        val audio = queue.audioFile(queue.queue.value.note(read.id)!!)!!
+        assertTrue(audio.exists())
+        val keyboard = KeyboardVoiceNoteStore(folder.newFolder("keyboard"), now = { 42L })
+        for (note in notes) keyboard.publish(KeyboardVoiceNote(note.id.toString(), "t", 1, 1, "fr", 1, inHistory = false))
+        keyboard.acknowledge(read.id.toString())
+
+        KeyboardVoiceNoteReceipts(keyboard, history, queue).apply(keyboard.state.value.receipts)
+
+        assertNull(queue.queue.value.note(read.id))
+        assertFalse(audio.exists())
+        // On disk too: queue.json read back no longer holds it.
+        assertNull(VoiceNoteQueueStore(queueFolder).queue.value.note(read.id))
+        assertNotNull(queue.queue.value.note(unread.id))
+        assertTrue(queue.audioFile(queue.queue.value.note(unread.id)!!)!!.exists())
+        assertTrue(keyboard.state.value.receipts.isEmpty())
+        // Still offered in the keyboard for the rest of its 15 minutes.
+        assertEquals(2, keyboard.pending().size)
     }
 }
