@@ -14,8 +14,12 @@ import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.snapTo
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,8 +36,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -45,8 +51,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -60,6 +64,7 @@ import androidx.compose.material3.MaterialTheme
 import dev.pivisolutions.dictus.model.AiProvider
 import dev.pivisolutions.dictus.model.ModelInfo
 import dev.pivisolutions.dictus.service.ModelInstallState
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
@@ -96,6 +101,7 @@ import kotlin.math.roundToInt
  * @param onShowLanguages Callback to open the supported-languages sheet; null keeps the
  *                       language summary as plain text.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ModelCard(
     model: ModelInfo,
@@ -128,22 +134,16 @@ fun ModelCard(
     // Active cards get an accent border; others get the default glass border
     val borderColor = if (isActive) DictusColors.Accent else DictusColors.GlassBorder
 
-    // Swipe-to-delete state
-    val deleteButtonWidth = 80.dp
-    val density = LocalDensity.current
-    val deleteButtonWidthPx = with(density) { deleteButtonWidth.toPx() }
-    var offsetX by remember { mutableFloatStateOf(0f) }
-    val animatedOffsetX by animateFloatAsState(
-        targetValue = offsetX,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow,
-        ),
-        label = "swipe_offset",
-    )
-
-    // Card height for the delete button
-    var cardHeightPx by remember { mutableFloatStateOf(0f) }
+    // Swipe-to-delete (#311): the card follows the finger 1:1 between two anchors. The offset
+    // is read in the layout phase (Modifier.offset { }), so a drag does not recompose the card.
+    val swipeEnabled = isDownloaded && canDelete
+    val swipe = rememberCardSwipeState()
+    val overshoot = remember { CardOvershoot() }
+    val scope = rememberCoroutineScope()
+    val revealed by remember(swipe) { derivedStateOf { swipe.offset < -0.5f } }
+    LaunchedEffect(swipeEnabled) {
+        if (!swipeEnabled) swipe.snapTo(CardSwipe.Closed)
+    }
 
     Box(
         modifier = Modifier
@@ -151,29 +151,34 @@ fun ModelCard(
             .scale(scale)
             .clip(RoundedCornerShape(16.dp)),
     ) {
-        // Red delete button behind the card (revealed on swipe left)
-        if (isDownloaded && canDelete && animatedOffsetX < -1f) {
+        // Red Delete action behind the card, as wide as the card so a stretch past the
+        // open anchor shows red, not the screen; the icon stays in the revealed 80 dp.
+        if (swipeEnabled && revealed) {
             Box(
                 modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .width(deleteButtonWidth)
-                    .height(with(density) { cardHeightPx.toDp() })
-                    .clip(RoundedCornerShape(16.dp))
+                    .matchParentSize()
                     .background(DictusColors.Destructive)
                     .pointerInput(Unit) {
                         detectTapGestures(onTap = {
                             onDelete()
-                            offsetX = 0f
+                            scope.launch { swipe.close() }
                         })
                     },
-                contentAlignment = Alignment.Center,
+                contentAlignment = Alignment.CenterEnd,
             ) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = stringResource(R.string.model_delete_cd),
-                    tint = Color.White,
-                    modifier = Modifier.padding(8.dp),
-                )
+                Box(
+                    modifier = Modifier
+                        .width(DeleteRevealWidth)
+                        .fillMaxHeight(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = stringResource(R.string.model_delete_cd),
+                        tint = Color.White,
+                        modifier = Modifier.padding(8.dp),
+                    )
+                }
             }
         }
 
@@ -181,9 +186,9 @@ fun ModelCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .offset { IntOffset(animatedOffsetX.roundToInt(), 0) }
+                .offset { IntOffset((swipe.requireOffset() + overshoot.overshoot).roundToInt(), 0) }
+                .testTag("model_card")
                 .alpha(if (isUnavailable) 0.55f else 1f)
-                .onSizeChanged { cardHeightPx = it.height.toFloat() }
                 .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surface)
                 .border(
@@ -191,24 +196,12 @@ fun ModelCard(
                     borderColor,
                     RoundedCornerShape(16.dp),
                 )
-                .pointerInput(isDownloaded, isActive, canDelete) {
-                    if (isDownloaded && canDelete) {
-                        detectHorizontalDragGestures(
-                            onDragEnd = {
-                                // Snap: if dragged past half the button width, reveal fully
-                                offsetX = if (offsetX < -deleteButtonWidthPx / 2) {
-                                    -deleteButtonWidthPx
-                                } else {
-                                    0f
-                                }
-                            },
-                            onHorizontalDrag = { _, dragAmount ->
-                                offsetX = (offsetX + dragAmount)
-                                    .coerceIn(-deleteButtonWidthPx, 0f)
-                            },
-                        )
-                    }
-                }
+                .anchoredDraggable(
+                    state = swipe,
+                    orientation = Orientation.Horizontal,
+                    enabled = swipeEnabled,
+                    overscrollEffect = overshoot,
+                )
                 .pointerInput(isDownloaded, isActive, isUnavailable) {
                     detectTapGestures(
                         onPress = {
@@ -217,9 +210,9 @@ fun ModelCard(
                             isPressed = false
                         },
                         onTap = {
-                            // Reset swipe if open
-                            if (offsetX < 0f) {
-                                offsetX = 0f
+                            // A tap on an open card closes it rather than selecting the model
+                            if (swipe.requireOffset() < 0f) {
+                                scope.launch { swipe.close() }
                             } else if (isDownloaded && !isActive && !isUnavailable) {
                                 onSelect()
                             }
