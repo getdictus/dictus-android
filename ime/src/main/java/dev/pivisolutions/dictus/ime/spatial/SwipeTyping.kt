@@ -83,6 +83,12 @@ class SwipeTyping internal constructor(
     /** The swipe under way, if any. Main thread, like everything here but the preview's decode. */
     private var active: Stroke? = null
 
+    /**
+     * The language of the last swipe, for [written]: another language can activate while the
+     * finger is down, and the word still goes in as the language that decoded it.
+     */
+    private var writtenLanguage: String? = null
+
     /** Bumped by every swipe's start and end, so a preview of an older one is dropped. */
     private var generation = 0
     private var previewInFlight = false
@@ -97,6 +103,8 @@ class SwipeTyping internal constructor(
         internal val grid: KeyGrid,
         internal val decoder: SwipeDecoder,
         private val trail: SwipeTrail?,
+        /** The language whose [decoder] reads it: its word is written in that language. */
+        internal val language: String = "",
         /** The swipe typing it belongs to, for the preview; null in tests of the stroke alone. */
         private val owner: SwipeTyping? = null,
         internal val shifted: Boolean = false,
@@ -176,14 +184,16 @@ class SwipeTyping internal constructor(
         val letter = output.singleOrNull()?.takeIf(Char::isLetter) ?: return null
         if (point == null || !allowsSwipes()) return null
         val grid = keys.grid() ?: return null
-        val decoder = decoder(language()) ?: return null
-        return Stroke(letter.lowercase(), grid, decoder, trail, this, shifted, capsLock).also { it.add(point, time) }
+        val language = language()
+        val decoder = decoder(language) ?: return null
+        return Stroke(letter.lowercase(), grid, decoder, trail, language, this, shifted, capsLock).also { it.add(point, time) }
     }
 
     /** [stroke] became a swipe (iOS `moved`, on its first sample past the reach). */
     private fun began(stroke: Stroke) {
         syncOwnWords(stroke.decoder)
         active = stroke
+        writtenLanguage = stroke.language
         generation++
         lastPreviewAt = 0L
         stroke.previousWord = SwipeTypingText.previousWord(contextBefore())
@@ -231,6 +241,7 @@ class SwipeTyping internal constructor(
     /** The swipe's finger lifted: decodes it, on the main thread, so no key tapped after the lift lands before the word. */
     internal fun end(stroke: Stroke): End {
         if (active === stroke) active = null
+        writtenLanguage = stroke.language
         generation++
         stroke.lift()
         val started = System.nanoTime()
@@ -307,8 +318,8 @@ class SwipeTyping internal constructor(
     }
 
     /**
-     * [readings] as the user writes them, after [before] (the text before the cursor): a lexicon
-     * word or a curated name in its casing, unless the swipe model knows the word (iOS
+     * [readings] as the user writes them, in the language of the last swipe, after [before] (the text
+     * before the cursor): a lexicon word or a curated name in its casing, unless the swipe model knows the word (iOS
      * `ownWordsWritten`, which asks tap typing's dictionary), then in German a noun with its capital
      * (iOS `nounsCapitalised`, DictusKeyboardBridge+SwipeTyping.swift:223-230). Brands come back from
      * the decoder in their casing already.
@@ -319,7 +330,7 @@ class SwipeTyping internal constructor(
      */
     internal fun written(readings: List<String>, before: String?, wait: Boolean = true): List<String> {
         val lexicon = lexicon()
-        val language = language()
+        val language = writtenLanguage ?: language()
         val model = decoders[language]?.model
         val own = readings.map { reading ->
             SwipeOwnWords.written(

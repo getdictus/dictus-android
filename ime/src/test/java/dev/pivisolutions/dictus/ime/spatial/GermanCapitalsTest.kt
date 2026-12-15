@@ -107,6 +107,29 @@ class GermanCapitalsTest {
         assertEquals(1, tables)
     }
 
+    /**
+     * A German swipe is written as German even when another language activates before it lifts:
+     * the word goes in with the language that decoded it (CodeRabbit on #484).
+     */
+    @Test
+    fun `a German swipe keeps its capital when English activates before the lift`() {
+        val typing = SwipeTyping(
+            openModel = { TypingModel.file(File("src/main/assets/spatial/de.hextm"), it) },
+            background = Executor { it.run() },
+            main = Executor { it.run() },
+            openCapitals = { table },
+        )
+        var language = "de"
+        typing.language = { language }
+        typing.allowsSwipes = { true }
+        val page = SwipeKeys.letterPage("de")
+        for ((letter, centre) in page.centres) typing.keys.register(letter.toString(), At(centre))
+        val stroke = typing.begin("h", page.centres.getValue('h'), 0L)!!
+        "aus".forEachIndexed { i, letter -> stroke.add(page.centres.getValue(letter), 50L * (i + 1)) }
+        language = "en"
+        assertEquals(listOf("Haus"), typing.written(listOf("haus"), "das "))
+    }
+
     private class At(centre: KeyPoint) : KeyPlacement() {
         private val rect = Rect(centre.x.toFloat() - 10, centre.y.toFloat() - 10, centre.x.toFloat() + 10, centre.y.toFloat() + 10)
         override fun bounds() = rect
