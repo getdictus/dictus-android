@@ -158,7 +158,6 @@ fun HistoryScreen(
     val pullToBackGesture = Modifier.draggable(
         state = rememberDraggableState { pullToClose.drag(it) },
         orientation = Orientation.Vertical,
-        onDragStopped = { pullToClose.release(it) },
     )
     val failureMessage = state.failure?.let { stringResource(R.string.history_error) }
     val copiedMessage = stringResource(R.string.history_copied)
@@ -200,7 +199,7 @@ fun HistoryScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        modifier = Modifier.nestedScroll(pullToClose),
+        modifier = Modifier.nestedScroll(pullToClose).closeOnLift(pullToClose),
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             Row(

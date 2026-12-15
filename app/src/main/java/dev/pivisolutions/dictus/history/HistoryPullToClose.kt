@@ -1,9 +1,15 @@
 package dev.pivisolutions.dictus.history
 
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
 
 /** Pull that closes History on release, whatever the speed. */
 internal const val HISTORY_CLOSE_DISTANCE_DP = 96f
@@ -32,7 +38,7 @@ internal fun closesHistory(pullDp: Float, downwardVelocityDpPerS: Float): Boolea
  *
  * As a [NestedScrollConnection] it counts the downward drag the list leaves once at its top,
  * and only observes: the list stays the sole consumer of the scroll. The states without a list
- * call [drag] and [release] from a `draggable`.
+ * call [drag] from a `draggable`. [closeOnLift] calls [release] when the finger lifts.
  *
  * @param density Pixels per dp.
  */
@@ -50,6 +56,11 @@ internal class HistoryPullToClose(
     /** The finger lifted at [velocity] px/s, positive downward. */
     fun release(velocity: Float) {
         if (closesHistory(downwardPull / density, velocity / density)) onClose()
+        reset()
+    }
+
+    /** A new touch, or one that was cancelled: nothing pulled yet. */
+    fun reset() {
         downwardPull = 0f
     }
 
@@ -58,9 +69,30 @@ internal class HistoryPullToClose(
         if (consumed.y + available.y < 0f) downwardPull = 0f else downwardPull += available.y
         return Offset.Zero
     }
+}
 
-    override suspend fun onPreFling(available: Velocity): Velocity {
-        release(available.y)
-        return Velocity.Zero
+/**
+ * Calls [HistoryPullToClose.release] when the finger lifts, with the finger's own velocity.
+ * Not `onPreFling` nor `onDragStopped`: the list's stretch overscroll absorbs a downward fling
+ * at its top before `onPreFling` sees it, and `draggable` reports a cancelled touch as a stop
+ * at zero velocity.
+ *
+ * Observes on the initial pass, before the content, and consumes nothing. A cancelled touch
+ * reaches it as an up that Compose has already consumed: it ends the gesture without a decision.
+ */
+internal fun Modifier.closeOnLift(pull: HistoryPullToClose): Modifier = pointerInput(pull) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        pull.reset()
+        val velocity = VelocityTracker().apply { addPointerInputChange(down) }
+        while (true) {
+            val change = awaitPointerEvent(PointerEventPass.Initial).changes
+                .firstOrNull { it.id == down.id } ?: break
+            velocity.addPointerInputChange(change)
+            if (!change.pressed) {
+                if (change.isConsumed) pull.reset() else pull.release(velocity.calculateVelocity().y)
+                break
+            }
+        }
     }
 }

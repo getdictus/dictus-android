@@ -2,8 +2,6 @@ package dev.pivisolutions.dictus.history
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.unit.Velocity
-import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -18,10 +16,8 @@ class HistoryPullToCloseTest {
     private fun closesAfter(pullDp: Float, velocityDpPerS: Float): Boolean {
         var closed = 0
         val pull = HistoryPullToClose(density) { closed++ }
-        runTest {
-            repeat(10) { pull.onPostScroll(Offset.Zero, Offset(0f, pullDp * density / 10), NestedScrollSource.UserInput) }
-            pull.onPreFling(Velocity(0f, velocityDpPerS * density))
-        }
+        repeat(10) { pull.onPostScroll(Offset.Zero, Offset(0f, pullDp * density / 10), NestedScrollSource.UserInput) }
+        pull.release(velocityDpPerS * density)
         return closed == 1
     }
 
@@ -54,11 +50,9 @@ class HistoryPullToCloseTest {
     fun `a finger held past the threshold closes nothing until it lifts`() {
         var closed = 0
         val pull = HistoryPullToClose(density) { closed++ }
-        runTest {
-            repeat(20) { pull.onPostScroll(Offset.Zero, Offset(0f, 10f * density), NestedScrollSource.UserInput) }
-            assertEquals(0, closed)
-            pull.onPreFling(Velocity.Zero)
-        }
+        repeat(20) { pull.onPostScroll(Offset.Zero, Offset(0f, 10f * density), NestedScrollSource.UserInput) }
+        assertEquals(0, closed)
+        pull.release(0f)
         assertEquals(1, closed)
     }
 
@@ -66,12 +60,19 @@ class HistoryPullToCloseTest {
     fun `an upward move during the pull starts the count over`() {
         var closed = 0
         val pull = HistoryPullToClose(density) { closed++ }
-        runTest {
-            pull.onPostScroll(Offset.Zero, Offset(0f, 90f * density), NestedScrollSource.UserInput)
-            pull.onPostScroll(Offset(0f, -5f * density), Offset.Zero, NestedScrollSource.UserInput)
-            pull.onPostScroll(Offset.Zero, Offset(0f, 20f * density), NestedScrollSource.UserInput)
-            pull.onPreFling(Velocity.Zero)
-        }
+        pull.onPostScroll(Offset.Zero, Offset(0f, 90f * density), NestedScrollSource.UserInput)
+        pull.onPostScroll(Offset(0f, -5f * density), Offset.Zero, NestedScrollSource.UserInput)
+        pull.onPostScroll(Offset.Zero, Offset(0f, 20f * density), NestedScrollSource.UserInput)
+        pull.release(0f)
+        assertEquals(0, closed)
+    }
+
+    @Test
+    fun `a fling the list makes on its own adds nothing to the pull`() {
+        var closed = 0
+        val pull = HistoryPullToClose(density) { closed++ }
+        pull.onPostScroll(Offset.Zero, Offset(0f, 200f * density), NestedScrollSource.SideEffect)
+        pull.release(0f)
         assertEquals(0, closed)
     }
 

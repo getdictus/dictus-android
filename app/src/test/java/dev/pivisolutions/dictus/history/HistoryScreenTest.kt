@@ -400,6 +400,23 @@ class HistoryScreenTest {
         assertEquals(0, backCallsAfter(state, "history_error") { slowShortPull() })
     }
 
+    @Test
+    fun `list - a cancelled touch past 96 dp does not close`() {
+        assertEquals(0, backCallsAfter(listState(), "history_list") { pullThenCancel() })
+    }
+
+    @Test
+    fun `empty - a cancelled touch past 96 dp does not close`() {
+        assertEquals(0, backCallsAfter(HistoryUiState(isLoading = false), "history_empty") { pullThenCancel() })
+    }
+
+    /** 200 dp down, then the system cancels the touch (no finger lift). */
+    private fun TouchInjectionScope.pullThenCancel() {
+        down(Offset(centerX, top + 20.dp.toPx()))
+        repeat(20) { moveBy(Offset(0f, 10.dp.toPx())) }
+        cancel()
+    }
+
     private fun listState() = HistoryUiState(isLoading = false, entries = (1L..30L).map { entry(it, "preview $it") })
 
     /** 45 dp down in 24 ms, then lifted: about 1900 dp/s, well short of 96 dp. */
