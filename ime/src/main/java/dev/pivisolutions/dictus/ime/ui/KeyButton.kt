@@ -78,7 +78,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 import timber.log.Timber
 
 /** Room kept between the accent popup and each screen edge. */
@@ -431,12 +430,9 @@ fun KeyButton(
                                     } else {
                                         if (trackpadActive) {
                                             val steps = motion.moveTo(latestPositionX)
-                                            if (steps != 0) {
-                                                currentOnTrackpadMove.value(steps)
-                                                repeat(abs(steps)) {
-                                                    HapticHelper.performKeyHaptic(view)
-                                                }
-                                            }
+                                            // No haptic per move, as iOS: after the touch-down and
+                                            // arming ticks the cursor moves silently (#311 row 7).
+                                            if (steps != 0) currentOnTrackpadMove.value(steps)
                                         }
                                         if (!trackedPointer.pressed) {
                                             tapSucceeded = tapSucceeded &&
