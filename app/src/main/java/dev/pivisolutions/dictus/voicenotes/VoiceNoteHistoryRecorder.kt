@@ -25,13 +25,14 @@ class VoiceNoteHistoryRecorder(
 ) {
     /**
      * True when the history took the note, which then leaves the queue, as on iOS. A note already
-     * there (its queue write failed after the save, and it was transcribed again) is not saved twice.
+     * there (its queue write failed after the save, and it was transcribed again) is not saved twice,
+     * and still counts as taken when the history has been switched off since. A failure to read the
+     * settings or the history returns false: the note keeps its transcript in the queue.
      *
      * @param readWith the model and language that read the note, not the settings now: they may
      *   have changed while it was read.
      */
     suspend fun save(note: VoiceNote, transcript: String, durationMillis: Long, readWith: VoiceNoteReading): Boolean {
-        if (!HistoryAvailability.isEntitled(preferences(), debugBuild)) return false
         val voiceNoteId = note.id.toString()
         return try {
             // At most 200 rows, and one run at a time: no other save can slip in between.
@@ -39,6 +40,7 @@ class VoiceNoteHistoryRecorder(
                 Timber.i("Voice note already in history: id=%s", voiceNoteId.take(8))
                 return true
             }
+            if (!HistoryAvailability.isEntitled(preferences(), debugBuild)) return false
             repository.insert(
                 TranscriptionHistoryEntry(
                     text = transcript,
