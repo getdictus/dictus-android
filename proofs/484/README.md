@@ -23,3 +23,11 @@ Emulator dictus_api35, x86_64 debug builds (`-Pdictus.emulatorAbi=true`), 2026-1
 ## JVM swipe bench
 
 `swipe-bench/report.md` and one TSV per language and style: en, fr, es and de, four finger styles. Every first-word and top-4 figure and every word count matches iOS's README (getdictus/dictus-ios 48acfa2c, tools/swipe-bench/README.md) to the tenth.
+
+## Refresh on 5c9d9867 (develop merged in), 2026-12-15
+
+Same switch-on check on the new head: x86_64 debug build (`-Pdictus.emulatorAbi=true`), dictus_api35, `debug_swipe_typing` and `debug_swipe_trail` on, keyboard bench `FieldActivity` as the field. Video: `swipe-es-de-on-5c9d9867.mp4` (Spanish part, then German part).
+
+- Spanish, QWERTY: m-a-n-a-n-a gives `Mañana`, then a-n-o gives `año` (ñ through n).
+- German, QWERTZ: `in der ` tapped, then s-t-r-a-s-e gives `Straße` (ß through s, the noun's capital), then h-a-u-s gives `Haus`. Field: `In der Straße Haus`.
+- `logs/branch-5c9d9867-on.txt`: `Swipe decoder model loaded: es` / `de`, then `German capitals: loaded in 1130 ms` on a worker thread (thread id ≠ the main thread's), no `waited` line. A first German take dropped the tapped `d` (`In er`, taps 60 ms apart); the retake with 0.4 s between taps is the one filmed, and both read `Straße` and `Haus`.

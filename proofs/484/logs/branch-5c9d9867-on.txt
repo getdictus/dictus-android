@@ -1,0 +1,9 @@
+12-15 11:54:16.106  7405  7405 D DictusImeService$onCreate: Swipe typing: off
+12-15 11:54:23.695  7554  7554 D DictusImeService$onCreate: Swipe typing: on
+12-15 11:54:43.063  7554  7554 D SwipeTyping: Swipe decoder model loaded: es
+12-15 11:54:56.813  7927  7927 D DictusImeService$onCreate: Swipe typing: on
+12-15 11:55:11.629  7927  7927 D SwipeTyping: Swipe decoder model loaded: de
+12-15 11:55:13.412  7927  7981 D SwipeTyping: German capitals: loaded in 1780 ms
+12-15 11:55:32.311  8533  8533 D DictusImeService$onCreate: Swipe typing: on
+12-15 11:55:36.904  8533  8533 D SwipeTyping: Swipe decoder model loaded: de
+12-15 11:55:38.036  8533  8582 D SwipeTyping: German capitals: loaded in 1130 ms
