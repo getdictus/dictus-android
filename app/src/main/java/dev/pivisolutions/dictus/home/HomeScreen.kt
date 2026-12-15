@@ -34,20 +34,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.core.DataStore
@@ -118,9 +114,9 @@ fun HomeScreen(
     val modelReady = remember(storedModelKey, activeInstall, isModelDownloaded) {
         storedModelKey?.let(isModelDownloaded) ?: true
     }
-    val historySwipeThresholdPx = with(LocalDensity.current) { 120.dp.toPx() }
-    val historySwipe = remember(onOpenHistory, historySwipeThresholdPx) {
-        HistorySwipeConnection(historySwipeThresholdPx, onOpenHistory)
+    val density = LocalDensity.current.density
+    val historySwipe = remember(onOpenHistory, density) {
+        HistorySwipeConnection(density, onOpenHistory)
     }
 
     // Scrolls when the content is taller than the screen (phone in landscape, #347). The
@@ -314,29 +310,6 @@ fun HomeScreen(
                 )
             }
         }
-    }
-}
-
-/**
- * Opens history on an upward swipe the content does not take: anywhere when it fits the
- * screen, past the bottom once it has scrolled there. Any downward movement starts over.
- */
-private class HistorySwipeConnection(
-    private val thresholdPx: Float,
-    private val onOpenHistory: () -> Unit,
-) : NestedScrollConnection {
-    private var upwardDrag = 0f
-
-    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-        if (source != NestedScrollSource.UserInput) return Offset.Zero
-        if (consumed.y + available.y > 0f) upwardDrag = 0f else upwardDrag -= available.y
-        return Offset.Zero
-    }
-
-    override suspend fun onPreFling(available: Velocity): Velocity {
-        if (upwardDrag > thresholdPx) onOpenHistory()
-        upwardDrag = 0f
-        return Velocity.Zero
     }
 }
 
