@@ -85,6 +85,18 @@ import timber.log.Timber
 private val ACCENT_POPUP_SCREEN_INSET = 4.dp
 
 /**
+ * The space bar becomes the trackpad after this hold, as iOS (`TrackpadCursor.holdDelay`, 0.35 s:
+ * Apple's arms 330 to 365 ms after touch-down).
+ */
+internal const val SPACE_TRACKPAD_HOLD_MS = 350L
+
+/**
+ * A space-bar touch that slides further than this from touch-down before the hold stays a tap and
+ * types its space on lift, as iOS (`TrackpadCursor.holdSlop`, UIKit's `allowableMovement`, 10 pt).
+ */
+internal val SPACE_TRACKPAD_HOLD_SLOP = 10.dp
+
+/**
  * Two letter-key fixes from iOS 2.1 (#443), on together with [LocalApostropheReturnTaps]:
  * - a letter key's gesture starts only when its own finger lands, as the space bar's does. Off, a
  *   key whose letter another finger's lift already typed, still held, restarts on the next
@@ -406,13 +418,14 @@ fun KeyButton(
                         var tapSucceeded = !pointer.isConsumed
                         var shouldCommitSpace = false
                         val motion = TrackpadMotionAccumulator(8.dp.toPx())
+                        val holdSlopPx = SPACE_TRACKPAD_HOLD_SLOP.toPx()
 
                         isPressed = true
                         HapticHelper.performKeyHaptic(view)
                         currentOnSound.value(key.type)
 
                         val activationJob = launch {
-                            delay(300L)
+                            delay(SPACE_TRACKPAD_HOLD_MS)
                             motion.start(latestPositionX)
                             trackpadActive = true
                             currentOnTrackpadActiveChange.value(true)
@@ -425,6 +438,9 @@ fun KeyButton(
                                 val trackedPointer = event.changes.firstOrNull { it.id == pointer.id }
                                 if (trackedPointer != null) {
                                     latestPositionX = trackedPointer.position.x
+                                    if (!trackpadActive && (trackedPointer.position - pointer.position).getDistance() > holdSlopPx) {
+                                        activationJob.cancel()
+                                    }
                                     if (trackedPointer.isConsumed && !trackpadActive) {
                                         tapSucceeded = false
                                         released = true
