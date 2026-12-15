@@ -22,6 +22,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.io.IOException
 import java.util.UUID
 
 /**
@@ -95,6 +96,22 @@ class VoiceNoteHistoryRecorderTest {
     fun `a release build with Pro and the history on saves the note`() = runBlocking {
         assertNotNull(recorder(prefs(), debugBuild = false).save(note, "texte", durationMillis = 1_000, readWith = reading))
         assertEquals(TranscriptionSource.SHARED_FILE, repository.observeAll().first().single().source)
+    }
+
+    @Test
+    fun `a note already saved still counts as taken after the history is switched off`() = runBlocking {
+        assertNotNull(recorder(prefs()).save(note, "premier passage", durationMillis = 1_000, readWith = reading))
+
+        // Its queue write failed, the history was switched off, then the note ran again.
+        assertEquals("premier passage", recorder(prefs(historyOn = false)).save(note, "second passage", durationMillis = 1_000, readWith = reading)?.text)
+        assertEquals(listOf("premier passage"), repository.observeAll().first().map { it.text })
+    }
+
+    @Test
+    fun `a settings read failure returns no row, so the queue keeps the transcript`() = runBlocking {
+        val failing = VoiceNoteHistoryRecorder(repository, preferences = { throw IOException("disk") }, debugBuild = true)
+        assertNull(failing.save(note, "texte", durationMillis = 1_000, readWith = reading))
+        assertTrue(repository.observeAll().first().isEmpty())
     }
 
     @Test

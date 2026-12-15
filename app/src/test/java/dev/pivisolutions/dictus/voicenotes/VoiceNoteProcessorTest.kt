@@ -328,9 +328,13 @@ class VoiceNoteProcessorTest {
             }
             failQueueOnce = false
             assertNotNull(store.queue.value.note(note.id))
-            assertNotNull(store.audioFile(note))
+            assertTrue(store.audioFile(note)!!.exists())
 
-            processor(store, saveToHistory = save).kick().join()
+            // The retry reads the kept audio: a file deleted too early fails it here.
+            processor(store, saveToHistory = save, decode = { file ->
+                check(file.exists()) { "audio deleted before recovery" }
+                FloatArray(100 * rate) { if (it % 2 == 0) 0.3f else -0.3f }
+            }).kick().join()
 
             assertNull(store.queue.value.note(note.id))
             val rows = repository.observeAll().first()
