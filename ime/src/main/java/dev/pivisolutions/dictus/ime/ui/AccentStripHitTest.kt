@@ -23,24 +23,29 @@ internal class AccentStripBounds {
     /** The strip's left edge; 0 width while no strip is laid out. */
     var left = 0f
     var width = 0f
+
+    /** The strip is laid out right to left (an RTL system locale): its first accent is drawn rightmost. */
+    var rtl = false
 }
 
 /**
  * The index of the accent under a finger at [x] on a strip of [count] equal cells spanning [left]
- * to [left] + [width], or null for none.
+ * to [left] + [width], or null for none. With [rtl] the strip draws its first accent at the right
+ * end, so the index counts from there: the accent picked is always the one drawn under the finger.
  *
  * Up to one cell past either end keeps the end accent, and further out picks none, as iOS: its
  * selection box is the strip grown by one cell on each side, and a point inside it is clamped to
  * the first or last cell (`LongPressController.longPressTouchPoint`, getdictus/dictus-ios
- * develop, `DictusKeyboard/Vendored/Controllers/LongPressController.swift:352-393`).
+ * develop, `DictusKeyboard/Vendored/Controllers/LongPressController.swift:352-393`). iOS then
+ * hit-tests the strip as laid out (`indexPathForItem(at:)`, line 429), whatever its direction.
  */
-internal fun accentIndexAt(x: Float, left: Float, width: Float, count: Int): Int? {
+internal fun accentIndexAt(x: Float, left: Float, width: Float, count: Int, rtl: Boolean = false): Int? {
     if (count <= 0 || width <= 0f) return null
-    val index = floor((x - left) / (width / count)).toInt()
-    return when (index) {
-        in 0 until count -> index
+    val cell = when (val drawn = floor((x - left) / (width / count)).toInt()) {
+        in 0 until count -> drawn
         -1 -> 0
         count -> count - 1
-        else -> null
+        else -> return null
     }
+    return if (rtl) count - 1 - cell else cell
 }

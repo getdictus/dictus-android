@@ -42,6 +42,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.SemanticsPropertyKey
@@ -51,6 +52,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
@@ -538,6 +540,7 @@ fun KeyButton(
                                                 left = accentStrip.left,
                                                 width = accentStrip.width,
                                                 count = currentAccentChars.value?.size ?: 0,
+                                                rtl = accentStrip.rtl,
                                             )
                                         } else {
                                             currentResolveAccentIndex.value(position.x)
@@ -702,10 +705,12 @@ fun KeyButton(
                 offset = IntOffset(accentShiftPx, -100),
                 properties = PopupProperties(clippingEnabled = false),
             ) {
+                val stripRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                 AccentPopup(
                     modifier = Modifier.onGloballyPositioned {
                         accentStrip.left = it.positionOnScreen().x
                         accentStrip.width = it.size.width.toFloat()
+                        accentStrip.rtl = stripRtl
                     },
                     accents = accentChars,
                     cellWidth = with(density) { accentCellWidthPx.toDp() },
