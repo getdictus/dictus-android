@@ -23,6 +23,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -49,8 +50,10 @@ class VoiceNotesViewModelHistoryTest {
     @Before fun setUp() = Dispatchers.setMain(dispatcher)
     @After fun tearDown() = Dispatchers.resetMain()
 
-    private fun TestScope.viewModel(switchOn: Boolean = true): VoiceNotesViewModel {
-        val dataStore = PrefsStore(mutablePreferencesOf(PreferenceKeys.DEBUG_VOICE_NOTES_IN_HISTORY to switchOn))
+    private fun TestScope.viewModel(historyOn: Boolean = true): VoiceNotesViewModel {
+        val dataStore = PrefsStore(
+            mutablePreferencesOf(PreferenceKeys.PRO_PAID to true, PreferenceKeys.PRO_HISTORY_ENABLED to historyOn),
+        )
         val store = VoiceNoteQueueStore(File(folder.root, "voice_notes"))
         val engine = object : VoiceNoteEngine {
             override suspend fun awaitNoDictation() = Unit
@@ -88,6 +91,7 @@ class VoiceNotesViewModelHistoryTest {
 
         val viewModel = viewModel()
         advanceUntilIdle()
+        assertTrue(viewModel.historyAvailable.value)
 
         assertEquals(listOf(3L), viewModel.historyNotes.value.map { it.id })
         // Read now, and still on screen until it closes.
@@ -127,14 +131,16 @@ class VoiceNotesViewModelHistoryTest {
     }
 
     @Test
-    fun `switch off, the history is not shown nor marked read`() = runTest(dispatcher) {
-        history.entries.value = listOf(voiceNote(1))
-        val viewModel = viewModel(switchOn = false)
-        advanceUntilIdle()
+    fun `history switched off, unread notes already saved still show, and the screen knows the history is off`() =
+        runTest(dispatcher) {
+            history.entries.value = listOf(voiceNote(1))
+            val viewModel = viewModel(historyOn = false)
+            advanceUntilIdle()
 
-        assertTrue(viewModel.historyNotes.value.isEmpty())
-        assertEquals(null, history.entries.value.single().openedAtEpochMillis)
-    }
+            // Turning the history off never takes away what it saved, as for dictations.
+            assertEquals(listOf(1L), viewModel.historyNotes.value.map { it.id })
+            assertFalse(viewModel.historyAvailable.value)
+        }
 
     @Test
     fun `a read mark that failed is written again at the next change of the history`() = runTest(dispatcher) {

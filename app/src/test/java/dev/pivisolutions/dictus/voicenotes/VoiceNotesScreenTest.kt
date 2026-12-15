@@ -65,7 +65,7 @@ class VoiceNotesScreenTest {
             DictusTheme {
                 VoiceNotesScreen(
                     emptyList(), switchOn = true, isAvailable = true, onBack = {}, onSwitch = {}, onRetry = {}, onDelete = {},
-                    inHistory = true, historyNotes = listOf(entry),
+                    historyAvailable = true, historyNotes = listOf(entry),
                 )
             }
         }
@@ -75,10 +75,10 @@ class VoiceNotesScreenTest {
     }
 
     @Test
-    fun `with voice notes in the history, an empty screen says the read ones are in History`() {
+    fun `with the history available, an empty screen says the read ones are in History`() {
         composeRule.setContent {
             DictusTheme {
-                VoiceNotesScreen(emptyList(), true, true, onBack = {}, onSwitch = {}, onRetry = {}, onDelete = {}, inHistory = true)
+                VoiceNotesScreen(emptyList(), true, true, onBack = {}, onSwitch = {}, onRetry = {}, onDelete = {}, historyAvailable = true)
             }
         }
         composeRule.onNodeWithText("No unread voice notes. Voice notes you have read are in History.").assertIsDisplayed()

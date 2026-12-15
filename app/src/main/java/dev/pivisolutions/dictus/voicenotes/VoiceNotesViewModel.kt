@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.pivisolutions.dictus.BuildConfig
+import dev.pivisolutions.dictus.core.premium.HistoryAvailability
 import dev.pivisolutions.dictus.core.premium.ProFeature
 import dev.pivisolutions.dictus.core.premium.ProFeatureSwitches
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNote
@@ -15,12 +16,9 @@ import dev.pivisolutions.dictus.history.TranscriptionHistoryEntry
 import dev.pivisolutions.dictus.history.TranscriptionHistoryRepository
 import dev.pivisolutions.dictus.history.TranscriptionSource
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
@@ -31,9 +29,8 @@ import javax.inject.Inject
 /**
  * « Messages vocaux » (#204): the queue, the feature's switch, and the actions on a note.
  *
- * With [VoiceNoteHistoryRecorder.isOn] (#429), a note the history took is no longer in the queue:
- * this screen shows it from the history until it has been read, iOS `VoiceNoteStackView`, and a
- * read note lives in the history only.
+ * A note the history took (#429) is no longer in the queue: this screen shows it from the history
+ * until it has been read, iOS `VoiceNoteStackView`, and a read note lives in the history only.
  */
 @HiltViewModel
 class VoiceNotesViewModel(
@@ -56,8 +53,9 @@ class VoiceNotesViewModel(
 
     val queue: StateFlow<VoiceNoteQueue> = store.queue
 
-    val inHistory: StateFlow<Boolean> = dataStore.data
-        .map { VoiceNoteHistoryRecorder.isOn(it, debugBuild) }
+    /** The history takes new notes (Pro and its switch on): read notes go there, not here. */
+    val historyAvailable: StateFlow<Boolean> = dataStore.data
+        .map { HistoryAvailability.isEntitled(it, debugBuild) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     // Ids shown since the screen opened: a note read here stays on screen until it closes, as
@@ -73,14 +71,10 @@ class VoiceNotesViewModel(
      * card marks its note opened once its result is on screen. Deleted from the history (its row,
      * « Effacer l'historique »), a note leaves this screen too.
      */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val historyNotes: StateFlow<List<TranscriptionHistoryEntry>> = inHistory
-        .flatMapLatest { on ->
-            // Off, the history is not even read: the screen is the queue alone, as before #429.
-            if (!on) flowOf(emptyList()) else history.observeAll().map { entries ->
-                entries.filter {
-                    it.source == TranscriptionSource.SHARED_FILE && (it.openedAtEpochMillis == null || it.id in presented)
-                }
+    val historyNotes: StateFlow<List<TranscriptionHistoryEntry>> = history.observeAll()
+        .map { entries ->
+            entries.filter {
+                it.source == TranscriptionSource.SHARED_FILE && (it.openedAtEpochMillis == null || it.id in presented)
             }
         }
         .onEach { notes ->

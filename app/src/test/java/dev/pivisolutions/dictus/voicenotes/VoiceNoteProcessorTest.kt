@@ -202,7 +202,6 @@ class VoiceNoteProcessorTest {
         try {
             val repository = RoomTranscriptionHistoryRepository(database.transcriptionHistoryDao())
             val prefs = mutablePreferencesOf(
-                PreferenceKeys.DEBUG_VOICE_NOTES_IN_HISTORY to true,
                 PreferenceKeys.PRO_PAID to true,
                 PreferenceKeys.PRO_HISTORY_ENABLED to true,
             )

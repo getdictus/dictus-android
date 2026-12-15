@@ -75,7 +75,7 @@ fun VoiceNotesRoute(
     val queue by viewModel.queue.collectAsState()
     val switchOn by viewModel.switchOn.collectAsState()
     val isAvailable by viewModel.isAvailable.collectAsState()
-    val inHistory by viewModel.inHistory.collectAsState()
+    val historyAvailable by viewModel.historyAvailable.collectAsState()
     val historyNotes by viewModel.historyNotes.collectAsState()
     VoiceNotesScreen(
         notes = queue.notes,
@@ -85,7 +85,7 @@ fun VoiceNotesRoute(
         onSwitch = viewModel::setSwitch,
         onRetry = viewModel::retry,
         onDelete = viewModel::delete,
-        inHistory = inHistory,
+        historyAvailable = historyAvailable,
         historyNotes = historyNotes,
         onDeleteFromHistory = viewModel::deleteFromHistory,
     )
@@ -99,8 +99,9 @@ fun VoiceNotesRoute(
  *
  * The feature's switch comes first, as on iOS's Voice notes screen.
  *
- * With [inHistory] (#429), [historyNotes] are the transcribed notes the history keeps and nobody has
- * read yet, listed with the queue's by the time they were shared.
+ * [historyNotes] (#429) are the transcribed notes the history keeps and nobody has read yet, listed
+ * with the queue's by the time they were shared. With [historyAvailable], read notes are in the
+ * history, and the empty state says so.
  */
 @Composable
 fun VoiceNotesScreen(
@@ -111,7 +112,7 @@ fun VoiceNotesScreen(
     onSwitch: (Boolean) -> Unit,
     onRetry: (VoiceNote) -> Unit,
     onDelete: (VoiceNote) -> Unit,
-    inHistory: Boolean = false,
+    historyAvailable: Boolean = false,
     historyNotes: List<TranscriptionHistoryEntry> = emptyList(),
     onDeleteFromHistory: (TranscriptionHistoryEntry) -> Unit = {},
 ) {
@@ -176,7 +177,7 @@ fun VoiceNotesScreen(
         Spacer(modifier = Modifier.height(16.dp))
         if (notes.isEmpty() && historyNotes.isEmpty()) {
             Caption(
-                stringResource(if (inHistory) R.string.voice_notes_empty_unread else R.string.voice_notes_empty),
+                stringResource(if (historyAvailable) R.string.voice_notes_empty_unread else R.string.voice_notes_empty),
                 modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp),
             )
         }
