@@ -40,5 +40,5 @@ Preconditions: Launch and Doctor OK, a Debug build, a model on disk. Note whethe
 ## Gotchas
 
 - Without Pro, Dictus is absent from the share sheet: an empty chooser is the expected result, not a failure.
-- The transcription runs in the app's process, with no foreground service: the Dictus keyboard being the active keyboard keeps the process up; killing the app stops it, and the note starts again the next time the process starts (the keyboard opening is enough).
+- The transcription runs in the foreground service `VoiceNoteTranscriptionService` (dataSync, the progress notification), started by the share. Without it (a start Android refused, or a run resumed after the process died) it runs in the app's process alone: the Dictus keyboard being the active keyboard keeps the process up. Killing the app stops it either way, and the note starts again the next time the process starts (the keyboard opening is enough). Out of its dataSync time (Android 15+) the service stops and the queue keeps what is left.
 - A keyboard dictation started during a note waits for the current 45 s piece to finish.

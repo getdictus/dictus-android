@@ -3,6 +3,7 @@ package dev.pivisolutions.dictus.voicenotes
 import android.app.Application
 import android.content.ContextWrapper
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
@@ -42,6 +43,18 @@ class VoiceNoteTranscriptionServiceTest {
         controller.destroy()
         assertTrue(service.isForegroundStopped)
         assertTrue(service.notificationShouldRemoved)
+    }
+
+    @Test
+    fun `out of its dataSync time it stops, the queue keeping what is left`() {
+        // Not started: no run can end and stop it, only the timeout.
+        val controller = Robolectric.buildService(VoiceNoteTranscriptionService::class.java).create()
+        val service = shadowOf(controller.get())
+
+        controller.get().onTimeout(1, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+
+        assertTrue(service.isStoppedBySelf)
+        controller.destroy()
     }
 
     @Test

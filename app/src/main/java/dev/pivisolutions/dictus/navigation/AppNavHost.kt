@@ -61,6 +61,7 @@ import dev.pivisolutions.dictus.feedback.FeedbackLogScreen
 import dev.pivisolutions.dictus.feedback.FeedbackScreen
 import dev.pivisolutions.dictus.history.HistoryClearViewModel
 import dev.pivisolutions.dictus.history.HistoryRoute
+import dev.pivisolutions.dictus.history.HistoryViewModel
 import dev.pivisolutions.dictus.models.ModelsScreen
 import dev.pivisolutions.dictus.onboarding.OnboardingDownloadNotice
 import dev.pivisolutions.dictus.onboarding.OnboardingKeyboardSetupScreen
@@ -479,8 +480,9 @@ private fun MainTabsScreen(
                 // Opened from the hub, the screen carries the History switch at its top (iOS
                 // `HistoryView(isPushed: true)`); from Home it does not.
                 val fromHub = navController.previousBackStackEntry?.destination?.route == AppDestination.ProHub.route
-                // The keyboard's note goes to this entry only, kept across its recompositions.
-                val requestedVoiceNoteId by rememberSaveable { mutableStateOf(voiceNoteRequest.take()) }
+                val historyViewModel: HistoryViewModel = hiltViewModel()
+                // The keyboard's « Ouvrir dans Dictus »: its note's card, in this entry only, once.
+                DeliverVoiceNoteRequest(voiceNoteRequest, historyViewModel::openVoiceNote)
                 HistoryRoute(
                     // Opened from the keyboard, the History is the graph's start: back then leads Home.
                     onBack = {
@@ -492,7 +494,7 @@ private fun MainTabsScreen(
                     },
                     historySwitch = if (fromHub) proState.switches[ProFeature.HISTORY] ?: true else null,
                     onHistorySwitchChange = { proViewModel.setSwitch(ProFeature.HISTORY, it) },
-                    openVoiceNoteId = requestedVoiceNoteId,
+                    viewModel = historyViewModel,
                 )
             }
             composable(AppDestination.ProHub.route) {

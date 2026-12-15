@@ -55,6 +55,14 @@ class VoiceNoteTranscriptionService : Service() {
         return START_NOT_STICKY
     }
 
+    // Android 15+: dataSync has a daily time budget. A service still running when it runs out
+    // must stop, or Android kills the process. Unfinished notes stay in the queue for the next
+    // start, as after any kill.
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        Timber.w("Voice note service stopped: dataSync time limit")
+        stopSelf()
+    }
+
     override fun onDestroy() {
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         scope.cancel()

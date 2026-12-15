@@ -94,12 +94,9 @@ fun HistoryRoute(
     onBack: () -> Unit,
     historySwitch: Boolean? = null,
     onHistorySwitchChange: (Boolean) -> Unit = {},
-    openVoiceNoteId: String? = null,
     viewModel: HistoryViewModel = hiltViewModel(),
     vocabularyViewModel: VocabularyViewModel = hiltViewModel(),
 ) {
-    // The keyboard's « Ouvrir dans Dictus » (#428): the note's result card, once.
-    LaunchedEffect(openVoiceNoteId) { openVoiceNoteId?.let(viewModel::openVoiceNote) }
     val state by viewModel.uiState.collectAsState()
     val vocabularyEntries by vocabularyViewModel.entries.collectAsState()
     val isVocabularyAvailable by vocabularyViewModel.isAvailable.collectAsState()
