@@ -119,7 +119,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `smart-modes.translate` | Pro on iOS — absent | absent | no |
 | `smart-modes.pin` | Pro on iOS — absent | absent | no |
 | `smart-modes.toggle` | Pro on iOS — absent | absent | no |
-| `history.list` | Pro | present — the oldest entries are dropped beyond 200 on insertion (#202) | no |
+| `history.list` | Pro | present — the oldest entries are dropped beyond 200 on insertion (#202); a pull down closes the screen when the finger lifts (a cancelled touch closes nothing), past 96 dp or from 24 dp with a flick faster than 1000 dp/s, in every state (list, empty, loading, error); the screen does not follow the finger (iOS sheet does, #311) | no |
 | `history.search` | Pro | present — « Rechercher dans les transcriptions », case- and accent-insensitive, « Aucun résultat » (#202) | no |
 | `history.delete` | Pro | present | no |
 | `history.detail` | Pro | present — copy, share; the text is selectable, and the selection toolbar offers « Ajouter au vocabulaire » after Copy when the vocabulary is available (Pro and its switch); it opens « Nouveau terme » on the detail with the selection as the variant, and merges into a term already stored (#210, iOS #723) | no |

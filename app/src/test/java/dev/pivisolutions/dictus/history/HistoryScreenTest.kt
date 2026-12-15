@@ -2,6 +2,8 @@ package dev.pivisolutions.dictus.history
 
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -16,6 +18,7 @@ import androidx.compose.ui.test.swipeUp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.navigation.swipeBack
 import java.util.Locale
@@ -362,6 +365,99 @@ class HistoryScreenTest {
         composeRule.setContent { DictusTheme { HistoryScreen(state, {}, {}, {}, {}) } }
         composeRule.onNodeWithTag("history_switch").assertDoesNotExist()
         composeRule.onNodeWithTag("history_search").assertIsDisplayed()
+    }
+
+    // #311 row 5: the pull down closes History on release, on distance or velocity.
+
+    @Test
+    fun `list - a pull held past 96 dp closes only when the finger lifts`() {
+        assertPullHeldPastThresholdClosesOnRelease(listState(), "history_list")
+    }
+
+    @Test
+    fun `empty - a pull held past 96 dp closes only when the finger lifts`() {
+        assertPullHeldPastThresholdClosesOnRelease(HistoryUiState(isLoading = false), "history_empty")
+    }
+
+    @Test
+    fun `list - a fast short flick closes`() {
+        assertEquals(1, backCallsAfter(listState(), "history_list") { flickDown() })
+    }
+
+    @Test
+    fun `empty - a fast short flick closes`() {
+        assertEquals(1, backCallsAfter(HistoryUiState(isLoading = false), "history_empty") { flickDown() })
+    }
+
+    @Test
+    fun `list - a slow short pull does not close`() {
+        assertEquals(0, backCallsAfter(listState(), "history_list") { slowShortPull() })
+    }
+
+    @Test
+    fun `error - a slow short pull does not close`() {
+        val state = HistoryUiState(isLoading = false, failure = HistoryFailure.LOAD)
+        assertEquals(0, backCallsAfter(state, "history_error") { slowShortPull() })
+    }
+
+    @Test
+    fun `list - a cancelled touch past 96 dp does not close`() {
+        assertEquals(0, backCallsAfter(listState(), "history_list") { pullThenCancel() })
+    }
+
+    @Test
+    fun `empty - a cancelled touch past 96 dp does not close`() {
+        assertEquals(0, backCallsAfter(HistoryUiState(isLoading = false), "history_empty") { pullThenCancel() })
+    }
+
+    /** 200 dp down, then the system cancels the touch (no finger lift). */
+    private fun TouchInjectionScope.pullThenCancel() {
+        down(Offset(centerX, top + 20.dp.toPx()))
+        repeat(20) { moveBy(Offset(0f, 10.dp.toPx())) }
+        cancel()
+    }
+
+    private fun listState() = HistoryUiState(isLoading = false, entries = (1L..30L).map { entry(it, "preview $it") })
+
+    /** 45 dp down in 24 ms, then lifted: about 1900 dp/s, well short of 96 dp. */
+    private fun TouchInjectionScope.flickDown() {
+        down(center)
+        repeat(3) { moveBy(Offset(0f, 15.dp.toPx()), delayMillis = 8) }
+        up()
+    }
+
+    /** 60 dp down in 240 ms (250 dp/s), held still, then lifted. */
+    private fun TouchInjectionScope.slowShortPull() {
+        down(center)
+        repeat(15) { moveBy(Offset(0f, 4.dp.toPx())) }
+        advanceEventTime(300)
+        up()
+    }
+
+    private fun backCallsAfter(state: HistoryUiState, tag: String, gesture: TouchInjectionScope.() -> Unit): Int {
+        var backCalls = 0
+        composeRule.setContent { DictusTheme { HistoryScreen(state, { backCalls++ }, {}, {}, {}) } }
+        composeRule.onNodeWithTag(tag).performTouchInput(gesture)
+        composeRule.waitForIdle()
+        return backCalls
+    }
+
+    private fun assertPullHeldPastThresholdClosesOnRelease(state: HistoryUiState, tag: String) {
+        var backCalls = 0
+        composeRule.setContent { DictusTheme { HistoryScreen(state, { backCalls++ }, {}, {}, {}) } }
+
+        // 200 dp down, slowly, and the finger stays on the screen.
+        composeRule.onNodeWithTag(tag).performTouchInput {
+            down(Offset(centerX, top + 20.dp.toPx()))
+            repeat(20) { moveBy(Offset(0f, 10.dp.toPx())) }
+            advanceEventTime(300)
+        }
+        composeRule.waitForIdle()
+        assertEquals(0, backCalls)
+
+        composeRule.onNodeWithTag(tag).performTouchInput { up() }
+        composeRule.waitForIdle()
+        assertEquals(1, backCalls)
     }
 
     private fun entry(id: Long, text: String) = TranscriptionHistoryEntry(
