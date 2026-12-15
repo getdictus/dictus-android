@@ -16,8 +16,10 @@ engineering provenance record, not legal advice.
 
 Spanish and German are read by swipe typing only (#432's seventh part, behind the debug switch
 `debug_swipe_typing`): the spatial autocorrect still reads fr and en alone
-(`SpatialAutocorrect.MODEL_LANGUAGES`). A Spanish or German model is opened on the first swipe in
-that language, `de.capitals` on the first German swipe after it; with swipe typing off, neither is
+(`SpatialAutocorrect.MODEL_LANGUAGES`). With swipe typing on, a Spanish or German model is opened
+on the first touch of a letter key in that language, a plain tap included (the stroke begins at
+touch-down, before the keyboard knows whether it is a swipe); opening the German model starts
+reading `de.capitals` on a background thread at the same time. With swipe typing off, neither is
 opened. `es.hextm` holds a–z and á é í ó ú ü ñ, each on its plain letter's key (ñ on n, which
 Dictus's Spanish QWERTY lacks); `de.hextm` holds a–z and ä ö ü ß, ß on s (no layout has an ß key).
 
