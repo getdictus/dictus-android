@@ -1,0 +1,109 @@
+VibratorManagerService:
+  VibrationSettings:
+    vibrateOn = true
+    keyboardVibrationOn = true, default: true
+    vibrateInputDevices = false
+    batterySaverMode = false
+    ringerMode = normal
+    onWirelessCharger = false
+    processStateCache size = 45
+    VibrationIntensities:
+      UNKNOWN = MEDIUM, default: MEDIUM
+      ALARM = MEDIUM, default: MEDIUM
+      TOUCH = MEDIUM, default: MEDIUM
+      MEDIA = MEDIUM, default: MEDIUM
+      RINGTONE = MEDIUM, default: MEDIUM
+      PHYSICAL_EMULATION = MEDIUM, default: MEDIUM
+      NOTIFICATION = MEDIUM, default: MEDIUM
+      HARDWARE_FEEDBACK = MEDIUM, default: MEDIUM
+      COMMUNICATION_REQUEST = MEDIUM, default: MEDIUM
+      ACCESSIBILITY = MEDIUM, default: MEDIUM
+    VibrationConfig:
+      ignoreVibrationsOnWirelessCharger = false
+      hapticChannelMaxAmplitude = 0.0
+      rampStepDurationMs = 5
+      rampDownDurationMs = 0
+      requestVibrationParamsForUsages = [ALARM, RINGTONE, NOTIFICATION, COMMUNICATION_REQUEST]
+      requestVibrationParamsTimeoutMs = 50
+  
+  VibrationScaler:
+    defaultVibrationAmplitude = 255
+    ScaleLevels:
+      VERY_LOW = ScaleLevel{factor=0.6}
+      LOW = ScaleLevel{factor=0.8}
+      NONE = ScaleLevel{factor=1.0}
+      HIGH = ScaleLevel{factor=1.2}
+      VERY_HIGH = ScaleLevel{factor=1.4}
+    AdaptiveHapticsScales:
+  
+  Vibrators:
+    Vibrator (id=1):
+      isVibrating = false
+      isUnderExternalControl = false
+      currentAmplitude = 0.0
+      vibratorInfoLoadSuccessful = true
+      vibratorStateListener size = 0
+      VibratorInfo:
+        id = 1
+        capabilities = [ON_CALLBACK, PERFORM_CALLBACK, COMPOSE_EFFECTS, COMPOSE_PWLE_EFFECTS, ALWAYS_ON_CONTROL, AMPLITUDE_CONTROL, FREQUENCY_CONTROL, EXTERNAL_CONTROL, EXTERNAL_AMPLITUDE_CONTROL]
+        capabilitiesFlags = 11111111111
+        supportedEffects = [CLICK, TICK]
+        supportedPrimitives = [NOOP(0ms), CLICK(100ms), THUD(100ms), SPIN(100ms), QUICK_RISE(100ms), SLOW_RISE(100ms), QUICK_FALL(100ms), TICK(100ms), LOW_TICK(100ms)]
+        supportedBraking = [NONE, CLAB]
+        primitiveDelayMax = 1000
+        compositionSizeMax = 256
+        pwlePrimitiveDurationMax = 16383
+        pwleSizeMax = 126
+        q-factor = 11.0
+        frequencyProfile = FrequencyProfile{mFrequencyRange=[140.0, 160.0], mMinFrequency=140.0, mResonantFrequency=150.0, mFrequencyResolution=1.0, mMaxAmplitudes count=21}
+  
+  CurrentVibration:
+    null
+  
+  NextVibration:
+    null
+  
+  CurrentExternalVibration:
+    null
+  
+  
+  Recent vibrations:
+    TOUCH:
+      12-15 23:23:56.981 |   effect |   ignored_superseded | duration:     0ms | start:              | end: 23:23:56.981 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:56.929 |   effect | cancelled_superseded | duration:    52ms | start: 23:23:56.932 | end: 23:23:56.982 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:57.010 |   effect |   ignored_superseded | duration:     0ms | start:              | end: 23:23:57.011 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:57.011 |   effect |   ignored_superseded | duration:     1ms | start:              | end: 23:23:57.011 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:56.981 |   effect | cancelled_superseded | duration:    31ms | start: 23:23:56.982 | end: 23:23:57.012 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:57.011 |   effect | cancelled_superseded | duration:    53ms | start: 23:23:57.013 | end: 23:23:57.064 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:57.063 |   effect |   ignored_superseded | duration:     9ms | start:              | end: 23:23:57.072 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:57.071 |   effect | cancelled_superseded | duration:     2ms | start: 23:23:57.073 | end: 23:23:57.073 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:57.101 |   effect |   ignored_superseded | duration:     1ms | start:              | end: 23:23:57.101 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:57.101 |   effect |   ignored_superseded | duration:     0ms | start:              | end: 23:23:57.101 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:57.072 |   effect | cancelled_superseded | duration:    30ms | start: 23:23:57.073 | end: 23:23:57.102 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:57.163 |   effect |   ignored_superseded | duration:     0ms | start:              | end: 23:23:57.164 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:57.163 |   effect |   ignored_superseded | duration:     1ms | start:              | end: 23:23:57.164 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:57.101 |   effect | cancelled_superseded | duration:    63ms | start: 23:23:57.103 | end: 23:23:57.164 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:57.227 |   effect |   ignored_superseded | duration:     1ms | start:              | end: 23:23:57.227 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:57.227 |   effect |   ignored_superseded | duration:     0ms | start:              | end: 23:23:57.227 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:57.164 |   effect | cancelled_superseded | duration:    71ms | start: 23:23:57.170 | end: 23:23:57.235 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:57.227 |   effect |             finished | duration:   110ms | start: 23:23:57.236 | end: 23:23:57.337 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:24:32.187 |   effect |             finished | duration:   104ms | start: 23:24:32.188 | end: 23:24:32.290 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:24:32.491 |   effect |             finished | duration:    32ms | start: 23:24:32.492 | end: 23:24:32.523 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=0): View#performHapticFeedback | played: Prebaked=HEAVY_CLICK(MEDIUM, with fallback) | original: null
+    
+  
+  
+  Aggregated vibration history:
+    TOUCH:
+      12-15 23:23:56.227 |   effect |             finished | duration:   110ms | start: 23:23:56.231 | end: 23:23:56.336 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:56.524 |   effect |             finished | duration:    32ms | start: 23:23:56.525 | end: 23:23:56.556 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=0): View#performHapticFeedback | played: Prebaked=HEAVY_CLICK(MEDIUM, with fallback) | original: null
+      12-15 23:23:56.785 |   effect |   ignored_superseded | duration:     0ms | start:              | end: 23:23:56.785 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+      -> Skipping 10 aggregated entries, latest:
+      12-15 23:23:56.981 |   effect |   ignored_superseded | duration:     0ms | start:              | end: 23:23:56.981 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | category=KEYBOARD | dev.pivisolutions.dictus (uid=10213, deviceId=0) | reason: performHapticFeedback(constant=3): View#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+    
+  
+  
+  VibratorControlService:
+    isVibratorControllerRegistered = false
+    hasPendingVibrationParamsRequest = false
+    
+    Vibration parameters update history:
