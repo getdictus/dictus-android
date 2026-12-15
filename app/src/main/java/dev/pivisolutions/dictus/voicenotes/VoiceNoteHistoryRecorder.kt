@@ -1,7 +1,6 @@
 package dev.pivisolutions.dictus.voicenotes
 
 import androidx.datastore.preferences.core.Preferences
-import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import dev.pivisolutions.dictus.core.premium.HistoryAvailability
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNote
 import dev.pivisolutions.dictus.history.TranscriptionHistoryEntry
@@ -16,9 +15,8 @@ import timber.log.Timber
  * Saves a transcribed voice note in the history (#429), as iOS `VoiceNoteProcessor.transcribe`
  * appends a `TranscriptionRecord(source: .sharedFile)` dated when the note was shared.
  *
- * Only with [PreferenceKeys.DEBUG_VOICE_NOTES_IN_HISTORY] on, and only when the history is
- * available (Pro and its switch on), the gate of iOS `TranscriptionHistoryStore.append`.
- * Otherwise the note stays in the queue, done, as before.
+ * Only when the history is available (Pro and its switch on), the gate of iOS
+ * `TranscriptionHistoryStore.append`. Otherwise the note stays in the queue, done.
  */
 class VoiceNoteHistoryRecorder(
     private val repository: TranscriptionHistoryRepository,
@@ -40,7 +38,7 @@ class VoiceNoteHistoryRecorder(
             // Inside the try: an unreadable preferences file keeps the note in the queue, as any
             // other history failure does.
             val prefs = preferences()
-            if (!isOn(prefs, debugBuild) || !HistoryAvailability.isEntitled(prefs, debugBuild)) return null
+            if (!HistoryAvailability.isEntitled(prefs, debugBuild)) return null
             // At most 200 rows, and one run at a time: no other save can slip in between.
             repository.observeAll().first().firstOrNull { it.voiceNoteId == voiceNoteId }?.let { existing ->
                 Timber.i("Voice note already in history: id=%s", voiceNoteId.take(8))
@@ -64,10 +62,5 @@ class VoiceNoteHistoryRecorder(
             Timber.e("Voice note history write failed (%s)", failure::class.java.simpleName)
             null
         }
-    }
-
-    companion object {
-        fun isOn(preferences: Preferences, debugBuild: Boolean): Boolean =
-            debugBuild && preferences[PreferenceKeys.DEBUG_VOICE_NOTES_IN_HISTORY] == true
     }
 }

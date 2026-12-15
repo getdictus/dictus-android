@@ -25,8 +25,8 @@ import org.robolectric.RobolectricTestRunner
 import java.util.UUID
 
 /**
- * A transcribed voice note reaches the history (#429) only behind the debug switch and only when
- * the history is available, iOS `TranscriptionHistoryStore.append`'s gate. Against Room, so the
+ * A transcribed voice note reaches the history (#429) only when the history is available, iOS
+ * `TranscriptionHistoryStore.append`'s gate. Against Room, so the
  * source is read back as stored.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -51,8 +51,7 @@ class VoiceNoteHistoryRecorderTest {
         database.close()
     }
 
-    private fun prefs(switchOn: Boolean = true, pro: Boolean = true, historyOn: Boolean = true): Preferences = mutablePreferencesOf(
-        PreferenceKeys.DEBUG_VOICE_NOTES_IN_HISTORY to switchOn,
+    private fun prefs(pro: Boolean = true, historyOn: Boolean = true): Preferences = mutablePreferencesOf(
         PreferenceKeys.PRO_PAID to pro,
         PreferenceKeys.PRO_HISTORY_ENABLED to historyOn,
         PreferenceKeys.ACTIVE_MODEL to "small-q5_1",
@@ -64,7 +63,7 @@ class VoiceNoteHistoryRecorderTest {
         VoiceNoteHistoryRecorder(repository, preferences = { preferences }, debugBuild = debugBuild)
 
     @Test
-    fun `switch on and history available, the note is saved as a shared file dated when it was shared`() = runBlocking {
+    fun `history available, the note is saved as a shared file dated when it was shared`() = runBlocking {
         assertNotNull(recorder(prefs()).save(note, "rappelle-moi demain", durationMillis = 42_000, readWith = reading))
 
         val saved = repository.observeAll().first().single()
@@ -81,19 +80,6 @@ class VoiceNoteHistoryRecorderTest {
     }
 
     @Test
-    fun `switch off, nothing is saved`() = runBlocking {
-        assertNull(recorder(prefs(switchOn = false)).save(note, "texte", durationMillis = 1_000, readWith = reading))
-        assertTrue(repository.observeAll().first().isEmpty())
-    }
-
-    @Test
-    fun `switch unset, nothing is saved`() = runBlocking {
-        val unset = mutablePreferencesOf(PreferenceKeys.PRO_PAID to true)
-        assertNull(recorder(unset).save(note, "texte", durationMillis = 1_000, readWith = reading))
-        assertTrue(repository.observeAll().first().isEmpty())
-    }
-
-    @Test
     fun `history switched off, nothing is saved`() = runBlocking {
         assertNull(recorder(prefs(historyOn = false)).save(note, "texte", durationMillis = 1_000, readWith = reading))
         assertTrue(repository.observeAll().first().isEmpty())
@@ -106,9 +92,9 @@ class VoiceNoteHistoryRecorderTest {
     }
 
     @Test
-    fun `a release build ignores the debug switch`() = runBlocking {
-        assertNull(recorder(prefs(), debugBuild = false).save(note, "texte", durationMillis = 1_000, readWith = reading))
-        assertTrue(repository.observeAll().first().isEmpty())
+    fun `a release build with Pro and the history on saves the note`() = runBlocking {
+        assertNotNull(recorder(prefs(), debugBuild = false).save(note, "texte", durationMillis = 1_000, readWith = reading))
+        assertEquals(TranscriptionSource.SHARED_FILE, repository.observeAll().first().single().source)
     }
 
     @Test
