@@ -40,6 +40,7 @@ import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -202,6 +203,7 @@ fun KeyButton(
     }
     var showAccentPopup by remember { mutableStateOf(false) }
     var highlightedAccentIndex by remember { mutableStateOf<Int?>(null) }
+    val accentStrip = remember { AccentStripBounds() }
     val showPreviewPopup = isPressed && key.type == KeyType.CHARACTER && !showAccentPopup
     // Narrowed below 44 dp only when the list would not fit the screen on one row (#406).
     val accentCellWidthPx = AccentPopupFit.optionWidth(
@@ -268,6 +270,7 @@ fun KeyButton(
     val currentOutput = rememberUpdatedState(key.output)
     val currentDisplayLabel = rememberUpdatedState(displayLabel)
     val currentIosTypingFixes = rememberUpdatedState(LocalIosTypingFixes.current)
+    val currentAccentStripHitTest = rememberUpdatedState(LocalAccentStripHitTest.current)
     // Return asks the apostrophe above it whether a tap at their border is its (#443).
     val apostropheReturnTaps = LocalApostropheReturnTaps.current
     val currentApostropheReturnTaps = rememberUpdatedState(apostropheReturnTaps.takeIf { key.type == KeyType.RETURN })
@@ -528,7 +531,17 @@ fun KeyButton(
                                     val onOwnKey = iosTypingFixes && position.y >= 0f &&
                                         position.x >= 0f && position.x < size.width
                                     highlightedAccentIndex = if (accentTrackingActive && !onOwnKey) {
-                                        currentResolveAccentIndex.value(position.x)
+                                        if (currentAccentStripHitTest.value) {
+                                            // position is in the touch area's frame (#413).
+                                            accentIndexAt(
+                                                x = accentStrip.keyLeft + position.x - touchArea.left,
+                                                left = accentStrip.left,
+                                                width = accentStrip.width,
+                                                count = currentAccentChars.value?.size ?: 0,
+                                            )
+                                        } else {
+                                            currentResolveAccentIndex.value(position.x)
+                                        }
                                     } else {
                                         null
                                     }
@@ -558,6 +571,7 @@ fun KeyButton(
                             isPressed = false
                             showAccentPopup = false
                             highlightedAccentIndex = null
+                            accentStrip.width = 0f
                             longPressJob.cancel()
                             if (!released) stroke?.cancel()
                         }
@@ -616,6 +630,7 @@ fun KeyButton(
             .onSizeChanged { keyWidthPx = it.width }
             .onGloballyPositioned { coordinates ->
                 keyPositionXPx = coordinates.positionInWindow().x
+                accentStrip.keyLeft = coordinates.positionOnScreen().x
                 placement.coordinates = coordinates
             }
             .then(if (dictusColors.keyShadow) Modifier.shadow(elevation = 1.dp, shape = shape) else Modifier)
@@ -688,6 +703,10 @@ fun KeyButton(
                 properties = PopupProperties(clippingEnabled = false),
             ) {
                 AccentPopup(
+                    modifier = Modifier.onGloballyPositioned {
+                        accentStrip.left = it.positionOnScreen().x
+                        accentStrip.width = it.size.width.toFloat()
+                    },
                     accents = accentChars,
                     cellWidth = with(density) { accentCellWidthPx.toDp() },
                     highlightedIndex = highlightedAccentIndex,

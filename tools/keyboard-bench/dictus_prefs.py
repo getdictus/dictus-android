@@ -23,8 +23,9 @@ the version it was last seen for, the string `last_version_seen`, the switch tha
 number row setting in Réglages and lets it act (#135, `keyboard_number_row`, off when unset),
 `debug_number_row_visible`, other apps' audio lowered during a dictation (#25),
 `debug_dictation_audio_focus`, the keyboard panel that a tap on ☰ opens (#191),
-`debug_keyboard_panel`, and phone calls during a dictation (#523),
-`debug_dictation_call_guard`.
+`debug_keyboard_panel`, phone calls during a dictation (#523),
+`debug_dictation_call_guard`, and the accent strip's hit test (#311),
+`debug_accent_strip_hit_test`.
 
 Usage:
     python3 -I tools/keyboard-bench/dictus_prefs.py --serial emulator-5554 get keyboard_language
