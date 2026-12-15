@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -82,6 +83,19 @@ import timber.log.Timber
 
 /** Room kept between the accent popup and each screen edge. */
 private val ACCENT_POPUP_SCREEN_INSET = 4.dp
+
+private val KEY_PREVIEW_WIDTH = 42.dp
+private val KEY_PREVIEW_HEIGHT = 52.dp
+
+/**
+ * Where a popup of [popupHeight] above a key starts, from the drawn key's top (#311 row 13): its
+ * bottom one row pitch above the key's bottom, so the two key margins above the key's top. iOS
+ * draws its key popup there, the preview and the accent strip alike: the overlay's bottom is the
+ * key's bottom and it is a whole key cell taller than its bubble (getdictus/dictus-ios develop,
+ * KeyboardView.swift `applyOverlayConstraints`, KeyOverlayView.swift `init`). In dp, so the gap is
+ * the same at every screen density.
+ */
+internal fun keyPopupTop(popupHeight: Dp): Dp = -(popupHeight + KEY_VERTICAL_PADDING * 2)
 
 /**
  * Two letter-key fixes from iOS 2.1 (#443), on together with [LocalApostropheReturnTaps]:
@@ -672,12 +686,12 @@ fun KeyButton(
         if (showPreviewPopup) {
             Popup(
                 alignment = Alignment.TopCenter,
-                offset = IntOffset(0, -120),
+                offset = IntOffset(0, with(density) { keyPopupTop(KEY_PREVIEW_HEIGHT).roundToPx() }),
                 properties = PopupProperties(clippingEnabled = false),
             ) {
                 Box(
                     modifier = Modifier
-                        .size(width = 42.dp, height = 52.dp)
+                        .size(width = KEY_PREVIEW_WIDTH, height = KEY_PREVIEW_HEIGHT)
                         .shadow(elevation = 4.dp, shape = RoundedCornerShape(8.dp))
                         .clip(RoundedCornerShape(8.dp))
                         .background(LocalDictusColors.current.keyBackground),
@@ -698,7 +712,7 @@ fun KeyButton(
         if (showAccentPopup && !accentChars.isNullOrEmpty()) {
             Popup(
                 alignment = Alignment.TopCenter,
-                offset = IntOffset(accentShiftPx, -100),
+                offset = IntOffset(accentShiftPx, with(density) { keyPopupTop(ACCENT_CELL_HEIGHT).roundToPx() }),
                 properties = PopupProperties(clippingEnabled = false),
             ) {
                 val stripRtl = LocalLayoutDirection.current == LayoutDirection.Rtl

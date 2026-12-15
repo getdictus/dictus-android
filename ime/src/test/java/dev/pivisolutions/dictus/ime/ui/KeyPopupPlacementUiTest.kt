@@ -1,0 +1,89 @@
+package dev.pivisolutions.dictus.ime.ui
+
+import android.view.WindowManager
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
+import dev.pivisolutions.dictus.core.theme.DictusTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.util.ReflectionHelpers
+
+/**
+ * The preview bubble and the accent strip of a held « e » sit the same distance in dp above the
+ * key at every screen density (#311 row 13): their bottom is the two key margins (4 dp) above the
+ * key's top, as iOS draws its key popup.
+ */
+@RunWith(RobolectricTestRunner::class)
+class KeyPopupPlacementUiTest {
+    @get:Rule val composeRule = createComposeRule()
+
+    private fun pressE() {
+        composeRule.setContent {
+            DictusTheme {
+                KeyboardScreen(onCommitText = {}, onDeleteBackward = {}, onSendReturn = {})
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("e", useUnmergedTree = true).performTouchInput { down(center) }
+        composeRule.waitForIdle()
+    }
+
+    private val density get() = composeRule.density.density
+
+    /**
+     * The gap in dp between the bottom of the popup window, [popupHeightPx] tall, and the top of
+     * the held key. Read from the popup's window parameters: Robolectric does not move a popup's
+     * content to its window position, so the content's own bounds start at y = 0.
+     */
+    private fun gapAboveKeyDp(popupHeightPx: Float): Float {
+        val keyTop = composeRule.onAllNodes(SemanticsMatcher.expectValue(KeyPressedSemantics, true))
+            .fetchSemanticsNodes().single().positionInWindow.y
+        val global = Class.forName("android.view.WindowManagerGlobal").getMethod("getInstance").invoke(null)
+        val popup = ReflectionHelpers.getField<List<WindowManager.LayoutParams>>(global, "mParams")
+            .last { it.type == WindowManager.LayoutParams.TYPE_APPLICATION_SUB_PANEL }
+        return (keyTop - (popup.y + popupHeightPx)) / density
+    }
+
+    private fun previewGapDp(): Float {
+        pressE()
+        return gapAboveKeyDp(52f * density)
+    }
+
+    private fun accentStripGapDp(): Float {
+        pressE()
+        composeRule.mainClock.advanceTimeBy(700L)
+        composeRule.waitForIdle()
+        // An accent cell is as tall as the strip.
+        return gapAboveKeyDp(composeRule.onNodeWithText("é").fetchSemanticsNode().size.height.toFloat())
+    }
+
+    @Test
+    @Config(qualifiers = "mdpi")
+    fun `preview bubble sits 4 dp above the key at mdpi`() {
+        assertEquals(4f, previewGapDp(), 1f)
+    }
+
+    @Test
+    @Config(qualifiers = "xxhdpi")
+    fun `preview bubble sits 4 dp above the key at xxhdpi`() {
+        assertEquals(4f, previewGapDp(), 1f)
+    }
+
+    @Test
+    @Config(qualifiers = "mdpi")
+    fun `accent strip sits 4 dp above the key at mdpi`() {
+        assertEquals(4f, accentStripGapDp(), 1f)
+    }
+
+    @Test
+    @Config(qualifiers = "xxhdpi")
+    fun `accent strip sits 4 dp above the key at xxhdpi`() {
+        assertEquals(4f, accentStripGapDp(), 1f)
+    }
+}

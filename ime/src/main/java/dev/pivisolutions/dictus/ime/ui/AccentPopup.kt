@@ -18,6 +18,9 @@ import androidx.compose.ui.unit.sp
 import dev.pivisolutions.dictus.core.theme.DictusColors
 import dev.pivisolutions.dictus.core.theme.LocalDictusColors
 
+/** The height of the accent strip, one row of cells. */
+internal val ACCENT_CELL_HEIGHT = 44.dp
+
 /**
  * Accent strip content shown above a long-pressed key.
  *
@@ -45,7 +48,7 @@ fun AccentPopup(
         accents.forEachIndexed { index, accent ->
             Box(
                 modifier = Modifier
-                    .size(width = cellWidth, height = 44.dp)
+                    .size(width = cellWidth, height = ACCENT_CELL_HEIGHT)
                     .background(
                         if (highlightedIndex == index) {
                             DictusColors.AccentHighlight.copy(alpha = 0.35f)
