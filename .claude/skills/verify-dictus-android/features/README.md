@@ -125,7 +125,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `history.detail` | Pro | present — copy, share; the text is selectable, and the selection toolbar offers « Ajouter au vocabulaire » after Copy when the vocabulary is available (Pro and its switch); it opens « Nouveau terme » on the detail with the selection as the variant, and merges into a term already stored (#210, iOS #723) | no |
 | `history.clear` | Pro | present — Réglages → Transcription → « Effacer l’historique » with the count, as on iOS, shown while entitled or while something is saved, history or transcription debug log, Pro or not (iOS #906); « Tout supprimer » empties both; also on the History screen (Android-only), same two stores; confirmation « Tout supprimer » / « Annuler » (#202) | no |
 | `history.toggle` | Pro | present — at the top of the history opened from the Pro hub; off: entries kept, dimmed and locked, nothing new saved (#202) | no |
-| `history.home-entry` | Pro | present — « Balayez pour l’historique » and the swipe, for a user entitled to the history (#202); no locked hint (no paywall) | no |
+| `history.home-entry` | Pro | present — « Balayez pour l’historique » and the swipe, for a user entitled to the history (#202); on release the swipe opens History past 60 dp, or from 20 dp with a flick, as iOS HomeView (#311); no locked hint (no paywall) | no |
 | `vocabulary.add` | Pro | present | no |
 | `vocabulary.edit` | Pro | present | no |
 | `vocabulary.delete` | Pro | present — swipe only, no Edit mode | no |
