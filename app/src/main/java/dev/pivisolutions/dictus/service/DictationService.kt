@@ -49,11 +49,18 @@ import dev.pivisolutions.dictus.history.TranscriptionHistoryWriter
 import dev.pivisolutions.dictus.recording.LastTranscriptionStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -61,6 +68,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import dev.pivisolutions.dictus.asr.ParakeetProvider
 import dev.pivisolutions.dictus.model.AiProvider
@@ -110,6 +118,12 @@ class DictationService : Service(), DictationController {
         const val ACTION_START = "dev.pivisolutions.dictus.action.START"
         const val ACTION_STOP = "dev.pivisolutions.dictus.action.STOP"
         private const val ENGINE_IDLE_TIMEOUT_MS = 10 * 60 * 1_000L
+
+        // How often the call guard reads the audio mode while a dictation runs (#523).
+        private const val CALL_POLL_MS = 200L
+
+        // How long the surface that started a dictation has to stop it after a call, before the service does.
+        private const val CALL_STOP_FALLBACK_MS = 1_000L
     }
 
     /**
@@ -203,6 +217,40 @@ class DictationService : Service(), DictationController {
     // Other apps' audio lowered while a dictation records (#25): debug switch, off when unset.
     private var audioFocusEnabled: Boolean = false
 
+    // Phone calls during a dictation (#523): debug switch, off when unset. Loaded once its first
+    // DataStore read has landed.
+    private var callGuardEnabled: Boolean = false
+    private var callGuardLoaded = false
+
+    // Polls the audio mode from a capture's start until the dictation is back to Idle (#523).
+    private var callWatchJob: Job? = null
+
+    // A call or an audio error stopped this take: its ✓ stop plays no sound (iOS stopDictation(playsStopSound: false)).
+    private var stopSoundSuppressed = false
+
+    // The take's microphone input ended on an error (#525): its ✓ stop fails a too-short take.
+    private var captureFailed = false
+
+    // Counts captures, so a call's delayed fallback only ever stops the take it was armed for.
+    private var takeNumber = 0L
+
+    // The service's own stop after a call or an audio error, armed then run by stopFromService; a surface
+    // stop that lands after it starts waits for its outcome instead of stopping an empty capture.
+    private var callStop: Deferred<TranscriptionOutcome>? = null
+    private var callStopFallbackJob: Job? = null
+
+    private val _recordingInterruptions = MutableSharedFlow<DictationSource>(extraBufferCapacity = 1)
+
+    override val recordingInterruptions: Flow<DictationSource> = _recordingInterruptions.asSharedFlow()
+
+    // Silence auto-stop (#485): the user setting, off when unset.
+    private var silenceAutoStopEnabled: Boolean = false
+    private var silenceAutoStopLoaded = false
+
+    private val _silenceStops = MutableSharedFlow<DictationSource>(extraBufferCapacity = 1)
+
+    override val silenceStops: Flow<DictationSource> = _silenceStops.asSharedFlow()
+
     // State machine exposed to the IME via the binder.
     // MutableStateFlow is thread-safe; updates from any coroutine are fine.
     private val _state = MutableStateFlow<DictationState>(DictationState.Idle)
@@ -215,12 +263,14 @@ class DictationService : Service(), DictationController {
 
     // Only an app take goes to disk: a keyboard take's text is for its field, and a stop
     // without confirm leaves it to the keyboard too.
-    private val recorder = DictationRecorder(serviceScope, _state) { source ->
+    private val recorder = DictationRecorder(serviceScope, _state, ::onCaptureFailed) { source ->
         val audioManager = getSystemService(AudioManager::class.java)
         AudioCaptureManager(
             audioManager,
             if (source == DictationSource.APP) takeFiles.startLive() else null,
             if (audioFocusEnabled && audioManager != null) DictationAudioFocus(AndroidAudioFocusBackend(audioManager)) else null,
+            if (isSilenceAutoStopEnabled()) SilenceAutoStop() else null,
+            onSilence = { serviceScope.launch { onSilenceAfterSpeech(source) } },
         )
     }
 
@@ -300,6 +350,29 @@ class DictationService : Service(), DictationController {
                 }
         }
 
+        serviceScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            dataStore.data
+                .map { DictationCallGuard.isEnabled(debuggable, it) }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    callGuardEnabled = enabled
+                    callGuardLoaded = true
+                    if (debuggable) Timber.d("Dictation call guard: %s", if (enabled) "on" else "off")
+                }
+        }
+
+        serviceScope.launch {
+            dataStore.data
+                .map { SilenceAutoStop.isEnabled(it) }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    silenceAutoStopEnabled = enabled
+                    silenceAutoStopLoaded = true
+                    Timber.d("Silence auto-stop: %s", if (enabled) "on" else "off")
+                }
+        }
+
         // Reactively observe volume changes.
         serviceScope.launch {
             dataStore.data
@@ -357,8 +430,19 @@ class DictationService : Service(), DictationController {
                 }
                 pendingStart = false
                 takeSource = pendingSource
+                // Like iOS DictationCoordinator (#524): the start sound plays before the microphone
+                // opens, without waiting for it to end. Refused starts returned above: no beep.
+                if (soundEnabled) {
+                    soundPlayer.playStart()
+                    Timber.d("Dictation start sound played")
+                }
                 recorder.start(pendingSource)
-                if (soundEnabled) soundPlayer.playStart()
+                stopSoundSuppressed = false
+                takeNumber++
+                callStopFallbackJob?.cancel()
+                callStopFallbackJob = null
+                callStop = null
+                watchCalls()
                 Timber.i(
                     "DictationService started foreground with ACTION_START: source=%s, t+=%dms",
                     pendingSource,
@@ -404,6 +488,11 @@ class DictationService : Service(), DictationController {
             Timber.w("Recording start refused: source=%s, RECORD_AUDIO not granted", source)
             return false
         }
+        // The surfaces ask first to show iOS's sentence; this is the backstop for any other caller.
+        if (isCallHoldingMicrophone()) {
+            Timber.w("Recording start refused: source=%s, a call holds the microphone, audioMode=%d", source, audioMode())
+            return false
+        }
         if (!DictationStartGuard.canStartNewDictation(_state.value, pendingStart)) {
             Timber.w(
                 "Recording start refused: source=%s, state=%s, pendingStart=%b",
@@ -420,6 +509,7 @@ class DictationService : Service(), DictationController {
         }
         pendingStart = true
         pendingSource = source
+        captureFailed = false
         val trace = DictationTrace.onRecordingRequested(fallbackSource = source.name.lowercase())
         Timber.i("Recording requested: source=%s, t+=%dms", trace.source, DictationTrace.elapsedMs())
         startForegroundService(intent)
@@ -436,6 +526,8 @@ class DictationService : Service(), DictationController {
      */
     override fun stopRecording(): FloatArray {
         pendingStart = false
+        // Stops at once, without the post-roll of confirmAndTranscribe (#516): its callers, the
+        // keyboard's mic toggle and the debug test surface, transcribe nothing of these samples.
         val samples = recorder.stop()
         // The caller takes the samples: the service saves nothing of this take.
         takeFiles.detachLive()?.delete()
@@ -475,24 +567,54 @@ class DictationService : Service(), DictationController {
      * Whisper aborts its decode and keeps the segments decoded so far (#173, #179).
      */
     override suspend fun confirmAndTranscribe(retention: TranscriptionRetention): TranscriptionOutcome {
+        // The service's own stop already took this take (#523, #525): this late stop gets its outcome
+        // rather than an empty capture, and leaves the running transcription alone.
+        callStop?.let { running ->
+            if (_state.value !is DictationState.Recording) {
+                Timber.i("Stop after the call's own stop: waiting for its outcome")
+                return running.await()
+            }
+        }
         // 1. Stop recording and get audio samples
         pendingStart = false
-        val samples = recorder.stop()
+        val stoppedByCall = stopSoundSuppressed
+        stopSoundSuppressed = false
+        val inputFailed = captureFailed
+        captureFailed = false
+        // Transcribing from the tap, as on iOS: the surfaces leave the waveform at once, and no
+        // second ✓ or new start lands while the capture keeps the audio after the tap.
+        if (_state.value is DictationState.Recording) _state.value = DictationState.Transcribing
+        // Keeps at least 300 ms after the tap, so a last word said while tapping is not cut (#516).
+        // Suspends without blocking the main thread; ✕ stays immediate (cancelRecording).
+        val samples = try {
+            recorder.stopAfterPostRoll()
+        } catch (e: CancellationException) {
+            // The caller went away during the wait; the capture was discarded. Like a cancelled
+            // transcription, the take's file stays on disk for the next start (#251).
+            takeFiles.detachLive()
+            finishTranscription()
+            throw e
+        }
         // Deleted once the take is saved or rejected; kept when the transcription is cancelled
         // or the process dies, for the next service start to pick it up (#251).
         val takeFile = takeFiles.detachLive()
 
-        transcriber.rejectBeforeEngine(samples)?.let { outcome ->
+        transcriber.rejectBeforeEngine(samples, inputFailed)?.let { outcome ->
             takeFile?.delete()
             finishTranscription()
             return outcome
         }
 
-        // Play stop cue when audio capture ends and transcription begins.
-        if (soundEnabled) soundPlayer.playStop()
+        // Play stop cue when audio capture ends and transcription begins; not for a call's or an audio
+        // error's stop (#523, #525).
+        if (stoppedByCall) {
+            Timber.i("Stop sound skipped: a call or an audio error stopped the dictation")
+        } else if (soundEnabled) {
+            soundPlayer.playStop()
+        }
 
         Timber.i(
-            "Recording stopped: samples=%d, audioMs=%d, t+=%dms, transitioning to Transcribing",
+            "Recording stopped: samples=%d, audioMs=%d, t+=%dms, transcribing",
             samples.size,
             samples.size * 1_000L / RecordingDurationPolicy.SAMPLE_RATE_HZ,
             DictationTrace.elapsedMs(),
@@ -605,6 +727,162 @@ class DictationService : Service(), DictationController {
             return null
         }
         return NonSpeechMarkers.spokenText(transcript.text).trim()
+    }
+
+    override fun isCallHoldingMicrophone(): Boolean {
+        // A start can come before the switch's first DataStore read (a mic tap right after the service
+        // is created): read it once, now. Only a debuggable build can have the switch on, so a release
+        // build never blocks here.
+        if (!callGuardLoaded && applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            callGuardEnabled = runBlocking { DictationCallGuard.isEnabled(true, dataStore.data.first()) }
+            callGuardLoaded = true
+        }
+        return DictationCallGuard.refusesStart(callGuardEnabled, audioMode())
+    }
+
+    private fun audioMode(): Int =
+        getSystemService(AudioManager::class.java)?.mode ?: AudioManager.MODE_NORMAL
+
+    /**
+     * Reads the audio mode from the capture's start until the dictation is back to Idle (#523), and
+     * answers the first call it sees with [DictationCallGuard.decide].
+     *
+     * WHY polling: AudioManager's mode listener exists from API 31 only, and the app runs from API 29.
+     * One path on every version, five reads a second, only while a dictation runs. A call already
+     * ringing when the capture starts is seen at the first read.
+     *
+     * It runs for every capture and reads the switch at each turn: a switch whose first DataStore read
+     * lands after the start still guards that take. Off, it reads nothing and decides nothing.
+     */
+    private fun watchCalls() {
+        callWatchJob?.cancel()
+        callWatchJob = serviceScope.launch {
+            var inCall = false
+            while (_state.value != DictationState.Idle) {
+                if (!callGuardEnabled) {
+                    delay(CALL_POLL_MS)
+                    continue
+                }
+                val mode = audioMode()
+                val callNow = DictationCallGuard.isCallMode(mode)
+                if (callNow && !inCall) onCallArrived(mode)
+                inCall = callNow
+                delay(CALL_POLL_MS)
+            }
+        }
+    }
+
+    /**
+     * A call arrived during the dictation: a recording is stopped as its surface's ✓ would stop it, so its
+     * text reaches the same place (the keyboard's field, the app's result), without the stop sound. A
+     * transcription goes on. Nothing restarts after the call.
+     */
+    private fun onCallArrived(audioMode: Int) {
+        val state = _state.value
+        val samples = recorder.capturedSampleCount
+        val decision = DictationCallGuard.decide(callGuardEnabled, state, samples)
+        Timber.i(
+            "Call during dictation: audioMode=%d, state=%s, samples=%d, decision=%s",
+            audioMode,
+            state::class.simpleName,
+            samples,
+            decision,
+        )
+        if (decision != DictationCallGuard.Decision.TRANSCRIBE_CAPTURED &&
+            decision != DictationCallGuard.Decision.DISCARD_TOO_SHORT
+        ) {
+            return
+        }
+        val source = (state as? DictationState.Recording)?.source ?: return
+        stopFromService(source, "Call during dictation")
+    }
+
+    /**
+     * The live take's microphone input ended on an error (#525), the audio server's death for one
+     * (`AudioRecord.ERROR_DEAD_OBJECT`), after iOS's `mediaServicesWereReset` handling: the take is
+     * stopped as by its surface's ✓, the call's path. What was captured is transcribed; a take under
+     * the minimum fails (see [DictationTranscriber.rejectBeforeEngine]). Not behind a switch: the user's
+     * own stop never reaches this.
+     */
+    private fun onCaptureFailed(source: DictationSource, code: Int) {
+        val samples = recorder.capturedSampleCount
+        Timber.w(
+            "Audio capture failed during dictation: code=%d, source=%s, samples=%d, decision=%s",
+            code,
+            source,
+            samples,
+            if (RecordingDurationPolicy.canTranscribe(samples)) "TRANSCRIBE_CAPTURED" else "FAIL",
+        )
+        captureFailed = true
+        stopFromService(source, "Audio capture failed")
+    }
+
+    /**
+     * Stops the recording take of [source] as its surface's ✓ would, so its text reaches the same place
+     * (the keyboard's field, the app's result). Once per take. A call or an audio error ([events] is
+     * [_recordingInterruptions]) stops without the stop sound; the silence auto-stop (#485) plays it.
+     */
+    private fun stopFromService(
+        source: DictationSource,
+        reason: String,
+        events: MutableSharedFlow<DictationSource> = _recordingInterruptions,
+        playsStopSound: Boolean = false,
+    ) {
+        if (callStopFallbackJob?.isActive == true) return
+        if (!playsStopSound) stopSoundSuppressed = true
+        events.tryEmit(source)
+        // The microphone must not stay open: if no surface took the stop, the service runs the same ✓
+        // pipeline, for this take only. A surface stop that starts later joins it (see
+        // confirmAndTranscribe); one that started first left Recording, so the fallback does nothing.
+        val take = takeNumber
+        callStopFallbackJob = serviceScope.launch {
+            delay(CALL_STOP_FALLBACK_MS)
+            if (take != takeNumber || _state.value !is DictationState.Recording || !recorder.isCapturing) return@launch
+            Timber.w("%s: no surface stopped it, source=%s, stopping from the service", reason, source)
+            val retention = if (source == DictationSource.APP) {
+                TranscriptionRetention.PERSIST_HISTORY
+            } else {
+                TranscriptionRetention.EPHEMERAL
+            }
+            // Undispatched: the take leaves Recording before this returns, so no surface stop slips in
+            // between, and callStop is set only once its own stop no longer reads it.
+            val stop = serviceScope.async(start = CoroutineStart.UNDISPATCHED) { confirmAndTranscribe(retention) }
+            callStop = stop
+            val outcome = stop.await()
+            Timber.i("%s: stop from the service done, outcome=%s", reason, outcome.javaClass.simpleName)
+        }
+    }
+
+    /**
+     * The user stopped talking (#485): the surface that started this dictation stops it as its ✓ would, so
+     * the text reaches the same place. Called on the main thread, after the capture's read loop saw the
+     * silence; a dictation already stopped or replaced meanwhile is left alone.
+     *
+     * Through the call's path ([stopFromService]): when no surface is there to take it (the app's recording
+     * screen left while its take records, #248), the service stops this take itself, with the stop sound.
+     */
+    private fun onSilenceAfterSpeech(source: DictationSource) {
+        val recording = _state.value as? DictationState.Recording
+        if (recording?.source != source || !recorder.isCapturing) return
+        Timber.i(
+            "Silence after speech: auto-stop, source=%s, silenceMs=%d",
+            source,
+            SilenceAutoStop.SILENCE_TO_STOP_MS,
+        )
+        stopFromService(source, "Silence after speech", _silenceStops, playsStopSound = true)
+    }
+
+    /**
+     * The silence auto-stop setting, for the capture being built: a start can come before the setting's
+     * first DataStore read has landed (a mic tap right after the service is created), and a capture's
+     * detector is fixed when it is built, so it is read once, now. Off when unset.
+     */
+    private fun isSilenceAutoStopEnabled(): Boolean {
+        if (!silenceAutoStopLoaded) {
+            silenceAutoStopEnabled = runBlocking { SilenceAutoStop.isEnabled(dataStore.data.first()) }
+            silenceAutoStopLoaded = true
+        }
+        return silenceAutoStopEnabled
     }
 
     /** Every confirmAndTranscribe exit: back to Idle and out of the foreground. */

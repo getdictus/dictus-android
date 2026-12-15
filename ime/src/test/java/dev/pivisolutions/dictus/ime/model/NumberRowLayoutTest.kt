@@ -37,25 +37,7 @@ class NumberRowLayoutTest {
         val row = KeyboardLayouts.numberRow
         assertTrue(row.all { it.type == KeyType.CHARACTER })
         assertEquals(10f, row.sumOf { it.widthMultiplier.toDouble() }.toFloat(), 0.001f)
-        assertEquals(
-            "the 123 page's first row, the font aside",
-            KeyboardLayouts.numbersRows[0],
-            row.map { it.copy(systemFont = false) },
-        )
-    }
-
-    /** Only the number row's digits take the system font (#135); every other key keeps DM Sans. */
-    @Test
-    fun `only the number row asks for the system font`() {
-        assertTrue(KeyboardLayouts.numberRow.all { it.systemFont })
-        for (layout in layouts) {
-            val off = KeyboardLayouts.lettersPage(layout, withNumberRow = false)
-            assertTrue(layout, off.flatten().none { it.systemFont })
-            val on = KeyboardLayouts.lettersPage(layout, withNumberRow = true)
-            assertTrue(layout, on.drop(1).flatten().none { it.systemFont })
-        }
-        assertTrue("123", KeyboardLayouts.numbersRows.flatten().none { it.systemFont })
-        assertTrue("#+=", KeyboardLayouts.symbolsRows.flatten().none { it.systemFont })
+        assertEquals("the 123 page's first row", KeyboardLayouts.numbersRows[0], row)
     }
 
     /** The 123 and #+= pages are not touched: they keep their four rows, digits first on 123. */

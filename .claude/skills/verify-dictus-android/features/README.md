@@ -77,7 +77,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | [`voice-notes`](voice-notes.md) | Pro | partial — no Smart Mode, no voice-note language setting, no keyboard reader | no |
 | [`typing.autocorrect`](typing.autocorrect.md) | Free | present | no |
 | [`typing.learned-words`](typing.learned-words.md) | Free | present | no |
-| [`keyboard.languages`](keyboard.languages.md) | Free | partial — no panel, no layout picker until #191, no number row | no |
+| [`keyboard.languages`](keyboard.languages.md) | Free | partial — panel and layout pills behind `debug_keyboard_panel` (#191), number row behind its switch (#135) | no |
 | [`keyboard.emoji`](keyboard.emoji.md) | Free | partial — the keyboard bar disappears while picking (#139) | no |
 | [`feedback.sounds-haptics`](feedback.sounds-haptics.md) | Free | present | no |
 | `live-activity` | N/A | iOS-only (N/A) | no |
@@ -161,7 +161,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `typing.auto-capitalization` | Free | present — shift armed at a sentence start, following the field's cap flags (behaviour of iOS `updateCapitalization`; the ID is not in the iOS map yet) | no |
 | `learned-words.learn` | Free | present | no |
 | `learned-words.reset` | Free | present — Réglages → Clavier, with confirmation (#194) | no |
-| `keyboard.language-switch` | Free | present — tap on ☰ (FR→EN→ES→DE), no panel | no |
+| `keyboard.language-switch` | Free | present — tap on ☰ (FR→EN→ES→DE); with `debug_keyboard_panel` on, the tap opens the panel (#191) | no |
 | `keyboard.layout` | Free | partial — one layout per language, QWERTZ for German (#134); no picker until #191 | no |
 | `keyboard.number-row` | Free | absent | no |
 | `keyboard.default-page` | Free | retired (#288) — the keyboard always opens on letters; iOS removes it in getdictus/dictus-ios#888, not shipped yet | no |
@@ -251,7 +251,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `kbd.numbers` | Free | present — same keys, order (#264) and row 3 widths (#266) as iOS | no |
 | `kbd.symbols` | Free | present — same keys, order (#264) and row 3 widths (#266) as iOS | no |
 | `kbd.accent-popup` | Free | present — one row, per-language lists in Apple's order; the key's own letter is not repeated (#406, iOS #1046) | no |
-| `kbd.panel` | Free | absent | no |
+| `kbd.panel` | Free | partial — behind `debug_keyboard_panel` (#191) | no |
 | `kbd.emoji` | Free | present | no |
 | `kbd.voice-note-reader` | Pro on iOS — absent | absent | no |
 | `kbd.smart-mode-fan` | Pro on iOS — absent | absent | no |
@@ -262,8 +262,10 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | [`appearance`](appearance.md) | Free | present — theme and interface language | yes |
 | `appearance.theme` | Free | present | yes |
 | `appearance.ui-language` | Free | present | yes |
+| `appearance.large-screen` | Free | present — app and its sheets at most 600 dp wide, centred, on tablets and open foldables (#365) | yes |
 | `dictation.notification` | Free | present — « Dictus – Enregistrement » notification + « Arrêter » (not visible on the Pixel: notifications denied) | yes |
 | `dictation.switch-keyboard` | Free | present — globe « Changer de clavier » during a recording → keyboard picker (#190) | yes |
+| `keyboard.large-screen` | Free | present — keys at most 600 dp wide and 54 dp rows on tablets and open foldables (#365) | yes |
 | `typing.trackpad` | Free | present — long press on space + drag | yes |
 | `typing.adaptive-accent-key` | Free | present — AZERTY ' key → é à ù î ô | yes |
 | `typing.suggestions-toggle` | Free | present | yes |
@@ -283,7 +285,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `sys.settings.ime` | Free | present | yes |
 | `sys.notification.recording` | Free | present | yes |
 
-**Count** (211 IDs: 188 iOS + 23 Android-only): present **104**, partial **17**, absent **39**, iOS-only (N/A) **27**, retired **1**, Android-only **23**.
+**Count** (213 IDs: 188 iOS + 25 Android-only): present **106**, partial **17**, absent **39**, iOS-only (N/A) **27**, retired **1**, Android-only **25**.
 
 Of the 157 iOS IDs that apply to Android: 102 present, 17 partial, 38 absent. 23 of these absent IDs are iOS Pro features (Smart Modes, history, vocabulary, voice notes, subscription, with their screens); the other 15 are free on iOS.
 
@@ -300,7 +302,7 @@ Screen by screen, what looks different between the Android captures of `../scree
    - Proposal: align the recording bar with #139.
 3. **Keyboard languages — `kbd.panel`**
    - iOS: long press on ☰: a panel lists « Français » / « English » / « Español » / « Deutsch » and the layouts, closed with ✕.
-   - Android: no panel; a tap on ☰ moves to the next language (FR→EN→ES→DE), a long press opens Settings (#139). Nothing hints at these gestures.
+   - Android: a tap on ☰ moves to the next language (FR→EN→ES→DE), a long press opens Settings (#139). Nothing hints at these gestures. With `debug_keyboard_panel` on (#191), the tap opens the panel instead: same list, same pills, ✕ and gear in the bar; the long press still opens Settings (Android has no voice note reader for the tap).
    - Proposal: a ☰ menu (or a long press on the code) that lists the languages and the layout, like iOS.
 4. **Home without a model — `app.home`**
    - iOS: without a model, a « Télécharger un modèle pour commencer » card links to Models and replaces « Nouvelle dictée ».

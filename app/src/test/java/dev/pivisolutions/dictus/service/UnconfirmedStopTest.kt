@@ -34,10 +34,12 @@ class UnconfirmedStopTest {
 
     private class FakeCapture(private val samples: FloatArray) : AudioCapture {
         override var onEnergyUpdate: (() -> Unit)? = null
+        override var onInputFailed: ((code: Int) -> Unit)? = null
         var stopped = false
         var cancelled = false
         override fun start(scope: CoroutineScope) = Unit
         override fun stop(): FloatArray = samples.also { stopped = true }
+        override suspend fun stopAfterPostRoll(): FloatArray = stop()
         override fun cancel() {
             cancelled = true
         }

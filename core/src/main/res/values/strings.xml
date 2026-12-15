@@ -19,4 +19,6 @@
     <string name="transcription_slow_hint">Slow model: try a lighter one in Models</string>
     <!-- A dictation that failed (missing model, engine failure, timeout). Names no cause; iOS unexplainedFailure (#182). -->
     <string name="dictation_failed">The dictation failed. Tap the microphone to try again.</string>
+    <!-- A dictation refused because a phone call holds the microphone (#523). iOS's sentence, word for word (iOS #313). -->
+    <string name="dictation_call_holds_microphone">The microphone is busy on a call. Try again once the call ends.</string>
 </resources>

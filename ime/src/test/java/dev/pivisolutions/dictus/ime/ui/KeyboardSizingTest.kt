@@ -1,6 +1,8 @@
 package dev.pivisolutions.dictus.ime.ui
 
+import dev.pivisolutions.dictus.core.ui.LargeScreen
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -25,12 +27,49 @@ class KeyboardSizingTest {
         val small = sizing(360f, 640f).rowHeightDp
         val pixel4 = sizing(393f, 830f).rowHeightDp
         val large = sizing(412f, 915f).rowHeightDp
-        val tablet = sizing(800f, 1280f).rowHeightDp
 
         assertTrue("small $small < pixel4 $pixel4", small < pixel4)
         assertTrue("pixel4 $pixel4 < large $large", pixel4 < large)
-        assertTrue("large $large < tablet $tablet", large < tablet)
-        assertEquals(MAX_ROW_HEIGHT_DP, tablet, 0.01f)
+    }
+
+    // #365: a tablet's narrow side asked for 64 dp rows (108 dp on 800 dp); it gets a large phone's.
+    @Test fun `a large screen caps its rows at a large phone's`() {
+        for ((w, h) in listOf(673f to 841f, 841f to 673f, 800f to 1280f, 1280f to 800f)) {
+            val s = sizing(w, h)
+            assertEquals("$w x $h", LargeScreen.KEYBOARD_MAX_ROW_HEIGHT_DP, s.rowHeightDp, 0.01f)
+            assertEquals("$w x $h", 272f, s.totalHeightDp, 0.01f)
+        }
+    }
+
+    @Test fun `a large screen caps the keyboard's width at 600 dp`() {
+        for ((w, h) in listOf(673f to 841f, 841f to 673f, 800f to 1280f, 1280f to 800f)) {
+            assertEquals("$w x $h", 600, sizing(w, h).maxWidthDp)
+        }
+    }
+
+    // The smallest width decides, as Android's sw600dp: a phone turned to landscape stays a phone.
+    @Test fun `a phone keeps the whole width and its rows in both orientations`() {
+        for ((w, h) in listOf(360f to 640f, 393f to 830f, 412f to 915f, 392f to 916f, 336f to 841f)) {
+            for ((sw, sh) in listOf(w to h, h to w)) {
+                val s = keyboardSizing(sw, sh, fontScale = 1f, smallestScreenWidthDp = w.toInt())
+                assertNull("$sw x $sh", s.maxWidthDp)
+                assertTrue("$sw x $sh row ${s.rowHeightDp}", s.rowHeightDp <= MAX_ROW_HEIGHT_DP)
+            }
+        }
+        // The values develop gives: 53 dp rows on the Pixel 4, the 40 dp floor turned.
+        assertEquals(53f, keyboardSizing(393f, 830f, 1f, smallestScreenWidthDp = 393).rowHeightDp, 0.5f)
+        assertEquals(MIN_ROW_HEIGHT_DP, keyboardSizing(830f, 393f, 1f, smallestScreenWidthDp = 393).rowHeightDp, 0.01f)
+    }
+
+    @Test fun `the threshold is a smallest width of 600 dp`() {
+        // A 599 dp wide portrait screen: 64 dp rows (13.5 % asks 80), the whole width.
+        val below = keyboardSizing(599f, 960f, 1f, smallestScreenWidthDp = 599)
+        assertNull(below.maxWidthDp)
+        assertEquals(MAX_ROW_HEIGHT_DP, below.rowHeightDp, 0.01f)
+
+        val at = keyboardSizing(600f, 960f, 1f, smallestScreenWidthDp = 600)
+        assertEquals(600, at.maxWidthDp)
+        assertEquals(LargeScreen.KEYBOARD_MAX_ROW_HEIGHT_DP, at.rowHeightDp, 0.01f)
     }
 
     @Test fun `a phone in portrait keeps its rows near iOS's 54 per row`() {
@@ -57,7 +96,7 @@ class KeyboardSizingTest {
     @Test fun `a tablet in landscape stays under half the height`() {
         val s = sizing(1280f, 800f)
 
-        assertEquals(MAX_ROW_HEIGHT_DP, s.rowHeightDp, 0.01f)
+        assertEquals(LargeScreen.KEYBOARD_MAX_ROW_HEIGHT_DP, s.rowHeightDp, 0.01f)
         assertTrue("total ${s.totalHeightDp}", s.totalHeightDp <= 0.50f * 800f)
     }
 

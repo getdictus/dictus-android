@@ -50,6 +50,8 @@ import dev.pivisolutions.dictus.core.theme.LocalDictusColors
 import androidx.compose.material3.MaterialTheme
 import dev.pivisolutions.dictus.core.ui.GlassCard
 import dev.pivisolutions.dictus.model.ModelInfo
+import dev.pivisolutions.dictus.ui.applyDictusSystemBars
+import dev.pivisolutions.dictus.ui.boundedSheetMaxWidth
 import dev.pivisolutions.dictus.ui.models.ModelCard
 import dev.pivisolutions.dictus.ui.models.ModelPreparationContext
 import dev.pivisolutions.dictus.ui.models.ModelPreparationScreen
@@ -242,6 +244,7 @@ fun ModelsScreen(
             },
             sheetState = sheetState,
             containerColor = MaterialTheme.colorScheme.surface,
+            sheetMaxWidth = boundedSheetMaxWidth(),
         ) {
             DeleteConfirmationSheet(
                 modelName = pendingDelete.info.displayName,
@@ -290,11 +293,14 @@ private fun ModelPreparationDialog(
         // A Dialog window stops at the status bar and dims what is behind it, which left a
         // darker band above the screen. Full window, no dim, drawn under the system bars.
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        val background = MaterialTheme.colorScheme.background
         SideEffect {
             window?.let {
                 it.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
                 it.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
                 WindowCompat.setDecorFitsSystemWindows(it, false)
+                // The dialog's window sets the bars while it is on top (#526).
+                it.applyDictusSystemBars(background)
             }
         }
         ModelPreparationScreen(

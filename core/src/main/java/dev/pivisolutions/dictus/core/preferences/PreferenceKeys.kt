@@ -34,16 +34,17 @@ object PreferenceKeys {
     val KEYBOARD_LAYOUTS_BY_LANGUAGE = stringSetPreferencesKey("keyboard_layouts_by_language")
     /** Keyboard correction language. Deliberately independent from ASR language. */
     val KEYBOARD_LANGUAGE = stringPreferencesKey("keyboard_language")
-    /**
-     * The keyboard languages ☰ cycles through (#486), as language codes ("fr", "en"). Unset means
-     * every language, so an install that never opened « Langues actives » keeps the full cycle.
-     * Read only while [DEBUG_LAYOUT_PICKER_VISIBLE] is on, through `ActiveKeyboardLanguages`.
-     */
-    val KEYBOARD_ACTIVE_LANGUAGES = stringSetPreferencesKey("keyboard_active_languages")
 
     // --- Model settings (Phase 3) ---
     val ACTIVE_MODEL = stringPreferencesKey("active_model")
     val TRANSCRIPTION_LANGUAGE = stringPreferencesKey("transcription_language")
+
+    /**
+     * Stop a dictation by itself after about 2 s of silence once speech was heard, and insert the
+     * text as the ✓ does (#485). An Android addition decided by Pierre: iOS has no such setting.
+     * Off when unset.
+     */
+    val SILENCE_AUTO_STOP = booleanPreferencesKey("silence_auto_stop")
 
     // --- Onboarding (Phase 4) ---
     val HAS_COMPLETED_ONBOARDING = booleanPreferencesKey("has_completed_onboarding")
@@ -286,14 +287,6 @@ object PreferenceKeys {
     val DEBUG_LIGHT_KEYBOARD_IOS_COLORS = booleanPreferencesKey("debug_light_keyboard_ios_colors")
 
     /**
-     * « Langues actives » in Réglages › Clavier (#486) until Pierre has tried it on his phone. On:
-     * the row shows and ☰ cycles only the languages of [KEYBOARD_ACTIVE_LANGUAGES]. Off: no row,
-     * and ☰ cycles every language as before, whatever that key holds. Read in debuggable builds
-     * only, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
-     */
-    val DEBUG_LAYOUT_PICKER_VISIBLE = booleanPreferencesKey("debug_layout_picker_visible")
-
-    /**
      * Other apps' audio lowered while a dictation records (#25), as iOS `.duckOthers` does: transient
      * audio focus that allows ducking, taken when the capture starts and abandoned when it stops or is
      * cancelled. A player that pauses rather than ducks resumes then. Read in debuggable builds only,
@@ -301,6 +294,22 @@ object PreferenceKeys {
      * music keeps its volume, as before.
      */
     val DEBUG_DICTATION_AUDIO_FOCUS = booleanPreferencesKey("debug_dictation_audio_focus")
+
+    /**
+     * Phone calls during a dictation (#523), as iOS does: a start is refused while a call holds the
+     * microphone, and a call arriving while recording stops the dictation as ✓ would, without the stop
+     * sound. Read in debuggable builds only, shown in no settings screen, set with
+     * `tools/keyboard-bench/dictus_prefs.py`. Off when unset: calls change nothing, as before.
+     */
+    val DEBUG_DICTATION_CALL_GUARD = booleanPreferencesKey("debug_dictation_call_guard")
+
+    /**
+     * The keyboard panel (#191), iOS `KeyboardPanelView`: a tap on ☰ opens the language list, each
+     * row with one pill per layout, in the key area under the bar. Read in debuggable builds only,
+     * shown in no settings screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset:
+     * a tap on ☰ cycles the language, as before.
+     */
+    val DEBUG_KEYBOARD_PANEL = booleanPreferencesKey("debug_keyboard_panel")
 
     // --- Dictus Pro (#3) ---
     /**

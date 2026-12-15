@@ -2,9 +2,11 @@ package dev.pivisolutions.dictus.service
 
 import dev.pivisolutions.dictus.core.service.DictationSource
 import dev.pivisolutions.dictus.core.service.DictationState
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -21,6 +23,7 @@ class DictationRecorderTest {
 
     private class FakeCapture(private val samples: FloatArray = floatArrayOf(0.1f, 0.2f)) : AudioCapture {
         override var onEnergyUpdate: (() -> Unit)? = null
+        override var onInputFailed: ((code: Int) -> Unit)? = null
         var started = false
         var stopped = false
         var cancelled = false
@@ -35,6 +38,14 @@ class DictationRecorderTest {
             return samples
         }
 
+        // A post-roll that ends when the test says, so a cancel can come during the wait.
+        val postRollEnd = CompletableDeferred<Unit>()
+
+        override suspend fun stopAfterPostRoll(): FloatArray {
+            postRollEnd.await()
+            return if (cancelled) FloatArray(0) else stop()
+        }
+
         override fun cancel() {
             cancelled = true
         }
@@ -43,13 +54,45 @@ class DictationRecorderTest {
 
         /** A chunk read by this capture's loop, as AudioCaptureManager reports it. */
         fun emitChunk() = onEnergyUpdate?.invoke()
+
+        /** The read loop ending on an error, as AudioCaptureManager reports it (#525). */
+        fun failInput(code: Int) = onInputFailed?.invoke(code)
     }
 
     private val state = MutableStateFlow<DictationState>(DictationState.Idle)
     private val captures = mutableListOf<FakeCapture>()
 
+    private val failures = mutableListOf<Pair<DictationSource, Int>>()
+
     private fun recorder(scope: CoroutineScope) =
-        DictationRecorder(scope, state) { FakeCapture().also { captures += it } }
+        DictationRecorder(scope, state, { source, code -> failures += source to code }) {
+            FakeCapture().also { captures += it }
+        }
+
+    @Test
+    fun `an input error of the live capture reaches the service with its source`() = runTest(StandardTestDispatcher()) {
+        val recorder = recorder(backgroundScope)
+        recorder.start(DictationSource.KEYBOARD)
+
+        captures[0].failInput(-6)
+        runCurrent()
+
+        assertEquals(listOf(DictationSource.KEYBOARD to -6), failures)
+        recorder.cancel()
+    }
+
+    @Test
+    fun `an input error of a stopped or replaced capture reports nothing`() = runTest(StandardTestDispatcher()) {
+        val recorder = recorder(backgroundScope)
+        recorder.start(DictationSource.KEYBOARD)
+        recorder.start(DictationSource.APP)
+        captures[0].failInput(-6)
+        recorder.stop()
+        captures[1].failInput(-6)
+        runCurrent()
+
+        assertTrue(failures.isEmpty())
+    }
 
     @Test
     fun `a second start releases the first capture instead of orphaning it`() = runTest(StandardTestDispatcher()) {
@@ -116,11 +159,44 @@ class DictationRecorderTest {
     }
 
     @Test
+    fun `stop after post-roll detaches the capture at once and returns its samples`() = runTest(StandardTestDispatcher()) {
+        val recorder = recorder(backgroundScope)
+        recorder.start(DictationSource.KEYBOARD)
+
+        val stop = async { recorder.stopAfterPostRoll() }
+        runCurrent()
+        // During the wait nothing records for the service, and a chunk cannot write Recording.
+        assertFalse(recorder.isCapturing)
+        state.value = DictationState.Transcribing
+        captures[0].emitChunk()
+        assertEquals(DictationState.Transcribing, state.value)
+
+        captures[0].postRollEnd.complete(Unit)
+        assertArrayEquals(floatArrayOf(0.1f, 0.2f), stop.await(), 0f)
+        assertFalse(captures[0].isLive)
+    }
+
+    @Test
+    fun `cancel reaches a capture still keeping the audio after the tap`() = runTest(StandardTestDispatcher()) {
+        val recorder = recorder(backgroundScope)
+        recorder.start(DictationSource.KEYBOARD)
+
+        val stop = async { recorder.stopAfterPostRoll() }
+        runCurrent()
+        recorder.cancel()
+        assertTrue(captures[0].cancelled)
+
+        captures[0].postRollEnd.complete(Unit)
+        assertEquals(0, stop.await().size)
+    }
+
+    @Test
     fun `cancel and stop with no capture are safe`() = runTest(StandardTestDispatcher()) {
         val recorder = recorder(backgroundScope)
 
         recorder.cancel()
         assertEquals(0, recorder.stop().size)
+        assertEquals(0, recorder.stopAfterPostRoll().size)
 
         assertFalse(recorder.isCapturing)
         assertTrue(captures.isEmpty())

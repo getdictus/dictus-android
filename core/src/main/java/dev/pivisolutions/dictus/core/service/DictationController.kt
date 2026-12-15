@@ -1,6 +1,8 @@
 package dev.pivisolutions.dictus.core.service
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emptyFlow
 
 /** Explicit caller-owned lifetime for a successful transcription. */
 enum class TranscriptionRetention {
@@ -49,4 +51,25 @@ interface DictationController {
      * nothing to insert, or [TranscriptionOutcome.Failed].
      */
     suspend fun confirmAndTranscribe(retention: TranscriptionRetention): TranscriptionOutcome
+
+    /**
+     * True when a phone call holds the microphone and the call guard (#523) is on: [startRecording]
+     * would refuse. A surface asks first so it can say why, with iOS's sentence. False by default.
+     */
+    fun isCallHoldingMicrophone(): Boolean = false
+
+    /**
+     * A call arrived while recording (#523), or the microphone's input ended on an error (#525): emits the
+     * source of the dictation it ended. The surface that started it stops it as its ✓ would, so the text
+     * reaches the same place. Empty by default.
+     */
+    val recordingInterruptions: Flow<DictationSource>
+        get() = emptyFlow()
+
+    /**
+     * The user stopped talking while recording, with the silence auto-stop setting on (#485): emits the
+     * source of the dictation. The surface that started it stops it as its ✓ would. Empty by default.
+     */
+    val silenceStops: Flow<DictationSource>
+        get() = emptyFlow()
 }
