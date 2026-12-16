@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -88,14 +89,20 @@ private val KEY_PREVIEW_WIDTH = 42.dp
 private val KEY_PREVIEW_HEIGHT = 52.dp
 
 /**
- * Where a popup of [popupHeight] above a key starts, from the drawn key's top (#311 row 13): its
- * bottom one row pitch above the key's bottom, so the two key margins above the key's top. iOS
- * draws its key popup there, the preview and the accent strip alike: the overlay's bottom is the
- * key's bottom and it is a whole key cell taller than its bubble (getdictus/dictus-ios develop,
- * KeyboardView.swift `applyOverlayConstraints`, KeyOverlayView.swift `init`). In dp, so the gap is
- * the same at every screen density.
+ * Where a popup of [popupHeight] above a key drawn [keyMargin] in from its row starts, in px from
+ * the drawn key's top (#311 row 13): its bottom one row pitch above the key's bottom, so the two
+ * key margins above the key's top (#552: 11 dp upright, 8 dp turned). iOS draws its key popup
+ * there, the preview and the accent strip alike: the overlay's bottom is the key's bottom and it
+ * is a whole key cell taller than its bubble (getdictus/dictus-ios develop, KeyboardView.swift
+ * `applyOverlayConstraints`, KeyOverlayView.swift `init`). In dp, so the gap is the same at every
+ * screen density.
+ *
+ * Each length is rounded to px on its own, as the layout rounds the popup's height and the key's
+ * padding: rounding their sum instead puts the popup a px off the row above (5.5 dp at mdpi is
+ * 6 px a margin, 12 px for two, where 11 dp rounds to 11).
  */
-internal fun keyPopupTop(popupHeight: Dp): Dp = -(popupHeight + KEY_VERTICAL_PADDING * 2)
+internal fun Density.keyPopupTopPx(popupHeight: Dp, keyMargin: Dp): Int =
+    -(popupHeight.roundToPx() + 2 * keyMargin.roundToPx())
 
 /**
  * The space bar becomes the trackpad after this hold, as iOS (`TrackpadCursor.holdDelay`, 0.35 s:
@@ -180,7 +187,8 @@ private suspend fun AwaitPointerEventScope.followDeleteGesture(
  *   stopped by release, pointer cancel, sliding off the key or disposal
  *
  * The gestures run on [touchArea], the drawn key grown into the gaps around it (#400); "the key"
- * above is that area. The drawing, the popups and their anchors stay on the drawn key.
+ * above is that area. The drawing, the popups and their anchors stay on the drawn key, drawn
+ * [verticalMargin] in from the top and bottom of the height it is given.
  */
 // `historical`: a swipe keeps every sample the screen took between two pointer events (#432).
 @OptIn(ExperimentalComposeUiApi::class)
@@ -202,6 +210,7 @@ fun KeyButton(
     touchArea: KeyTouchArea = KeyTouchArea.NONE,
     returnKeyRole: ReturnKeyRole = ReturnKeyRole.NEWLINE,
     onSwipedWord: (readings: List<String>) -> Unit = {},
+    verticalMargin: Dp = KEY_VERTICAL_MARGIN,
     modifier: Modifier = Modifier,
 ) {
     val view = LocalView.current
@@ -662,7 +671,7 @@ fun KeyButton(
     Box(
         modifier = modifier
             .height(LocalKeyboardSizing.current.rowHeight)
-            .padding(vertical = KEY_VERTICAL_PADDING)
+            .padding(vertical = verticalMargin)
             .touchArea(touchArea, realSamples.then(gestureModifier))
             .onSizeChanged { keyWidthPx = it.width }
             .onGloballyPositioned { coordinates ->
@@ -710,7 +719,7 @@ fun KeyButton(
         if (showPreviewPopup) {
             Popup(
                 alignment = Alignment.TopCenter,
-                offset = IntOffset(0, with(density) { keyPopupTop(KEY_PREVIEW_HEIGHT).roundToPx() }),
+                offset = IntOffset(0, with(density) { keyPopupTopPx(KEY_PREVIEW_HEIGHT, verticalMargin) }),
                 properties = PopupProperties(clippingEnabled = false),
             ) {
                 Box(
@@ -736,7 +745,7 @@ fun KeyButton(
         if (showAccentPopup && !accentChars.isNullOrEmpty()) {
             Popup(
                 alignment = Alignment.TopCenter,
-                offset = IntOffset(accentShiftPx, with(density) { keyPopupTop(ACCENT_CELL_HEIGHT).roundToPx() }),
+                offset = IntOffset(accentShiftPx, with(density) { keyPopupTopPx(ACCENT_CELL_HEIGHT, verticalMargin) }),
                 properties = PopupProperties(clippingEnabled = false),
             ) {
                 val stripRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
