@@ -277,6 +277,8 @@ fun KeyButton(
     val previewWidth = keyPreviewWidth(with(density) { keyWidthPx.toDp() })
     // The preview stays on screen over a row's first and last key, as iOS keeps its bubble inside
     // the keyboard (`applyOverlayConstraints`).
+    // The shifts are on screen, left to right; Popup mirrors its x offset in a right-to-left layout.
+    val popupOffsetSign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
     val previewShiftPx = popupShiftPx(
         keyLeftPx = keyPositionXPx,
         keyWidthPx = keyWidthPx,
@@ -739,7 +741,7 @@ fun KeyButton(
         if (showPreviewPopup) {
             Popup(
                 alignment = Alignment.TopCenter,
-                offset = IntOffset(previewShiftPx, with(density) { keyPopupTop(popupHeight).roundToPx() }),
+                offset = IntOffset(popupOffsetSign * previewShiftPx, with(density) { keyPopupTop(popupHeight).roundToPx() }),
                 properties = PopupProperties(clippingEnabled = false),
             ) {
                 Box(
@@ -765,7 +767,7 @@ fun KeyButton(
         if (showAccentPopup && !accentChars.isNullOrEmpty()) {
             Popup(
                 alignment = Alignment.TopCenter,
-                offset = IntOffset(accentShiftPx, with(density) { keyPopupTop(popupHeight).roundToPx() }),
+                offset = IntOffset(popupOffsetSign * accentShiftPx, with(density) { keyPopupTop(popupHeight).roundToPx() }),
                 properties = PopupProperties(clippingEnabled = false),
             ) {
                 val stripRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
