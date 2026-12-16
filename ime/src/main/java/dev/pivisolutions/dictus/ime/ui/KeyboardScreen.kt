@@ -86,6 +86,8 @@ fun KeyboardScreen(
     themeMode: ThemeMode = ThemeMode.DARK,
     onKeySound: (KeyType) -> Unit = {},
     onMoveCursor: (Int) -> Unit = {},
+    // The space bar armed (true) or released (false) the trackpad.
+    onTrackpadActiveChange: (Boolean) -> Unit = {},
     keyboardLayout: String = "azerty",  // NEW — AZERTY/QWERTY from DataStore
     frenchAdaptiveKeyState: FrenchAdaptiveKey.State = FrenchAdaptiveKey.DEFAULT,
     onFrenchAdaptiveKey: () -> Unit = {},
@@ -203,7 +205,10 @@ fun KeyboardScreen(
                     onDeleteSwipeEnd = onDeleteSwipeEnd,
                     onKeySound = onKeySound,
                     labelsVisible = !isTrackpadActive,
-                    onTrackpadActiveChange = { isTrackpadActive = it },
+                    onTrackpadActiveChange = {
+                        isTrackpadActive = it
+                        onTrackpadActiveChange(it)
+                    },
                     onTrackpadMove = onMoveCursor,
                     frenchAdaptiveKeyState = frenchAdaptiveKeyState,
                     returnKeyStyle = returnKeyStyle,

@@ -48,9 +48,10 @@ internal fun cursorOffsetByGraphemes(text: CharSequence, start: Int, delta: Int)
  * (dictus-ios `DictusKeyboardBridge.swift:442-445`).
  *
  * WHY state: `getTextBeforeCursor` / `getTextAfterCursor` are bounded but carry no absolute offset,
- * which `setSelection` needs. The offset is this trackpad's own last target, kept while the editor
- * echoes it back through [onSelectionChanged]. Any other selection report, or a failed move, drops
- * it, and the next move reads it again with `getExtractedText`, the whole text (#547: a 25k-char
+ * which `setSelection` needs. The offset is this trackpad's own last target, kept within one gesture
+ * (the service calls [forget] when the space bar arms) while the editor echoes it back through
+ * [onSelectionChanged]. Any other selection report, or a failed move, drops it, and the next move
+ * reads it again with `getExtractedText`, the whole text (#547: a 25k-char
  * field cost twice as much per move as a 3k one). The same expected-selection bookkeeping as AOSP
  * LatinIME's `RichInputConnection`.
  *
@@ -128,10 +129,20 @@ class TrackpadCursor {
         val before = inputConnection.getTextBeforeCursor(WINDOW_UTF16_UNITS, 0) ?: return null
         val after = inputConnection.getTextAfterCursor(WINDOW_UTF16_UNITS, 0) ?: return null
         if (before.length > cursor) return null
+        // A window that starts mid-text can change how its first characters group (a cut through
+        // a run of flags pairs the wrong regional indicators). Segment from just after its first
+        // whitespace: from there on, character boundaries no longer depend on the text before.
+        val safeStart = if (before.length == cursor) {
+            0
+        } else {
+            before.indexOfFirst { it.isWhitespace() }.takeIf { it >= 0 }?.plus(1) ?: return null
+        }
         return TextWindow(
-            text = StringBuilder(before.length + after.length).append(before).append(after),
-            start = (cursor - before.length).toLong(),
-            cursor = before.length,
+            text = StringBuilder(before.length - safeStart + after.length)
+                .append(before, safeStart, before.length)
+                .append(after),
+            start = (cursor - before.length + safeStart).toLong(),
+            cursor = before.length - safeStart,
         )
     }
 

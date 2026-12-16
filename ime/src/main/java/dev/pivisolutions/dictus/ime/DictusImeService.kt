@@ -1922,6 +1922,9 @@ class DictusImeService : LifecycleInputMethodService() {
                         currentInputConnection?.let { trackpadCursor.moveBy(it, delta) }
                         refreshFrenchAdaptiveKeyState()
                     },
+                    // Each gesture starts from a full read: typing between two gestures moves the
+                    // cursor in editors that never report selections.
+                    onTrackpadActiveChange = { active -> if (active) trackpadCursor.forget() },
                     keyboardLayout = activeLayout.persistedValue,
                     frenchAdaptiveKeyState = if (usesFrenchAdaptiveKey) {
                         frenchAdaptiveKeyState

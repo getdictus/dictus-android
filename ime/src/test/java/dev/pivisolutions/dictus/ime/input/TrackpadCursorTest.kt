@@ -158,7 +158,7 @@ class TrackpadCursorTest {
 
     @Test
     fun `late echo of an earlier move keeps the bounded read`() {
-        val editor = FakeEditor("abcdefghij".repeat(100), cursor = 500)
+        val editor = FakeEditor("abcd fghij".repeat(100), cursor = 500)
         val trackpad = TrackpadCursor()
 
         trackpad.moveBy(editor.connection, 1)
@@ -195,6 +195,43 @@ class TrackpadCursorTest {
 
         assertEquals(400, editor.cursor)
         assertEquals(0, editor.keyEvents)
+    }
+
+    @Test
+    fun `window cut through a run of flags is read again in full`() {
+        val trackpad = TrackpadCursor()
+        val editor = FakeEditor("🇫🇷".repeat(65) + "xyz", cursor = 262, reportTo = trackpad)
+
+        trackpad.moveBy(editor.connection, -1)
+        trackpad.moveBy(editor.connection, -2)
+
+        assertEquals(256, editor.cursor) // on a flag boundary, never between two indicators
+    }
+
+    @Test
+    fun `window cut mid-text segments from its first whitespace`() {
+        val trackpad = TrackpadCursor()
+        val editor = FakeEditor("🇫🇷".repeat(200) + " " + "🇫🇷".repeat(20), cursor = 881, reportTo = trackpad)
+
+        trackpad.moveBy(editor.connection, -1)
+        editor.extractions = 0
+        trackpad.moveBy(editor.connection, -2)
+
+        assertEquals(869, editor.cursor) // a flag is 4 UTF-16 units
+        assertEquals(0, editor.extractions)
+    }
+
+    @Test
+    fun `forget drops the cursor between gestures`() {
+        val editor = FakeEditor("abcdefghij".repeat(100), cursor = 500)
+        val trackpad = TrackpadCursor()
+        trackpad.moveBy(editor.connection, -1)
+
+        editor.cursor = 500 // a typed letter in an editor that never reports selections
+        trackpad.forget() // the next gesture arms
+        trackpad.moveBy(editor.connection, 1)
+
+        assertEquals(501, editor.cursor)
     }
 
     /**
