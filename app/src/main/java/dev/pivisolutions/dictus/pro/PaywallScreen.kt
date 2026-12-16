@@ -41,7 +41,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -79,7 +78,8 @@ fun PaywallRoute(onClose: () -> Unit, viewModel: PaywallViewModel) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     // Set by « Saisir un code »: back from the Play Store, the purchases are read again.
-    var redeemOpened by remember { mutableStateOf(false) }
+    // Saveable: an activity recreated while the Play Store page is open must still refresh on return.
+    var redeemOpened by rememberSaveable { mutableStateOf(false) }
     LifecycleResumeEffect(redeemOpened) {
         if (redeemOpened) {
             redeemOpened = false
