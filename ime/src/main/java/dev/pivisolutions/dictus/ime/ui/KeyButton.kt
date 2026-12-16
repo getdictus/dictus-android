@@ -437,7 +437,11 @@ fun KeyButton(
                                 val trackedPointer = event.changes.firstOrNull { it.id == pointer.id }
                                 if (trackedPointer != null) {
                                     latestPositionX = trackedPointer.position.x
-                                    if (!trackpadActive && (trackedPointer.position - pointer.position).getDistance() > holdSlopPx) {
+                                    // A batched move carries the frame's earlier samples: any of them past the slop counts.
+                                    if (!trackpadActive &&
+                                        (trackedPointer.historical.map { it.position } + trackedPointer.position)
+                                            .any { (it - pointer.position).getDistance() > holdSlopPx }
+                                    ) {
                                         activationJob.cancel()
                                     }
                                     if (trackedPointer.isConsumed && !trackpadActive) {

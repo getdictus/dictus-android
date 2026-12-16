@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.center
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -75,6 +76,26 @@ class SpaceTrackpadArmingTest {
         down()
         hold(200L)
         moveBy(12f)
+        hold(200L)
+        assertEquals(emptyList<Boolean>(), activeStates)
+        up()
+        composeRule.runOnIdle {
+            assertEquals(emptyList<Boolean>(), activeStates)
+            assertEquals(1, commits)
+        }
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun `a 12 dp sample batched into a move that ends at 8 dp still cancels the hold`() {
+        down()
+        hold(200L)
+        val (px8, px12) = with(composeRule.density) { 8.dp.toPx() to 12.dp.toPx() }
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
+            updatePointerTo(0, center + Offset(px8, 0f))
+            moveWithHistory(listOf(-8L), listOf(center + Offset(px12, 0f)))
+        }
+        composeRule.waitForIdle()
         hold(200L)
         assertEquals(emptyList<Boolean>(), activeStates)
         up()
