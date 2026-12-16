@@ -256,6 +256,7 @@ class HistoryViewModelTest {
             clearCalls++
             history.emit(emptyList())
         }
+        override suspend fun markOpened(id: Long, atMillis: Long): Boolean = false
         suspend fun emit(entries: List<TranscriptionHistoryEntry>) = history.emit(entries)
     }
 

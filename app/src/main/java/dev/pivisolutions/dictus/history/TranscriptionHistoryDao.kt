@@ -37,6 +37,10 @@ interface TranscriptionHistoryDao {
     @Query("SELECT * FROM transcription_history ORDER BY id DESC")
     suspend fun getAll(): List<TranscriptionHistoryEntry>
 
+    /** Only the first opening is kept, as iOS `markOpened`. */
+    @Query("UPDATE transcription_history SET openedAtEpochMillis = :atMillis WHERE id = :id AND openedAtEpochMillis IS NULL")
+    suspend fun markOpened(id: Long, atMillis: Long): Int
+
     @Query("DELETE FROM transcription_history WHERE id = :id")
     suspend fun deleteById(id: Long): Int
 

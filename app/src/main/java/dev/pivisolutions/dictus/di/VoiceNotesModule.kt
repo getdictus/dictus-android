@@ -1,16 +1,21 @@
 package dev.pivisolutions.dictus.di
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import dev.pivisolutions.dictus.BuildConfig
 import dev.pivisolutions.dictus.core.premium.ProFeature
 import dev.pivisolutions.dictus.core.premium.ProFeatureSwitches
 import dev.pivisolutions.dictus.core.voicenotes.SharedAudioDecoder
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteQueueStore
+import dev.pivisolutions.dictus.history.TranscriptionHistoryRepository
 import dev.pivisolutions.dictus.voicenotes.ServiceVoiceNoteEngine
+import dev.pivisolutions.dictus.voicenotes.VoiceNoteHistoryRecorder
 import dev.pivisolutions.dictus.voicenotes.VoiceNoteIntake
 import dev.pivisolutions.dictus.voicenotes.VoiceNoteProcessor
 import kotlinx.coroutines.CoroutineScope
@@ -41,12 +46,24 @@ object VoiceNotesModule {
         @ApplicationContext context: Context,
         store: VoiceNoteQueueStore,
         switches: ProFeatureSwitches,
+        historyRecorder: VoiceNoteHistoryRecorder,
     ): VoiceNoteProcessor = VoiceNoteProcessor(
         store = store,
         engine = ServiceVoiceNoteEngine(context),
         mayTranscribe = { switches.isAvailable(ProFeature.VOICE_NOTES).first() },
         decode = { file -> SharedAudioDecoder.decode(file) },
+        saveToHistory = historyRecorder::save,
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    )
+
+    @Provides
+    fun provideVoiceNoteHistoryRecorder(
+        repository: TranscriptionHistoryRepository,
+        dataStore: DataStore<Preferences>,
+    ): VoiceNoteHistoryRecorder = VoiceNoteHistoryRecorder(
+        repository = repository,
+        preferences = { dataStore.data.first() },
+        debugBuild = BuildConfig.DEBUG,
     )
 
     @Provides
