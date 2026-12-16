@@ -1,0 +1,8 @@
+VoiceNoteDeletionTest > when the queue still cannot be written the row stays and the deletion reports a failure FAILED
+VoiceNoteDeletionTest > a voice note deleted from History after a failed queue write does not come back after a restart FAILED
+VoiceNoteDeletionTest > a voice note removed by the Settings clear row after a failed queue write does not come back after a restart FAILED
+VoiceNoteDeletionTest > a note whose row is deleted while it is transcribed again is not saved FAILED
+VoiceNoteDeletionTest > a voice note removed by Clear history after a failed queue write does not come back after a restart FAILED
+6 tests completed, 5 failed
+> Task :app:testPlaystoreDebugUnitTest FAILED
+BUILD FAILED in 15s

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.pivisolutions.dictus.voicenotes.VoiceNoteDeletionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-16T17:24:01" hostname="localhost" time="0.223">
+  <properties/>
+  <testcase name="when the queue still cannot be written the row stays and the deletion reports a failure" classname="dev.pivisolutions.dictus.voicenotes.VoiceNoteDeletionTest" time="0.05"/>
+  <testcase name="a voice note deleted from History after a failed queue write does not come back after a restart" classname="dev.pivisolutions.dictus.voicenotes.VoiceNoteDeletionTest" time="0.035"/>
+  <testcase name="a voice note removed by the Settings clear row after a failed queue write does not come back after a restart" classname="dev.pivisolutions.dictus.voicenotes.VoiceNoteDeletionTest" time="0.034"/>
+  <testcase name="a note whose row is deleted while it is transcribed again is not saved" classname="dev.pivisolutions.dictus.voicenotes.VoiceNoteDeletionTest" time="0.042"/>
+  <testcase name="a voice note removed by Clear history after a failed queue write does not come back after a restart" classname="dev.pivisolutions.dictus.voicenotes.VoiceNoteDeletionTest" time="0.035"/>
+  <testcase name="saving the same voice note to History twice keeps a single row" classname="dev.pivisolutions.dictus.voicenotes.VoiceNoteDeletionTest" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
