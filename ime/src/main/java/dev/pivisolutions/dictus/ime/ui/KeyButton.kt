@@ -96,6 +96,12 @@ private val KEY_PREVIEW_RADIUS = 8.dp
 /** The preview's bubble, without its tail, for the tests. */
 internal const val KEY_PREVIEW_BUBBLE_TAG = "keyPreviewBubble"
 
+/** The accent strip's outline, its tail included, for the tests. */
+internal const val ACCENT_OUTLINE_TAG = "accentOutline"
+
+/** The accent strip's corners. */
+private val ACCENT_STRIP_RADIUS = 10.dp
+
 /**
  * The preview's window takes no touch, as iOS's overlay (KeyOverlayView.swift:56,
  * `isUserInteractionEnabled = false`): a second finger landing on it, on the row above or, with
@@ -146,14 +152,14 @@ internal fun defaultAccentIndex(
  * 8 dp turned) above the key's top (#311 row 13). iOS draws its key popup there: the overlay's bottom is the key's bottom and it is
  * a whole key cell taller than its bubble (getdictus/dictus-ios develop, KeyboardView.swift
  * `applyOverlayConstraints`, KeyOverlayView.swift `init`). The anchor is the drawn key, in window
- * px, whatever the layout direction. A popup whose content runs [tailPx] below its bubble, the
- * preview's tail onto its key (#553), is placed by its bubble.
+ * px, whatever the layout direction. Its content runs [tailPx] below its bubble or strip, the tail
+ * onto its key (#553, #560): it is placed by its bubble or strip.
  */
 private class KeyPopupPositionProvider(
     private val screenWidthPx: Int,
     private val screenInsetPx: Int,
     private val gapPx: Int,
-    private val tailPx: Int = 0,
+    private val tailPx: Int,
 ) : PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect,
@@ -319,15 +325,20 @@ fun KeyButton(
         count = accentChars?.size ?: 0,
     ).toInt()
     val accentStripWidthPx = (accentChars?.size ?: 0) * accentCellWidthPx + 2 * popupInsetPx
+    // As the strip lays out its cells: each length rounded on its own.
+    val accentStripHeightPx = with(density) { popupOptionHeight.roundToPx() } + 2 * popupInsetPx
     // Each margin rounded on its own, as the key's padding is drawn (#552).
     val popupGapPx = with(density) { 2 * verticalMargin.roundToPx() }
-    // The preview runs down past its bubble onto the key's bottom (#553), as iOS's overlay.
-    val previewTailPx = popupGapPx + keyHeightPx
-    val previewPosition = remember(screenWidthPx, popupGapPx, previewTailPx) {
-        KeyPopupPositionProvider(screenWidthPx, 0, popupGapPx, previewTailPx)
+    // The preview (#553) and the accent strip (#560) run down onto the key's bottom, as iOS's overlay.
+    val popupTailPx = popupGapPx + keyHeightPx
+    val previewPosition = remember(screenWidthPx, popupGapPx, popupTailPx) {
+        KeyPopupPositionProvider(screenWidthPx, 0, popupGapPx, popupTailPx)
     }
     val accentPosition = remember(screenWidthPx, screenInsetPx, popupGapPx) {
-        KeyPopupPositionProvider(screenWidthPx, screenInsetPx, popupGapPx)
+        KeyPopupPositionProvider(screenWidthPx, screenInsetPx, popupGapPx, 0)
+    }
+    val accentOutlinePosition = remember(screenWidthPx, screenInsetPx, popupGapPx, popupTailPx) {
+        KeyPopupPositionProvider(screenWidthPx, screenInsetPx, popupGapPx, popupTailPx)
     }
     val selectionSlopPx = with(density) { 8.dp.toPx() }
 
@@ -343,14 +354,45 @@ fun KeyButton(
     val previewShape = remember(keyWidthPx, keyPositionXPx, previewWidth, popupHeight, screenWidthPx, density) {
         with(density) {
             val keyLeftPx = previewKeyLeftPx(keyPositionXPx.roundToInt(), keyWidthPx, previewWidth.roundToPx(), screenWidthPx)
-            KeyPreviewShape(
-                bubbleHeightPx = popupHeight.roundToPx().toFloat(),
-                keyLeftPx = keyLeftPx.toFloat(),
-                keyWidthPx = keyWidthPx.toFloat(),
-                bubbleRadiusPx = KEY_PREVIEW_RADIUS.toPx(),
-                tailRadiusPx = KEY_POPUP_INSET.toPx(),
-                keyRadiusPx = KEY_CORNER_RADIUS.toPx(),
-            )
+            val bubbleHeightPx = popupHeight.roundToPx().toFloat()
+            val bubbleRadiusPx = KEY_PREVIEW_RADIUS.toPx()
+            val tailRadiusPx = KEY_POPUP_INSET.toPx()
+            val keyRadiusPx = KEY_CORNER_RADIUS.toPx()
+            KeyPopupShape { size ->
+                keyPreviewOutline(
+                    bubbleWidth = size.width,
+                    bubbleHeight = bubbleHeightPx,
+                    keyLeft = keyLeftPx.toFloat(),
+                    keyWidth = keyWidthPx.toFloat(),
+                    keyBottom = size.height,
+                    bubbleRadius = bubbleRadiusPx,
+                    tailRadius = tailRadiusPx,
+                    keyRadius = keyRadiusPx,
+                )
+            }
+        }
+    }
+    // The strip is kept 4 dp inside the screen (keyPopupLeftPx); its tail runs straight down the
+    // key's sides, as iOS's wide overlay.
+    val accentShape = remember(keyWidthPx, keyPositionXPx, accentStripWidthPx, popupTailPx, screenWidthPx, screenInsetPx, density) {
+        with(density) {
+            val keyLeftPx = keyPositionXPx.roundToInt()
+            val stripKeyLeftPx = keyLeftPx - keyPopupLeftPx(keyLeftPx, keyWidthPx, accentStripWidthPx, screenWidthPx, screenInsetPx)
+            val stripRadiusPx = ACCENT_STRIP_RADIUS.toPx()
+            val tailRadiusPx = KEY_POPUP_INSET.toPx()
+            val keyRadiusPx = KEY_CORNER_RADIUS.toPx()
+            KeyPopupShape { size ->
+                accentStripOutline(
+                    stripWidth = size.width,
+                    stripHeight = size.height - popupTailPx,
+                    keyLeft = stripKeyLeftPx.toFloat(),
+                    keyWidth = keyWidthPx.toFloat(),
+                    keyBottom = size.height,
+                    stripRadius = stripRadiusPx,
+                    tailRadius = tailRadiusPx,
+                    keyRadius = keyRadiusPx,
+                )
+            }
         }
     }
 
@@ -813,7 +855,7 @@ fun KeyButton(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(width = previewWidth, height = popupHeight + with(density) { previewTailPx.toDp() })
+                        .size(width = previewWidth, height = popupHeight + with(density) { popupTailPx.toDp() })
                         .shadow(elevation = 4.dp, shape = previewShape)
                         .clip(previewShape)
                         .background(LocalDictusColors.current.keyBackground),
@@ -836,6 +878,23 @@ fun KeyButton(
         }
 
         if (showAccentPopup && !accentChars.isNullOrEmpty()) {
+            // The strip's outline and its tail onto the key (#560), in a window that takes no
+            // touch, as the preview's: a second finger on a key beside the held one reaches the
+            // keyboard. Added first, it is drawn below the strip's own window, which takes the
+            // touches on its cells as before.
+            Popup(
+                popupPositionProvider = accentOutlinePosition,
+                properties = PREVIEW_POPUP_PROPERTIES,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(with(density) { accentStripWidthPx.toDp() }, with(density) { (accentStripHeightPx + popupTailPx).toDp() })
+                        .shadow(elevation = 8.dp, shape = accentShape)
+                        .clip(accentShape)
+                        .background(LocalDictusColors.current.keyBackground)
+                        .testTag(ACCENT_OUTLINE_TAG),
+                )
+            }
             Popup(
                 popupPositionProvider = accentPosition,
                 properties = PopupProperties(clippingEnabled = false),

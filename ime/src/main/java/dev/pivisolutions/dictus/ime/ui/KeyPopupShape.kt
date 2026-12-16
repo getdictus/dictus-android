@@ -15,7 +15,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tan
 
-/** A point the preview's outline turns at, rounded by an arc of [radius] tangent to both sides. */
+/** A point a key popup's outline turns at, rounded by an arc of [radius] tangent to both sides. */
 internal data class OutlineCorner(val x: Float, val y: Float, val radius: Float)
 
 /**
@@ -50,6 +50,45 @@ internal fun keyPreviewOutline(
         OutlineCorner(0f, bubbleHeight, tailRadius),
         OutlineCorner(0f, 0f, bubbleRadius),
         OutlineCorner(bubbleWidth / 2, 0f, 0f),
+    )
+}
+
+/**
+ * The accent strip and its tail onto the held key, in the popup's px, clockwise from the top
+ * centre: iOS's wide overlay (getdictus/dictus-ios develop, KeyOverlayView.swift:178-211). The
+ * strip is [stripWidth] by [stripHeight] with [stripRadius] corners. From its bottom the outline
+ * runs straight down the key's sides, [keyLeft] to [keyLeft] + [keyWidth], to [keyBottom], turning
+ * into them by [tailRadius] and round the key's [keyRadius] corners. A strip corner the key ends
+ * too close to for both turns is square, as iOS squares the one at the screen edge, and the turn
+ * into the key is no rounder than the room beside it. A key past the strip's side (the screen keeps
+ * the strip 4 dp in) is cut at it.
+ */
+internal fun accentStripOutline(
+    stripWidth: Float,
+    stripHeight: Float,
+    keyLeft: Float,
+    keyWidth: Float,
+    keyBottom: Float,
+    stripRadius: Float,
+    tailRadius: Float,
+    keyRadius: Float,
+): List<OutlineCorner> {
+    val left = keyLeft.coerceIn(0f, stripWidth)
+    val right = (keyLeft + keyWidth).coerceIn(left, stripWidth)
+    val leftRoom = left
+    val rightRoom = stripWidth - right
+    fun cornerRadius(room: Float) = if (room < stripRadius + tailRadius) 0f else stripRadius
+    return listOf(
+        OutlineCorner(stripWidth / 2, 0f, 0f),
+        OutlineCorner(stripWidth, 0f, stripRadius),
+        OutlineCorner(stripWidth, stripHeight, cornerRadius(rightRoom)),
+        OutlineCorner(right, stripHeight, minOf(tailRadius, rightRoom)),
+        OutlineCorner(right, keyBottom, keyRadius),
+        OutlineCorner(left, keyBottom, keyRadius),
+        OutlineCorner(left, stripHeight, minOf(tailRadius, leftRoom)),
+        OutlineCorner(0f, stripHeight, cornerRadius(leftRoom)),
+        OutlineCorner(0f, 0f, stripRadius),
+        OutlineCorner(stripWidth / 2, 0f, 0f),
     )
 }
 
@@ -106,31 +145,11 @@ internal fun previewKeyLeftPx(keyLeftPx: Int, keyWidthPx: Int, previewWidthPx: I
     keyLeftPx - keyPopupLeftPx(keyLeftPx, keyWidthPx, previewWidthPx, screenWidthPx, 0)
 
 /**
- * The preview's outline in a popup laid out to it: [keyPreviewOutline], the key [keyLeftPx] from
- * the popup's left and the popup's bottom on the key's. Not mirrored in a right-to-left layout:
- * [keyLeftPx] is measured in the window.
+ * A popup's outline through the corners [outline] gives for its laid out size, the preview's
+ * ([keyPreviewOutline]) or the accent strip's ([accentStripOutline]). Not mirrored in a
+ * right-to-left layout: the held key is placed in the window's px.
  */
-internal class KeyPreviewShape(
-    private val bubbleHeightPx: Float,
-    private val keyLeftPx: Float,
-    private val keyWidthPx: Float,
-    private val bubbleRadiusPx: Float,
-    private val tailRadiusPx: Float,
-    private val keyRadiusPx: Float,
-) : Shape {
+internal class KeyPopupShape(private val outline: (Size) -> List<OutlineCorner>) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
-        Outline.Generic(
-            outlinePath(
-                keyPreviewOutline(
-                    bubbleWidth = size.width,
-                    bubbleHeight = bubbleHeightPx,
-                    keyLeft = keyLeftPx,
-                    keyWidth = keyWidthPx,
-                    keyBottom = size.height,
-                    bubbleRadius = bubbleRadiusPx,
-                    tailRadius = tailRadiusPx,
-                    keyRadius = keyRadiusPx,
-                ),
-            ),
-        )
+        Outline.Generic(outlinePath(outline(size)))
 }
