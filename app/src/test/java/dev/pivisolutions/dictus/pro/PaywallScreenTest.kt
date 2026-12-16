@@ -1,10 +1,14 @@
 package dev.pivisolutions.dictus.pro
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -115,6 +119,35 @@ class PaywallScreenTest {
     fun `a purchase shows the thank-you screen`() {
         show(PaywallViewModel.State(offers = ProOffers.Loaded(plans), purchase = ProPurchaseState.Purchased))
         composeRule.onNodeWithText("Welcome to Dictus Pro").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a purchase settling while the lifetime terms are open closes them`() {
+        var state by mutableStateOf(PaywallViewModel.State(offers = ProOffers.Loaded(plans), selectedId = ProProductId.LIFETIME))
+        composeRule.setContent {
+            DictusTheme {
+                PaywallScreen(
+                    state = state,
+                    onClose = {},
+                    onSelect = {},
+                    onShowAllPlans = {},
+                    onPurchase = {},
+                    onRestore = {},
+                    onRedeem = {},
+                    onDismissOutcome = {},
+                    onSuccessContinue = {},
+                )
+            }
+        }
+        composeRule.onNodeWithContentDescription("What the lifetime purchase covers").performScrollTo().performClick()
+        composeRule.onNodeWithText("The lifetime purchase covers", substring = true).assertIsDisplayed()
+
+        // A pending payment completes through the listener meanwhile.
+        state = state.copy(purchase = ProPurchaseState.Purchased)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("The lifetime purchase covers", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithTag("paywall_success").assertIsDisplayed()
     }
 
     @Test

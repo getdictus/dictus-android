@@ -152,7 +152,6 @@ fun PaywallScreen(
     val termsUrl = stringResource(R.string.settings_terms_url)
     val privacyUrl = stringResource(R.string.settings_privacy_url)
     fun open(url: String) = context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-    var showsLifetimeTerms by rememberSaveable { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
@@ -166,6 +165,9 @@ fun PaywallScreen(
             PurchaseSuccess(onContinue = onSuccessContinue)
             return@Box
         }
+        // Sales-only, so a purchase settling while it is open (a pending payment) disposes it
+        // with the sales page instead of leaving it over the thank-you screen (#5, review).
+        var showsLifetimeTerms by rememberSaveable { mutableStateOf(false) }
         Column(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Column(
                 modifier = Modifier
@@ -205,17 +207,16 @@ fun PaywallScreen(
             modifier = Modifier.statusBarsPadding().padding(start = 16.dp, top = 4.dp),
             testTag = "paywall_close",
         )
-    }
-
-    if (showsLifetimeTerms) {
-        AlertDialog(
-            onDismissRequest = { showsLifetimeTerms = false },
-            title = { Text(stringResource(R.string.paywall_plan_lifetime)) },
-            text = { Text(stringResource(R.string.paywall_lifetime_terms)) },
-            confirmButton = {
-                TextButton(onClick = { showsLifetimeTerms = false }) { Text(stringResource(R.string.paywall_ok)) }
-            },
-        )
+        if (showsLifetimeTerms) {
+            AlertDialog(
+                onDismissRequest = { showsLifetimeTerms = false },
+                title = { Text(stringResource(R.string.paywall_plan_lifetime)) },
+                text = { Text(stringResource(R.string.paywall_lifetime_terms)) },
+                confirmButton = {
+                    TextButton(onClick = { showsLifetimeTerms = false }) { Text(stringResource(R.string.paywall_ok)) }
+                },
+            )
+        }
     }
     val failure = state.purchase as? ProPurchaseState.Failed
     if (failure != null) {
