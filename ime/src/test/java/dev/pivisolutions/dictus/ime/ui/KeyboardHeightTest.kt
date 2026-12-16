@@ -56,7 +56,7 @@ class KeyboardHeightTest {
     }
 
     // #346: the old 264 dp key area held 196 dp of keys and left 68 dp of blank band under the
-    // space row. Only the grid's 2 dp and the key's 2 dp margin may sit below it; the IME adds the
+    // space row. Only the grid's 2 dp and the key's margin may sit below it; the IME adds the
     // navigation bar inset under the keyboard.
     @Test fun `the space row ends the keyboard`() {
         assertNoBandUnderSpaceRow()
@@ -164,11 +164,13 @@ class KeyboardHeightTest {
 
         assertDp("keyboard", expected, rootHeight())
         composeRule.onNodeWithText("#+=").assertExists()
-        // Four rows of 66.25 dp each round to whole pixels: at this test's density of 1, up to 1 dp
-        // more under the space row than on the letters (under a pixel on a phone).
+        // Four rows of 66.25 dp each round to whole pixels, and so does the 5.5 dp key margin (6 px):
+        // at this test's density of 1, up to 1.5 dp more under the space row than the grid's 2 dp
+        // and the margin (under a pixel on a phone).
         val space = composeRule.onNodeWithText("espace").onParent().getUnclippedBoundsInRoot()
         val band = (rootHeight() - space.bottom).value
-        assertTrue("band under the space row $band", band in 4f - 0.01f..5f + 0.01f)
+        val margin = 2f + sizing.keyVerticalMarginDp
+        assertTrue("band under the space row $band", band in margin - 0.01f..margin + 1.5f + 0.01f)
     }
 
     @Test fun `in landscape the number row is not drawn`() {
@@ -201,9 +203,9 @@ class KeyboardHeightTest {
     private fun assertNoBandUnderSpaceRow(alreadySet: Boolean = false) {
         if (!alreadySet) content { KeyboardScreen({}, {}, onSendReturn = {}) }
 
-        // The label's parent is the key's visible capsule, inside its 2 dp vertical margin.
+        // The label's parent is the key's visible capsule, inside its vertical margin (#552).
         val space = composeRule.onNodeWithText("espace").onParent().getUnclippedBoundsInRoot()
-        assertDp("band under the space row", 4.dp, rootHeight() - space.bottom)
+        assertDp("band under the space row", 2.dp + sizing.keyVerticalMargin, rootHeight() - space.bottom)
     }
 
     private fun bounds(description: String): DpRect =

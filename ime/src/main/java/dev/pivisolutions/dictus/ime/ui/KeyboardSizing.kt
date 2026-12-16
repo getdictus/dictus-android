@@ -48,6 +48,13 @@ internal data class KeyboardSizing(
     val drawsNumberRow: Boolean = false,
     /** The toolbar and keys at most this wide, centred; null on a phone: the whole width (#365). */
     val maxWidthDp: Int? = null,
+    val isLandscape: Boolean = false,
+    /**
+     * Above and below a drawn key, inside its row (#552): two rows' keys are twice this apart. It
+     * only draws the key smaller: the row keeps its height and the key's touch area its whole row
+     * ([keyTouchArea]). The letter page's value; [forPage] gives another page's.
+     */
+    val keyVerticalMarginDp: Float = keyVerticalMarginDp(if (drawsNumberRow) KEY_ROWS + 1 else KEY_ROWS, isLandscape),
 ) {
     /** The key grid's rows: four, five with the number row. */
     val keyRows: Int get() = if (drawsNumberRow) KEY_ROWS + 1 else KEY_ROWS
@@ -68,6 +75,22 @@ internal data class KeyboardSizing(
     fun pageRowHeightDp(pageRows: Int): Float =
         if (pageRows == keyRows) rowHeightDp else rowHeightDp * keyRows / pageRows
 
+    /**
+     * The sizing of a page of [pageRows] rows: its row height ([pageRowHeightDp]) and key margin
+     * ([keyVerticalMarginDp]). This same object when both are the letter page's.
+     */
+    fun forPage(pageRows: Int): KeyboardSizing {
+        val row = pageRowHeightDp(pageRows)
+        val margin = keyVerticalMarginDp(pageRows, isLandscape)
+        return if (row == rowHeightDp && margin == keyVerticalMarginDp) {
+            this
+        } else {
+            copy(rowHeightDp = row, keyVerticalMarginDp = margin)
+        }
+    }
+
+    val keyVerticalMargin: Dp get() = keyVerticalMarginDp.dp
+
     /** Toolbar plus key area, the same in every state (#139). */
     val totalHeightDp: Float get() = TOOLBAR_HEIGHT_DP + keyAreaHeightDp
 
@@ -81,6 +104,23 @@ internal const val MAX_ROW_HEIGHT_DP = 64f
 internal const val MAX_LABEL_FONT_SCALE = 1.3f
 
 private const val KEY_ROWS = 4
+
+/**
+ * The margin above and below a drawn key on a page of [pageRows] rows, as iOS draws its iPhone keys
+ * (getdictus/dictus-ios develop dcfd248):
+ * - a four-row page, half the gap between two rows of Apple's key plane
+ *   (`KeyPlaneGeometry.apple`, rowPitch less keyHeight): 11 pt upright, so 5.5, and 8 pt turned,
+ *   so 4;
+ * - any other page (the letters under the number row, #135), the theme's margin, which iOS keeps
+ *   where its key plane does not apply (`Theme.makeiPhoneMetrics`): 5.5 upright, 3.5 turned.
+ *
+ * One margin on every row: iOS's plane also moves the outer rows' edges, which is #557.
+ */
+internal fun keyVerticalMarginDp(pageRows: Int, isLandscape: Boolean): Float = when {
+    !isLandscape -> 5.5f
+    pageRows == KEY_ROWS -> 4f
+    else -> 3.5f
+}
 private const val KEY_AREA_PADDING_DP = 4f
 private const val TOOLBAR_HEIGHT_DP = 52f
 private const val ROW_SHARE_OF_NARROW_SIDE = 0.135f
@@ -110,6 +150,7 @@ internal fun keyboardSizing(
         labelFontScale = minOf(fontScale, MAX_LABEL_FONT_SCALE),
         drawsNumberRow = numberRow && !isLandscape,
         maxWidthDp = LargeScreen.keyboardMaxWidthDp(smallestScreenWidthDp),
+        isLandscape = isLandscape,
     )
 }
 

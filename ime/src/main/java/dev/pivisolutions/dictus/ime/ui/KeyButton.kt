@@ -119,8 +119,8 @@ internal fun defaultAccentIndex(
 
 /**
  * Places a key popup from its measured size (#554), the preview and the accent strip alike: over
- * its key by [keyPopupLeftPx], its bottom [gapPx] (the two key margins) above the key's top
- * (#311 row 13). iOS draws its key popup there: the overlay's bottom is the key's bottom and it is
+ * its key by [keyPopupLeftPx], its bottom [gapPx] (the two key margins, #552: 11 dp upright,
+ * 8 dp turned) above the key's top (#311 row 13). iOS draws its key popup there: the overlay's bottom is the key's bottom and it is
  * a whole key cell taller than its bubble (getdictus/dictus-ios develop, KeyboardView.swift
  * `applyOverlayConstraints`, KeyOverlayView.swift `init`). The anchor is the drawn key, in window
  * px, whatever the layout direction.
@@ -224,7 +224,8 @@ private suspend fun AwaitPointerEventScope.followDeleteGesture(
  *   stopped by release, pointer cancel, sliding off the key or disposal
  *
  * The gestures run on [touchArea], the drawn key grown into the gaps around it (#400); "the key"
- * above is that area. The drawing, the popups and their anchors stay on the drawn key.
+ * above is that area. The drawing, the popups and their anchors stay on the drawn key, drawn
+ * [verticalMargin] in from the top and bottom of the height it is given.
  */
 // `historical`: a swipe keeps every sample the screen took between two pointer events (#432).
 @OptIn(ExperimentalComposeUiApi::class)
@@ -246,6 +247,7 @@ fun KeyButton(
     touchArea: KeyTouchArea = KeyTouchArea.NONE,
     returnKeyRole: ReturnKeyRole = ReturnKeyRole.NEWLINE,
     onSwipedWord: (readings: List<String>) -> Unit = {},
+    verticalMargin: Dp = KEY_VERTICAL_MARGIN,
     modifier: Modifier = Modifier,
 ) {
     val view = LocalView.current
@@ -291,7 +293,8 @@ fun KeyButton(
         count = accentChars?.size ?: 0,
     ).toInt()
     val accentStripWidthPx = (accentChars?.size ?: 0) * accentCellWidthPx + 2 * popupInsetPx
-    val popupGapPx = with(density) { (KEY_VERTICAL_PADDING * 2).roundToPx() }
+    // Each margin rounded on its own, as the key's padding is drawn (#552).
+    val popupGapPx = with(density) { 2 * verticalMargin.roundToPx() }
     val previewPosition = remember(screenWidthPx, popupGapPx) { KeyPopupPositionProvider(screenWidthPx, 0, popupGapPx) }
     val accentPosition = remember(screenWidthPx, screenInsetPx, popupGapPx) {
         KeyPopupPositionProvider(screenWidthPx, screenInsetPx, popupGapPx)
@@ -712,7 +715,7 @@ fun KeyButton(
     Box(
         modifier = modifier
             .height(rowHeight)
-            .padding(vertical = KEY_VERTICAL_PADDING)
+            .padding(vertical = verticalMargin)
             .touchArea(touchArea, realSamples.then(gestureModifier))
             .onSizeChanged { keyWidthPx = it.width }
             .onGloballyPositioned { coordinates ->
