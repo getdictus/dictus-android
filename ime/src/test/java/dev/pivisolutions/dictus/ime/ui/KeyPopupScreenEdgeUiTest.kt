@@ -14,6 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.robolectric.util.ReflectionHelpers
 
 /**
@@ -68,4 +69,11 @@ class KeyPopupScreenEdgeUiTest {
     @Test fun `accent strip of the first key stays on screen, right to left`() = assertOnScreen("a", LayoutDirection.Rtl, true)
 
     @Test fun `accent strip of the last key stays on screen, right to left`() = assertOnScreen("u", LayoutDirection.Rtl, true)
+
+    // 420 dpi: the preview's nominal width is fractional in px; it is placed by its measured one.
+    @Test @Config(qualifiers = "w393dp-h830dp-420dpi")
+    fun `preview of the first key stays on screen at 420 dpi`() = assertOnScreen("a", LayoutDirection.Ltr, false)
+
+    @Test @Config(qualifiers = "w393dp-h830dp-420dpi")
+    fun `preview of the last key stays on screen at 420 dpi`() = assertOnScreen("p", LayoutDirection.Ltr, false)
 }

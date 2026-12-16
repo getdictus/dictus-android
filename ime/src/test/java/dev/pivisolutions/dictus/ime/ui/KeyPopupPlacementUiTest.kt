@@ -2,6 +2,7 @@ package dev.pivisolutions.dictus.ime.ui
 
 import android.view.WindowManager
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
@@ -14,6 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.util.ReflectionHelpers
+import kotlin.math.roundToInt
 
 /**
  * The preview bubble and the accent strip of a held « e » sit the same distance in dp above the
@@ -92,5 +94,27 @@ class KeyPopupPlacementUiTest {
     @Config(qualifiers = "xxhdpi")
     fun `accent strip sits 4 dp above the key at xxhdpi`() {
         assertEquals(4f, accentStripGapDp(), 1f)
+    }
+
+    /** The bottom of the open popup window, in px, from its measured content. */
+    private fun popupBottomPx(): Int {
+        val global = Class.forName("android.view.WindowManagerGlobal").getMethod("getInstance").invoke(null)
+        val popup = ReflectionHelpers.getField<List<WindowManager.LayoutParams>>(global, "mParams")
+            .last { it.type == WindowManager.LayoutParams.TYPE_APPLICATION_SUB_PANEL }
+        return popup.y + composeRule.onAllNodes(isRoot()).fetchSemanticsNodes().last().size.height
+    }
+
+    // At 420 dpi a 12 dp inset is 31.5 px: the popups are placed by their measured height (#554).
+    @Test
+    @Config(qualifiers = "w393dp-h830dp-420dpi")
+    fun `preview and accent strip end exactly two key margins above the key at 420 dpi`() {
+        pressE()
+        val keyTop = composeRule.onAllNodes(SemanticsMatcher.expectValue(KeyPressedSemantics, true))
+            .fetchSemanticsNodes().single().positionInWindow.y.roundToInt()
+        val gap = (KEY_VERTICAL_PADDING * 2).value * density
+        assertEquals("preview", keyTop - gap.roundToInt(), popupBottomPx())
+        composeRule.mainClock.advanceTimeBy(700L)
+        composeRule.waitForIdle()
+        assertEquals("accent strip", keyTop - gap.roundToInt(), popupBottomPx())
     }
 }

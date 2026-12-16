@@ -53,10 +53,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import dev.pivisolutions.dictus.core.theme.DictusColorScheme
 import dev.pivisolutions.dictus.core.theme.LocalDictusColors
@@ -75,6 +78,7 @@ import dev.pivisolutions.dictus.ime.spatial.LocalKeyTouches
 import dev.pivisolutions.dictus.ime.spatial.LocalSwipeTrail
 import dev.pivisolutions.dictus.ime.spatial.LocalSwipeTyping
 import dev.pivisolutions.dictus.ime.spatial.SwipeTyping
+import kotlin.math.roundToInt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -85,14 +89,38 @@ import timber.log.Timber
 private val ACCENT_POPUP_SCREEN_INSET = 4.dp
 
 /**
- * Where a popup of [popupHeight] above a key starts, from the drawn key's top (#311 row 13): its
- * bottom one row pitch above the key's bottom, so the two key margins above the key's top. iOS
- * draws its key popup there, the preview and the accent strip alike: the overlay's bottom is the
- * key's bottom and it is a whole key cell taller than its bubble (getdictus/dictus-ios develop,
- * KeyboardView.swift `applyOverlayConstraints`, KeyOverlayView.swift `init`). In dp, so the gap is
- * the same at every screen density.
+ * The left edge, in px, of a popup [popupWidthPx] wide over a key at [keyLeftPx], [keyWidthPx]
+ * wide: centred on the key, moved sideways to stay [insetPx] inside a screen [screenWidthPx] wide,
+ * as iOS keeps its bubble inside the keyboard (`applyOverlayConstraints`). Whole px, as the popup
+ * is laid out.
  */
-internal fun keyPopupTop(popupHeight: Dp): Dp = -(popupHeight + KEY_VERTICAL_PADDING * 2)
+internal fun keyPopupLeftPx(keyLeftPx: Int, keyWidthPx: Int, popupWidthPx: Int, screenWidthPx: Int, insetPx: Int): Int =
+    (keyLeftPx + (keyWidthPx - popupWidthPx) / 2)
+        .coerceIn(insetPx, (screenWidthPx - popupWidthPx - insetPx).coerceAtLeast(insetPx))
+
+/**
+ * Places a key popup from its measured size (#554), the preview and the accent strip alike: over
+ * its key by [keyPopupLeftPx], its bottom [gapPx] (the two key margins) above the key's top
+ * (#311 row 13). iOS draws its key popup there: the overlay's bottom is the key's bottom and it is
+ * a whole key cell taller than its bubble (getdictus/dictus-ios develop, KeyboardView.swift
+ * `applyOverlayConstraints`, KeyOverlayView.swift `init`). The anchor is the drawn key, in window
+ * px, whatever the layout direction.
+ */
+private class KeyPopupPositionProvider(
+    private val screenWidthPx: Int,
+    private val screenInsetPx: Int,
+    private val gapPx: Int,
+) : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize,
+    ): IntOffset = IntOffset(
+        keyPopupLeftPx(anchorBounds.left, anchorBounds.width, popupContentSize.width, screenWidthPx, screenInsetPx),
+        anchorBounds.top - gapPx - popupContentSize.height,
+    )
+}
 
 /**
  * The space bar becomes the trackpad after this hold, as iOS (`TrackpadCursor.holdDelay`, 0.35 s:
@@ -105,25 +133,6 @@ internal const val SPACE_TRACKPAD_HOLD_MS = 350L
  * types its space on lift, as iOS (`TrackpadCursor.holdSlop`, UIKit's `allowableMovement`, 10 pt).
  */
 internal val SPACE_TRACKPAD_HOLD_SLOP = 10.dp
-
-/**
- * How far, in px, a popup [popupWidthPx] wide centred on a key at [keyLeftPx], [keyWidthPx] wide,
- * moves sideways to stay [insetPx] inside a screen [screenWidthPx] wide.
- */
-private fun popupShiftPx(
-    keyLeftPx: Float,
-    keyWidthPx: Int,
-    popupWidthPx: Float,
-    screenWidthPx: Float,
-    insetPx: Float,
-): Int {
-    val naturalLeftPx = keyLeftPx + (keyWidthPx - popupWidthPx) / 2f
-    val clampedLeftPx = naturalLeftPx.coerceIn(
-        insetPx,
-        (screenWidthPx - popupWidthPx - insetPx).coerceAtLeast(insetPx),
-    )
-    return (clampedLeftPx - naturalLeftPx).toInt()
-}
 
 /**
  * Two letter-key fixes from iOS 2.1 (#443), on together with [LocalApostropheReturnTaps]:
@@ -252,40 +261,33 @@ fun KeyButton(
     val rowHeight = LocalKeyboardSizing.current.rowHeight
     val popupOptionHeight = keyPopupOptionHeight(rowHeight)
     val popupHeight = keyPopupHeight(rowHeight)
-    val popupInsetPx = with(density) { KEY_POPUP_INSET.toPx() }
+    // Whole px, as the strip lays them out, so the key reads the finger against the drawn cells.
+    val popupInsetPx = with(density) { KEY_POPUP_INSET.roundToPx() }
+    val screenInsetPx = with(density) { ACCENT_POPUP_SCREEN_INSET.roundToPx() }
+    val screenWidthPx = view.rootView.width
     // Narrowed below 44 dp only when the list would not fit the screen on one row (#406).
     val accentCellWidthPx = AccentPopupFit.optionWidth(
         cellWidth = with(density) { 44.dp.toPx() },
-        availableWidth = view.rootView.width - with(density) { 2 * ACCENT_POPUP_SCREEN_INSET.toPx() } - 2 * popupInsetPx,
+        availableWidth = (screenWidthPx - 2 * screenInsetPx - 2 * popupInsetPx).toFloat(),
         count = accentChars?.size ?: 0,
-    )
+    ).toInt()
+    val accentStripWidthPx = (accentChars?.size ?: 0) * accentCellWidthPx + 2 * popupInsetPx
+    val popupGapPx = with(density) { (KEY_VERTICAL_PADDING * 2).roundToPx() }
+    val previewPosition = remember(screenWidthPx, popupGapPx) { KeyPopupPositionProvider(screenWidthPx, 0, popupGapPx) }
+    val accentPosition = remember(screenWidthPx, screenInsetPx, popupGapPx) {
+        KeyPopupPositionProvider(screenWidthPx, screenInsetPx, popupGapPx)
+    }
     val selectionSlopPx = with(density) { 8.dp.toPx() }
 
-    // Horizontal shift (px) needed to keep the accent popup within screen bounds.
-    // Computed once and shared between the Popup offset and resolveAccentIndex().
-    val accentShiftPx = remember(keyWidthPx, keyPositionXPx, accentChars, accentCellWidthPx, popupInsetPx) {
+    // Horizontal shift (px) the default accent hit test expects the strip to have moved by.
+    val accentShiftPx = remember(keyWidthPx, keyPositionXPx, accentChars, accentStripWidthPx, screenInsetPx) {
         val accents = accentChars ?: return@remember 0
         if (accents.isEmpty() || keyWidthPx <= 0) return@remember 0
-        popupShiftPx(
-            keyLeftPx = keyPositionXPx,
-            keyWidthPx = keyWidthPx,
-            popupWidthPx = accents.size * accentCellWidthPx + 2 * popupInsetPx,
-            screenWidthPx = view.rootView.width.toFloat(),
-            insetPx = with(density) { ACCENT_POPUP_SCREEN_INSET.toPx() },
-        )
+        val keyLeftPx = keyPositionXPx.roundToInt()
+        keyPopupLeftPx(keyLeftPx, keyWidthPx, accentStripWidthPx, view.rootView.width, screenInsetPx) -
+            (keyLeftPx + (keyWidthPx - accentStripWidthPx) / 2)
     }
     val previewWidth = keyPreviewWidth(with(density) { keyWidthPx.toDp() })
-    // The preview stays on screen over a row's first and last key, as iOS keeps its bubble inside
-    // the keyboard (`applyOverlayConstraints`).
-    // The shifts are on screen, left to right; Popup mirrors its x offset in a right-to-left layout.
-    val popupOffsetSign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
-    val previewShiftPx = popupShiftPx(
-        keyLeftPx = keyPositionXPx,
-        keyWidthPx = keyWidthPx,
-        popupWidthPx = with(density) { previewWidth.toPx() },
-        screenWidthPx = view.rootView.width.toFloat(),
-        insetPx = 0f,
-    )
 
     val dictusColors = LocalDictusColors.current
     val releasedBackgroundColor = releasedKeyBackground(key.type, isShifted, isCapsLock, returnKeyRole, dictusColors)
@@ -344,9 +346,9 @@ fun KeyButton(
         val accents = accentChars ?: return null
         if (accents.isEmpty() || keyWidthPx <= 0) return null
 
-        val popupWidthPx = accents.size * accentCellWidthPx + 2 * popupInsetPx
-        // Natural centered offset + clamping shift to match the popup's actual position
-        val popupLeftPx = touchArea.left + (keyWidthPx - popupWidthPx) / 2f + accentShiftPx
+        // Natural centered offset + clamping shift, in the touch area's frame (#311 keeps this
+        // reading while `debug_accent_strip_hit_test` is off), on the strip's whole px.
+        val popupLeftPx = touchArea.left + (keyWidthPx - accentStripWidthPx) / 2f + accentShiftPx
         val index = ((pointerX - popupLeftPx - popupInsetPx) / accentCellWidthPx).toInt()
         return index.takeIf { it in accents.indices }
     }
@@ -740,8 +742,7 @@ fun KeyButton(
         // Character preview popup (like Gboard) — shown on touch-down
         if (showPreviewPopup) {
             Popup(
-                alignment = Alignment.TopCenter,
-                offset = IntOffset(popupOffsetSign * previewShiftPx, with(density) { keyPopupTop(popupHeight).roundToPx() }),
+                popupPositionProvider = previewPosition,
                 properties = PopupProperties(clippingEnabled = false),
             ) {
                 Box(
@@ -766,8 +767,7 @@ fun KeyButton(
 
         if (showAccentPopup && !accentChars.isNullOrEmpty()) {
             Popup(
-                alignment = Alignment.TopCenter,
-                offset = IntOffset(popupOffsetSign * accentShiftPx, with(density) { keyPopupTop(popupHeight).roundToPx() }),
+                popupPositionProvider = accentPosition,
                 properties = PopupProperties(clippingEnabled = false),
             ) {
                 val stripRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
