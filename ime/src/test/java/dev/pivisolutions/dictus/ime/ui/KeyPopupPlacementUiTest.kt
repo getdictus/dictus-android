@@ -3,6 +3,7 @@ package dev.pivisolutions.dictus.ime.ui
 import android.view.WindowManager
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
@@ -14,6 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.util.ReflectionHelpers
+import kotlin.math.roundToInt
 
 /**
  * The preview bubble and the accent strip of a held « e » sit the same distance in dp above the
@@ -63,15 +65,18 @@ class KeyPopupPlacementUiTest {
 
     private fun previewGapDp(): Float {
         pressE()
-        return gapAboveKeyDp(52f * density)
+        return gapAboveKeyDp(keyPopupHeight(sizing.rowHeight).value * density)
     }
+
+    /** The strip is an accent cell and its two insets tall (#554). */
+    private fun accentStripHeightPx(): Float =
+        composeRule.onNodeWithText("é").fetchSemanticsNode().size.height + 2 * KEY_POPUP_INSET.value * density
 
     private fun accentStripGapDp(): Float {
         pressE()
         composeRule.mainClock.advanceTimeBy(700L)
         composeRule.waitForIdle()
-        // An accent cell is as tall as the strip.
-        return gapAboveKeyDp(composeRule.onNodeWithText("é").fetchSemanticsNode().size.height.toFloat())
+        return gapAboveKeyDp(accentStripHeightPx())
     }
 
     @Test
@@ -105,7 +110,7 @@ class KeyPopupPlacementUiTest {
         assertEquals(8f, previewGapDp(), 1f)
         composeRule.mainClock.advanceTimeBy(700L)
         composeRule.waitForIdle()
-        assertEquals(8f, gapAboveKeyDp(composeRule.onNodeWithText("é").fetchSemanticsNode().size.height.toFloat()), 1f)
+        assertEquals(8f, gapAboveKeyDp(accentStripHeightPx()), 1f)
     }
 
     @Test
@@ -129,7 +134,7 @@ class KeyPopupPlacementUiTest {
     @Config(qualifiers = "mdpi")
     fun `at mdpi the preview bubble ends exactly two drawn margins above the key`() {
         pressE()
-        assertEquals(12f, gapAboveKeyPx(52f), 0f)
+        assertEquals(12f, gapAboveKeyPx(keyPopupHeight(sizing.rowHeight).value * density), 0f)
     }
 
     @Test
@@ -138,6 +143,29 @@ class KeyPopupPlacementUiTest {
         pressE()
         composeRule.mainClock.advanceTimeBy(700L)
         composeRule.waitForIdle()
-        assertEquals(12f, gapAboveKeyPx(composeRule.onNodeWithText("é").fetchSemanticsNode().size.height.toFloat()), 0f)
+        assertEquals(12f, gapAboveKeyPx(accentStripHeightPx()), 0f)
+    }
+
+    /** The bottom of the open popup window, in px, from its measured content. */
+    private fun popupBottomPx(): Int {
+        val global = Class.forName("android.view.WindowManagerGlobal").getMethod("getInstance").invoke(null)
+        val popup = ReflectionHelpers.getField<List<WindowManager.LayoutParams>>(global, "mParams")
+            .last { it.type == WindowManager.LayoutParams.TYPE_APPLICATION_SUB_PANEL }
+        return popup.y + composeRule.onAllNodes(isRoot()).fetchSemanticsNodes().last().size.height
+    }
+
+    // At 420 dpi a 12 dp inset is 31.5 px: the popups are placed by their measured height (#554),
+    // two key margins of 5.5 dp each drawn 14 px (#552) above the key.
+    @Test
+    @Config(qualifiers = "w393dp-h830dp-420dpi")
+    fun `preview and accent strip end exactly two key margins above the key at 420 dpi`() {
+        pressE()
+        val keyTop = composeRule.onAllNodes(SemanticsMatcher.expectValue(KeyPressedSemantics, true))
+            .fetchSemanticsNodes().single().positionInWindow.y.roundToInt()
+        val gap = 2 * (sizing.keyVerticalMarginDp * density).roundToInt()
+        assertEquals("preview", keyTop - gap, popupBottomPx())
+        composeRule.mainClock.advanceTimeBy(700L)
+        composeRule.waitForIdle()
+        assertEquals("accent strip", keyTop - gap, popupBottomPx())
     }
 }
