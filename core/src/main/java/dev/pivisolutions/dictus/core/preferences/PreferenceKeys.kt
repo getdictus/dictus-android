@@ -34,16 +34,17 @@ object PreferenceKeys {
     val KEYBOARD_LAYOUTS_BY_LANGUAGE = stringSetPreferencesKey("keyboard_layouts_by_language")
     /** Keyboard correction language. Deliberately independent from ASR language. */
     val KEYBOARD_LANGUAGE = stringPreferencesKey("keyboard_language")
-    /**
-     * The keyboard languages ☰ cycles through (#486), as language codes ("fr", "en"). Unset means
-     * every language, so an install that never opened « Langues actives » keeps the full cycle.
-     * Read only while [DEBUG_LAYOUT_PICKER_VISIBLE] is on, through `ActiveKeyboardLanguages`.
-     */
-    val KEYBOARD_ACTIVE_LANGUAGES = stringSetPreferencesKey("keyboard_active_languages")
 
     // --- Model settings (Phase 3) ---
     val ACTIVE_MODEL = stringPreferencesKey("active_model")
     val TRANSCRIPTION_LANGUAGE = stringPreferencesKey("transcription_language")
+
+    /**
+     * Stop a dictation by itself after about 2 s of silence once speech was heard, and insert the
+     * text as the ✓ does (#485). An Android addition decided by Pierre: iOS has no such setting.
+     * Off when unset.
+     */
+    val SILENCE_AUTO_STOP = booleanPreferencesKey("silence_auto_stop")
 
     // --- Onboarding (Phase 4) ---
     val HAS_COMPLETED_ONBOARDING = booleanPreferencesKey("has_completed_onboarding")
@@ -187,6 +188,14 @@ object PreferenceKeys {
     val DEBUG_IOS_TYPING_FIXES = booleanPreferencesKey("debug_ios_typing_fixes")
 
     /**
+     * The long-press accent strip picks the accent under the finger (#311): the finger is hit-tested
+     * against the strip as laid out, and up to one cell past either end keeps the end accent, as iOS.
+     * Read in debuggable builds only, shown in no settings screen, set with
+     * `tools/keyboard-bench/dictus_prefs.py`. Off when unset: the strip reads the finger as before.
+     */
+    val DEBUG_ACCENT_STRIP_HIT_TEST = booleanPreferencesKey("debug_accent_strip_hit_test")
+
+    /**
      * « Coller la transcription » from iOS 2.1 (#439): a keyboard dictation that finishes after the
      * user left the field, or with the keyboard hidden, is never typed on its own; the keyboard
      * offers it for ten minutes as a pill. Read in debuggable builds only, shown in no settings
@@ -284,14 +293,6 @@ object PreferenceKeys {
      * `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
      */
     val DEBUG_LIGHT_KEYBOARD_IOS_COLORS = booleanPreferencesKey("debug_light_keyboard_ios_colors")
-
-    /**
-     * « Langues actives » in Réglages › Clavier (#486) until Pierre has tried it on his phone. On:
-     * the row shows and ☰ cycles only the languages of [KEYBOARD_ACTIVE_LANGUAGES]. Off: no row,
-     * and ☰ cycles every language as before, whatever that key holds. Read in debuggable builds
-     * only, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
-     */
-    val DEBUG_LAYOUT_PICKER_VISIBLE = booleanPreferencesKey("debug_layout_picker_visible")
 
     /**
      * Other apps' audio lowered while a dictation records (#25), as iOS `.duckOthers` does: transient

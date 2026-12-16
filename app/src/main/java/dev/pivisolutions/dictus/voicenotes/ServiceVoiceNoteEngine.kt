@@ -43,5 +43,5 @@ class ServiceVoiceNoteEngine(private val context: Context) : VoiceNoteEngine {
         service().state.first { it is DictationState.Idle }
     }
 
-    override suspend fun transcribeChunk(samples: FloatArray): String? = service().transcribeVoiceNoteChunk(samples)
+    override suspend fun transcribeChunk(samples: FloatArray): VoiceNoteChunk? = service().transcribeVoiceNoteChunk(samples)
 }

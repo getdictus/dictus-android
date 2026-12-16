@@ -1,5 +1,7 @@
 package dev.pivisolutions.dictus.pro
 
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -10,6 +12,7 @@ import androidx.compose.ui.test.performScrollTo
 import dev.pivisolutions.dictus.core.premium.ProFeature
 import dev.pivisolutions.dictus.core.premium.ProHomeCardContent
 import dev.pivisolutions.dictus.core.theme.DictusTheme
+import dev.pivisolutions.dictus.navigation.swipeBack
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -65,6 +68,26 @@ class ProHubScreenTest {
 
         composeRule.onNodeWithTag("pro_hub_feature_voice_notes").performScrollTo().performClick()
         assertEquals(ProFeature.VOICE_NOTES, opened)
+    }
+
+    @Test
+    fun `a back swipe closes the hub once released, not when cancelled`() {
+        // iOS presents the hub as a full-screen cover, which no swipe dismisses: the hub keeps its
+        // plain BackHandler, so the swipe shows no preview and closes only on release (#311).
+        var closed = 0
+        lateinit var dispatcher: OnBackPressedDispatcher
+        composeRule.setContent {
+            dispatcher = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            DictusTheme { ProHubScreen(forced, onClose = { closed++ }, onOpenFeature = {}) }
+        }
+
+        composeRule.runOnUiThread { dispatcher.swipeBack(cancel = true) }
+        composeRule.waitForIdle()
+        assertEquals(0, closed)
+
+        composeRule.runOnUiThread { dispatcher.swipeBack() }
+        composeRule.waitForIdle()
+        assertEquals(1, closed)
     }
 
     @Test

@@ -20,10 +20,12 @@ object AppLaunchContract {
     const val ACTION_REQUEST_MICROPHONE = "dev.pivisolutions.dictus.action.REQUEST_MICROPHONE"
 
     /**
-     * Opens « Messages vocaux », from the share target once audio joined the queue (#204). No
-     * authorization: the screen only shows the queue, and onboarding still runs first when incomplete.
+     * Opens the History on a shared voice note, [EXTRA_VOICE_NOTE_ID], from the keyboard reader's
+     * « Ouvrir dans Dictus » (#428). No authorization: it bypasses nothing, and onboarding still
+     * runs first when incomplete.
      */
-    const val ACTION_OPEN_VOICE_NOTES = "dev.pivisolutions.dictus.action.OPEN_VOICE_NOTES"
+    const val ACTION_OPEN_VOICE_NOTE = "dev.pivisolutions.dictus.action.OPEN_VOICE_NOTE"
+    const val EXTRA_VOICE_NOTE_ID = "dev.pivisolutions.dictus.extra.VOICE_NOTE_ID"
     const val EXTRA_AUTHORIZATION = "dev.pivisolutions.dictus.extra.SETTINGS_AUTHORIZATION"
     const val MAIN_ACTIVITY_CLASS = "dev.pivisolutions.dictus.MainActivity"
 }

@@ -6,6 +6,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.pivisolutions.dictus.core.ui.LargeScreen
 
 /**
  * The keyboard's height, from the screen it is on (#127).
@@ -30,6 +31,12 @@ import androidx.compose.ui.unit.dp
  * floor and a fifth would leave the app too little. The rule above is computed for four rows in
  * every case, so with the row off nothing changes.
  *
+ * Tablets and open foldables (#365, [LargeScreen]): from a smallest width of 600 dp, a row is at
+ * most [LargeScreen.KEYBOARD_MAX_ROW_HEIGHT_DP] instead of [MAX_ROW_HEIGHT_DP], and the toolbar and
+ * keys are at most [LargeScreen.KEYBOARD_MAX_WIDTH_DP] wide, centred ([maxWidthDp]): keys capped at
+ * a 60 dp column instead of 67 to 128 dp. Phones stay under 600 dp in both orientations and keep
+ * the rule above to the bit.
+ *
  * The toolbar stays 52 dp, as iOS. The navigation bar is not part of this height: the surface
  * adds its inset below the keys. The system font size scales the labels, not the keys, and only
  * up to [MAX_LABEL_FONT_SCALE] so a label never overflows its key.
@@ -39,6 +46,15 @@ internal data class KeyboardSizing(
     val labelFontScale: Float,
     /** Whether the letter pages carry the number row (#135): asked for, and in portrait. */
     val drawsNumberRow: Boolean = false,
+    /** The toolbar and keys at most this wide, centred; null on a phone: the whole width (#365). */
+    val maxWidthDp: Int? = null,
+    val isLandscape: Boolean = false,
+    /**
+     * Above and below a drawn key, inside its row (#552): two rows' keys are twice this apart. It
+     * only draws the key smaller: the row keeps its height and the key's touch area its whole row
+     * ([keyTouchArea]). The letter page's value; [forPage] gives another page's.
+     */
+    val keyVerticalMarginDp: Float = keyVerticalMarginDp(if (drawsNumberRow) KEY_ROWS + 1 else KEY_ROWS, isLandscape),
 ) {
     /** The key grid's rows: four, five with the number row. */
     val keyRows: Int get() = if (drawsNumberRow) KEY_ROWS + 1 else KEY_ROWS
@@ -59,6 +75,22 @@ internal data class KeyboardSizing(
     fun pageRowHeightDp(pageRows: Int): Float =
         if (pageRows == keyRows) rowHeightDp else rowHeightDp * keyRows / pageRows
 
+    /**
+     * The sizing of a page of [pageRows] rows: its row height ([pageRowHeightDp]) and key margin
+     * ([keyVerticalMarginDp]). This same object when both are the letter page's.
+     */
+    fun forPage(pageRows: Int): KeyboardSizing {
+        val row = pageRowHeightDp(pageRows)
+        val margin = keyVerticalMarginDp(pageRows, isLandscape)
+        return if (row == rowHeightDp && margin == keyVerticalMarginDp) {
+            this
+        } else {
+            copy(rowHeightDp = row, keyVerticalMarginDp = margin)
+        }
+    }
+
+    val keyVerticalMargin: Dp get() = keyVerticalMarginDp.dp
+
     /** Toolbar plus key area, the same in every state (#139). */
     val totalHeightDp: Float get() = TOOLBAR_HEIGHT_DP + keyAreaHeightDp
 
@@ -72,6 +104,23 @@ internal const val MAX_ROW_HEIGHT_DP = 64f
 internal const val MAX_LABEL_FONT_SCALE = 1.3f
 
 private const val KEY_ROWS = 4
+
+/**
+ * The margin above and below a drawn key on a page of [pageRows] rows, as iOS draws its iPhone keys
+ * (getdictus/dictus-ios develop dcfd248):
+ * - a four-row page, half the gap between two rows of Apple's key plane
+ *   (`KeyPlaneGeometry.apple`, rowPitch less keyHeight): 11 pt upright, so 5.5, and 8 pt turned,
+ *   so 4;
+ * - any other page (the letters under the number row, #135), the theme's margin, which iOS keeps
+ *   where its key plane does not apply (`Theme.makeiPhoneMetrics`): 5.5 upright, 3.5 turned.
+ *
+ * One margin on every row: iOS's plane also moves the outer rows' edges, which is #557.
+ */
+internal fun keyVerticalMarginDp(pageRows: Int, isLandscape: Boolean): Float = when {
+    !isLandscape -> 5.5f
+    pageRows == KEY_ROWS -> 4f
+    else -> 3.5f
+}
 private const val KEY_AREA_PADDING_DP = 4f
 private const val TOOLBAR_HEIGHT_DP = 52f
 private const val ROW_SHARE_OF_NARROW_SIDE = 0.135f
@@ -83,16 +132,25 @@ internal fun keyboardSizing(
     screenHeightDp: Float,
     fontScale: Float,
     numberRow: Boolean = false,
+    // Configuration.smallestScreenWidthDp; tests may leave it to the screen's narrow side.
+    smallestScreenWidthDp: Int = minOf(screenWidthDp, screenHeightDp).toInt(),
 ): KeyboardSizing {
     val isLandscape = screenWidthDp > screenHeightDp
+    val maxRow = if (LargeScreen.isLarge(smallestScreenWidthDp)) {
+        LargeScreen.KEYBOARD_MAX_ROW_HEIGHT_DP
+    } else {
+        MAX_ROW_HEIGHT_DP
+    }
     val preferredRow = ROW_SHARE_OF_NARROW_SIDE * minOf(screenWidthDp, screenHeightDp)
     val maxShare = if (isLandscape) MAX_SHARE_LANDSCAPE else MAX_SHARE_PORTRAIT
     val cappedRow = (maxShare * screenHeightDp - TOOLBAR_HEIGHT_DP - KEY_AREA_PADDING_DP) / KEY_ROWS
-    val row = minOf(preferredRow, cappedRow, MAX_ROW_HEIGHT_DP).coerceAtLeast(MIN_ROW_HEIGHT_DP)
+    val row = minOf(preferredRow, cappedRow, maxRow).coerceAtLeast(MIN_ROW_HEIGHT_DP)
     return KeyboardSizing(
         rowHeightDp = row,
         labelFontScale = minOf(fontScale, MAX_LABEL_FONT_SCALE),
         drawsNumberRow = numberRow && !isLandscape,
+        maxWidthDp = LargeScreen.keyboardMaxWidthDp(smallestScreenWidthDp),
+        isLandscape = isLandscape,
     )
 }
 
@@ -109,12 +167,19 @@ internal val LocalKeyboardSizing = staticCompositionLocalOf {
 @Composable
 internal fun rememberKeyboardSizing(numberRow: Boolean = false): KeyboardSizing {
     val configuration = LocalConfiguration.current
-    return remember(configuration.screenWidthDp, configuration.screenHeightDp, configuration.fontScale, numberRow) {
+    return remember(
+        configuration.screenWidthDp,
+        configuration.screenHeightDp,
+        configuration.smallestScreenWidthDp,
+        configuration.fontScale,
+        numberRow,
+    ) {
         keyboardSizing(
             screenWidthDp = configuration.screenWidthDp.toFloat(),
             screenHeightDp = configuration.screenHeightDp.toFloat(),
             fontScale = configuration.fontScale,
             numberRow = numberRow,
+            smallestScreenWidthDp = configuration.smallestScreenWidthDp,
         )
     }
 }

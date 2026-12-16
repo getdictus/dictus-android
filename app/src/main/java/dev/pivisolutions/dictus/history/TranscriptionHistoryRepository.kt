@@ -11,6 +11,9 @@ interface TranscriptionHistoryRepository {
     suspend fun deleteById(id: Long): Boolean
     suspend fun clear()
 
+    /** A voice note's transcript was seen (#429); false when it was already read or is gone. */
+    suspend fun markOpened(id: Long, atMillis: Long): Boolean
+
     companion object {
         /** iOS `TranscriptionHistoryStore.maxRecords`: the oldest entry falls off when the 201st arrives. */
         const val MAX_ENTRIES = 200
@@ -27,6 +30,7 @@ class RoomTranscriptionHistoryRepository(
     override suspend fun clear() {
         dao.deleteAll()
     }
+    override suspend fun markOpened(id: Long, atMillis: Long): Boolean = dao.markOpened(id, atMillis) == 1
 }
 
 data class TranscriptionHistoryMetadata(

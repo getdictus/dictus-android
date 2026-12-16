@@ -3,6 +3,7 @@ package dev.pivisolutions.dictus.history
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.pivisolutions.dictus.core.voicenotes.KeyboardVoiceNoteStore
 import dev.pivisolutions.dictus.debug.TranscriptionDebugStore
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -26,17 +27,26 @@ data class HistoryUiState(
 
 enum class HistoryFailure { LOAD, DELETE }
 
+/**
+ * @param withdrawFromKeyboard takes a deleted voice note out of the keyboard too, iOS
+ *   `HistoryView.delete` (#428).
+ */
 @HiltViewModel
 class HistoryViewModel(
     private val repository: TranscriptionHistoryRepository,
     private val debugStore: TranscriptionDebugStore,
     private val io: CoroutineDispatcher,
+    private val withdrawFromKeyboard: (voiceNoteId: String) -> Unit = {},
 ) : ViewModel() {
 
     @Inject constructor(
         repository: TranscriptionHistoryRepository,
         debugStore: TranscriptionDebugStore,
-    ) : this(repository, debugStore, Dispatchers.IO)
+        keyboardVoiceNotes: KeyboardVoiceNoteStore,
+    ) : this(repository, debugStore, Dispatchers.IO, { keyboardVoiceNotes.withdraw(it) })
+
+    // A voice note to open once the history has loaded: « Ouvrir dans Dictus » from the keyboard.
+    private var pendingVoiceNoteId: String? = null
 
     private val _uiState = MutableStateFlow(HistoryUiState())
     val uiState: StateFlow<HistoryUiState> = _uiState.asStateFlow()
@@ -55,6 +65,7 @@ class HistoryViewModel(
                         },
                         failure = null,
                     )
+                    pendingVoiceNoteId?.let(::openVoiceNote)
                 }
             } catch (cancellation: CancellationException) {
                 throw cancellation
@@ -72,9 +83,27 @@ class HistoryViewModel(
     }
 
     fun openDetail(id: Long) {
-        if (_uiState.value.entries.any { it.id == id }) {
-            _uiState.value = _uiState.value.copy(selectedEntryId = id)
+        val entry = _uiState.value.entries.firstOrNull { it.id == id } ?: return
+        _uiState.value = _uiState.value.copy(selectedEntryId = id)
+        // Opening a voice note here is reading it (iOS `VoiceNoteResultView`, #429).
+        if (entry.isUnreadVoiceNote) {
+            viewModelScope.launch {
+                try {
+                    repository.markOpened(id, System.currentTimeMillis())
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (_: Exception) {
+                    Timber.e("Voice note read mark failed")
+                }
+            }
         }
+    }
+
+    /** Opens the history row of a shared voice note, now or as soon as the history has loaded. */
+    fun openVoiceNote(voiceNoteId: String) {
+        val entry = _uiState.value.entries.firstOrNull { it.voiceNoteId == voiceNoteId }
+        pendingVoiceNoteId = if (entry == null && _uiState.value.isLoading) voiceNoteId else null
+        entry?.let { openDetail(it.id) }
     }
 
     fun closeDetail() {
@@ -87,11 +116,14 @@ class HistoryViewModel(
 
     fun confirmDelete() {
         val id = _uiState.value.pendingDeleteId ?: return
+        val voiceNoteId = _uiState.value.entries.firstOrNull { it.id == id }?.voiceNoteId
         _uiState.value = _uiState.value.copy(pendingDeleteId = null)
         viewModelScope.launch {
             try {
                 if (!repository.deleteById(id)) {
                     _uiState.value = _uiState.value.copy(failure = HistoryFailure.DELETE)
+                } else if (voiceNoteId != null) {
+                    withContext(io) { withdrawFromKeyboard(voiceNoteId) }
                 }
             } catch (cancellation: CancellationException) {
                 throw cancellation

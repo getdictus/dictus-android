@@ -53,7 +53,7 @@ Implementation details stay out of the map: only user paths, stable handles, req
 | [`keyboard.emoji`](keyboard.emoji.md) | Emoji | Free | partial | Yes |
 | [`feedback.sounds-haptics`](feedback.sounds-haptics.md) | Sounds and haptics | Free | present | Settings only; no sound or vibration captured |
 | [`vocabulary`](vocabulary.md) | Custom vocabulary | Pro | partial | Yes with « Forcer Dictus Pro » (Debug build), from the Dictus Pro hub; add a test term and delete it |
-| [`voice-notes`](voice-notes.md) | Voice notes transcription | Pro | partial | Yes with « Forcer Dictus Pro » (Debug build); share a test clip, delete its card |
+| [`voice-notes`](voice-notes.md) | Voice notes transcription | Pro | partial | Yes with « Forcer Dictus Pro » (Debug build); share a test clip, insert it from the keyboard reader, delete it with the reader's bin |
 | [`pro.subscription`](pro.subscription.md) | Dictus Pro purchase and hub | Pro | partial | Hub yes with « Forcer Dictus Pro »; paywall in a `playstoreDebug` build with `debug_play_billing_enabled`; no purchase (no product, Pierre's test account) |
 | [`onboarding`](onboarding.md) | Onboarding | Free | partial | No: needs a fresh install (data wipe forbidden) |
 | [`diagnostics.logs`](diagnostics.logs.md) | Debug logs and diagnostics | Free | present | Yes (never « Effacer », never send) |
@@ -75,7 +75,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `smart-modes` | Pro on iOS — absent | absent | no |
 | `history` | Pro | partial — list, detail, delete, search, clear, 200-entry cap, switch; saved only for Pro with the switch on (#202). No locked Home hint (no paywall) | no |
 | [`vocabulary`](vocabulary.md) | Pro | partial — no suggestions | no |
-| [`voice-notes`](voice-notes.md) | Pro | partial — no Smart Mode, no voice-note language setting, no keyboard reader | no |
+| [`voice-notes`](voice-notes.md) | Pro | partial — no Smart Mode, no voice-note language setting | no |
 | [`typing.autocorrect`](typing.autocorrect.md) | Free | present | no |
 | [`typing.learned-words`](typing.learned-words.md) | Free | present | no |
 | [`keyboard.languages`](keyboard.languages.md) | Free | partial — panel and layout pills behind `debug_keyboard_panel` (#191), number row behind its switch (#135) | no |
@@ -120,13 +120,13 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `smart-modes.translate` | Pro on iOS — absent | absent | no |
 | `smart-modes.pin` | Pro on iOS — absent | absent | no |
 | `smart-modes.toggle` | Pro on iOS — absent | absent | no |
-| `history.list` | Pro | present — the oldest entries are dropped beyond 200 on insertion (#202) | no |
+| `history.list` | Pro | present — the oldest entries are dropped beyond 200 on insertion (#202); a pull down closes the screen when the finger lifts (a cancelled touch closes nothing), past 96 dp or from 24 dp with a flick faster than 1000 dp/s, in every state (list, empty, loading, error); the screen does not follow the finger (iOS sheet does, #311) | no |
 | `history.search` | Pro | present — « Rechercher dans les transcriptions », case- and accent-insensitive, « Aucun résultat » (#202) | no |
 | `history.delete` | Pro | present | no |
 | `history.detail` | Pro | present — copy, share; the text is selectable, and the selection toolbar offers « Ajouter au vocabulaire » after Copy when the vocabulary is available (Pro and its switch); it opens « Nouveau terme » on the detail with the selection as the variant, and merges into a term already stored (#210, iOS #723) | no |
 | `history.clear` | Pro | present — Réglages → Transcription → « Effacer l’historique » with the count, as on iOS, shown while entitled or while something is saved, history or transcription debug log, Pro or not (iOS #906); « Tout supprimer » empties both; also on the History screen (Android-only), same two stores; confirmation « Tout supprimer » / « Annuler » (#202) | no |
 | `history.toggle` | Pro | present — at the top of the history opened from the Pro hub; off: entries kept, dimmed and locked, nothing new saved (#202) | no |
-| `history.home-entry` | Pro | present — « Balayez pour l’historique » and the swipe, for a user entitled to the history (#202); no locked hint (no paywall) | no |
+| `history.home-entry` | Pro | present — « Balayez pour l’historique » and the swipe, for a user entitled to the history (#202); on release the swipe opens History past 60 dp, or from 20 dp with a flick, as iOS HomeView (#311); no locked hint (no paywall) | no |
 | `vocabulary.add` | Pro | present | no |
 | `vocabulary.edit` | Pro | present | no |
 | `vocabulary.delete` | Pro | present — swipe only, no Edit mode | no |
@@ -138,9 +138,9 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `voice-notes.transcribe` | Pro | present | no |
 | `voice-notes.after-mode` | Pro on iOS — absent | absent | no |
 | `voice-notes.language` | Pro | partial — the dictation language is used, no setting of its own | no |
-| `voice-notes.reader` | Pro on iOS — absent | absent | no |
-| `voice-notes.insert` | Pro on iOS — absent | absent | no |
-| `voice-notes.delete` | Pro | present — in the app, not the keyboard | no |
+| `voice-notes.reader` | Pro | partial — the reader opens by itself once per note and from ☰ while it glows; iOS's ☰ tap always opens it (empty state included), Android's ☰ tap keeps cycling the language when no note waits (#428) | no |
+| `voice-notes.insert` | Pro | present — « Insérer » in the keyboard reader (#428) | no |
+| `voice-notes.delete` | Pro | present — the reader's bin takes it out of the keyboard; deleting its History row takes it out too (#428) | no |
 | `voice-notes.toggle` | Pro | present | no |
 | `voice-notes.progress-activity` | N/A | iOS-only (N/A) | no |
 | `typing.suggestions` | Free | present | no |
@@ -241,10 +241,10 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `app.pro.history` | Pro | present — the history pushed from the hub, its switch on top (#202) | no |
 | `app.pro.vocabulary` | Pro | present — from the Pro hub, as on iOS | no |
 | `app.pro.vocabulary.term-editor` | Pro | present | no |
-| `app.pro.voice-notes` | Pro | present — from the Pro hub, as on iOS; the switch heads the notes list | no |
+| `app.pro.voice-notes` | Pro | present — from the Pro hub, as on iOS: the switch and how to share (no language or Smart Mode picker, absent on Android); the notes list of #204 is gone (#428) | no |
 | `app.paywall` | Pro on iOS — absent | absent | no |
 | `app.pro.trial-announcement` | Pro on iOS — absent | absent | no |
-| `app.voice-note.result` | Pro | present — a card in the list, not iOS's swiped stack | no |
+| `app.voice-note.result` | Pro | present — opened from the History, or from the keyboard reader's « Ouvrir dans Dictus » | no |
 | `kbd.keys` | Free | present | no |
 | `kbd.no-full-access` | N/A | iOS-only (N/A) | no |
 | `kbd.dictation-error` | Free | present — « La dictée a échoué… » in the keyboard bar; no overlay (#247) | no |
@@ -254,17 +254,19 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `kbd.accent-popup` | Free | present — one row, per-language lists in Apple's order; the key's own letter is not repeated (#406, iOS #1046) | no |
 | `kbd.panel` | Free | partial — behind `debug_keyboard_panel` (#191) | no |
 | `kbd.emoji` | Free | present | no |
-| `kbd.voice-note-reader` | Pro on iOS — absent | absent | no |
+| `kbd.voice-note-reader` | Pro | present (#428) | no |
 | `kbd.smart-mode-fan` | Pro on iOS — absent | absent | no |
 | `kbd.suggestions` | Free | present | no |
 | `sys.settings.full-access` | N/A | iOS-only (N/A) | no |
-| `share.voice-note` | Pro | present — a dialog for a refusal, nothing for an accepted file | no |
+| `share.voice-note` | Pro | present — a dialog for a refusal; an accepted file closes the share, Dictus stays in the background (#428) | no |
 | `widget.live-activity` | N/A | iOS-only (N/A) | no |
 | [`appearance`](appearance.md) | Free | present — theme and interface language | yes |
 | `appearance.theme` | Free | present | yes |
 | `appearance.ui-language` | Free | present | yes |
+| `appearance.large-screen` | Free | present — app and its sheets at most 600 dp wide, centred, on tablets and open foldables (#365) | yes |
 | `dictation.notification` | Free | present — « Dictus – Enregistrement » notification + « Arrêter » (not visible on the Pixel: notifications denied) | yes |
 | `dictation.switch-keyboard` | Free | present — globe « Changer de clavier » during a recording → keyboard picker (#190) | yes |
+| `keyboard.large-screen` | Free | present — keys at most 600 dp wide and 54 dp rows on tablets and open foldables (#365) | yes |
 | `typing.trackpad` | Free | present — long press on space + drag | yes |
 | `typing.adaptive-accent-key` | Free | present — AZERTY ' key → é à ù î ô | yes |
 | `typing.suggestions-toggle` | Free | present | yes |
@@ -283,10 +285,11 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `sys.ime-picker` | Free | present | yes |
 | `sys.settings.ime` | Free | present | yes |
 | `sys.notification.recording` | Free | present | yes |
+| `sys.notification.voice-note` | Pro | present — Android's stand-in for iOS's Live Activity (`voice-notes.progress-activity`, N/A), #428 | yes |
 
-**Count** (211 IDs: 188 iOS + 23 Android-only): present **104**, partial **17**, absent **39**, iOS-only (N/A) **27**, retired **1**, Android-only **23**.
+**Count** (214 IDs: 188 iOS + 26 Android-only): present **108**, partial **18**, absent **36**, iOS-only (N/A) **27**, retired **1**, Android-only **26**.
 
-Of the 157 iOS IDs that apply to Android: 102 present, 17 partial, 38 absent. 23 of these absent IDs are iOS Pro features (Smart Modes, history, vocabulary, voice notes, subscription, with their screens); the other 15 are free on iOS.
+Of the 157 iOS IDs that apply to Android: 104 present, 18 partial, 35 absent. 20 of these absent IDs are iOS Pro features (Smart Modes, history, vocabulary, voice notes, subscription, with their screens); the other 15 are free on iOS.
 
 ## Design gaps with iOS
 
@@ -294,14 +297,14 @@ Screen by screen, what looks different between the Android captures of `../scree
 
 1. **Keyboard bar — `kbd.keys`, `kbd.suggestions`** (closed by #139).
    - iOS: a single bar above the keys: ☰ on the left, suggestions in the middle, the mic (blue pill) on the right; « Annuler » also shows there.
-   - Android (since #139): the same single 52 dp bar; the centre slot shows the notice, then the « Annuler » pill, then the suggestions, each in place of ☰. Remaining gap: a tap on ☰ cycles the language instead of opening the voice notes (#209, #191).
+   - Android (since #139): the same single 52 dp bar; the centre slot shows the notice, then the « Annuler » pill, then the suggestions, each in place of ☰. Remaining gap: a tap on ☰ cycles the language instead of opening the voice notes; it opens them only while a shared note is waiting and ☰ glows (#209, #191, #428).
 2. **Dictation in the keyboard — `kbd.recording`**
    - iOS: ✕ and ✓ in the keyboard bar, waveform above the keys.
    - Android: a panel that replaces the whole keyboard: ✕ / ✓ glass capsules at the top (#239), waveform + timer (20 sp, medium, monospaced, like iOS since #190) + « En écoute… » in the middle, and at the bottom left a globe « Changer de clavier » stuck to the system keyboard's navigation bar (next to ⌄), which opens the Android keyboard picker (#190; a `Réglages` gear before).
    - Proposal: align the recording bar with #139.
 3. **Keyboard languages — `kbd.panel`**
    - iOS: long press on ☰: a panel lists « Français » / « English » / « Español » / « Deutsch » and the layouts, closed with ✕.
-   - Android: a tap on ☰ moves to the next language (FR→EN→ES→DE), a long press opens Settings (#139). Nothing hints at these gestures. With `debug_keyboard_panel` on (#191), the tap opens the panel instead: same list, same pills, ✕ and gear in the bar; the long press still opens Settings (Android has no voice note reader for the tap).
+   - Android: a tap on ☰ moves to the next language (FR→EN→ES→DE), a long press opens Settings (#139). Nothing hints at these gestures. With `debug_keyboard_panel` on (#191), the tap opens the panel instead: same list, same pills, ✕ and gear in the bar; the long press still opens Settings. While a shared voice note waits, ☰ glows and its tap opens the voice note reader instead (#428).
    - Proposal: a ☰ menu (or a long press on the code) that lists the languages and the layout, like iOS.
 4. **Home without a model — `app.home`**
    - iOS: without a model, a « Télécharger un modèle pour commencer » card links to Models and replaces « Nouvelle dictée ».

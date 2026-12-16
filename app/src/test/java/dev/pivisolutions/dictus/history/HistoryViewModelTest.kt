@@ -234,6 +234,32 @@ class HistoryViewModelTest {
         assertEquals(HistoryFailure.DELETE, viewModel.uiState.value.failure)
     }
 
+    @Test
+    fun `deleting a voice note takes it out of the keyboard too, a dictation touches nothing`() = runTest(dispatcher) {
+        val repository = FakeRepository()
+        val withdrawn = mutableListOf<String>()
+        val viewModel = HistoryViewModel(repository, debugStore, dispatcher) { withdrawn += it }
+        repository.emit(listOf(entry(1, 1), entry(2, 2).copy(source = TranscriptionSource.SHARED_FILE, voiceNoteId = "note-2")))
+        advanceUntilIdle()
+
+        viewModel.requestDelete(1)
+        viewModel.confirmDelete()
+        viewModel.requestDelete(2)
+        viewModel.confirmDelete()
+        advanceUntilIdle()
+        assertEquals(listOf("note-2"), withdrawn)
+    }
+
+    @Test
+    fun `the keyboard's Open in Dictus opens the voice note's row once the history has loaded`() = runTest(dispatcher) {
+        val repository = FakeRepository()
+        val viewModel = HistoryViewModel(repository, debugStore, dispatcher)
+        viewModel.openVoiceNote("note-7")
+        repository.emit(listOf(entry(7, 1).copy(source = TranscriptionSource.SHARED_FILE, voiceNoteId = "note-7")))
+        advanceUntilIdle()
+        assertEquals(7L, viewModel.uiState.value.selectedEntryId)
+    }
+
     private class FakeRepository : TranscriptionHistoryRepository {
         private val history = MutableSharedFlow<List<TranscriptionHistoryEntry>>(replay = 1)
         val deletedIds = mutableListOf<Long>()
@@ -256,6 +282,7 @@ class HistoryViewModelTest {
             clearCalls++
             history.emit(emptyList())
         }
+        override suspend fun markOpened(id: Long, atMillis: Long): Boolean = false
         suspend fun emit(entries: List<TranscriptionHistoryEntry>) = history.emit(entries)
     }
 

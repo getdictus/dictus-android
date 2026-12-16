@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
@@ -79,6 +80,10 @@ import kotlin.math.PI
  * stays on the space bar. With [keyboardPanelEnabled] (#191, debug switch) the tap opens the
  * keyboard panel instead, and while [isPanelOpen] the bar is iOS `ToolbarView.panelBar`: ✕ where ☰
  * sits, the gear at the other end, no centre slot and no mic.
+ * While the keyboard offers a shared voice note ([menuHalo], #428) ☰ wears the mic's halo and its
+ * tap opens the voice note reader instead (iOS `ToolbarView.hamburgerButton`, `ringed`). iOS gives
+ * the tap to the reader always and moves the panel to a long press; Android keeps its ☰ tap, which
+ * every user relies on, and gives it to the reader only while a note is waiting.
  * Mic pill ported from iOS `AnimatedMicButton(isPill: true, animatesIdleGlow: false)` (#239):
  * a 56x36 capsule inside the 66x46 `DictusHalo` glass ring, which stays still in the keyboard.
  * The ring sits 8dp from the bar's end, as ☰ does from its start (#358).
@@ -118,6 +123,8 @@ fun KeyboardToolbar(
     keyboardPanelEnabled: Boolean = false,
     isPanelOpen: Boolean = false,
     onPanelToggle: () -> Unit = {},
+    menuHalo: Boolean = false,
+    onOpenVoiceNotes: () -> Unit = {},
 ) {
     if (isPanelOpen) {
         KeyboardPanelBar(onClose = onPanelToggle, onOpenSettings = onOpenSettings, modifier = modifier)
@@ -126,7 +133,13 @@ fun KeyboardToolbar(
     val view = LocalView.current
     // The gesture handler below outlives recompositions: it reads the latest switch and actions
     // here, so a switch read from the DataStore after the first touch still takes effect.
-    val menuTap by rememberUpdatedState(if (keyboardPanelEnabled) onPanelToggle else onCycleLanguage)
+    val menuTap by rememberUpdatedState(
+        when {
+            menuHalo -> onOpenVoiceNotes
+            keyboardPanelEnabled -> onPanelToggle
+            else -> onCycleLanguage
+        },
+    )
     val menuLongPress by rememberUpdatedState(onOpenSettings)
     val micInteraction = remember { MutableInteractionSource() }
     val isMicPressed by micInteraction.collectIsPressedAsState()
@@ -160,6 +173,7 @@ fun KeyboardToolbar(
     // Resolved here: the semantics block below is not composable.
     val menuDescription = stringResource(R.string.ime_menu_description)
     val cycleLanguageLabel = stringResource(R.string.ime_language_key_cycle_action)
+    val openVoiceNotesLabel = stringResource(R.string.ime_voice_note_open_reader)
     val openSettingsLabel = stringResource(R.string.ime_language_key_settings_action)
 
     val centreSlot = ToolbarCentreSlot.resolve(
@@ -195,9 +209,15 @@ fun KeyboardToolbar(
                     .semantics {
                         contentDescription = menuDescription
                         // The panel's tap has no custom label: TalkBack reads « Menu du clavier ».
-                        onClick(if (keyboardPanelEnabled) null else cycleLanguageLabel) {
+                        onClick(
+                            when {
+                                menuHalo -> openVoiceNotesLabel
+                                keyboardPanelEnabled -> null
+                                else -> cycleLanguageLabel
+                            },
+                        ) {
                             HapticHelper.performKeyHaptic(view)
-                            if (keyboardPanelEnabled) onPanelToggle() else onCycleLanguage()
+                            menuTap()
                             true
                         }
                         onLongClick(openSettingsLabel) {
@@ -222,14 +242,35 @@ fun KeyboardToolbar(
                     modifier = Modifier
                         .width(56.dp)
                         .height(36.dp)
+                        .then(
+                            // iOS `DictusHalo` at the mic's resting 0.45, 2 pt: a note is waiting.
+                            if (menuHalo) {
+                                Modifier.drawBehind {
+                                    val stroke = 2.dp.toPx()
+                                    val inset = MENU_HALO_OUTSET.toPx() - stroke / 2
+                                    val halo = CircleShape.createOutline(
+                                        Size(size.width + 2 * inset, size.height + 2 * inset),
+                                        layoutDirection,
+                                        this,
+                                    )
+                                    translate(-inset, -inset) {
+                                        drawOutline(halo, DictusColors.Accent.copy(alpha = 0.45f), style = Stroke(stroke))
+                                    }
+                                }
+                            } else {
+                                Modifier
+                            },
+                        )
                         .clip(CircleShape)
-                        .keyboardGlass(CircleShape),
+                        .keyboardGlass(CircleShape)
+                        .testTag("ime_menu"),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_menu),
                         contentDescription = null,
-                        tint = keyboardGlass().iconSecondary,
+                        // The three lines in the halo's blue, iOS: « notes are here » even where the ring reads faintly.
+                        tint = if (menuHalo) DictusColors.Accent else keyboardGlass().iconSecondary,
                         // SF line.3.horizontal at 17 pt, as iOS draws it.
                         modifier = Modifier.size(20.dp),
                     )
@@ -400,15 +441,17 @@ private fun KeyboardPanelBar(
  * circle (the gear), inside a touch target at least 44dp on each axis.
  */
 @Composable
-private fun PanelBarIcon(
+internal fun PanelBarIcon(
     @DrawableRes iconRes: Int,
     description: String,
     width: Dp,
     onClick: () -> Unit,
+    tint: Color = keyboardGlass().iconSecondary,
+    modifier: Modifier = Modifier,
 ) {
     val view = LocalView.current
     Box(
-        modifier = Modifier
+        modifier = modifier
             .width(maxOf(width, 44.dp))
             .height(44.dp)
             .clickable(
@@ -440,7 +483,7 @@ private fun PanelBarIcon(
             Icon(
                 painter = painterResource(iconRes),
                 contentDescription = null,
-                tint = keyboardGlass().iconSecondary,
+                tint = tint,
                 modifier = Modifier.size(20.dp),
             )
         }
@@ -522,7 +565,10 @@ private fun RowScope.DictationNoticeText(@StringRes text: Int) {
 }
 
 // iOS ToolbarView.toolbarHeight.
-private val TOOLBAR_HEIGHT = 52.dp
+internal val TOOLBAR_HEIGHT = 52.dp
+
+// The ☰ halo sits 3dp off the capsule, inside the bar's 8dp start margin.
+private val MENU_HALO_OUTSET = 3.dp
 
 // How far the mic's halo reaches past the pill: the 66x46 ring around the 56x36 pill.
 internal val MIC_HALO_OUTSET = 5.dp
