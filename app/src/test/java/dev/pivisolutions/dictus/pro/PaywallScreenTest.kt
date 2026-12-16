@@ -1,5 +1,6 @@
 package dev.pivisolutions.dictus.pro
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -8,6 +9,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.pivisolutions.dictus.core.premium.ProOffers
 import dev.pivisolutions.dictus.core.premium.ProPlan
 import dev.pivisolutions.dictus.core.premium.ProPlanPeriod
@@ -110,6 +115,48 @@ class PaywallScreenTest {
     fun `a purchase shows the thank-you screen`() {
         show(PaywallViewModel.State(offers = ProOffers.Loaded(plans), purchase = ProPurchaseState.Purchased))
         composeRule.onNodeWithText("Welcome to Dictus Pro").assertIsDisplayed()
+    }
+
+    @Test
+    fun `under the thank-you screen nothing of the sales page can be tapped`() {
+        show(PaywallViewModel.State(offers = ProOffers.Loaded(plans), purchase = ProPurchaseState.Purchased))
+        composeRule.onNodeWithTag("paywall_success").assertIsDisplayed()
+        composeRule.onNodeWithTag("paywall_restore").assertDoesNotExist()
+        composeRule.onNodeWithTag("paywall_cta").assertDoesNotExist()
+        composeRule.onNodeWithTag("paywall_close").assertDoesNotExist()
+    }
+
+    @Test
+    fun `back from the Play Store after a code, the purchases are read once, not before`() {
+        val owner = object : LifecycleOwner {
+            val registry = LifecycleRegistry.createUnsafe(this)
+            override val lifecycle: Lifecycle get() = registry
+        }
+        owner.registry.currentState = Lifecycle.State.RESUMED
+        var returns = 0
+        lateinit var markOpened: () -> Unit
+        composeRule.setContent {
+            CompositionLocalProvider(LocalLifecycleOwner provides owner) {
+                markOpened = rememberStoreReturn(onReturn = { returns++ })
+            }
+        }
+
+        // « Saisir un code »: Dictus is still in front until the Play Store page opens.
+        composeRule.runOnIdle { markOpened() }
+        composeRule.waitForIdle()
+        assertEquals(0, returns)
+
+        // The Play Store page in front, then back to Dictus.
+        composeRule.runOnIdle { owner.registry.currentState = Lifecycle.State.STARTED }
+        composeRule.runOnIdle { owner.registry.currentState = Lifecycle.State.RESUMED }
+        composeRule.waitForIdle()
+        assertEquals(1, returns)
+
+        // A later return without a code reads nothing.
+        composeRule.runOnIdle { owner.registry.currentState = Lifecycle.State.STARTED }
+        composeRule.runOnIdle { owner.registry.currentState = Lifecycle.State.RESUMED }
+        composeRule.waitForIdle()
+        assertEquals(1, returns)
     }
 
     @Test

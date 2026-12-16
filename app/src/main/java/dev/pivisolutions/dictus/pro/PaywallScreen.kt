@@ -41,6 +41,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -77,16 +79,7 @@ import dev.pivisolutions.dictus.core.theme.LocalDictusColors
 fun PaywallRoute(onClose: () -> Unit, viewModel: PaywallViewModel) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
-    // Set by « Saisir un code »: back from the Play Store, the purchases are read again.
-    // Saveable: an activity recreated while the Play Store page is open must still refresh on return.
-    var redeemOpened by rememberSaveable { mutableStateOf(false) }
-    LifecycleResumeEffect(redeemOpened) {
-        if (redeemOpened) {
-            redeemOpened = false
-            viewModel.onReturnFromStore()
-        }
-        onPauseOrDispose {}
-    }
+    val markRedeemOpened = rememberStoreReturn(onReturn = viewModel::onReturnFromStore)
     val redeemUrl = stringResource(R.string.paywall_redeem_url)
     PaywallScreen(
         state = state,
@@ -96,7 +89,7 @@ fun PaywallRoute(onClose: () -> Unit, viewModel: PaywallViewModel) {
         onPurchase = { (context as? Activity)?.let(viewModel::purchase) },
         onRestore = viewModel::restore,
         onRedeem = {
-            redeemOpened = true
+            markRedeemOpened()
             context.startActivity(Intent(Intent.ACTION_VIEW, redeemUrl.toUri()))
         },
         onDismissOutcome = viewModel::clearPurchaseState,
@@ -105,6 +98,29 @@ fun PaywallRoute(onClose: () -> Unit, viewModel: PaywallViewModel) {
             onClose()
         },
     )
+}
+
+/**
+ * « Saisir un code » leaves for the Play Store: back in Dictus, [onReturn] reads the purchases
+ * again. Returns what marks the page as opened.
+ *
+ * The flag is saveable, so an activity recreated while the Play Store page is open still refreshes
+ * on return. It is not the effect's key: a new key registers a new observer, which gets ON_RESUME
+ * at once while the activity has not paused yet, and the refresh ran before the Play Store page
+ * even opened, none after (#5, CodeRabbit). One observer reads the flag at each real resume.
+ */
+@Composable
+internal fun rememberStoreReturn(onReturn: () -> Unit): () -> Unit {
+    var opened by rememberSaveable { mutableStateOf(false) }
+    val currentOnReturn by rememberUpdatedState(onReturn)
+    LifecycleResumeEffect(Unit) {
+        if (opened) {
+            opened = false
+            currentOnReturn()
+        }
+        onPauseOrDispose {}
+    }
+    return remember { { opened = true } }
 }
 
 /**
@@ -144,6 +160,12 @@ fun PaywallScreen(
             .background(MaterialTheme.colorScheme.background)
             .testTag("paywall"),
     ) {
+        // The sales content or the thank-you screen, never both: under the success screen, its
+        // hidden Restore and CTA still took taps (#5, CodeRabbit).
+        if (purchased) {
+            PurchaseSuccess(onContinue = onSuccessContinue)
+            return@Box
+        }
         Column(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Column(
                 modifier = Modifier
@@ -178,14 +200,11 @@ fun PaywallScreen(
                 onPrivacy = { open(privacyUrl) },
             )
         }
-        if (!purchased) {
-            CloseButton(
-                onClick = onClose,
-                modifier = Modifier.statusBarsPadding().padding(start = 16.dp, top = 4.dp),
-                testTag = "paywall_close",
-            )
-        }
-        if (purchased) PurchaseSuccess(onContinue = onSuccessContinue)
+        CloseButton(
+            onClick = onClose,
+            modifier = Modifier.statusBarsPadding().padding(start = 16.dp, top = 4.dp),
+            testTag = "paywall_close",
+        )
     }
 
     if (showsLifetimeTerms) {
