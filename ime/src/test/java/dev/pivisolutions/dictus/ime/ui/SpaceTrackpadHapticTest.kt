@@ -103,9 +103,9 @@ class SpaceTrackpadHapticTest {
         }
         composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
             down(center)
-            advanceEventTime(310L)
+            advanceEventTime(360L)
         }
-        composeRule.mainClock.advanceTimeBy(310L)
+        composeRule.mainClock.advanceTimeBy(360L)
         composeRule.waitForIdle()
     }
 
