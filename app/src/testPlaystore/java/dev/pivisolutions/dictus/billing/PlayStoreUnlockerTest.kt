@@ -11,16 +11,22 @@ import dev.pivisolutions.dictus.core.premium.ProPlanPeriod
 import dev.pivisolutions.dictus.core.premium.ProProductId
 import dev.pivisolutions.dictus.core.premium.ProPurchaseState
 import dev.pivisolutions.dictus.core.premium.ProStatus
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -137,7 +143,7 @@ class PlayStoreUnlockerTest {
         unlocker.offers.await { it is ProOffers.Loaded }
 
         unlocker.launchPurchase(activity, ProProductId.LIFETIME)
-        unlocker.purchaseState.await { it == ProPurchaseState.Purchasing }
+        fake.checkouts.await { it.size == 1 }
         fake.deliver(PlayPurchasesUpdate.Purchases(listOf(purchase(ProProductId.LIFETIME, acknowledged = false))))
 
         unlocker.purchaseState.await { it == ProPurchaseState.Purchased }
@@ -154,7 +160,7 @@ class PlayStoreUnlockerTest {
         unlocker.offers.await { it is ProOffers.Loaded }
 
         unlocker.launchPurchase(activity, ProProductId.YEARLY)
-        unlocker.purchaseState.await { it == ProPurchaseState.Purchasing }
+        fake.checkouts.await { it.size == 1 }
         fake.deliver(PlayPurchasesUpdate.Cancelled)
 
         unlocker.purchaseState.await { it == ProPurchaseState.Idle }
@@ -175,6 +181,8 @@ class PlayStoreUnlockerTest {
         unlocker.offers.await { it is ProOffers.Loaded }
 
         unlocker.launchPurchase(activity, ProProductId.MONTHLY)
+        // The sheet is open, so Purchasing is set: a Pending delivered earlier would be overwritten.
+        fake.checkouts.await { it.size == 1 }
         fake.deliver(PlayPurchasesUpdate.Purchases(listOf(purchase(ProProductId.MONTHLY, PlayPurchase.State.PENDING))))
         unlocker.purchaseState.await { it == ProPurchaseState.Pending }
         assertFalse(proStatus.isPaid.first())
@@ -274,6 +282,46 @@ class PlayStoreUnlockerTest {
         assertTrue(proStatus.isPaid.first())
     }
 
+    @Test
+    fun `a query started before a purchase completed cannot take its Pro away`() = runBlocking<Unit> {
+        switchOn()
+        val unlocker = unlocker()
+        // Restore's query reads Play's state before the purchase completes, then answers late.
+        val gate = CompletableDeferred<Unit>()
+        fake.queryGate = gate
+        val restore = async(Dispatchers.Default) { unlocker.restorePurchase() }
+        fake.queriesStarted.await { it == 1 }
+
+        fake.queryGate = null
+        fake.deliver(PlayPurchasesUpdate.Purchases(listOf(purchase(ProProductId.YEARLY, acknowledged = false))))
+        // Unserialized, the listener grants here; serialized, it waits for the query.
+        withTimeoutOrNull(500) { proStatus.isPaid.first { it } }
+        gate.complete(Unit)
+
+        assertFalse(restore.await())
+        assertTrue(proStatus.isPaid.await { it })
+        unlocker.purchaseState.await { it == ProPurchaseState.Purchased }
+        assertTrue(proStatus.isPaid.first())
+    }
+
+    @Test
+    fun `a paywall closed during a restore does not leave the next one on Purchasing`() = runBlocking<Unit> {
+        switchOn()
+        val unlocker = unlocker()
+        val gate = CompletableDeferred<Unit>()
+        fake.queryGate = gate
+        // The paywall's ViewModel scope.
+        val paywall = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        paywall.launch { unlocker.restorePurchase() }
+        fake.queriesStarted.await { it == 1 }
+        assertEquals(ProPurchaseState.Purchasing, unlocker.purchaseState.value)
+
+        paywall.cancel()
+        gate.complete(Unit)
+
+        unlocker.purchaseState.await { it == ProPurchaseState.Idle }
+    }
+
     private fun purchase(
         productId: String,
         state: PlayPurchase.State = PlayPurchase.State.PURCHASED,
@@ -297,7 +345,14 @@ class PlayStoreUnlockerTest {
 
         @Volatile var launchResult: PlayLaunchResult = PlayLaunchResult.Launched
         val acknowledged: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf())
-        val launched: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf())
+
+        /** The products whose checkout opened: once one is here, the unlocker set Purchasing. */
+        val checkouts = MutableStateFlow<List<String>>(emptyList())
+        val launched: List<String> get() = checkouts.value
+
+        /** Set, a purchases query reads [purchases] at once but answers only once it completes. */
+        @Volatile var queryGate: CompletableDeferred<Unit>? = null
+        val queriesStarted = MutableStateFlow(0)
 
         fun deliver(update: PlayPurchasesUpdate) {
             channel.trySend(update)
@@ -305,15 +360,22 @@ class PlayStoreUnlockerTest {
 
         override suspend fun connect(): Boolean = reachable
         override suspend fun queryProducts(): List<PlayProduct>? = products.takeIf { reachable }
-        override suspend fun queryPurchases(): List<PlayPurchase>? = purchases.takeIf { reachable }
+        override suspend fun queryPurchases(): List<PlayPurchase>? {
+            val snapshot = purchases.takeIf { reachable }
+            val gate = queryGate
+            queriesStarted.update { it + 1 }
+            gate?.await()
+            return snapshot
+        }
         override suspend fun acknowledge(purchaseToken: String): Boolean {
             acknowledged += purchaseToken
             return true
         }
 
         override fun launchPurchase(activity: Activity, productId: String): PlayLaunchResult {
-            launched += productId
-            return launchResult
+            val result = launchResult
+            checkouts.update { it + productId }
+            return result
         }
     }
 }

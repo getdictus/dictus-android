@@ -12,6 +12,7 @@ import dev.pivisolutions.dictus.core.premium.ProPurchaseState
 import dev.pivisolutions.dictus.core.premium.ProStatus
 import dev.pivisolutions.dictus.core.premium.ProUnlocker
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -64,6 +65,14 @@ class PlayStoreUnlocker(
 
     private val lock = Mutex()
 
+    /**
+     * Orders what writes the paid half: a reconciliation (query, then write) and the listener's
+     * grant never interleave, so a query that started before a purchase completed cannot write
+     * its older « not paid » after the listener granted Pro (#5, CodeRabbit). Separate from [lock],
+     * which [billing] takes inside it.
+     */
+    private val purchasesLock = Mutex()
+
     /** The switch as read once for this process: null until read. */
     private var open: Boolean? = null
 
@@ -73,7 +82,7 @@ class PlayStoreUnlocker(
     override fun start() {
         scope.launch {
             if (billing() == null) return@launch
-            refreshPurchases()
+            purchasesLock.withLock { refreshPurchases() }
             loadOffers()
         }
     }
@@ -103,18 +112,23 @@ class PlayStoreUnlocker(
         }
     }
 
-    override suspend fun restorePurchase(): Boolean {
-        if (billing() == null) return false
+    // Runs in the unlocker's scope, not the caller's: a paywall closed mid-restore cancels its
+    // ViewModel, and the restore must still settle the shared state rather than leave it on
+    // Purchasing for the next paywall (#5, CodeRabbit).
+    override suspend fun restorePurchase(): Boolean = scope.async {
+        if (billing() == null) return@async false
         mutablePurchaseState.value = ProPurchaseState.Purchasing
-        val paid = refreshPurchases()
-        // `paid` and not `isPro`, as iOS reads `isPaid` (#593): a forced entitlement is no purchase.
-        mutablePurchaseState.value = when (paid) {
-            true -> ProPurchaseState.Purchased
-            null -> ProPurchaseState.Failed(CODE_NOT_CONNECTED)
-            false -> if (mutablePurchaseState.value == ProPurchaseState.Pending) ProPurchaseState.Pending else ProPurchaseState.Idle
+        purchasesLock.withLock {
+            val paid = refreshPurchases()
+            // `paid` and not `isPro`, as iOS reads `isPaid` (#593): a forced entitlement is no purchase.
+            mutablePurchaseState.value = when (paid) {
+                true -> ProPurchaseState.Purchased
+                null -> ProPurchaseState.Failed(CODE_NOT_CONNECTED)
+                false -> if (mutablePurchaseState.value == ProPurchaseState.Pending) ProPurchaseState.Pending else ProPurchaseState.Idle
+            }
+            paid == true
         }
-        return paid == true
-    }
+    }.await()
 
     override fun clearPurchaseState() {
         mutablePurchaseState.value = ProPurchaseState.Idle
@@ -141,7 +155,8 @@ class PlayStoreUnlocker(
 
     /**
      * Reads what Play holds and writes the paid half from it. Returns whether Pro was found, or
-     * null when Play could not answer, in which case nothing is written.
+     * null when Play could not answer, in which case nothing is written. Callers hold
+     * [purchasesLock].
      */
     private suspend fun refreshPurchases(): Boolean? {
         val billing = billing() ?: return null
@@ -170,8 +185,11 @@ class PlayStoreUnlocker(
                 if (purchased.isNotEmpty()) {
                     billing?.let { acknowledge(it, purchased) }
                     // Only ever grants: a listener event never says that an older purchase ended.
-                    proStatus.setPaid(true)
-                    mutablePurchaseState.value = ProPurchaseState.Purchased
+                    // After any reconciliation in flight, so its older snapshot cannot undo this.
+                    purchasesLock.withLock {
+                        proStatus.setPaid(true)
+                        mutablePurchaseState.value = ProPurchaseState.Purchased
+                    }
                 } else if (ours.any { it.state == PlayPurchase.State.PENDING }) {
                     mutablePurchaseState.value = ProPurchaseState.Pending
                 }
@@ -184,7 +202,7 @@ class PlayStoreUnlocker(
     }
 
     /** Play says the account owns it already: read it back rather than sell it twice. */
-    private suspend fun settleAlreadyOwned() {
+    private suspend fun settleAlreadyOwned() = purchasesLock.withLock {
         mutablePurchaseState.value = when (refreshPurchases()) {
             true -> ProPurchaseState.Purchased
             else -> ProPurchaseState.Failed(CODE_ALREADY_OWNED)
