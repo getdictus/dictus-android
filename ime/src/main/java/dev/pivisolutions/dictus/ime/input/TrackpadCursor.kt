@@ -45,7 +45,7 @@ internal fun cursorOffsetByGraphemes(text: CharSequence, start: Int, delta: Int)
 /**
  * Moves the editor cursor by whole characters for the space-bar trackpad, reading only a bounded
  * window of text around it, as iOS reads only `documentContextBeforeInput` / `AfterInput`
- * (dictus-ios `DictusKeyboardBridge.swift:443-445`).
+ * (dictus-ios `DictusKeyboardBridge.swift:442-445`).
  *
  * WHY state: `getTextBeforeCursor` / `getTextAfterCursor` are bounded but carry no absolute offset,
  * which `setSelection` needs. The offset is this trackpad's own last target, kept while the editor
