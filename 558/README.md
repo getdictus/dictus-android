@@ -47,3 +47,18 @@ Field: `Ede` ([440-port-gap-taps.png](440-port-gap-taps.png)). No tap in a margi
 - Height: unchanged by the plane (`KeyboardView.swift:1577-1579`).
 
 An iOS screenshot is not needed for these values: the cited code gives them.
+
+## Emoji search mini keyboard (review fix, head `be0fd9a8`)
+
+Titus's review of `ea765f47` found that the emoji search's mini keyboard took the grid's new 5.5 dp margin through `KeyButton`, with no touch area past its drawing (`KeyTouchArea.NONE`). Its cells are about 23 dp tall in the picker's 216 dp key area, so the space bar was drawn 12 dp tall instead of 19 dp and the strip in between typed nothing. From `be0fd9a8` the margin is a `KeyButton` parameter that only the grid's `KeyRow` sets; the mini keyboard keeps develop's 2 dp.
+
+Before = `ime/src/main` of develop `756c7b1e`, after = `be0fd9a8`, both `assembleLibreDebug -Pdictus.emulatorAbi=true` on `dictus_api35`, keyboard-bench host field, 😊 then the search icon:
+
+| Board | Configuration |
+|---|---|
+| [440-emoji-search.png](440-emoji-search.png) | 440 dpi, portrait |
+| [160-emoji-search.png](160-emoji-search.png) | 160 dpi, portrait |
+
+Pixel comparison of the mini keyboard region, before vs after: identical at 440 dpi; at 160 dpi the largest difference is 5 grey levels out of 255, with no shift (mean 0.26 at offset 0 against 3.1 at ±1 px). The mini keyboard is drawn as on develop.
+
+`EmojiSearchKeyTouchTest` (taps 8 dp above and below the space bar's centre) fails on `ea765f47` and passes on `be0fd9a8`.
