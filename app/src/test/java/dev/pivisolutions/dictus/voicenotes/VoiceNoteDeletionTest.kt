@@ -7,12 +7,18 @@ import dev.pivisolutions.dictus.core.voicenotes.SharedAudioDecoding
 import dev.pivisolutions.dictus.core.voicenotes.SharedAudioFormat
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNote
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteQueueStore
+import dev.pivisolutions.dictus.debug.LanguageResolution
+import dev.pivisolutions.dictus.debug.Timings
+import dev.pivisolutions.dictus.debug.TranscriptionDebugEntry
+import dev.pivisolutions.dictus.debug.TranscriptionDebugMetrics
 import dev.pivisolutions.dictus.debug.TranscriptionDebugStore
 import dev.pivisolutions.dictus.history.HistoryClearViewModel
 import dev.pivisolutions.dictus.history.HistoryFailure
 import dev.pivisolutions.dictus.history.HistoryViewModel
 import dev.pivisolutions.dictus.history.TranscriptionHistoryEntry
 import dev.pivisolutions.dictus.history.TranscriptionHistoryRepository
+import dev.pivisolutions.dictus.history.VoiceNoteHistoryLock
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -65,6 +71,9 @@ class VoiceNoteDeletionTest {
         override suspend fun transcribeChunk(samples: FloatArray) = VoiceNoteChunk("bonjour", VoiceNoteReading("tiny", "fr"))
     }
 
+    /** The app's one lock between History deletions and the processor's save ([VoiceNoteHistoryLock]). */
+    private val lock = VoiceNoteHistoryLock().mutex
+
     private fun TestScope.processor(store: VoiceNoteQueueStore, save: suspend (VoiceNote, String, Long, VoiceNoteReading) -> TranscriptionHistoryEntry? = recorder::save) =
         VoiceNoteProcessor(
             store, engine, mayTranscribe = { true },
@@ -72,7 +81,19 @@ class VoiceNoteDeletionTest {
             saveToHistory = save, keyboard = keyboard,
             progress = object : VoiceNoteProgress { override fun show() = Unit; override fun hide() = Unit },
             scope = this,
+            historyLock = lock,
         )
+
+    private fun history(store: VoiceNoteQueueStore) =
+        HistoryViewModel(repository, debugStore, dispatcher, withdrawFromKeyboard = { keyboard.withdraw(it) }, forgetVoiceNotes = store::forget, lock = lock)
+
+    private fun settingsClear(store: VoiceNoteQueueStore) =
+        HistoryClearViewModel(repository, debugStore, dispatcher, forgetVoiceNotes = store::forget, lock = lock)
+
+    private fun admitOne(store: VoiceNoteQueueStore): VoiceNote {
+        val incoming = store.incomingFile().apply { writeText("ogg") }
+        return store.admit(listOf(incoming to VoiceNote(receivedAt = 2, audioFileName = null, format = SharedAudioFormat.OGG))).single()
+    }
 
     /**
      * One shared note, transcribed and saved in History, whose queue write then fails (storage
@@ -112,7 +133,7 @@ class VoiceNoteDeletionTest {
     fun `a voice note deleted from History after a failed queue write does not come back after a restart`() = runTest(dispatcher) {
         val (store, note) = noteSavedWhoseQueueWriteFailed()
 
-        val history = HistoryViewModel(repository, debugStore, dispatcher, forgetVoiceNotes = store::forget)
+        val history = history(store)
         advanceUntilIdle()
         history.requestDelete(repository.rows.value.single().id)
         history.confirmDelete()
@@ -127,7 +148,7 @@ class VoiceNoteDeletionTest {
     fun `a voice note removed by Clear history after a failed queue write does not come back after a restart`() = runTest(dispatcher) {
         val (store, note) = noteSavedWhoseQueueWriteFailed()
 
-        val history = HistoryViewModel(repository, debugStore, dispatcher, forgetVoiceNotes = store::forget)
+        val history = history(store)
         advanceUntilIdle()
         history.requestClear()
         history.confirmClear()
@@ -141,7 +162,7 @@ class VoiceNoteDeletionTest {
     fun `a voice note removed by the Settings clear row after a failed queue write does not come back after a restart`() = runTest(dispatcher) {
         val (store, note) = noteSavedWhoseQueueWriteFailed()
 
-        HistoryClearViewModel(repository, debugStore, dispatcher, forgetVoiceNotes = store::forget).clear()
+        settingsClear(store).clear()
         advanceUntilIdle()
 
         restartAndRun()
@@ -153,7 +174,7 @@ class VoiceNoteDeletionTest {
     fun `when the queue still cannot be written the row stays and the deletion reports a failure`() = runTest(dispatcher) {
         val (store, note) = noteSavedWhoseQueueWriteFailed()
 
-        val history = HistoryViewModel(repository, debugStore, dispatcher, forgetVoiceNotes = store::forget)
+        val history = history(store)
         advanceUntilIdle()
         queueFolder.root.setWritable(false)
         try {
@@ -195,6 +216,114 @@ class VoiceNoteDeletionTest {
         assertGoneForGood(note)
     }
 
+    /**
+     * Review of #562, blocking 1: the deletion lands after the processor's "still queued?" check,
+     * while the recorder is reading History. Without the shared lock the recorder finds no row,
+     * saves a new one, and the keyboard gets the note.
+     */
+    @Test
+    fun `a row deleted while the processor is saving it again does not come back`() = runTest(dispatcher) {
+        val (store, note) = noteSavedWhoseQueueWriteFailed()
+        val history = history(store)
+        advanceUntilIdle()
+
+        val inSave = CompletableDeferred<Unit>()
+        val resumeSave = CompletableDeferred<Unit>()
+        val run = processor(store, save = { n, text, millis, readWith ->
+            inSave.complete(Unit)
+            resumeSave.await()
+            recorder.save(n, text, millis, readWith)
+        }).kick()
+        advanceUntilIdle()
+        assertTrue("the processor is past its check, inside the save", inSave.isCompleted)
+
+        history.requestDelete(repository.rows.value.single().id)
+        history.confirmDelete()
+        advanceUntilIdle()
+        resumeSave.complete(Unit)
+        run.join()
+        advanceUntilIdle()
+
+        assertEquals(null, history.uiState.value.failure)
+        assertGoneForGood(note)
+        restartAndRun()
+        assertGoneForGood(note)
+    }
+
+    /**
+     * Review of #562, blocking 2: a voice note saved while a clear is in progress, between the
+     * clear's read of the rows and its delete, and whose queue write then fails. Without the lock
+     * the clear deletes that row without taking the note out of the queue, and the next run brings
+     * it back. Both clear actions: History's « Tout supprimer » and Settings' row.
+     */
+    @Test
+    fun `a voice note saved while History is being cleared is never deleted then brought back`() = runTest(dispatcher) {
+        clearRacingASave { store -> history(store).also { advanceUntilIdle(); it.requestClear(); it.confirmClear() } }
+    }
+
+    @Test
+    fun `a voice note saved while Settings clears History is never deleted then brought back`() = runTest(dispatcher) {
+        clearRacingASave { store -> settingsClear(store).clear() }
+    }
+
+    private suspend fun TestScope.clearRacingASave(startClear: (VoiceNoteQueueStore) -> Unit) {
+        // A dictation, so the clear is offered; then a shared note waiting in the queue.
+        repository.insert(
+            TranscriptionHistoryEntry(text = "dictée", requestedLanguage = "fr", durationMillis = 1_000, modelKey = "tiny", provider = "WHISPER", createdAtEpochMillis = 1),
+        )
+        val store = VoiceNoteQueueStore(queueFolder.root)
+        val note = admitOne(store)
+
+        repository.clearGate = CompletableDeferred()
+        startClear(store)
+        advanceUntilIdle()
+        assertTrue("the clear is in progress", repository.clearStarted)
+
+        // The note is transcribed and saved meanwhile, then its queue write fails (storage full).
+        val run = processor(store, save = { n, text, millis, readWith ->
+            recorder.save(n, text, millis, readWith).also { queueFolder.root.setWritable(false) }
+        }).kick()
+        try {
+            advanceUntilIdle()
+            repository.clearGate!!.complete(Unit)
+            run.join()
+            advanceUntilIdle()
+        } finally {
+            queueFolder.root.setWritable(true)
+        }
+
+        restartAndRun()
+        val rows = repository.rows.value.mapNotNull { it.voiceNoteId }
+        assertTrue(
+            "a note the clear deleted came back: cleared=${repository.clearedVoiceNoteIds} rows=$rows",
+            repository.clearedVoiceNoteIds.none { it in rows },
+        )
+        assertTrue("at most one row per note", rows.count { it == note.id.toString() } <= 1)
+    }
+
+    /** Review of #562, minor: Settings tells the user, and keeps History and the debug log. */
+    @Test
+    fun `when Settings cannot clear because the queue cannot be written it keeps everything and reports the error`() = runTest(dispatcher) {
+        val (store, note) = noteSavedWhoseQueueWriteFailed()
+        debugStore.append(debugEntry())
+        val settings = settingsClear(store)
+        advanceUntilIdle()
+
+        queueFolder.root.setWritable(false)
+        try {
+            settings.clear()
+            advanceUntilIdle()
+        } finally {
+            queueFolder.root.setWritable(true)
+        }
+
+        assertEquals(HistoryFailure.DELETE, settings.failure.value)
+        assertEquals(listOf(note.id.toString()), repository.rows.value.map { it.voiceNoteId })
+        assertTrue("the debug log was emptied", debugStore.hasEntries())
+        settings.consumeFailure()
+        assertNull(settings.failure.value)
+    }
+
     @Test
     fun `saving the same voice note to History twice keeps a single row`() = runTest(dispatcher) {
         val note = VoiceNote(receivedAt = 1, audioFileName = null, format = SharedAudioFormat.OGG)
@@ -207,9 +336,30 @@ class VoiceNoteDeletionTest {
         assertEquals("premier passage", repository.rows.value.single().text)
     }
 
+    private fun debugEntry() = TranscriptionDebugEntry(
+        id = "d1",
+        timestampMs = System.currentTimeMillis() / 1_000 * 1_000,
+        raw = "dictée",
+        writer = "<KBD>",
+        metrics = TranscriptionDebugMetrics(
+            detectedLanguage = null,
+            languageResolution = LanguageResolution("followKeyboard", "fr", "fr", sttLanguageIsEffective = true),
+            rawCharCount = 6,
+            polishedCharCount = 6,
+            latencyMs = 120,
+            sttEngine = "WK",
+            sttModelID = "tiny",
+            timings = Timings(preprocessMs = 20, engineMs = 90, postprocessMs = 10),
+        ),
+    )
+
     /** History with Room's contract for what these tests touch: ids from 1, newest last. */
     private class InMemoryHistory : TranscriptionHistoryRepository {
         val rows = MutableStateFlow<List<TranscriptionHistoryEntry>>(emptyList())
+        /** When set, [clear] waits for it: a clear caught in progress. */
+        var clearGate: CompletableDeferred<Unit>? = null
+        var clearStarted = false
+        val clearedVoiceNoteIds = mutableListOf<String>()
         private var nextId = 1L
         override suspend fun insert(entry: TranscriptionHistoryEntry): Long =
             nextId++.also { id -> rows.value = rows.value + entry.copy(id = id) }
@@ -219,7 +369,12 @@ class VoiceNoteDeletionTest {
             rows.value = before.filter { it.id != id }
             return rows.value.size != before.size
         }
-        override suspend fun clear() { rows.value = emptyList() }
+        override suspend fun clear() {
+            clearStarted = true
+            clearGate?.await()
+            clearedVoiceNoteIds += rows.value.mapNotNull { it.voiceNoteId }
+            rows.value = emptyList()
+        }
         override suspend fun markOpened(id: Long, atMillis: Long): Boolean = false
     }
 }
