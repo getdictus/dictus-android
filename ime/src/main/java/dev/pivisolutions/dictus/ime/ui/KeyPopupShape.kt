@@ -15,7 +15,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tan
 
-/** A point the preview's outline turns at, rounded by an arc of [radius] tangent to both sides. */
+/** A point a key popup's outline turns at, rounded by an arc of [radius] tangent to both sides. */
 internal data class OutlineCorner(val x: Float, val y: Float, val radius: Float)
 
 /**
@@ -50,6 +50,72 @@ internal fun keyPreviewOutline(
         OutlineCorner(0f, bubbleHeight, tailRadius),
         OutlineCorner(0f, 0f, bubbleRadius),
         OutlineCorner(bubbleWidth / 2, 0f, 0f),
+    )
+}
+
+/**
+ * Whether an accent strip [stripWidth] wide is drawn as iOS's wide overlay rather than its regular
+ * bubble: when it is at least two key cells ([keyCellWidth], the key and its gap) wide, as iOS
+ * (getdictus/dictus-ios develop, KeyOverlayView.swift:145, `shouldShowRegularBubble`).
+ */
+internal fun isWideAccentStrip(stripWidth: Float, keyCellWidth: Float): Boolean = stripWidth >= 2 * keyCellWidth
+
+/**
+ * The accent strip and its tail onto the held key, in the popup's px, clockwise from the top
+ * centre. The strip runs [stripLeft] to [stripLeft] + [stripWidth], [stripHeight] tall with
+ * [stripRadius] top corners; the key runs [keyLeft] to [keyLeft] + [keyWidth], [keyTop] to
+ * [keyBottom], with [keyRadius] corners. The popup spans both: a key may be wider than its strip,
+ * or reach past its side into the screen inset.
+ *
+ * A [wide] strip is iOS's wide overlay (KeyOverlayView.swift:178-211): from its bottom the outline
+ * turns into the key's sides by [tailRadius] and runs straight down them; a strip corner the key
+ * ends too close to for both turns is square, as iOS squares the one at the screen edge, and the
+ * turn into the key is no rounder than the room beside it. Otherwise it is iOS's regular bubble
+ * (:158-177), the preview's shape ([keyPreviewOutline]): below the strip the outline goes to the
+ * key's sides over [tailRadius], turns rounded by [tailRadius]. A side where the key reaches past
+ * the strip runs along the strip's bottom out to the key's side, then down it: its turns are
+ * capped by the room out there and by the gap down to the key's top plus the key's corner,
+ * so the path encloses the rounded key and none of it shows (#561 review).
+ */
+internal fun accentStripOutline(
+    stripLeft: Float,
+    stripWidth: Float,
+    stripHeight: Float,
+    keyLeft: Float,
+    keyWidth: Float,
+    keyTop: Float,
+    keyBottom: Float,
+    wide: Boolean,
+    stripRadius: Float,
+    tailRadius: Float,
+    keyRadius: Float,
+): List<OutlineCorner> {
+    val stripRight = stripLeft + stripWidth
+    val keyRight = keyLeft + keyWidth
+    // The strip's bottom corner on one side and the key's top corner below it.
+    fun side(stripX: Float, keyX: Float, room: Float): Pair<OutlineCorner, OutlineCorner> = when {
+        room < 0f -> {
+            val outer = minOf(tailRadius, -room, keyTop - stripHeight + keyRadius)
+            OutlineCorner(stripX, stripHeight, minOf(tailRadius, -room - outer)) to OutlineCorner(keyX, stripHeight, outer)
+        }
+        wide -> OutlineCorner(stripX, stripHeight, if (room < stripRadius + tailRadius) 0f else stripRadius) to
+            OutlineCorner(keyX, stripHeight, minOf(tailRadius, room))
+        else -> OutlineCorner(stripX, stripHeight, tailRadius) to OutlineCorner(keyX, stripHeight + tailRadius, tailRadius)
+    }
+    val (rightStrip, rightKey) = side(stripRight, keyRight, stripRight - keyRight)
+    val (leftStrip, leftKey) = side(stripLeft, keyLeft, keyLeft - stripLeft)
+    val topCentre = OutlineCorner(stripLeft + stripWidth / 2, 0f, 0f)
+    return listOf(
+        topCentre,
+        OutlineCorner(stripRight, 0f, stripRadius),
+        rightStrip,
+        rightKey,
+        OutlineCorner(keyRight, keyBottom, keyRadius),
+        OutlineCorner(keyLeft, keyBottom, keyRadius),
+        leftKey,
+        leftStrip,
+        OutlineCorner(stripLeft, 0f, stripRadius),
+        topCentre,
     )
 }
 
@@ -106,31 +172,11 @@ internal fun previewKeyLeftPx(keyLeftPx: Int, keyWidthPx: Int, previewWidthPx: I
     keyLeftPx - keyPopupLeftPx(keyLeftPx, keyWidthPx, previewWidthPx, screenWidthPx, 0)
 
 /**
- * The preview's outline in a popup laid out to it: [keyPreviewOutline], the key [keyLeftPx] from
- * the popup's left and the popup's bottom on the key's. Not mirrored in a right-to-left layout:
- * [keyLeftPx] is measured in the window.
+ * A popup's outline through the corners [outline] gives for its laid out size, the preview's
+ * ([keyPreviewOutline]) or the accent strip's ([accentStripOutline]). Not mirrored in a
+ * right-to-left layout: the held key is placed in the window's px.
  */
-internal class KeyPreviewShape(
-    private val bubbleHeightPx: Float,
-    private val keyLeftPx: Float,
-    private val keyWidthPx: Float,
-    private val bubbleRadiusPx: Float,
-    private val tailRadiusPx: Float,
-    private val keyRadiusPx: Float,
-) : Shape {
+internal class KeyPopupShape(private val outline: (Size) -> List<OutlineCorner>) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
-        Outline.Generic(
-            outlinePath(
-                keyPreviewOutline(
-                    bubbleWidth = size.width,
-                    bubbleHeight = bubbleHeightPx,
-                    keyLeft = keyLeftPx,
-                    keyWidth = keyWidthPx,
-                    keyBottom = size.height,
-                    bubbleRadius = bubbleRadiusPx,
-                    tailRadius = tailRadiusPx,
-                    keyRadius = keyRadiusPx,
-                ),
-            ),
-        )
+        Outline.Generic(outlinePath(outline(size)))
 }

@@ -8,8 +8,10 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.IntSize
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,7 +32,9 @@ class KeyPopupPlacementUiTest {
 
     private var sizing = keyboardSizing(screenWidthDp = 393f, screenHeightDp = 830f, fontScale = 1f)
 
-    private fun pressE() {
+    private fun pressE() = press("e")
+
+    private fun press(letter: String) {
         composeRule.setContent {
             CompositionLocalProvider(LocalKeyboardSizing provides sizing) {
                 DictusTheme {
@@ -39,7 +43,7 @@ class KeyPopupPlacementUiTest {
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("e", useUnmergedTree = true).performTouchInput { down(center) }
+        composeRule.onNodeWithText(letter, useUnmergedTree = true).performTouchInput { down(center) }
         composeRule.waitForIdle()
     }
 
@@ -208,7 +212,7 @@ class KeyPopupPlacementUiTest {
         assertEquals(heldKeyBottomPx(), popupBottomPx())
     }
 
-    // The accent strip keeps its own shape: no tail (#553 is the preview only).
+    // The accent strip's own window keeps its place: its tail is drawn in a window of its own (#560).
     @Test
     @Config(qualifiers = "mdpi")
     fun `the accent strip still ends two drawn margins above the key`() {
@@ -226,7 +230,7 @@ class KeyPopupPlacementUiTest {
     }
 
     // Its tail covers the held key's row: the preview takes no touch, as iOS's overlay, so a second
-    // finger on the key beside reaches the keyboard. The accent strip is untouched by #553.
+    // finger on the key beside reaches the keyboard. The accent strip's window still takes touches.
     @Test
     fun `the preview takes no touch, the accent strip still does`() {
         pressE()
@@ -234,5 +238,84 @@ class KeyPopupPlacementUiTest {
         composeRule.mainClock.advanceTimeBy(700L)
         composeRule.waitForIdle()
         assertEquals(0, popupFlags() and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+    }
+
+    /** The open popup windows, in the order they were added: the later one is drawn on top. */
+    private fun popupWindows(): List<WindowManager.LayoutParams> {
+        val global = Class.forName("android.view.WindowManagerGlobal").getMethod("getInstance").invoke(null)
+        return ReflectionHelpers.getField<List<WindowManager.LayoutParams>>(global, "mParams")
+            .filter { it.type == WindowManager.LayoutParams.TYPE_APPLICATION_SUB_PANEL }
+    }
+
+    private fun holdEForAccents() {
+        pressE()
+        composeRule.mainClock.advanceTimeBy(700L)
+        composeRule.waitForIdle()
+    }
+
+    /** The accent strip's outline window, tail included, and its measured size. */
+    private fun accentOutline(): Pair<WindowManager.LayoutParams, IntSize> {
+        val outline = popupWindows().first()
+        return outline to composeRule.onNodeWithTag(ACCENT_OUTLINE_TAG, useUnmergedTree = true).fetchSemanticsNode().size
+    }
+
+    // The strip's tail runs down onto the held key, to its bottom, as iOS's wide overlay (#560).
+    @Test
+    @Config(qualifiers = "mdpi")
+    fun `the accent strip's tail reaches the held key's bottom at mdpi`() {
+        holdEForAccents()
+        val (outline, size) = accentOutline()
+        assertEquals(heldKeyBottomPx(), outline.y + size.height)
+    }
+
+    @Test
+    @Config(qualifiers = "w393dp-h830dp-420dpi")
+    fun `turned, the accent strip's tail reaches the held key's bottom at 420 dpi`() {
+        sizing = keyboardSizing(screenWidthDp = 830f, screenHeightDp = 393f, fontScale = 1f)
+        holdEForAccents()
+        val (outline, size) = accentOutline()
+        assertEquals(heldKeyBottomPx(), outline.y + size.height)
+    }
+
+    // The outline is drawn exactly behind the strip: same left, top and width.
+    @Test
+    @Config(qualifiers = "w393dp-h830dp-420dpi")
+    fun `the accent strip's outline lies under the strip at 420 dpi`() {
+        holdEForAccents()
+        val (outline, size) = accentOutline()
+        val strip = popupWindows().last()
+        val stripSize = composeRule.onAllNodes(isRoot()).fetchSemanticsNodes().last().size
+        assertEquals(strip.x to strip.y, outline.x to outline.y)
+        assertEquals(stripSize.width, size.width)
+    }
+
+    // The outline's window covers the held key's row: it takes no touch, so a second finger on a
+    // key beside the held one reaches the keyboard. It is added first, below the strip.
+    @Test
+    fun `the accent strip's outline takes no touch and lies below the strip`() {
+        holdEForAccents()
+        assertEquals(2, popupWindows().size)
+        val (outline, _) = accentOutline()
+        assertEquals(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, outline.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+        assertEquals(0, popupWindows().last().flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+    }
+
+    // Turned, « y »'s one 44 dp accent makes a strip narrower than the key (#560 review): the outline
+    // window spans the key, so its tail reaches both of the key's sides, and its bottom.
+    @Test
+    @Config(qualifiers = "w830dp-h393dp-land-420dpi")
+    fun `turned, a strip narrower than its key has a tail reaching both of the key's sides`() {
+        sizing = keyboardSizing(screenWidthDp = 830f, screenHeightDp = 393f, fontScale = 1f)
+        press("y")
+        composeRule.mainClock.advanceTimeBy(700L)
+        composeRule.waitForIdle()
+        val (outline, size) = accentOutline()
+        val key = heldKey()
+        val keyLeft = key.positionInWindow.x.roundToInt()
+        val stripWidth = composeRule.onAllNodes(isRoot()).fetchSemanticsNodes().last().size.width
+        assertTrue("strip $stripWidth px narrower than the key ${key.size.width} px", stripWidth < key.size.width)
+        assertEquals(keyLeft, outline.x)
+        assertEquals(keyLeft + key.size.width, outline.x + size.width)
+        assertEquals(heldKeyBottomPx(), outline.y + size.height)
     }
 }
