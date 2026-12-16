@@ -188,6 +188,14 @@ object PreferenceKeys {
     val DEBUG_IOS_TYPING_FIXES = booleanPreferencesKey("debug_ios_typing_fixes")
 
     /**
+     * The long-press accent strip picks the accent under the finger (#311): the finger is hit-tested
+     * against the strip as laid out, and up to one cell past either end keeps the end accent, as iOS.
+     * Read in debuggable builds only, shown in no settings screen, set with
+     * `tools/keyboard-bench/dictus_prefs.py`. Off when unset: the strip reads the finger as before.
+     */
+    val DEBUG_ACCENT_STRIP_HIT_TEST = booleanPreferencesKey("debug_accent_strip_hit_test")
+
+    /**
      * « Coller la transcription » from iOS 2.1 (#439): a keyboard dictation that finishes after the
      * user left the field, or with the keyboard hidden, is never typed on its own; the keyboard
      * offers it for ten minutes as a pill. Read in debuggable builds only, shown in no settings

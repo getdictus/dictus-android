@@ -155,4 +155,30 @@ class KeyboardSizingTest {
         assertEquals(on.rowHeightDp, on.pageRowHeightDp(5), 0f)
         assertEquals(on.rowHeightDp * 5, on.pageRowHeightDp(4) * 4, 0.01f)
     }
+
+    // #552: iOS's key margins (KeyPlaneGeometry.apple and Theme.makeiPhoneMetrics, dictus-ios
+    // develop dcfd248), the same on every phone size.
+    @Test fun `a key is drawn 5,5 dp in from its row upright, 4 dp turned`() {
+        for ((w, h) in listOf(360f to 640f, 393f to 830f, 412f to 915f, 800f to 1280f)) {
+            assertEquals("$w x $h upright", 5.5f, sizing(w, h).keyVerticalMarginDp, 0f)
+            assertEquals("$w x $h turned", 4f, sizing(h, w).keyVerticalMarginDp, 0f)
+        }
+    }
+
+    @Test fun `the five-row page keeps the theme's margin`() {
+        val on = keyboardSizing(393f, 830f, 1f, numberRow = true)
+
+        assertEquals("letters under the number row", 5.5f, on.keyVerticalMarginDp, 0f)
+        assertEquals("123 and #+= under the number row", 5.5f, on.forPage(4).keyVerticalMarginDp, 0f)
+        assertEquals("a five-row page turned", 3.5f, keyVerticalMarginDp(pageRows = 5, isLandscape = true), 0f)
+        assertEquals("a four-row page turned", 4f, sizing(830f, 393f).forPage(4).keyVerticalMarginDp, 0f)
+    }
+
+    @Test fun `the margin leaves the row and the keyboard their height`() {
+        for ((w, h) in listOf(393f to 830f, 830f to 393f)) {
+            val s = sizing(w, h)
+            assertTrue("$w x $h same object", s.forPage(4) === s)
+            assertEquals("$w x $h", 52f + s.rowHeightDp * 4 + 4f, s.totalHeightDp, 0.01f)
+        }
+    }
 }

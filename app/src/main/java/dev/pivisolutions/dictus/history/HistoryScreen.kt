@@ -20,9 +20,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -30,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
@@ -53,10 +57,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -70,7 +71,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.Velocity
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.runtime.collectAsState
 import dev.pivisolutions.dictus.R
@@ -80,6 +80,7 @@ import dev.pivisolutions.dictus.core.vocabulary.VocabularyEntry
 import dev.pivisolutions.dictus.vocabulary.VocabularyEditorSheet
 import dev.pivisolutions.dictus.vocabulary.VocabularyEditorSubject
 import dev.pivisolutions.dictus.vocabulary.VocabularyViewModel
+import dev.pivisolutions.dictus.voicenotes.VoiceNoteResultScreen
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
@@ -154,70 +155,13 @@ fun HistoryScreen(
     val coroutineScope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     val currentOnBack by rememberUpdatedState(onBack)
-    val pullThresholdPx = with(LocalDensity.current) { 96.dp.toPx() }
-    val pullToBackConnection = remember(listState, pullThresholdPx) {
-        object : NestedScrollConnection {
-            private var downwardPull = 0f
-            private var backTriggered = false
-
-            override fun onPostScroll(
-                consumed: Offset,
-                available: Offset,
-                source: NestedScrollSource,
-            ): Offset {
-                if (source == NestedScrollSource.UserInput &&
-                    !listState.canScrollBackward &&
-                    available.y > 0f
-                ) {
-                    downwardPull += available.y
-                    if (!backTriggered && downwardPull >= pullThresholdPx) {
-                        backTriggered = true
-                        currentOnBack()
-                    }
-                } else if (available.y < 0f || listState.canScrollBackward) {
-                    resetPull()
-                }
-                // Observe only: the LazyColumn remains the sole consumer of vertical scrolling.
-                return Offset.Zero
-            }
-
-            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-                resetPull()
-                return Velocity.Zero
-            }
-
-            private fun resetPull() {
-                downwardPull = 0f
-                backTriggered = false
-            }
-        }
-    }
-    val pullToBackGesture = Modifier.pointerInput(pullThresholdPx) {
-        var downwardPull = 0f
-        var backTriggered = false
-        detectVerticalDragGestures(
-            onDragStart = {
-                downwardPull = 0f
-                backTriggered = false
-            },
-            onVerticalDrag = { change, amount ->
-                downwardPull = if (amount > 0f) downwardPull + amount else 0f
-                if (!backTriggered && downwardPull >= pullThresholdPx) {
-                    backTriggered = true
-                    currentOnBack()
-                }
-                change.consume()
-            },
-            onDragEnd = {
-                downwardPull = 0f
-                backTriggered = false
-            },
-            onDragCancel = {
-                downwardPull = 0f
-                backTriggered = false
-            },
-        )
-    }
+    val density = LocalDensity.current.density
+    val pullToClose = remember(density) { HistoryPullToClose(density) { currentOnBack() } }
+    // The states without a list have nothing to scroll: they drag the pull directly.
+    val pullToBackGesture = Modifier.draggable(
+        state = rememberDraggableState { pullToClose.drag(it) },
+        orientation = Orientation.Vertical,
+    )
     val failureMessage = state.failure?.let { stringResource(R.string.history_error) }
     val copiedMessage = stringResource(R.string.history_copied)
     LaunchedEffect(failureMessage) {
@@ -240,6 +184,11 @@ fun HistoryScreen(
         state.entries.firstOrNull { it.id == selectedId }
     }
     BackHandler(enabled = selectedEntry != null, onBack = onCloseDetail)
+    if (selectedEntry != null && selectedEntry.source == TranscriptionSource.SHARED_FILE) {
+        // A shared voice note opens on its transcript card, iOS `VoiceNoteResultView` (#429).
+        VoiceNoteResultScreen(entry = selectedEntry, onBack = onCloseDetail)
+        return
+    }
     if (selectedEntry != null) {
         HistoryDetailScreen(
             entry = selectedEntry,
@@ -258,7 +207,7 @@ fun HistoryScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        modifier = Modifier.nestedScroll(pullToBackConnection),
+        modifier = Modifier.nestedScroll(pullToClose).closeOnLift(pullToClose),
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             Row(
@@ -436,11 +385,23 @@ private fun HistoryCard(
                     fontSize = 16.sp,
                 )
                 Spacer(Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.history_metadata, dateTime, language, duration),
-                    color = LocalDictusColors.current.textSecondary,
-                    style = MaterialTheme.typography.bodySmall,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Marked as a shared file, not a dictation, iOS `HistoryRow` (#429).
+                    if (entry.source == TranscriptionSource.SHARED_FILE) {
+                        Icon(
+                            Icons.Default.GraphicEq,
+                            contentDescription = stringResource(R.string.voice_note_title),
+                            tint = LocalDictusColors.current.textSecondary,
+                            modifier = Modifier.size(16.dp).testTag("history_voice_note_${entry.id}"),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                    }
+                    Text(
+                        text = stringResource(R.string.history_metadata, dateTime, language, duration),
+                        color = LocalDictusColors.current.textSecondary,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
             IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                 Icon(

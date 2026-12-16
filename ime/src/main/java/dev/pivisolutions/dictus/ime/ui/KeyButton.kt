@@ -1,6 +1,7 @@
 package dev.pivisolutions.dictus.ime.ui
 
 import android.view.MotionEvent
+import android.view.WindowManager
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -40,8 +41,11 @@ import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
@@ -49,10 +53,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import dev.pivisolutions.dictus.core.theme.DictusColorScheme
 import dev.pivisolutions.dictus.core.theme.LocalDictusColors
@@ -71,15 +80,103 @@ import dev.pivisolutions.dictus.ime.spatial.LocalKeyTouches
 import dev.pivisolutions.dictus.ime.spatial.LocalSwipeTrail
 import dev.pivisolutions.dictus.ime.spatial.LocalSwipeTyping
 import dev.pivisolutions.dictus.ime.spatial.SwipeTyping
+import kotlin.math.roundToInt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 import timber.log.Timber
+
+/** The corners of a drawn key. */
+private val KEY_CORNER_RADIUS = 8.dp
+
+/** The top corners of the preview bubble. */
+private val KEY_PREVIEW_RADIUS = 8.dp
+
+/** The preview's bubble, without its tail, for the tests. */
+internal const val KEY_PREVIEW_BUBBLE_TAG = "keyPreviewBubble"
+
+/**
+ * The preview's window takes no touch, as iOS's overlay (KeyOverlayView.swift:56,
+ * `isUserInteractionEnabled = false`): a second finger landing on it, on the row above or, with
+ * its tail (#553), beside the held key, reaches the keyboard. Otherwise Compose's popup flags:
+ * not focusable, not clipped to the screen.
+ */
+private val PREVIEW_POPUP_PROPERTIES = PopupProperties(
+    flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+        WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+        WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+)
 
 /** Room kept between the accent popup and each screen edge. */
 private val ACCENT_POPUP_SCREEN_INSET = 4.dp
+
+/**
+ * The left edge, in px, of a popup [popupWidthPx] wide over a key at [keyLeftPx], [keyWidthPx]
+ * wide: centred on the key, moved sideways to stay [insetPx] inside a screen [screenWidthPx] wide,
+ * as iOS keeps its bubble inside the keyboard (`applyOverlayConstraints`). Whole px, as the popup
+ * is laid out.
+ */
+internal fun keyPopupLeftPx(keyLeftPx: Int, keyWidthPx: Int, popupWidthPx: Int, screenWidthPx: Int, insetPx: Int): Int =
+    (keyLeftPx + (keyWidthPx - popupWidthPx) / 2)
+        .coerceIn(insetPx, (screenWidthPx - popupWidthPx - insetPx).coerceAtLeast(insetPx))
+
+/**
+ * The accent cell under a finger at [pointerX] in the touch area's frame, [touchLeftPx] left of
+ * the key, as the default hit test reads it: the strip [stripWidthPx] wide centred on a key
+ * [keyWidthPx] wide and moved by [shiftPx], its cells [cellWidthPx] wide [insetPx] inside it. The
+ * centring is in whole px, as [keyPopupLeftPx] draws the strip. May be outside the cells.
+ */
+internal fun defaultAccentIndex(
+    pointerX: Float,
+    touchLeftPx: Int,
+    keyWidthPx: Int,
+    stripWidthPx: Int,
+    shiftPx: Int,
+    insetPx: Int,
+    cellWidthPx: Int,
+): Int {
+    val stripLeftPx = touchLeftPx + (keyWidthPx - stripWidthPx) / 2 + shiftPx
+    return ((pointerX - stripLeftPx - insetPx) / cellWidthPx).toInt()
+}
+
+/**
+ * Places a key popup from its measured size (#554), the preview and the accent strip alike: over
+ * its key by [keyPopupLeftPx], its bottom [gapPx] (the two key margins, #552: 11 dp upright,
+ * 8 dp turned) above the key's top (#311 row 13). iOS draws its key popup there: the overlay's bottom is the key's bottom and it is
+ * a whole key cell taller than its bubble (getdictus/dictus-ios develop, KeyboardView.swift
+ * `applyOverlayConstraints`, KeyOverlayView.swift `init`). The anchor is the drawn key, in window
+ * px, whatever the layout direction. A popup whose content runs [tailPx] below its bubble, the
+ * preview's tail onto its key (#553), is placed by its bubble.
+ */
+private class KeyPopupPositionProvider(
+    private val screenWidthPx: Int,
+    private val screenInsetPx: Int,
+    private val gapPx: Int,
+    private val tailPx: Int = 0,
+) : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize,
+    ): IntOffset = IntOffset(
+        keyPopupLeftPx(anchorBounds.left, anchorBounds.width, popupContentSize.width, screenWidthPx, screenInsetPx),
+        anchorBounds.top - gapPx - (popupContentSize.height - tailPx),
+    )
+}
+
+/**
+ * The space bar becomes the trackpad after this hold, as iOS (`TrackpadCursor.holdDelay`, 0.35 s:
+ * Apple's arms 330 to 365 ms after touch-down).
+ */
+internal const val SPACE_TRACKPAD_HOLD_MS = 350L
+
+/**
+ * A space-bar touch that slides further than this from touch-down before the hold stays a tap and
+ * types its space on lift, as iOS (`TrackpadCursor.holdSlop`, UIKit's `allowableMovement`, 10 pt).
+ */
+internal val SPACE_TRACKPAD_HOLD_SLOP = 10.dp
 
 /**
  * Two letter-key fixes from iOS 2.1 (#443), on together with [LocalApostropheReturnTaps]:
@@ -152,7 +249,8 @@ private suspend fun AwaitPointerEventScope.followDeleteGesture(
  *   stopped by release, pointer cancel, sliding off the key or disposal
  *
  * The gestures run on [touchArea], the drawn key grown into the gaps around it (#400); "the key"
- * above is that area. The drawing, the popups and their anchors stay on the drawn key.
+ * above is that area. The drawing, the popups and their anchors stay on the drawn key, drawn
+ * [verticalMargin] in from the top and bottom of the height it is given.
  */
 // `historical`: a swipe keeps every sample the screen took between two pointer events (#432).
 @OptIn(ExperimentalComposeUiApi::class)
@@ -174,6 +272,7 @@ fun KeyButton(
     touchArea: KeyTouchArea = KeyTouchArea.NONE,
     returnKeyRole: ReturnKeyRole = ReturnKeyRole.NEWLINE,
     onSwipedWord: (readings: List<String>) -> Unit = {},
+    verticalMargin: Dp = KEY_VERTICAL_MARGIN,
     modifier: Modifier = Modifier,
 ) {
     val view = LocalView.current
@@ -182,6 +281,7 @@ fun KeyButton(
     // The preview shows the key as it was at touch-down, like the letter a tap types (#423).
     var previewLabel by remember { mutableStateOf("") }
     var keyWidthPx by remember { mutableStateOf(0) }
+    var keyHeightPx by remember { mutableStateOf(0) }
     var keyPositionXPx by remember { mutableStateOf(0f) }
     // Where a letter key is, and where it was touched, for the spatial decoder (#385).
     val keyTouches = LocalKeyTouches.current.takeIf { key.type == KeyType.CHARACTER }
@@ -202,29 +302,56 @@ fun KeyButton(
     }
     var showAccentPopup by remember { mutableStateOf(false) }
     var highlightedAccentIndex by remember { mutableStateOf<Int?>(null) }
+    val accentStrip = remember { AccentStripBounds() }
     val showPreviewPopup = isPressed && key.type == KeyType.CHARACTER && !showAccentPopup
+    // The popups follow the height of this page's rows, as iOS (#554).
+    val rowHeight = LocalKeyboardSizing.current.rowHeight
+    val popupOptionHeight = keyPopupOptionHeight(rowHeight)
+    val popupHeight = keyPopupHeight(rowHeight)
+    // Whole px, as the strip lays them out, so the key reads the finger against the drawn cells.
+    val popupInsetPx = with(density) { KEY_POPUP_INSET.roundToPx() }
+    val screenInsetPx = with(density) { ACCENT_POPUP_SCREEN_INSET.roundToPx() }
+    val screenWidthPx = view.rootView.width
     // Narrowed below 44 dp only when the list would not fit the screen on one row (#406).
     val accentCellWidthPx = AccentPopupFit.optionWidth(
         cellWidth = with(density) { 44.dp.toPx() },
-        availableWidth = view.rootView.width - with(density) { 2 * ACCENT_POPUP_SCREEN_INSET.toPx() },
+        availableWidth = (screenWidthPx - 2 * screenInsetPx - 2 * popupInsetPx).toFloat(),
         count = accentChars?.size ?: 0,
-    )
+    ).toInt()
+    val accentStripWidthPx = (accentChars?.size ?: 0) * accentCellWidthPx + 2 * popupInsetPx
+    // Each margin rounded on its own, as the key's padding is drawn (#552).
+    val popupGapPx = with(density) { 2 * verticalMargin.roundToPx() }
+    // The preview runs down past its bubble onto the key's bottom (#553), as iOS's overlay.
+    val previewTailPx = popupGapPx + keyHeightPx
+    val previewPosition = remember(screenWidthPx, popupGapPx, previewTailPx) {
+        KeyPopupPositionProvider(screenWidthPx, 0, popupGapPx, previewTailPx)
+    }
+    val accentPosition = remember(screenWidthPx, screenInsetPx, popupGapPx) {
+        KeyPopupPositionProvider(screenWidthPx, screenInsetPx, popupGapPx)
+    }
     val selectionSlopPx = with(density) { 8.dp.toPx() }
 
-    // Horizontal shift (px) needed to keep the accent popup within screen bounds.
-    // Computed once and shared between the Popup offset and resolveAccentIndex().
-    val accentShiftPx = remember(keyWidthPx, keyPositionXPx, accentChars, accentCellWidthPx) {
+    // Horizontal shift (px) the default accent hit test expects the strip to have moved by.
+    val accentShiftPx = remember(keyWidthPx, keyPositionXPx, accentChars, accentStripWidthPx, screenInsetPx) {
         val accents = accentChars ?: return@remember 0
         if (accents.isEmpty() || keyWidthPx <= 0) return@remember 0
-        val popupWidthPx = accents.size * accentCellWidthPx
-        val naturalLeftPx = keyPositionXPx + (keyWidthPx - popupWidthPx) / 2f
-        val screenWidthPx = view.rootView.width.toFloat()
-        val insetPx = with(density) { ACCENT_POPUP_SCREEN_INSET.toPx() }
-        val clampedLeftPx = naturalLeftPx.coerceIn(
-            insetPx,
-            (screenWidthPx - popupWidthPx - insetPx).coerceAtLeast(insetPx),
-        )
-        (clampedLeftPx - naturalLeftPx).toInt()
+        val keyLeftPx = keyPositionXPx.roundToInt()
+        keyPopupLeftPx(keyLeftPx, keyWidthPx, accentStripWidthPx, view.rootView.width, screenInsetPx) -
+            (keyLeftPx + (keyWidthPx - accentStripWidthPx) / 2)
+    }
+    val previewWidth = keyPreviewWidth(with(density) { keyWidthPx.toDp() })
+    val previewShape = remember(keyWidthPx, keyPositionXPx, previewWidth, popupHeight, screenWidthPx, density) {
+        with(density) {
+            val keyLeftPx = previewKeyLeftPx(keyPositionXPx.roundToInt(), keyWidthPx, previewWidth.roundToPx(), screenWidthPx)
+            KeyPreviewShape(
+                bubbleHeightPx = popupHeight.roundToPx().toFloat(),
+                keyLeftPx = keyLeftPx.toFloat(),
+                keyWidthPx = keyWidthPx.toFloat(),
+                bubbleRadiusPx = KEY_PREVIEW_RADIUS.toPx(),
+                tailRadiusPx = KEY_POPUP_INSET.toPx(),
+                keyRadiusPx = KEY_CORNER_RADIUS.toPx(),
+            )
+        }
     }
 
     val dictusColors = LocalDictusColors.current
@@ -247,7 +374,7 @@ fun KeyButton(
         KeyType.MIC -> 20.sp
     }
 
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(KEY_CORNER_RADIUS)
 
     // rememberUpdatedState ensures that pointerInput always calls the latest
     // callbacks even though the coroutine launched by pointerInput(Unit) is
@@ -268,6 +395,7 @@ fun KeyButton(
     val currentOutput = rememberUpdatedState(key.output)
     val currentDisplayLabel = rememberUpdatedState(displayLabel)
     val currentIosTypingFixes = rememberUpdatedState(LocalIosTypingFixes.current)
+    val currentAccentStripHitTest = rememberUpdatedState(LocalAccentStripHitTest.current)
     // Return asks the apostrophe above it whether a tap at their border is its (#443).
     val apostropheReturnTaps = LocalApostropheReturnTaps.current
     val currentApostropheReturnTaps = rememberUpdatedState(apostropheReturnTaps.takeIf { key.type == KeyType.RETURN })
@@ -283,10 +411,8 @@ fun KeyButton(
         val accents = accentChars ?: return null
         if (accents.isEmpty() || keyWidthPx <= 0) return null
 
-        val popupWidthPx = accents.size * accentCellWidthPx
-        // Natural centered offset + clamping shift to match the popup's actual position
-        val popupLeftPx = touchArea.left + (keyWidthPx - popupWidthPx) / 2f + accentShiftPx
-        val index = ((pointerX - popupLeftPx) / accentCellWidthPx).toInt()
+        // #311 keeps this reading while `debug_accent_strip_hit_test` is off.
+        val index = defaultAccentIndex(pointerX, touchArea.left, keyWidthPx, accentStripWidthPx, accentShiftPx, popupInsetPx, accentCellWidthPx)
         return index.takeIf { it in accents.indices }
     }
     // The letter gesture outlives a change of case (#423): it reads the accents and their
@@ -401,13 +527,14 @@ fun KeyButton(
                         var tapSucceeded = !pointer.isConsumed
                         var shouldCommitSpace = false
                         val motion = TrackpadMotionAccumulator(8.dp.toPx())
+                        val holdSlopPx = SPACE_TRACKPAD_HOLD_SLOP.toPx()
 
                         isPressed = true
                         HapticHelper.performKeyHaptic(view)
                         currentOnSound.value(key.type)
 
                         val activationJob = launch {
-                            delay(300L)
+                            delay(SPACE_TRACKPAD_HOLD_MS)
                             motion.start(latestPositionX)
                             trackpadActive = true
                             currentOnTrackpadActiveChange.value(true)
@@ -420,18 +547,22 @@ fun KeyButton(
                                 val trackedPointer = event.changes.firstOrNull { it.id == pointer.id }
                                 if (trackedPointer != null) {
                                     latestPositionX = trackedPointer.position.x
+                                    // A batched move carries the frame's earlier samples: any of them past the slop counts.
+                                    if (!trackpadActive &&
+                                        (trackedPointer.historical.map { it.position } + trackedPointer.position)
+                                            .any { (it - pointer.position).getDistance() > holdSlopPx }
+                                    ) {
+                                        activationJob.cancel()
+                                    }
                                     if (trackedPointer.isConsumed && !trackpadActive) {
                                         tapSucceeded = false
                                         released = true
                                     } else {
                                         if (trackpadActive) {
                                             val steps = motion.moveTo(latestPositionX)
-                                            if (steps != 0) {
-                                                currentOnTrackpadMove.value(steps)
-                                                repeat(abs(steps)) {
-                                                    HapticHelper.performKeyHaptic(view)
-                                                }
-                                            }
+                                            // No haptic per move, as iOS: after the touch-down and
+                                            // arming ticks the cursor moves silently (#311 row 7).
+                                            if (steps != 0) currentOnTrackpadMove.value(steps)
                                         }
                                         if (!trackedPointer.pressed) {
                                             tapSucceeded = tapSucceeded &&
@@ -491,6 +622,10 @@ fun KeyButton(
                             if (supportsAccentPopup) {
                                 delay(400L)
                                 showAccentPopup = true
+                                // The hold completing is felt, as the space bar's (#311). iOS has
+                                // this one only: moving between accents gives no tick there. Only
+                                // when a strip is drawn: the adaptive key's accents can empty mid-hold.
+                                if (!currentAccentChars.value.isNullOrEmpty()) HapticHelper.performMicHaptic(view)
                             }
                         }
                         // Positions are in the touch area's frame, placement in the drawn key's (#413).
@@ -528,7 +663,18 @@ fun KeyButton(
                                     val onOwnKey = iosTypingFixes && position.y >= 0f &&
                                         position.x >= 0f && position.x < size.width
                                     highlightedAccentIndex = if (accentTrackingActive && !onOwnKey) {
-                                        currentResolveAccentIndex.value(position.x)
+                                        if (currentAccentStripHitTest.value) {
+                                            // position is in the touch area's frame (#413).
+                                            accentIndexAt(
+                                                x = accentStrip.keyLeft + position.x - touchArea.left,
+                                                left = accentStrip.left,
+                                                width = accentStrip.width,
+                                                count = currentAccentChars.value?.size ?: 0,
+                                                rtl = accentStrip.rtl,
+                                            )
+                                        } else {
+                                            currentResolveAccentIndex.value(position.x)
+                                        }
                                     } else {
                                         null
                                     }
@@ -558,6 +704,7 @@ fun KeyButton(
                             isPressed = false
                             showAccentPopup = false
                             highlightedAccentIndex = null
+                            accentStrip.width = 0f
                             longPressJob.cancel()
                             if (!released) stroke?.cancel()
                         }
@@ -610,12 +757,16 @@ fun KeyButton(
 
     Box(
         modifier = modifier
-            .height(LocalKeyboardSizing.current.rowHeight)
-            .padding(vertical = KEY_VERTICAL_PADDING)
+            .height(rowHeight)
+            .padding(vertical = verticalMargin)
             .touchArea(touchArea, realSamples.then(gestureModifier))
-            .onSizeChanged { keyWidthPx = it.width }
+            .onSizeChanged {
+                keyWidthPx = it.width
+                keyHeightPx = it.height
+            }
             .onGloballyPositioned { coordinates ->
                 keyPositionXPx = coordinates.positionInWindow().x
+                accentStrip.keyLeft = coordinates.positionOnScreen().x
                 placement.coordinates = coordinates
             }
             .then(if (dictusColors.keyShadow) Modifier.shadow(elevation = 1.dp, shape = shape) else Modifier)
@@ -657,39 +808,49 @@ fun KeyButton(
         // Character preview popup (like Gboard) — shown on touch-down
         if (showPreviewPopup) {
             Popup(
-                alignment = Alignment.TopCenter,
-                offset = IntOffset(0, -120),
-                properties = PopupProperties(clippingEnabled = false),
+                popupPositionProvider = previewPosition,
+                properties = PREVIEW_POPUP_PROPERTIES,
             ) {
                 Box(
                     modifier = Modifier
-                        .size(width = 42.dp, height = 52.dp)
-                        .shadow(elevation = 4.dp, shape = RoundedCornerShape(8.dp))
-                        .clip(RoundedCornerShape(8.dp))
+                        .size(width = previewWidth, height = popupHeight + with(density) { previewTailPx.toDp() })
+                        .shadow(elevation = 4.dp, shape = previewShape)
+                        .clip(previewShape)
                         .background(LocalDictusColors.current.keyBackground),
-                    contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = previewLabel,
-                        color = keyLabelColor,
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Medium,
-                        fontFamily = keyLabelFontFamily(previewLabel),
-                        textAlign = TextAlign.Center,
-                    )
+                    Box(
+                        modifier = Modifier.size(width = previewWidth, height = popupHeight).testTag(KEY_PREVIEW_BUBBLE_TAG),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = previewLabel,
+                            color = keyLabelColor,
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.Medium,
+                            fontFamily = keyLabelFontFamily(previewLabel),
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
             }
         }
 
         if (showAccentPopup && !accentChars.isNullOrEmpty()) {
             Popup(
-                alignment = Alignment.TopCenter,
-                offset = IntOffset(accentShiftPx, -100),
+                popupPositionProvider = accentPosition,
                 properties = PopupProperties(clippingEnabled = false),
             ) {
+                val stripRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                 AccentPopup(
+                    // The finger is read against the cells, inside the strip's insets.
+                    cellsModifier = Modifier.onGloballyPositioned {
+                        accentStrip.left = it.positionOnScreen().x
+                        accentStrip.width = it.size.width.toFloat()
+                        accentStrip.rtl = stripRtl
+                    },
                     accents = accentChars,
                     cellWidth = with(density) { accentCellWidthPx.toDp() },
+                    cellHeight = popupOptionHeight,
                     highlightedIndex = highlightedAccentIndex,
                     onAccentSelected = { accent ->
                         showAccentPopup = false

@@ -38,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Density
 import androidx.core.view.WindowInsetsCompat
 import dagger.hilt.android.EntryPointAccessors
@@ -86,8 +87,11 @@ import dev.pivisolutions.dictus.ime.suggestion.SystemSpellingCache
 import dev.pivisolutions.dictus.ime.suggestion.TextReplacements
 import dev.pivisolutions.dictus.ime.suggestion.UserDictionaryShortcuts
 import dev.pivisolutions.dictus.ime.ui.ApostropheReturnTaps
+import dev.pivisolutions.dictus.ime.ui.VoiceNoteReaderScreen
+import dev.pivisolutions.dictus.ime.voicenotes.KeyboardVoiceNoteReader
 import dev.pivisolutions.dictus.ime.ui.KeyboardScreen
 import dev.pivisolutions.dictus.ime.ui.LocalApostropheReturnTaps
+import dev.pivisolutions.dictus.ime.ui.LocalAccentStripHitTest
 import dev.pivisolutions.dictus.ime.ui.LocalIosTypingFixes
 import dev.pivisolutions.dictus.ime.ui.LocalSuggestionCapsules
 import dev.pivisolutions.dictus.ime.ui.LocalKeyboardSizing
@@ -134,12 +138,12 @@ import dev.pivisolutions.dictus.ime.input.ImeTranscriptionRetentionSession
 import dev.pivisolutions.dictus.ime.input.KeyboardDictationOwnership
 import dev.pivisolutions.dictus.ime.input.PersonalizedLearningEntryPoint
 import dev.pivisolutions.dictus.ime.input.RecoveredTranscription
+import dev.pivisolutions.dictus.ime.input.TrackpadCursor
 import dev.pivisolutions.dictus.ime.input.DeleteSwipeMove
 import dev.pivisolutions.dictus.ime.input.DeleteWordSwipe
 import dev.pivisolutions.dictus.ime.input.InputConnectionDeleteSwipeEditor
 import dev.pivisolutions.dictus.ime.input.deletePrecedingWord
 import dev.pivisolutions.dictus.ime.input.sendBackspaceKey
-import dev.pivisolutions.dictus.ime.input.moveCursorBy
 import dev.pivisolutions.dictus.ime.input.afterFrenchAdaptiveText
 import dev.pivisolutions.dictus.ime.input.applyFrenchAdaptiveKey
 import dev.pivisolutions.dictus.ime.input.applyFrenchAdaptiveVariant
@@ -272,6 +276,7 @@ class DictusImeService : LifecycleInputMethodService() {
     private var lastAutoCapContext: String? = null
     // Double-space full stop (#193): allowed per field from EditorInfo, undone by the next Backspace.
     private val autoFullStop = AutoFullStopInput()
+    private val trackpadCursor = TrackpadCursor()
 
     /** The delete slide of the touch on delete in progress, from its first move (#408). */
     private var deleteSwipe: DeleteWordSwipe? = null
@@ -468,9 +473,13 @@ class DictusImeService : LifecycleInputMethodService() {
     private val _numberRowEnabled = MutableStateFlow(false)
     // iOS 2.1 typing fixes (#443): off unless their debug switch is on in a debuggable build.
     private val _iosTypingFixesEnabled = MutableStateFlow(false)
+    // The accent strip's hit test (#311): off unless its debug switch is on in a debuggable build.
+    private val _accentStripHitTestEnabled = MutableStateFlow(false)
     // « Coller la transcription » (#439): off unless its debug switch is on in a debuggable build.
     private var pasteTranscriptionEnabled = false
     private val recoveredTranscription = RecoveredTranscription()
+    // Shared voice note transcripts waiting in the keyboard (#428).
+    private val voiceNoteReader by lazy { KeyboardVoiceNoteReader(entryPoint.keyboardVoiceNotes(), bindingScope) }
     private var recoveredTranscriptionExpiryJob: Job? = null
     // A new field focus starts a new session; a restart of the same field does not. The session a
     // keyboard dictation started in is the only one it may be typed into (#439).
@@ -578,6 +587,7 @@ class DictusImeService : LifecycleInputMethodService() {
         super.onCreate()
         Timber.d("DictusImeService created")
         bindDictationService()
+        voiceNoteReader.start()
 
         // Suggestion display and automatic replacement are separate live preferences.
         bindingScope.launch {
@@ -642,6 +652,16 @@ class DictusImeService : LifecycleInputMethodService() {
                 .collect { enabled ->
                     _iosTypingFixesEnabled.value = enabled
                     if (debuggable) Timber.d("iOS typing fixes: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_ACCENT_STRIP_HIT_TEST] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    _accentStripHitTestEnabled.value = enabled
+                    if (debuggable) Timber.d("Accent strip hit test: %s", if (enabled) "on" else "off")
                 }
         }
         bindingScope.launch {
@@ -932,6 +952,7 @@ class DictusImeService : LifecycleInputMethodService() {
         editorSelEnd = newSelEnd
         dictationUndo.onSelectionChanged(newSelStart, newSelEnd)
         autoFullStop.onSelectionChanged(newSelStart, newSelEnd)
+        trackpadCursor.onSelectionChanged(newSelStart, newSelEnd)
         isEditorSelectionCollapsed = newSelStart >= 0 && newSelStart == newSelEnd
         refreshFrenchAdaptiveKeyState()
         refreshAutoCapitalization()
@@ -1259,6 +1280,7 @@ class DictusImeService : LifecycleInputMethodService() {
     ) {
         super.onStartInput(attribute, restarting)
         correctionSessionId++
+        trackpadCursor.forget()
         if (!restarting) editorSession++
         swipedWord = null
         val resolution = attribute?.let {
@@ -1358,6 +1380,12 @@ class DictusImeService : LifecycleInputMethodService() {
         refreshRecoveredTranscription()
         // A shortcut added in the system settings since the last opening expands from now on.
         if (!restarting) reloadTextReplacements()
+        // A shared voice note never shown opens the reader, once, unless something holds the area (#428).
+        voiceNoteReader.isKeyboardVisible = true
+        voiceNoteReader.keyboardShown(
+            dictationOwnsArea = _appDictationActive.value || _serviceState.value !is DictationState.Idle,
+            keysShowing = !_isEmojiPickerOpen.value && !_isKeyboardPanelOpen.value,
+        )
         // WHY (#112): "did the user ever open the Dictus keyboard?" was unanswerable from an export.
         Timber.d("Keyboard shown: package=%s, restarting=%b", info?.packageName ?: "unknown", restarting)
     }
@@ -1433,6 +1461,7 @@ class DictusImeService : LifecycleInputMethodService() {
 
     override fun onFinishInputView(finishingInput: Boolean) {
         Timber.d("Keyboard hidden: finishingInput=%b", finishingInput)
+        voiceNoteReader.isKeyboardVisible = false
         systemSpelling?.latencySummary()?.let { Timber.d("System spell checker: %s", it) }
         cancelActiveTouch()
         dictationFeedback.onKeyboardHidden()
@@ -1459,6 +1488,7 @@ class DictusImeService : LifecycleInputMethodService() {
 
     override fun onFinishInput() {
         correctionSessionId++
+        trackpadCursor.forget()
         swipedWord = null
         editorPolicyTracker.reset()
         autocorrectCoordinator.finishSession()
@@ -1626,6 +1656,11 @@ class DictusImeService : LifecycleInputMethodService() {
         val activeKeyboardState by _activeKeyboardState.collectAsState()
         val offersPaste by _offersPaste.collectAsState()
         val offersPasteTranscription by recoveredTranscription.isOffered.collectAsState()
+        val voiceNotesWaiting by voiceNoteReader.waiting.collectAsState()
+        val voiceNoteReaderState by voiceNoteReader.reader.collectAsState()
+        // A note that lands under the user's eyes: one light haptic, and ☰ lights up (#428).
+        val hostView = LocalView.current
+        LaunchedEffect(Unit) { voiceNoteReader.arrivals.collect { HapticHelper.performInsertHaptic(hostView) } }
         val activeLanguage = activeKeyboardState.language
         val activeLayout = activeKeyboardState.layout
         val usesFrenchAdaptiveKey = KeyboardPreferenceResolver.usesFrenchAdaptiveKey(
@@ -1725,6 +1760,7 @@ class DictusImeService : LifecycleInputMethodService() {
         // Nothing covers the keyboard while the model loads, fails or is missing (#247).
         val spatialEnabled by _spatialEnabled.collectAsState()
         val iosTypingFixesEnabled by _iosTypingFixesEnabled.collectAsState()
+        val accentStripHitTestEnabled by _accentStripHitTestEnabled.collectAsState()
         val suggestionCapsulesEnabled by _suggestionCapsulesEnabled.collectAsState()
         val lightKeyboardIosColors by _lightKeyboardIosColors.collectAsState()
         val swipeTypingEnabled by _swipeTypingEnabled.collectAsState()
@@ -1734,6 +1770,7 @@ class DictusImeService : LifecycleInputMethodService() {
             LocalDensity provides labelDensity,
             LocalKeyTouches provides spatialAutocorrect.keyTouches.takeIf { spatialEnabled },
             LocalIosTypingFixes provides iosTypingFixesEnabled,
+            LocalAccentStripHitTest provides accentStripHitTestEnabled,
             LocalApostropheReturnTaps provides apostropheReturnTaps.takeIf { iosTypingFixesEnabled },
             LocalSuggestionCapsules provides suggestionCapsulesEnabled,
             LocalLightKeyboardIosColors provides lightKeyboardIosColors,
@@ -1746,7 +1783,21 @@ class DictusImeService : LifecycleInputMethodService() {
         Box(modifier = Modifier.fillMaxWidth()) {
             // An app dictation shows the keyboard, mic disabled, never its recording UI or ✓ (#248).
             when (if (appDictationActive) DictationState.Idle else dictationState) {
-            is DictationState.Idle -> {
+            is DictationState.Idle -> voiceNoteReaderState?.let { reader ->
+                DictusTheme(themeMode = themeMode, iosLightKeyboard = lightKeyboardIosColors) {
+                    VoiceNoteReaderScreen(
+                        pages = reader.pages,
+                        onClose = { voiceNoteReader.close("close") },
+                        onInsert = { id -> voiceNoteReader.insert(id, ::insertVoiceNote) },
+                        onOpenInDictus = { id ->
+                            voiceNoteReader.openInDictus(id)
+                            openVoiceNoteInDictus(id)
+                        },
+                        onDelete = voiceNoteReader::deleteFromKeyboard,
+                        onPageShown = voiceNoteReader::pageShown,
+                    )
+                }
+            } ?: run {
                 val barLine = SuggestionBarTrace.line(
                     slot = ToolbarCentreSlot.resolve(
                         notice = dictationNoticeMessage,
@@ -1904,9 +1955,12 @@ class DictusImeService : LifecycleInputMethodService() {
                         autocorrectCoordinator.onOtherInput()
                         dictationFeedback.withdraw()
                         clearSuggestionState()
-                        currentInputConnection?.let { moveCursorBy(it, delta) }
+                        currentInputConnection?.let { trackpadCursor.moveBy(it, delta) }
                         refreshFrenchAdaptiveKeyState()
                     },
+                    // Each gesture starts from a full read: typing between two gestures moves the
+                    // cursor in editors that never report selections.
+                    onTrackpadActiveChange = { active -> if (active) trackpadCursor.forget() },
                     keyboardLayout = activeLayout.persistedValue,
                     frenchAdaptiveKeyState = if (usesFrenchAdaptiveKey) {
                         frenchAdaptiveKeyState
@@ -1935,6 +1989,13 @@ class DictusImeService : LifecycleInputMethodService() {
                         _isEmojiPickerOpen.value = false
                         _isKeyboardPanelOpen.value = !_isKeyboardPanelOpen.value
                     },
+                    menuHalo = voiceNotesWaiting.isNotEmpty(),
+                    onOpenVoiceNotes = {
+                        autocorrectCoordinator.onOtherInput()
+                        _isEmojiPickerOpen.value = false
+                        _isKeyboardPanelOpen.value = false
+                        voiceNoteReader.openFromTap()
+                    },
                     panelState = keyboardPanelState,
                     onSelectPanelLanguage = { language ->
                         // The cycle's clean-up: the word in progress belongs to the old language.
@@ -1960,6 +2021,8 @@ class DictusImeService : LifecycleInputMethodService() {
             }
             is DictationState.Recording -> {
                 val recording = dictationState as DictationState.Recording
+                // A dictation takes the whole area: an open reader closes, its notes stay waiting.
+                LaunchedEffect(Unit) { voiceNoteReader.close("dictation") }
 
                 // RecordingScreen smooths the raw levels itself (LiveWaveform), so the
                 // per-frame animation never recomposes this root.
@@ -2005,6 +2068,28 @@ class DictusImeService : LifecycleInputMethodService() {
             )
         }
         }
+        }
+    }
+
+    /** « Insérer » in the voice note reader (#428): the whole transcript, at the cursor. */
+    private fun insertVoiceNote(text: String): Boolean {
+        val connection = currentInputConnection ?: return false
+        autocorrectCoordinator.onOtherInput()
+        clearSuggestionState()
+        return connection.commitText(text, 1)
+    }
+
+    /** « Ouvrir dans Dictus » (#428): the History, on the note's transcript card. */
+    private fun openVoiceNoteInDictus(id: String) {
+        val intent = Intent(AppLaunchContract.ACTION_OPEN_VOICE_NOTE).apply {
+            component = ComponentName(packageName, AppLaunchContract.MAIN_ACTIVITY_CLASS)
+            putExtra(AppLaunchContract.EXTRA_VOICE_NOTE_ID, id)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+        try {
+            startActivity(intent)
+        } catch (error: RuntimeException) {
+            Timber.e(error, "Unable to open a voice note in Dictus from IME")
         }
     }
 

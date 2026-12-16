@@ -86,6 +86,8 @@ fun KeyboardScreen(
     themeMode: ThemeMode = ThemeMode.DARK,
     onKeySound: (KeyType) -> Unit = {},
     onMoveCursor: (Int) -> Unit = {},
+    // The space bar armed (true) or released (false) the trackpad.
+    onTrackpadActiveChange: (Boolean) -> Unit = {},
     keyboardLayout: String = "azerty",  // NEW — AZERTY/QWERTY from DataStore
     frenchAdaptiveKeyState: FrenchAdaptiveKey.State = FrenchAdaptiveKey.DEFAULT,
     onFrenchAdaptiveKey: () -> Unit = {},
@@ -103,6 +105,9 @@ fun KeyboardScreen(
     panelState: KeyboardPanelState = KeyboardPanelState(emptyList()),
     onSelectPanelLanguage: (SupportedLanguage) -> Unit = {},
     onSelectPanelLayout: (KeyboardLayout, SupportedLanguage) -> Unit = { _, _ -> },
+    // A shared voice note is waiting (#428): ☰ glows and its tap opens the reader.
+    menuHalo: Boolean = false,
+    onOpenVoiceNotes: () -> Unit = {},
 ) {
     // Keyboard state — the keyboard always opens on letters (#288, no "open on 123" setting).
     var currentLayer by remember { mutableStateOf(KeyboardLayer.LETTERS) }
@@ -166,6 +171,8 @@ fun KeyboardScreen(
                 keyboardPanelEnabled = keyboardPanelEnabled,
                 isPanelOpen = isPanelOpen,
                 onPanelToggle = onPanelToggle,
+                menuHalo = menuHalo,
+                onOpenVoiceNotes = onOpenVoiceNotes,
             )
 
             // Emoji picker in the key area, under the toolbar, as iOS KeyboardRootView
@@ -203,7 +210,10 @@ fun KeyboardScreen(
                     onDeleteSwipeEnd = onDeleteSwipeEnd,
                     onKeySound = onKeySound,
                     labelsVisible = !isTrackpadActive,
-                    onTrackpadActiveChange = { isTrackpadActive = it },
+                    onTrackpadActiveChange = {
+                        isTrackpadActive = it
+                        onTrackpadActiveChange(it)
+                    },
                     onTrackpadMove = onMoveCursor,
                     frenchAdaptiveKeyState = frenchAdaptiveKeyState,
                     returnKeyStyle = returnKeyStyle,
