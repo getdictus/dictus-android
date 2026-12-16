@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import dev.pivisolutions.dictus.core.theme.DictusTheme
@@ -154,6 +155,17 @@ class KeyPopupPlacementUiTest {
         return popup.y + composeRule.onAllNodes(isRoot()).fetchSemanticsNodes().last().size.height
     }
 
+    /** The open popup window's top, in px. */
+    private fun popupTopPx(): Int {
+        val global = Class.forName("android.view.WindowManagerGlobal").getMethod("getInstance").invoke(null)
+        return ReflectionHelpers.getField<List<WindowManager.LayoutParams>>(global, "mParams")
+            .last { it.type == WindowManager.LayoutParams.TYPE_APPLICATION_SUB_PANEL }.y
+    }
+
+    /** The preview's bubble bottom, in px: the window's top and the bubble's measured height. */
+    private fun previewBubbleBottomPx(): Int =
+        popupTopPx() + composeRule.onNodeWithTag(KEY_PREVIEW_BUBBLE_TAG, useUnmergedTree = true).fetchSemanticsNode().size.height
+
     // At 420 dpi a 12 dp inset is 31.5 px: the popups are placed by their measured height (#554),
     // two key margins of 5.5 dp each drawn 14 px (#552) above the key.
     @Test
@@ -163,9 +175,46 @@ class KeyPopupPlacementUiTest {
         val keyTop = composeRule.onAllNodes(SemanticsMatcher.expectValue(KeyPressedSemantics, true))
             .fetchSemanticsNodes().single().positionInWindow.y.roundToInt()
         val gap = 2 * (sizing.keyVerticalMarginDp * density).roundToInt()
-        assertEquals("preview", keyTop - gap, popupBottomPx())
+        assertEquals("preview", keyTop - gap, previewBubbleBottomPx())
         composeRule.mainClock.advanceTimeBy(700L)
         composeRule.waitForIdle()
         assertEquals("accent strip", keyTop - gap, popupBottomPx())
+    }
+
+    /** The held key's bottom in px, in the window. */
+    private fun heldKeyBottomPx(): Int = heldKey().let { (it.positionInWindow.y + it.size.height).roundToInt() }
+
+    // The preview's tail runs from its bubble down onto the held key, to the key's bottom, as
+    // iOS's overlay (#553): the popup window ends on the key's bottom, its bubble where it was.
+    @Test
+    @Config(qualifiers = "w393dp-h830dp-420dpi")
+    fun `the preview's tail reaches the held key's bottom at 420 dpi`() {
+        pressE()
+        assertEquals(heldKeyBottomPx(), popupBottomPx())
+    }
+
+    @Test
+    @Config(qualifiers = "mdpi")
+    fun `the preview's tail reaches the held key's bottom at mdpi`() {
+        pressE()
+        assertEquals(heldKeyBottomPx(), popupBottomPx())
+    }
+
+    @Test
+    @Config(qualifiers = "xxhdpi")
+    fun `turned, the preview's tail reaches the held key's bottom`() {
+        sizing = keyboardSizing(screenWidthDp = 830f, screenHeightDp = 393f, fontScale = 1f)
+        pressE()
+        assertEquals(heldKeyBottomPx(), popupBottomPx())
+    }
+
+    // The accent strip keeps its own shape: no tail (#553 is the preview only).
+    @Test
+    @Config(qualifiers = "mdpi")
+    fun `the accent strip still ends two drawn margins above the key`() {
+        pressE()
+        composeRule.mainClock.advanceTimeBy(700L)
+        composeRule.waitForIdle()
+        assertEquals(heldKey().positionInWindow.y.roundToInt() - 12, popupBottomPx())
     }
 }

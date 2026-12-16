@@ -44,6 +44,7 @@ import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
@@ -85,6 +86,15 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
+/** The corners of a drawn key. */
+private val KEY_CORNER_RADIUS = 8.dp
+
+/** The top corners of the preview bubble. */
+private val KEY_PREVIEW_RADIUS = 8.dp
+
+/** The preview's bubble, without its tail, for the tests. */
+internal const val KEY_PREVIEW_BUBBLE_TAG = "keyPreviewBubble"
+
 /** Room kept between the accent popup and each screen edge. */
 private val ACCENT_POPUP_SCREEN_INSET = 4.dp
 
@@ -123,12 +133,14 @@ internal fun defaultAccentIndex(
  * 8 dp turned) above the key's top (#311 row 13). iOS draws its key popup there: the overlay's bottom is the key's bottom and it is
  * a whole key cell taller than its bubble (getdictus/dictus-ios develop, KeyboardView.swift
  * `applyOverlayConstraints`, KeyOverlayView.swift `init`). The anchor is the drawn key, in window
- * px, whatever the layout direction.
+ * px, whatever the layout direction. A popup whose content runs [tailPx] below its bubble, the
+ * preview's tail onto its key (#553), is placed by its bubble.
  */
 private class KeyPopupPositionProvider(
     private val screenWidthPx: Int,
     private val screenInsetPx: Int,
     private val gapPx: Int,
+    private val tailPx: Int = 0,
 ) : PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect,
@@ -137,7 +149,7 @@ private class KeyPopupPositionProvider(
         popupContentSize: IntSize,
     ): IntOffset = IntOffset(
         keyPopupLeftPx(anchorBounds.left, anchorBounds.width, popupContentSize.width, screenWidthPx, screenInsetPx),
-        anchorBounds.top - gapPx - popupContentSize.height,
+        anchorBounds.top - gapPx - (popupContentSize.height - tailPx),
     )
 }
 
@@ -256,6 +268,7 @@ fun KeyButton(
     // The preview shows the key as it was at touch-down, like the letter a tap types (#423).
     var previewLabel by remember { mutableStateOf("") }
     var keyWidthPx by remember { mutableStateOf(0) }
+    var keyHeightPx by remember { mutableStateOf(0) }
     var keyPositionXPx by remember { mutableStateOf(0f) }
     // Where a letter key is, and where it was touched, for the spatial decoder (#385).
     val keyTouches = LocalKeyTouches.current.takeIf { key.type == KeyType.CHARACTER }
@@ -295,7 +308,11 @@ fun KeyButton(
     val accentStripWidthPx = (accentChars?.size ?: 0) * accentCellWidthPx + 2 * popupInsetPx
     // Each margin rounded on its own, as the key's padding is drawn (#552).
     val popupGapPx = with(density) { 2 * verticalMargin.roundToPx() }
-    val previewPosition = remember(screenWidthPx, popupGapPx) { KeyPopupPositionProvider(screenWidthPx, 0, popupGapPx) }
+    // The preview runs down past its bubble onto the key's bottom (#553), as iOS's overlay.
+    val previewTailPx = popupGapPx + keyHeightPx
+    val previewPosition = remember(screenWidthPx, popupGapPx, previewTailPx) {
+        KeyPopupPositionProvider(screenWidthPx, 0, popupGapPx, previewTailPx)
+    }
     val accentPosition = remember(screenWidthPx, screenInsetPx, popupGapPx) {
         KeyPopupPositionProvider(screenWidthPx, screenInsetPx, popupGapPx)
     }
@@ -310,6 +327,19 @@ fun KeyButton(
             (keyLeftPx + (keyWidthPx - accentStripWidthPx) / 2)
     }
     val previewWidth = keyPreviewWidth(with(density) { keyWidthPx.toDp() })
+    val previewShape = remember(keyWidthPx, keyPositionXPx, previewWidth, popupHeight, screenWidthPx, density) {
+        with(density) {
+            val keyLeftPx = previewKeyLeftPx(keyPositionXPx.roundToInt(), keyWidthPx, previewWidth.roundToPx(), screenWidthPx)
+            KeyPreviewShape(
+                bubbleHeightPx = popupHeight.roundToPx().toFloat(),
+                keyLeftPx = keyLeftPx.toFloat(),
+                keyWidthPx = keyWidthPx.toFloat(),
+                bubbleRadiusPx = KEY_PREVIEW_RADIUS.toPx(),
+                tailRadiusPx = KEY_POPUP_INSET.toPx(),
+                keyRadiusPx = KEY_CORNER_RADIUS.toPx(),
+            )
+        }
+    }
 
     val dictusColors = LocalDictusColors.current
     val releasedBackgroundColor = releasedKeyBackground(key.type, isShifted, isCapsLock, returnKeyRole, dictusColors)
@@ -331,7 +361,7 @@ fun KeyButton(
         KeyType.MIC -> 20.sp
     }
 
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(KEY_CORNER_RADIUS)
 
     // rememberUpdatedState ensures that pointerInput always calls the latest
     // callbacks even though the coroutine launched by pointerInput(Unit) is
@@ -717,7 +747,10 @@ fun KeyButton(
             .height(rowHeight)
             .padding(vertical = verticalMargin)
             .touchArea(touchArea, realSamples.then(gestureModifier))
-            .onSizeChanged { keyWidthPx = it.width }
+            .onSizeChanged {
+                keyWidthPx = it.width
+                keyHeightPx = it.height
+            }
             .onGloballyPositioned { coordinates ->
                 keyPositionXPx = coordinates.positionInWindow().x
                 accentStrip.keyLeft = coordinates.positionOnScreen().x
@@ -767,20 +800,24 @@ fun KeyButton(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(width = previewWidth, height = popupHeight)
-                        .shadow(elevation = 4.dp, shape = RoundedCornerShape(8.dp))
-                        .clip(RoundedCornerShape(8.dp))
+                        .size(width = previewWidth, height = popupHeight + with(density) { previewTailPx.toDp() })
+                        .shadow(elevation = 4.dp, shape = previewShape)
+                        .clip(previewShape)
                         .background(LocalDictusColors.current.keyBackground),
-                    contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = previewLabel,
-                        color = keyLabelColor,
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Medium,
-                        fontFamily = keyLabelFontFamily(previewLabel),
-                        textAlign = TextAlign.Center,
-                    )
+                    Box(
+                        modifier = Modifier.size(width = previewWidth, height = popupHeight).testTag(KEY_PREVIEW_BUBBLE_TAG),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = previewLabel,
+                            color = keyLabelColor,
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.Medium,
+                            fontFamily = keyLabelFontFamily(previewLabel),
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
             }
         }
