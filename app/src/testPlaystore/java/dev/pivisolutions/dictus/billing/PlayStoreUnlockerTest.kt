@@ -322,6 +322,53 @@ class PlayStoreUnlockerTest {
         unlocker.purchaseState.await { it == ProPurchaseState.Idle }
     }
 
+    @Test
+    fun `back from the store during a restore, the purchases are read again after it`() = runBlocking<Unit> {
+        switchOn()
+        val unlocker = unlocker()
+        val gate = CompletableDeferred<Unit>()
+        fake.queryGate = gate
+        val restore = async(Dispatchers.Default) { unlocker.restorePurchase() }
+        fake.queriesStarted.await { it == 1 }
+
+        // A code redeemed in the Play Store while that restore's query is in flight.
+        fake.queryGate = null
+        fake.purchases = listOf(purchase(ProProductId.YEARLY))
+        unlocker.refreshAfterStore()
+        gate.complete(Unit)
+
+        assertFalse(restore.await())
+        assertTrue(proStatus.isPaid.await { it })
+        unlocker.purchaseState.await { it == ProPurchaseState.Purchased }
+        assertEquals(2, fake.queriesStarted.value)
+    }
+
+    @Test
+    fun `a second Restore joins the running one, and no checkout opens while it reads`() = runBlocking<Unit> {
+        switchOn()
+        val unlocker = unlocker()
+        val first = CompletableDeferred<Unit>()
+        fake.queryGate = first
+        val restore = async(Dispatchers.Default) { unlocker.restorePurchase() }
+        fake.queriesStarted.await { it == 1 }
+
+        // A second tap on « Restaurer », then the CTA, while the first read is in flight.
+        val again = async(Dispatchers.Default) { unlocker.restorePurchase() }
+        unlocker.launchPurchase(activity, ProProductId.YEARLY)
+        // Any read queued after the first would wait here.
+        val second = CompletableDeferred<Unit>()
+        fake.queryGate = second
+        withTimeoutOrNull(300) { fake.checkouts.first { it.isNotEmpty() } }
+        assertTrue(fake.launched.isEmpty())
+
+        first.complete(Unit)
+        assertFalse(restore.await())
+        assertFalse(withTimeout(2_000) { again.await() })
+        assertEquals(1, fake.queriesStarted.value)
+        assertEquals(ProPurchaseState.Idle, unlocker.purchaseState.value)
+        second.complete(Unit)
+    }
+
     private fun purchase(
         productId: String,
         state: PlayPurchase.State = PlayPurchase.State.PURCHASED,

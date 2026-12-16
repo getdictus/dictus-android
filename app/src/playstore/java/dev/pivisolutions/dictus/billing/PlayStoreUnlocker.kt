@@ -12,6 +12,8 @@ import dev.pivisolutions.dictus.core.premium.ProPurchaseState
 import dev.pivisolutions.dictus.core.premium.ProStatus
 import dev.pivisolutions.dictus.core.premium.ProUnlocker
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -73,6 +75,10 @@ class PlayStoreUnlocker(
      */
     private val purchasesLock = Mutex()
 
+    /** The last restore or store-return read, guarded by [restoreGuard]. */
+    private var restoreJob: Deferred<Boolean>? = null
+    private val restoreGuard = Any()
+
     /** The switch as read once for this process: null until read. */
     private var open: Boolean? = null
 
@@ -97,6 +103,8 @@ class PlayStoreUnlocker(
     override fun launchPurchase(activity: Activity, productId: String) {
         scope.launch {
             val billing = billing() ?: return@launch
+            // No checkout while a restore reads: its result would overwrite the checkout's state.
+            if (restoreRunning()) return@launch
             mutablePurchaseState.value = ProPurchaseState.Purchasing
             if (!billing.connect()) {
                 mutablePurchaseState.value = ProPurchaseState.Failed(CODE_NOT_CONNECTED)
@@ -112,23 +120,56 @@ class PlayStoreUnlocker(
         }
     }
 
-    // Runs in the unlocker's scope, not the caller's: a paywall closed mid-restore cancels its
-    // ViewModel, and the restore must still settle the shared state rather than leave it on
-    // Purchasing for the next paywall (#5, CodeRabbit).
-    override suspend fun restorePurchase(): Boolean = scope.async {
-        if (billing() == null) return@async false
-        mutablePurchaseState.value = ProPurchaseState.Purchasing
-        purchasesLock.withLock {
-            val paid = refreshPurchases()
-            // `paid` and not `isPro`, as iOS reads `isPaid` (#593): a forced entitlement is no purchase.
-            mutablePurchaseState.value = when (paid) {
-                true -> ProPurchaseState.Purchased
-                null -> ProPurchaseState.Failed(CODE_NOT_CONNECTED)
-                false -> if (mutablePurchaseState.value == ProPurchaseState.Pending) ProPurchaseState.Pending else ProPurchaseState.Idle
-            }
-            paid == true
+    override suspend fun restorePurchase(): Boolean {
+        if (billing() == null) return false
+        return restore(fresh = false).await()
+    }
+
+    override fun refreshAfterStore() {
+        scope.launch {
+            if (billing() == null) return@launch
+            restore(fresh = true)
         }
-    }.await()
+    }
+
+    private fun restoreRunning(): Boolean = synchronized(restoreGuard) { restoreJob?.isActive == true }
+
+    /**
+     * One read of the purchases, in the unlocker's scope, not the caller's: a paywall closed
+     * mid-restore cancels its ViewModel, and the restore must still settle the shared state rather
+     * than leave it on Purchasing for the next paywall (#5, CodeRabbit).
+     *
+     * A second « Restaurer » while one runs joins it ([fresh] false): two queued restores left
+     * the state on Idle, checkout open, while the second still read (#5, review). Back from the
+     * store ([fresh] true), the read is queued after the running one, whose query may predate a
+     * redeemed code. Only the last read queued writes the outcome, so the state stays Purchasing
+     * until every queued read is done.
+     */
+    private fun restore(fresh: Boolean): Deferred<Boolean> = synchronized(restoreGuard) {
+        val running = restoreJob?.takeIf { it.isActive }
+        if (running != null && !fresh) return running
+        mutablePurchaseState.value = ProPurchaseState.Purchasing
+        lateinit var job: Deferred<Boolean>
+        job = scope.async(start = CoroutineStart.LAZY) {
+            running?.join()
+            purchasesLock.withLock {
+                val paid = refreshPurchases()
+                val last = synchronized(restoreGuard) { restoreJob === job }
+                // `paid` and not `isPro`, as iOS reads `isPaid` (#593): a forced entitlement is no purchase.
+                if (last) {
+                    mutablePurchaseState.value = when (paid) {
+                        true -> ProPurchaseState.Purchased
+                        null -> ProPurchaseState.Failed(CODE_NOT_CONNECTED)
+                        false -> if (mutablePurchaseState.value == ProPurchaseState.Pending) ProPurchaseState.Pending else ProPurchaseState.Idle
+                    }
+                }
+                paid == true
+            }
+        }
+        restoreJob = job
+        job.start()
+        job
+    }
 
     override fun clearPurchaseState() {
         mutablePurchaseState.value = ProPurchaseState.Idle

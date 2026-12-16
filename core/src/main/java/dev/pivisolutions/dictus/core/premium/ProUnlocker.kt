@@ -43,8 +43,17 @@ interface ProUnlocker {
     /** Opens the channel's checkout for [productId], one of [ProProductId]. */
     fun launchPurchase(activity: Activity, productId: String)
 
-    /** Re-validates a previous purchase. Returns whether one was found. */
+    /**
+     * Re-validates a previous purchase. Returns whether one was found. A restore asked while
+     * another runs joins it rather than queuing a second.
+     */
     suspend fun restorePurchase(): Boolean
+
+    /**
+     * Back from the store after leaving for it (a redeemed code): reads the purchases again, as a
+     * new read queued after any read in flight, never merged into one that started before.
+     */
+    fun refreshAfterStore()
 
     /** Back to [ProPurchaseState.Idle] once the paywall has shown the outcome. */
     fun clearPurchaseState()
@@ -69,6 +78,8 @@ class NoPurchaseProUnlocker : ProUnlocker {
     override fun launchPurchase(activity: Activity, productId: String) = Unit
 
     override suspend fun restorePurchase(): Boolean = false
+
+    override fun refreshAfterStore() = Unit
 
     override fun clearPurchaseState() = Unit
 }

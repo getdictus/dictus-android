@@ -82,13 +82,11 @@ class PaywallViewModel @Inject constructor(
         viewModelScope.launch { unlocker.restorePurchase() }
     }
 
-    /** After the code was redeemed in the Play Store, back in the app: read the purchases again. */
-    fun onReturnFromStore() {
-        if (state.value.purchase == ProPurchaseState.Purchasing) return
-        viewModelScope.launch {
-            unlocker.restorePurchase()
-        }
-    }
+    /**
+     * After the code was redeemed in the Play Store, back in the app: read the purchases again,
+     * even with a restore running, whose read may predate the code (#5, review).
+     */
+    fun onReturnFromStore() = unlocker.refreshAfterStore()
 
     fun clearPurchaseState() = unlocker.clearPurchaseState()
 }
