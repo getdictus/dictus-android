@@ -99,6 +99,25 @@ internal fun keyPopupLeftPx(keyLeftPx: Int, keyWidthPx: Int, popupWidthPx: Int, 
         .coerceIn(insetPx, (screenWidthPx - popupWidthPx - insetPx).coerceAtLeast(insetPx))
 
 /**
+ * The accent cell under a finger at [pointerX] in the touch area's frame, [touchLeftPx] left of
+ * the key, as the default hit test reads it: the strip [stripWidthPx] wide centred on a key
+ * [keyWidthPx] wide and moved by [shiftPx], its cells [cellWidthPx] wide [insetPx] inside it. The
+ * centring is in whole px, as [keyPopupLeftPx] draws the strip. May be outside the cells.
+ */
+internal fun defaultAccentIndex(
+    pointerX: Float,
+    touchLeftPx: Int,
+    keyWidthPx: Int,
+    stripWidthPx: Int,
+    shiftPx: Int,
+    insetPx: Int,
+    cellWidthPx: Int,
+): Int {
+    val stripLeftPx = touchLeftPx + (keyWidthPx - stripWidthPx) / 2 + shiftPx
+    return ((pointerX - stripLeftPx - insetPx) / cellWidthPx).toInt()
+}
+
+/**
  * Places a key popup from its measured size (#554), the preview and the accent strip alike: over
  * its key by [keyPopupLeftPx], its bottom [gapPx] (the two key margins) above the key's top
  * (#311 row 13). iOS draws its key popup there: the overlay's bottom is the key's bottom and it is
@@ -346,10 +365,8 @@ fun KeyButton(
         val accents = accentChars ?: return null
         if (accents.isEmpty() || keyWidthPx <= 0) return null
 
-        // Natural centered offset + clamping shift, in the touch area's frame (#311 keeps this
-        // reading while `debug_accent_strip_hit_test` is off), on the strip's whole px.
-        val popupLeftPx = touchArea.left + (keyWidthPx - accentStripWidthPx) / 2f + accentShiftPx
-        val index = ((pointerX - popupLeftPx - popupInsetPx) / accentCellWidthPx).toInt()
+        // #311 keeps this reading while `debug_accent_strip_hit_test` is off.
+        val index = defaultAccentIndex(pointerX, touchArea.left, keyWidthPx, accentStripWidthPx, accentShiftPx, popupInsetPx, accentCellWidthPx)
         return index.takeIf { it in accents.indices }
     }
     // The letter gesture outlives a change of case (#423): it reads the accents and their
