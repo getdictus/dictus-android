@@ -173,6 +173,29 @@ private class KeyPopupPositionProvider(
 }
 
 /**
+ * Places the accent strip's outline window (#560), which spans the strip and the held key: its left
+ * is the strip's ([keyPopupLeftPx]) or the key's, whichever is further left, its top the strip's,
+ * [stripHeightPx] above the two key margins ([gapPx]) over the key.
+ */
+private class AccentOutlinePositionProvider(
+    private val screenWidthPx: Int,
+    private val screenInsetPx: Int,
+    private val gapPx: Int,
+    private val stripWidthPx: Int,
+    private val stripHeightPx: Int,
+) : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize,
+    ): IntOffset = IntOffset(
+        minOf(anchorBounds.left, keyPopupLeftPx(anchorBounds.left, anchorBounds.width, stripWidthPx, screenWidthPx, screenInsetPx)),
+        anchorBounds.top - gapPx - stripHeightPx,
+    )
+}
+
+/**
  * The space bar becomes the trackpad after this hold, as iOS (`TrackpadCursor.holdDelay`, 0.35 s:
  * Apple's arms 330 to 365 ms after touch-down).
  */
@@ -337,8 +360,8 @@ fun KeyButton(
     val accentPosition = remember(screenWidthPx, screenInsetPx, popupGapPx) {
         KeyPopupPositionProvider(screenWidthPx, screenInsetPx, popupGapPx, 0)
     }
-    val accentOutlinePosition = remember(screenWidthPx, screenInsetPx, popupGapPx, popupTailPx) {
-        KeyPopupPositionProvider(screenWidthPx, screenInsetPx, popupGapPx, popupTailPx)
+    val accentOutlinePosition = remember(screenWidthPx, screenInsetPx, popupGapPx, accentStripWidthPx, accentStripHeightPx) {
+        AccentOutlinePositionProvider(screenWidthPx, screenInsetPx, popupGapPx, accentStripWidthPx, accentStripHeightPx)
     }
     val selectionSlopPx = with(density) { 8.dp.toPx() }
 
@@ -372,22 +395,27 @@ fun KeyButton(
             }
         }
     }
-    // The strip is kept 4 dp inside the screen (keyPopupLeftPx); its tail runs straight down the
-    // key's sides, as iOS's wide overlay.
-    val accentShape = remember(keyWidthPx, keyPositionXPx, accentStripWidthPx, popupTailPx, screenWidthPx, screenInsetPx, density) {
+    // The outline window spans the strip, kept 4 dp inside the screen (keyPopupLeftPx), and the held
+    // key, which may be wider or reach past the strip's side (#560).
+    val heldKeyLeftPx = keyPositionXPx.roundToInt()
+    val accentStripLeftPx = keyPopupLeftPx(heldKeyLeftPx, keyWidthPx, accentStripWidthPx, screenWidthPx, screenInsetPx)
+    val accentOutlineLeftPx = minOf(accentStripLeftPx, heldKeyLeftPx)
+    val accentOutlineWidthPx = maxOf(accentStripLeftPx + accentStripWidthPx, heldKeyLeftPx + keyWidthPx) - accentOutlineLeftPx
+    val accentShape = remember(keyWidthPx, heldKeyLeftPx, accentStripLeftPx, accentOutlineLeftPx, accentStripWidthPx, popupTailPx, density) {
         with(density) {
-            val keyLeftPx = keyPositionXPx.roundToInt()
-            val stripKeyLeftPx = keyLeftPx - keyPopupLeftPx(keyLeftPx, keyWidthPx, accentStripWidthPx, screenWidthPx, screenInsetPx)
+            val wide = isWideAccentStrip(accentStripWidthPx.toFloat(), (keyWidthPx + KEY_GAP.roundToPx()).toFloat())
             val stripRadiusPx = ACCENT_STRIP_RADIUS.toPx()
             val tailRadiusPx = KEY_POPUP_INSET.toPx()
             val keyRadiusPx = KEY_CORNER_RADIUS.toPx()
             KeyPopupShape { size ->
                 accentStripOutline(
-                    stripWidth = size.width,
+                    stripLeft = (accentStripLeftPx - accentOutlineLeftPx).toFloat(),
+                    stripWidth = accentStripWidthPx.toFloat(),
                     stripHeight = size.height - popupTailPx,
-                    keyLeft = stripKeyLeftPx.toFloat(),
+                    keyLeft = (heldKeyLeftPx - accentOutlineLeftPx).toFloat(),
                     keyWidth = keyWidthPx.toFloat(),
                     keyBottom = size.height,
+                    wide = wide,
                     stripRadius = stripRadiusPx,
                     tailRadius = tailRadiusPx,
                     keyRadius = keyRadiusPx,
@@ -888,7 +916,7 @@ fun KeyButton(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(with(density) { accentStripWidthPx.toDp() }, with(density) { (accentStripHeightPx + popupTailPx).toDp() })
+                        .size(with(density) { accentOutlineWidthPx.toDp() }, with(density) { (accentStripHeightPx + popupTailPx).toDp() })
                         .shadow(elevation = 8.dp, shape = accentShape)
                         .clip(accentShape)
                         .background(LocalDictusColors.current.keyBackground)

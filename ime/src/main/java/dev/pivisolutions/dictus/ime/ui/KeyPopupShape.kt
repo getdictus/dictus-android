@@ -54,41 +54,63 @@ internal fun keyPreviewOutline(
 }
 
 /**
+ * Whether an accent strip [stripWidth] wide is drawn as iOS's wide overlay rather than its regular
+ * bubble: when it is at least two key cells ([keyCellWidth], the key and its gap) wide, as iOS
+ * (getdictus/dictus-ios develop, KeyOverlayView.swift:145, `shouldShowRegularBubble`).
+ */
+internal fun isWideAccentStrip(stripWidth: Float, keyCellWidth: Float): Boolean = stripWidth >= 2 * keyCellWidth
+
+/**
  * The accent strip and its tail onto the held key, in the popup's px, clockwise from the top
- * centre: iOS's wide overlay (getdictus/dictus-ios develop, KeyOverlayView.swift:178-211). The
- * strip is [stripWidth] by [stripHeight] with [stripRadius] corners. From its bottom the outline
- * runs straight down the key's sides, [keyLeft] to [keyLeft] + [keyWidth], to [keyBottom], turning
- * into them by [tailRadius] and round the key's [keyRadius] corners. A strip corner the key ends
- * too close to for both turns is square, as iOS squares the one at the screen edge, and the turn
- * into the key is no rounder than the room beside it. A key past the strip's side (the screen keeps
- * the strip 4 dp in) is cut at it.
+ * centre. The strip runs [stripLeft] to [stripLeft] + [stripWidth], [stripHeight] tall with
+ * [stripRadius] top corners; the key runs [keyLeft] to [keyLeft] + [keyWidth], down to
+ * [keyBottom], with [keyRadius] corners. The popup spans both: a key may be wider than its strip,
+ * or reach past its side into the screen inset.
+ *
+ * A [wide] strip is iOS's wide overlay (KeyOverlayView.swift:178-211): from its bottom the outline
+ * turns into the key's sides by [tailRadius] and runs straight down them; a strip corner the key
+ * ends too close to for both turns is square, as iOS squares the one at the screen edge, and the
+ * turn into the key is no rounder than the room beside it. Otherwise it is iOS's regular bubble
+ * (:158-177), the preview's shape ([keyPreviewOutline]): below the strip the outline goes to the
+ * key's sides over [tailRadius], turns rounded by [tailRadius]. A side where the key reaches past
+ * the strip takes that shape too, so the tail always follows the key's sides.
  */
 internal fun accentStripOutline(
+    stripLeft: Float,
     stripWidth: Float,
     stripHeight: Float,
     keyLeft: Float,
     keyWidth: Float,
     keyBottom: Float,
+    wide: Boolean,
     stripRadius: Float,
     tailRadius: Float,
     keyRadius: Float,
 ): List<OutlineCorner> {
-    val left = keyLeft.coerceIn(0f, stripWidth)
-    val right = (keyLeft + keyWidth).coerceIn(left, stripWidth)
-    val leftRoom = left
-    val rightRoom = stripWidth - right
-    fun cornerRadius(room: Float) = if (room < stripRadius + tailRadius) 0f else stripRadius
+    val stripRight = stripLeft + stripWidth
+    val keyRight = keyLeft + keyWidth
+    // The strip's bottom corner on one side and the key's top corner below it.
+    fun side(stripX: Float, keyX: Float, room: Float): Pair<OutlineCorner, OutlineCorner> =
+        if (wide && room >= 0f) {
+            OutlineCorner(stripX, stripHeight, if (room < stripRadius + tailRadius) 0f else stripRadius) to
+                OutlineCorner(keyX, stripHeight, minOf(tailRadius, room))
+        } else {
+            OutlineCorner(stripX, stripHeight, tailRadius) to OutlineCorner(keyX, stripHeight + tailRadius, tailRadius)
+        }
+    val (rightStrip, rightKey) = side(stripRight, keyRight, stripRight - keyRight)
+    val (leftStrip, leftKey) = side(stripLeft, keyLeft, keyLeft - stripLeft)
+    val topCentre = OutlineCorner(stripLeft + stripWidth / 2, 0f, 0f)
     return listOf(
-        OutlineCorner(stripWidth / 2, 0f, 0f),
-        OutlineCorner(stripWidth, 0f, stripRadius),
-        OutlineCorner(stripWidth, stripHeight, cornerRadius(rightRoom)),
-        OutlineCorner(right, stripHeight, minOf(tailRadius, rightRoom)),
-        OutlineCorner(right, keyBottom, keyRadius),
-        OutlineCorner(left, keyBottom, keyRadius),
-        OutlineCorner(left, stripHeight, minOf(tailRadius, leftRoom)),
-        OutlineCorner(0f, stripHeight, cornerRadius(leftRoom)),
-        OutlineCorner(0f, 0f, stripRadius),
-        OutlineCorner(stripWidth / 2, 0f, 0f),
+        topCentre,
+        OutlineCorner(stripRight, 0f, stripRadius),
+        rightStrip,
+        rightKey,
+        OutlineCorner(keyRight, keyBottom, keyRadius),
+        OutlineCorner(keyLeft, keyBottom, keyRadius),
+        leftKey,
+        leftStrip,
+        OutlineCorner(stripLeft, 0f, stripRadius),
+        topCentre,
     )
 }
 

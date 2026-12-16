@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.IntSize
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,7 +32,9 @@ class KeyPopupPlacementUiTest {
 
     private var sizing = keyboardSizing(screenWidthDp = 393f, screenHeightDp = 830f, fontScale = 1f)
 
-    private fun pressE() {
+    private fun pressE() = press("e")
+
+    private fun press(letter: String) {
         composeRule.setContent {
             CompositionLocalProvider(LocalKeyboardSizing provides sizing) {
                 DictusTheme {
@@ -40,7 +43,7 @@ class KeyPopupPlacementUiTest {
             }
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("e", useUnmergedTree = true).performTouchInput { down(center) }
+        composeRule.onNodeWithText(letter, useUnmergedTree = true).performTouchInput { down(center) }
         composeRule.waitForIdle()
     }
 
@@ -295,5 +298,24 @@ class KeyPopupPlacementUiTest {
         val (outline, _) = accentOutline()
         assertEquals(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, outline.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
         assertEquals(0, popupWindows().last().flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+    }
+
+    // Turned, « y »'s one 44 dp accent makes a strip narrower than the key (#560 review): the outline
+    // window spans the key, so its tail reaches both of the key's sides, and its bottom.
+    @Test
+    @Config(qualifiers = "w830dp-h393dp-land-420dpi")
+    fun `turned, a strip narrower than its key has a tail reaching both of the key's sides`() {
+        sizing = keyboardSizing(screenWidthDp = 830f, screenHeightDp = 393f, fontScale = 1f)
+        press("y")
+        composeRule.mainClock.advanceTimeBy(700L)
+        composeRule.waitForIdle()
+        val (outline, size) = accentOutline()
+        val key = heldKey()
+        val keyLeft = key.positionInWindow.x.roundToInt()
+        val stripWidth = composeRule.onAllNodes(isRoot()).fetchSemanticsNodes().last().size.width
+        assertTrue("strip $stripWidth px narrower than the key ${key.size.width} px", stripWidth < key.size.width)
+        assertEquals(keyLeft, outline.x)
+        assertEquals(keyLeft + key.size.width, outline.x + size.width)
+        assertEquals(heldKeyBottomPx(), outline.y + size.height)
     }
 }
