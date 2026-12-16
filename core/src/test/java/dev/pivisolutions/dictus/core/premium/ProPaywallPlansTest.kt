@@ -59,6 +59,16 @@ class ProPaywallPlansTest {
     }
 
     @Test
+    fun `the monthly equivalent takes its decimals from the store currency, not the locale`() {
+        // A yen locale formats with no decimals: a USD price must still read 3.33, not 3.
+        val usdYearly = yearly.copy(formattedPrice = "$39.99", currencyCode = "USD")
+        assertEquals("$3.33", ProPaywallPlans.perMonthEquivalent(usdYearly, Locale.JAPAN))
+        // And the other way round: yen keeps no decimals under a French locale.
+        val yenYearly = yearly.copy(formattedPrice = "￥6,000", priceMicros = 6_000_000_000, currencyCode = "JPY")
+        assertEquals("500", ProPaywallPlans.perMonthEquivalent(yenYearly, Locale.FRANCE).filter { it.isDigit() || it == ',' })
+    }
+
+    @Test
     fun `the yearly row shows its monthly equivalent and its saving`() {
         assertEquals("3,33 €", ProPaywallPlans.perMonthEquivalent(yearly, Locale.FRANCE).replace(' ', ' ').replace(' ', ' '))
         assertEquals(33, ProPaywallPlans.yearlyDiscountPercent(yearly, monthly))

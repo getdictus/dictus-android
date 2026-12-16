@@ -55,9 +55,19 @@ object ProPaywallPlans {
         return percent.takeIf { it > 0 }
     }
 
+    /**
+     * The locale's separators, the store currency's decimals: `setCurrency` keeps the locale's
+     * own fraction digits, so a Japanese phone would show a USD price as « $3 » for $3.33.
+     */
     private fun currencyFormat(currencyCode: String, locale: Locale): NumberFormat =
         NumberFormat.getCurrencyInstance(locale).apply {
-            runCatching { currency = Currency.getInstance(currencyCode) }
+            runCatching { Currency.getInstance(currencyCode) }.getOrNull()?.let { storeCurrency ->
+                currency = storeCurrency
+                storeCurrency.defaultFractionDigits.takeIf { it >= 0 }?.let { digits ->
+                    minimumFractionDigits = digits
+                    maximumFractionDigits = digits
+                }
+            }
         }
 
     private const val MICROS = 1_000_000.0
