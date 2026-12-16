@@ -50,6 +50,7 @@ fun KeyRow(
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
+    val keyMargin = LocalKeyboardSizing.current.keyVerticalMargin
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -105,7 +106,8 @@ fun KeyRow(
                 labelsVisible = labelsVisible,
                 onTrackpadActiveChange = onTrackpadActiveChange,
                 onTrackpadMove = onTrackpadMove,
-                touchArea = keyTouchArea(density, keyIndex, keys.size, rowIndex, rowCount),
+                touchArea = keyTouchArea(density, keyIndex, keys.size, rowIndex, rowCount, keyMargin),
+                verticalMargin = keyMargin,
                 returnKeyRole = returnKeyRole,
                 onSwipedWord = onSwipedWord,
                 modifier = Modifier.weight(key.widthMultiplier),

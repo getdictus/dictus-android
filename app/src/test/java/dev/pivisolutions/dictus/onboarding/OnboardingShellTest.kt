@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import dev.pivisolutions.dictus.core.theme.DictusTheme
+import dev.pivisolutions.dictus.navigation.swipeBack
 import dev.pivisolutions.dictus.ui.onboarding.OnboardingCenteredPage
 import dev.pivisolutions.dictus.ui.onboarding.OnboardingPrimaryButton
 import dev.pivisolutions.dictus.ui.onboarding.OnboardingShell
@@ -107,6 +108,18 @@ class OnboardingShellTest {
             composeTestRule.activity.onBackPressedDispatcher.onBackPressed()
         }
 
+        composeTestRule.runOnIdle { assertEquals(listOf(OnboardingStep.Language), backs) }
+    }
+
+    @Test
+    fun `a back swipe goes back a step once released, a cancelled one does not`() {
+        setShell(OnboardingStep.Language)
+        val dispatcher = composeTestRule.activity.onBackPressedDispatcher
+
+        composeTestRule.runOnUiThread { dispatcher.swipeBack(cancel = true) }
+        composeTestRule.runOnIdle { assertEquals(emptyList<OnboardingStep>(), backs) }
+
+        composeTestRule.runOnUiThread { dispatcher.swipeBack() }
         composeTestRule.runOnIdle { assertEquals(listOf(OnboardingStep.Language), backs) }
     }
 

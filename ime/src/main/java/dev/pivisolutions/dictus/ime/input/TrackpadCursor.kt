@@ -43,44 +43,125 @@ internal fun cursorOffsetByGraphemes(text: CharSequence, start: Int, delta: Int)
 }
 
 /**
- * Moves the editor cursor by [delta] characters.
+ * Moves the editor cursor by whole characters for the space-bar trackpad, reading only a bounded
+ * window of text around it, as iOS reads only `documentContextBeforeInput` / `AfterInput`
+ * (dictus-ios `DictusKeyboardBridge.swift:442-445`).
  *
- * Editors with extracted-text support use an absolute selection update. Editors that decline
- * extraction or selection updates receive directional key events as a compatibility fallback.
+ * WHY state: `getTextBeforeCursor` / `getTextAfterCursor` are bounded but carry no absolute offset,
+ * which `setSelection` needs. The offset is this trackpad's own last target, kept within one gesture
+ * (the service calls [forget] when the space bar arms) while the editor echoes it back through
+ * [onSelectionChanged]. Any other selection report, or a failed move, drops it, and the next move
+ * reads it again with `getExtractedText`, the whole text (#547: a 25k-char
+ * field cost twice as much per move as a 3k one). The same expected-selection bookkeeping as AOSP
+ * LatinIME's `RichInputConnection`.
+ *
+ * Editors that decline extraction or selection updates receive directional key events as a
+ * compatibility fallback.
  */
-fun moveCursorBy(inputConnection: InputConnection, delta: Int): Boolean {
-    if (delta == 0) return false
+class TrackpadCursor {
+    /** Absolute collapsed cursor after this trackpad's last move, or -1 when unknown. */
+    private var cursor = -1
 
-    val movedWithSelection = runCatching {
-        val extracted = inputConnection.getExtractedText(ExtractedTextRequest(), 0)
-            ?: return@runCatching false
-        if (extracted.selectionEnd < 0) return@runCatching false
+    /** Targets set by this trackpad that the editor has not reported yet, oldest first. */
+    private val pending = ArrayDeque<Int>()
 
-        val text = extracted.text ?: return@runCatching false
-        val lowerBound = extracted.startOffset.coerceAtLeast(0).toLong()
-        val upperBound = lowerBound + text.length.toLong()
-        val relativeTarget = cursorOffsetByGraphemes(text, extracted.selectionEnd, delta)
-            ?: return@runCatching false
-        // A substring edge may cut through a grapheme in the complete document. DPAD events
-        // let the editor resolve that boundary safely (and are harmless at true document ends).
-        if (relativeTarget == 0 || relativeTarget == text.length) return@runCatching false
-        val current = lowerBound + extracted.selectionEnd.toLong()
-        val requested = lowerBound + relativeTarget.toLong()
-        // An extracted window may represent only part of the document. Directional key events
-        // are safer than mistaking a window edge for the real document boundary.
-        if (current !in lowerBound..upperBound || requested !in lowerBound..upperBound) {
-            return@runCatching false
+    /** Mirrors `onUpdateSelection`: keeps the cursor only while the editor echoes our moves. */
+    fun onSelectionChanged(selStart: Int, selEnd: Int) {
+        val echoed = if (selStart == selEnd) pending.indexOf(selEnd) else -1
+        when {
+            // Editors may report late or skip intermediate targets: drop every older one too.
+            echoed >= 0 -> repeat(echoed + 1) { pending.removeFirst() }
+            pending.isEmpty() && selStart == selEnd && selEnd == cursor -> Unit
+            else -> forget()
         }
-        val target = requested.toInt()
-        inputConnection.setSelection(target, target)
-    }.getOrDefault(false)
-    if (movedWithSelection) return true
-
-    val keyCode = if (delta < 0) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
-    var handled = true
-    repeat(abs(delta)) {
-        handled = inputConnection.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode)) && handled
-        handled = inputConnection.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode)) && handled
     }
-    return handled
+
+    /** Forgets the cursor, for a new editor or a selection this trackpad did not make. */
+    fun forget() {
+        cursor = -1
+        pending.clear()
+    }
+
+    /** Moves the cursor by [delta] characters; true when the editor accepted the move. */
+    fun moveBy(inputConnection: InputConnection, delta: Int): Boolean {
+        if (delta == 0) return false
+        // An editor that never reports selections: start again from a full read.
+        if (pending.size >= MAX_PENDING) forget()
+
+        val target = runCatching {
+            val window = (if (cursor >= 0) boundedWindow(inputConnection, cursor) else null)
+                ?: extractedWindow(inputConnection)
+                ?: return@runCatching null
+            window.target(delta)
+        }.getOrNull()
+        if (target != null) {
+            // Recorded before the call: an in-process editor can report the move from inside it.
+            cursor = target
+            pending.addLast(target)
+            if (runCatching { inputConnection.setSelection(target, target) }.getOrDefault(false)) {
+                return true
+            }
+        }
+        forget()
+
+        val keyCode = if (delta < 0) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
+        var handled = true
+        repeat(abs(delta)) {
+            handled = inputConnection.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode)) && handled
+            handled = inputConnection.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode)) && handled
+        }
+        return handled
+    }
+
+    /** Text around the cursor, [start] its absolute offset, [cursor] the cursor within it. */
+    private class TextWindow(val text: CharSequence, val start: Long, val cursor: Int) {
+        /** The absolute target, or null when the editor has to resolve the move itself. */
+        fun target(delta: Int): Int? {
+            val relativeTarget = cursorOffsetByGraphemes(text, cursor, delta) ?: return null
+            // A window edge may cut through a grapheme in the complete document. DPAD events
+            // let the editor resolve that boundary safely (and are harmless at true document ends).
+            if (relativeTarget == 0 || relativeTarget == text.length) return null
+            return (start + relativeTarget).toInt()
+        }
+    }
+
+    private fun boundedWindow(inputConnection: InputConnection, cursor: Int): TextWindow? {
+        val before = inputConnection.getTextBeforeCursor(WINDOW_UTF16_UNITS, 0) ?: return null
+        val after = inputConnection.getTextAfterCursor(WINDOW_UTF16_UNITS, 0) ?: return null
+        if (before.length > cursor) return null
+        // A window that starts mid-text can change how its first characters group (a cut through
+        // a run of flags pairs the wrong regional indicators). Segment from just after its first
+        // whitespace: from there on, character boundaries no longer depend on the text before.
+        val safeStart = if (before.length == cursor) {
+            0
+        } else {
+            before.indexOfFirst { it.isWhitespace() }.takeIf { it >= 0 }?.plus(1) ?: return null
+        }
+        return TextWindow(
+            text = StringBuilder(before.length - safeStart + after.length)
+                .append(before, safeStart, before.length)
+                .append(after),
+            start = (cursor - before.length + safeStart).toLong(),
+            cursor = before.length - safeStart,
+        )
+    }
+
+    private fun extractedWindow(inputConnection: InputConnection): TextWindow? {
+        val extracted = inputConnection.getExtractedText(ExtractedTextRequest(), 0) ?: return null
+        val text = extracted.text ?: return null
+        if (extracted.selectionEnd !in 0..text.length) return null
+        return TextWindow(text, extracted.startOffset.coerceAtLeast(0).toLong(), extracted.selectionEnd)
+    }
+
+    companion object {
+        /**
+         * UTF-16 units read on each side of the cursor. A pointer event moves a few characters
+         * (one per 8 dp of travel, one event per frame), far under this even for long emoji
+         * sequences; a move past the window takes the DPAD fallback.
+         */
+        const val WINDOW_UTF16_UNITS = 256
+
+        /** Unechoed targets kept before the cursor is read again in full. */
+        private const val MAX_PENDING = 32
+    }
 }
