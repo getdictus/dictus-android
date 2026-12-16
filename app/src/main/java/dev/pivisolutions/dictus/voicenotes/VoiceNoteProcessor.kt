@@ -145,6 +145,12 @@ class VoiceNoteProcessor(
         // Truncated, not rounded: the card rounds it to seconds, and two roundings would read
         // 2.4995 s as 3 s in the history where the queue said 2 s.
         val millis = samples.size * 1000L / SharedAudioDecoding.SAMPLE_RATE
+        // Its history row was deleted meanwhile, which took it out of the queue (#544): saving it
+        // now would bring the deleted note back.
+        if (store.queue.value.note(note.id) == null) {
+            Timber.i("Voice note deleted while transcribed: id=%s", note.id.toString().take(8))
+            return true
+        }
         val row = saveToHistory(note, transcript, millis, readWith)
         val saved = row != null
         if (!store.mutate { if (saved) it.remove(note.id) else it.complete(note.id, transcript) }) {

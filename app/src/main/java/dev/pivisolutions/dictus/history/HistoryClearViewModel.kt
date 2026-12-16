@@ -3,6 +3,7 @@ package dev.pivisolutions.dictus.history
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteQueueStore
 import dev.pivisolutions.dictus.debug.TranscriptionDebugStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -10,10 +11,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 import javax.inject.Inject
 
 /**
@@ -31,12 +34,14 @@ class HistoryClearViewModel(
     private val repository: TranscriptionHistoryRepository,
     private val debugStore: TranscriptionDebugStore,
     private val io: CoroutineDispatcher,
+    private val forgetVoiceNotes: (voiceNoteIds: List<String>) -> Boolean = { true },
 ) : ViewModel() {
 
     @Inject constructor(
         repository: TranscriptionHistoryRepository,
         debugStore: TranscriptionDebugStore,
-    ) : this(repository, debugStore, Dispatchers.IO)
+        voiceNoteQueue: VoiceNoteQueueStore,
+    ) : this(repository, debugStore, Dispatchers.IO, voiceNoteQueue::forget)
 
     val count: StateFlow<Int> = repository.observeAll()
         .map { it.size }
@@ -62,9 +67,20 @@ class HistoryClearViewModel(
         viewModelScope.launch { debugLogHasEntries.value = withContext(io) { debugStore.hasEntries() } }
     }
 
-    /** iOS `ClearHistory.run`: empties the history and the debug log. */
+    /**
+     * iOS `ClearHistory.run`: empties the history and the debug log.
+     *
+     * The voice notes among the rows leave the queue first (#544), or the next run would save them
+     * again. When the queue cannot be written (storage full), nothing is deleted and the count
+     * stays on the row.
+     */
     fun clear() {
         viewModelScope.launch {
+            val voiceNoteIds = repository.observeAll().first().mapNotNull { it.voiceNoteId }
+            if (!withContext(io) { forgetVoiceNotes(voiceNoteIds) }) {
+                Timber.w("History not cleared: voice note queue write failed")
+                return@launch
+            }
             repository.clear()
             withContext(io) { debugStore.clear() }
             debugLogHasEntries.value = false

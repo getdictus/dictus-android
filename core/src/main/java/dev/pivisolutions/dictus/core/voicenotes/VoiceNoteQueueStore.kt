@@ -96,6 +96,24 @@ class VoiceNoteQueueStore(private val directory: File) {
         return mutate { it.remove(id) }
     }
 
+    /**
+     * Takes out the notes whose history rows the user is deleting, whatever their state (#544).
+     * False when the queue could not be written: the caller then keeps the rows.
+     *
+     * WHY: a note the history took whose queue write failed is still here, left transcribing. If
+     * only its row went, the next run would transcribe it again and save a new row. Unlike [delete],
+     * a note being transcribed goes too: the processor checks the note is still here before it
+     * saves, and its other writes to a missing note change nothing.
+     *
+     * @param voiceNoteIds the rows' `voiceNoteId`; an id the queue does not hold is ignored.
+     */
+    @Synchronized
+    fun forget(voiceNoteIds: Collection<String>): Boolean {
+        val ids = voiceNoteIds.mapNotNullTo(HashSet()) { runCatching { UUID.fromString(it) }.getOrNull() }
+        if (ids.isEmpty()) return true
+        return mutate { queue -> queue.copy(notes = queue.notes.filter { it.id !in ids }) }
+    }
+
     private fun write(queue: VoiceNoteQueue): Boolean = try {
         directory.mkdirs()
         val temporary = File(directory, "queue.json.tmp")
