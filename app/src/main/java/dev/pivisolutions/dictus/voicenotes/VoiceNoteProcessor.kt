@@ -14,6 +14,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import timber.log.Timber
 import java.io.File
 import kotlin.math.roundToInt
@@ -37,6 +39,7 @@ import kotlin.math.roundToInt
  *   last chunk; the history's row when it took it, else null ([VoiceNoteHistoryRecorder], #429).
  * @param keyboard where a finished transcript is offered to the keyboard (#428).
  * @param progress shown while a note is transcribed, hidden when the run ends, however it ends.
+ * @param historyLock shared with History deletions ([dev.pivisolutions.dictus.history.VoiceNoteHistoryLock], #544).
  */
 class VoiceNoteProcessor(
     private val store: VoiceNoteQueueStore,
@@ -48,6 +51,7 @@ class VoiceNoteProcessor(
     private val progress: VoiceNoteProgress,
     private val scope: CoroutineScope,
     private val now: () -> Long = System::currentTimeMillis,
+    private val historyLock: Mutex = Mutex(),
 ) {
     private var run: Job? = null
 
@@ -145,33 +149,43 @@ class VoiceNoteProcessor(
         // Truncated, not rounded: the card rounds it to seconds, and two roundings would read
         // 2.4995 s as 3 s in the history where the queue said 2 s.
         val millis = samples.size * 1000L / SharedAudioDecoding.SAMPLE_RATE
-        val row = saveToHistory(note, transcript, millis, readWith)
-        val saved = row != null
-        if (!store.mutate { if (saved) it.remove(note.id) else it.complete(note.id, transcript) }) {
-            // The note goes back to waiting on the next run, its audio kept: transcribed again
-            // rather than lost. A note the history already took finds its row there and adds none.
-            Timber.w("Voice note transcript not saved: queue write failed, id=%s", note.id.toString().take(8))
-            return false
+        // Check, save, drop from the queue and offer to the keyboard as one step, under the lock
+        // History deletions take (#544): a deletion cannot land in between and bring the note back.
+        return historyLock.withLock {
+            // Its history row was deleted meanwhile, which took it out of the queue: saving it now
+            // would bring the deleted note back.
+            if (store.queue.value.note(note.id) == null) {
+                Timber.i("Voice note deleted while transcribed: id=%s", note.id.toString().take(8))
+                return@withLock true
+            }
+            val row = saveToHistory(note, transcript, millis, readWith)
+            val saved = row != null
+            if (!store.mutate { if (saved) it.remove(note.id) else it.complete(note.id, transcript) }) {
+                // The note goes back to waiting on the next run, its audio kept: transcribed again
+                // rather than lost. A note the history already took finds its row there and adds none.
+                Timber.w("Voice note transcript not saved: queue write failed, id=%s", note.id.toString().take(8))
+                return@withLock false
+            }
+            // Persist first, signal second, as iOS: the transcript is durable in the history or the
+            // queue before the keyboard can show it. The history's text when it has the note: a row
+            // kept from an earlier pass wins over this one.
+            val offered = keyboard.publish(
+                KeyboardVoiceNote(
+                    id = note.id.toString(),
+                    transcript = row?.text ?: transcript,
+                    sharedAt = note.receivedAt,
+                    transcribedAt = now(),
+                    language = row?.requestedLanguage ?: readWith.language,
+                    durationSeconds = seconds.roundToInt(),
+                    inHistory = saved,
+                ),
+            )
+            Timber.i(
+                "Voice note finished: id=%s, chars=%d, savedToHistory=%b, offeredToKeyboard=%b, elapsedMs=%d",
+                note.id.toString().take(8), transcript.length, saved, offered, (System.nanoTime() - startedAt) / 1_000_000,
+            )
+            true
         }
-        // Persist first, signal second, as iOS: the transcript is durable in the history or the
-        // queue before the keyboard can show it. The history's text when it has the note: a row
-        // kept from an earlier pass wins over this one.
-        val offered = keyboard.publish(
-            KeyboardVoiceNote(
-                id = note.id.toString(),
-                transcript = row?.text ?: transcript,
-                sharedAt = note.receivedAt,
-                transcribedAt = now(),
-                language = row?.requestedLanguage ?: readWith.language,
-                durationSeconds = seconds.roundToInt(),
-                inHistory = saved,
-            ),
-        )
-        Timber.i(
-            "Voice note finished: id=%s, chars=%d, savedToHistory=%b, offeredToKeyboard=%b, elapsedMs=%d",
-            note.id.toString().take(8), transcript.length, saved, offered, (System.nanoTime() - startedAt) / 1_000_000,
-        )
-        return true
     }
 
     private fun fail(note: VoiceNote, failure: VoiceNoteFailure, detail: String): Boolean {

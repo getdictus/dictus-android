@@ -15,6 +15,7 @@ import dev.pivisolutions.dictus.core.voicenotes.KeyboardVoiceNoteStore
 import dev.pivisolutions.dictus.core.voicenotes.SharedAudioDecoder
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteQueueStore
 import dev.pivisolutions.dictus.history.TranscriptionHistoryRepository
+import dev.pivisolutions.dictus.history.VoiceNoteHistoryLock
 import dev.pivisolutions.dictus.voicenotes.ServiceVoiceNoteEngine
 import dev.pivisolutions.dictus.voicenotes.VoiceNoteHistoryRecorder
 import dev.pivisolutions.dictus.voicenotes.VoiceNoteIntake
@@ -56,6 +57,7 @@ object VoiceNotesModule {
         switches: ProFeatureSwitches,
         historyRecorder: VoiceNoteHistoryRecorder,
         keyboard: KeyboardVoiceNoteStore,
+        historyLock: VoiceNoteHistoryLock,
     ): VoiceNoteProcessor = VoiceNoteProcessor(
         store = store,
         engine = ServiceVoiceNoteEngine(context),
@@ -65,6 +67,7 @@ object VoiceNotesModule {
         keyboard = keyboard,
         progress = VoiceNoteProgressNotification(context),
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+        historyLock = historyLock.mutex,
     )
 
     @Provides

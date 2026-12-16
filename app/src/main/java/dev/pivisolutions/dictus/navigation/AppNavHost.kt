@@ -366,6 +366,15 @@ private fun MainTabsScreen(
     val historyClearViewModel: HistoryClearViewModel = hiltViewModel(activityViewModelOwner)
     val historyCount by historyClearViewModel.count.collectAsState()
     val hasSomethingToClear by historyClearViewModel.hasSomethingToDelete.collectAsState()
+    // A clear refused because the voice note queue could not be written (#544): History's own error.
+    val historyClearFailure by historyClearViewModel.failure.collectAsState()
+    val historyClearContext = LocalContext.current
+    LaunchedEffect(historyClearFailure) {
+        if (historyClearFailure != null) {
+            Toast.makeText(historyClearContext, historyClearContext.getString(R.string.history_error), Toast.LENGTH_SHORT).show()
+            historyClearViewModel.consumeFailure()
+        }
+    }
     // What's new after an update, and the notes of Settings' « Nouveautés » row (#442). Both need
     // the debug switch: off, the view model reads and writes nothing.
     val whatsNewViewModel: WhatsNewViewModel = hiltViewModel(activityViewModelOwner)

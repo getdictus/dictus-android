@@ -238,7 +238,7 @@ class HistoryViewModelTest {
     fun `deleting a voice note takes it out of the keyboard too, a dictation touches nothing`() = runTest(dispatcher) {
         val repository = FakeRepository()
         val withdrawn = mutableListOf<String>()
-        val viewModel = HistoryViewModel(repository, debugStore, dispatcher) { withdrawn += it }
+        val viewModel = HistoryViewModel(repository, debugStore, dispatcher, withdrawFromKeyboard = { withdrawn += it })
         repository.emit(listOf(entry(1, 1), entry(2, 2).copy(source = TranscriptionSource.SHARED_FILE, voiceNoteId = "note-2")))
         advanceUntilIdle()
 

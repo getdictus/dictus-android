@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.pivisolutions.dictus.core.voicenotes.KeyboardVoiceNoteStore
+import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteQueueStore
 import dev.pivisolutions.dictus.debug.TranscriptionDebugStore
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 
@@ -30,6 +32,9 @@ enum class HistoryFailure { LOAD, DELETE }
 /**
  * @param withdrawFromKeyboard takes a deleted voice note out of the keyboard too, iOS
  *   `HistoryView.delete` (#428).
+ * @param forgetVoiceNotes takes deleted voice notes out of the queue before their rows go, false
+ *   when the queue could not be written ([VoiceNoteQueueStore.forget], #544).
+ * @param lock shared with the voice note processor's save ([VoiceNoteHistoryLock], #544).
  */
 @HiltViewModel
 class HistoryViewModel(
@@ -37,13 +42,19 @@ class HistoryViewModel(
     private val debugStore: TranscriptionDebugStore,
     private val io: CoroutineDispatcher,
     private val withdrawFromKeyboard: (voiceNoteId: String) -> Unit = {},
+    forgetVoiceNotes: (voiceNoteIds: List<String>) -> Boolean = { true },
+    lock: Mutex = Mutex(),
 ) : ViewModel() {
 
     @Inject constructor(
         repository: TranscriptionHistoryRepository,
         debugStore: TranscriptionDebugStore,
         keyboardVoiceNotes: KeyboardVoiceNoteStore,
-    ) : this(repository, debugStore, Dispatchers.IO, { keyboardVoiceNotes.withdraw(it) })
+        voiceNoteQueue: VoiceNoteQueueStore,
+        historyLock: VoiceNoteHistoryLock,
+    ) : this(repository, debugStore, Dispatchers.IO, { keyboardVoiceNotes.withdraw(it) }, voiceNoteQueue::forget, historyLock.mutex)
+
+    private val deletion = HistoryDeletion(repository, forgetVoiceNotes, withdrawFromKeyboard, lock, io)
 
     // A voice note to open once the history has loaded: « Ouvrir dans Dictus » from the keyboard.
     private var pendingVoiceNoteId: String? = null
@@ -120,10 +131,8 @@ class HistoryViewModel(
         _uiState.value = _uiState.value.copy(pendingDeleteId = null)
         viewModelScope.launch {
             try {
-                if (!repository.deleteById(id)) {
+                if (!deletion.delete(id, voiceNoteId)) {
                     _uiState.value = _uiState.value.copy(failure = HistoryFailure.DELETE)
-                } else if (voiceNoteId != null) {
-                    withContext(io) { withdrawFromKeyboard(voiceNoteId) }
                 }
             } catch (cancellation: CancellationException) {
                 throw cancellation
@@ -150,7 +159,11 @@ class HistoryViewModel(
         viewModelScope.launch {
             try {
                 // Same sentence as Settings' row, so the same two stores (iOS `ClearHistory.run`, #906).
-                repository.clear()
+                // The queue cannot be written: nothing is deleted, or a voice note would come back.
+                if (!deletion.clear()) {
+                    _uiState.value = _uiState.value.copy(failure = HistoryFailure.DELETE)
+                    return@launch
+                }
                 withContext(io) { debugStore.clear() }
             } catch (cancellation: CancellationException) {
                 throw cancellation
