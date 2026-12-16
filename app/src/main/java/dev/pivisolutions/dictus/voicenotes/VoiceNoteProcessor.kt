@@ -1,5 +1,7 @@
 package dev.pivisolutions.dictus.voicenotes
 
+import dev.pivisolutions.dictus.core.voicenotes.KeyboardVoiceNote
+import dev.pivisolutions.dictus.core.voicenotes.KeyboardVoiceNoteStore
 import dev.pivisolutions.dictus.core.voicenotes.SharedAudioDecoding
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNote
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteChunker
@@ -7,6 +9,7 @@ import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteDecodeException
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteFailure
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteQueueStore
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteState
+import dev.pivisolutions.dictus.history.TranscriptionHistoryEntry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -16,9 +19,9 @@ import java.io.File
 import kotlin.math.roundToInt
 
 /**
- * Runs the voice note queue: decode, transcribe chunk by chunk, keep the text. Port of iOS
- * `VoiceNoteProcessor` (#204), without its Smart Mode summary, Live Activity and keyboard
- * delivery, which Android does not have.
+ * Runs the voice note queue: decode, transcribe chunk by chunk, keep the text, offer it to the
+ * keyboard. Port of iOS `VoiceNoteProcessor` (#204, keyboard delivery #428), without its Smart Mode
+ * summary, which Android has no engine for. The Live Activity is an ongoing notification ([progress]).
  *
  * One run at a time, oldest note first. Each note asks the gate again, as iOS does: Pro can end
  * while a queue runs, and the waiting notes then stay waiting until it is back.
@@ -31,15 +34,20 @@ import kotlin.math.roundToInt
  * @param decode a file to 16 kHz mono samples, [dev.pivisolutions.dictus.core.voicenotes.SharedAudioDecoder]
  *   in the app; blocking, so it is called on [scope]'s dispatcher, which is not the main one.
  * @param saveToHistory a finished note, its transcript, its length in milliseconds and what read its
- *   last chunk; true when the history took it ([VoiceNoteHistoryRecorder], #429).
+ *   last chunk; the history's row when it took it, else null ([VoiceNoteHistoryRecorder], #429).
+ * @param keyboard where a finished transcript is offered to the keyboard (#428).
+ * @param progress shown while a note is transcribed, hidden when the run ends, however it ends.
  */
 class VoiceNoteProcessor(
     private val store: VoiceNoteQueueStore,
     private val engine: VoiceNoteEngine,
     private val mayTranscribe: suspend () -> Boolean,
     private val decode: (File) -> FloatArray,
-    private val saveToHistory: suspend (VoiceNote, String, Long, VoiceNoteReading) -> Boolean,
+    private val saveToHistory: suspend (VoiceNote, String, Long, VoiceNoteReading) -> TranscriptionHistoryEntry?,
+    private val keyboard: KeyboardVoiceNoteStore,
+    private val progress: VoiceNoteProgress,
     private val scope: CoroutineScope,
+    private val now: () -> Long = System::currentTimeMillis,
 ) {
     private var run: Job? = null
 
@@ -68,15 +76,22 @@ class VoiceNoteProcessor(
         // Runs are chained, so no other run is transcribing now: a note still marked as being
         // transcribed was left so by a run whose last write failed, and waits again.
         store.mutate { it.recoverInterrupted() }
-        while (true) {
-            val note = store.queue.value.next ?: return
-            if (!mayTranscribe()) {
-                Timber.i("Voice notes paused: not entitled, waiting=%d", store.queue.value.notes.count { it.state == VoiceNoteState.Waiting })
-                return
+        var shown = false
+        try {
+            while (true) {
+                val note = store.queue.value.next ?: return
+                if (!mayTranscribe()) {
+                    Timber.i("Voice notes paused: not entitled, waiting=%d", store.queue.value.notes.count { it.state == VoiceNoteState.Waiting })
+                    return
+                }
+                if (!shown) progress.show().also { shown = true }
+                // Stops at the first write that fails (storage full): going on would pick the same
+                // note again and again.
+                if (!transcribe(note)) return
             }
-            // Stops at the first write that fails (storage full): going on would pick the same
-            // note again and again.
-            if (!transcribe(note)) return
+        } finally {
+            // Success, failure or cancellation: the notification never outlives the run.
+            if (shown) progress.hide()
         }
     }
 
@@ -130,16 +145,31 @@ class VoiceNoteProcessor(
         // Truncated, not rounded: the card rounds it to seconds, and two roundings would read
         // 2.4995 s as 3 s in the history where the queue said 2 s.
         val millis = samples.size * 1000L / SharedAudioDecoding.SAMPLE_RATE
-        val saved = saveToHistory(note, transcript, millis, readWith)
+        val row = saveToHistory(note, transcript, millis, readWith)
+        val saved = row != null
         if (!store.mutate { if (saved) it.remove(note.id) else it.complete(note.id, transcript) }) {
             // The note goes back to waiting on the next run, its audio kept: transcribed again
             // rather than lost. A note the history already took finds its row there and adds none.
             Timber.w("Voice note transcript not saved: queue write failed, id=%s", note.id.toString().take(8))
             return false
         }
+        // Persist first, signal second, as iOS: the transcript is durable in the history or the
+        // queue before the keyboard can show it. The history's text when it has the note: a row
+        // kept from an earlier pass wins over this one.
+        val offered = keyboard.publish(
+            KeyboardVoiceNote(
+                id = note.id.toString(),
+                transcript = row?.text ?: transcript,
+                sharedAt = note.receivedAt,
+                transcribedAt = now(),
+                language = row?.requestedLanguage ?: readWith.language,
+                durationSeconds = seconds.roundToInt(),
+                inHistory = saved,
+            ),
+        )
         Timber.i(
-            "Voice note finished: id=%s, chars=%d, savedToHistory=%b, elapsedMs=%d",
-            note.id.toString().take(8), transcript.length, saved, (System.nanoTime() - startedAt) / 1_000_000,
+            "Voice note finished: id=%s, chars=%d, savedToHistory=%b, offeredToKeyboard=%b, elapsedMs=%d",
+            note.id.toString().take(8), transcript.length, saved, offered, (System.nanoTime() - startedAt) / 1_000_000,
         )
         return true
     }

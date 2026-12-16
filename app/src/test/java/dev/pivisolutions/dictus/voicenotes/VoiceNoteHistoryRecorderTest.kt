@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -65,7 +65,7 @@ class VoiceNoteHistoryRecorderTest {
 
     @Test
     fun `history available, the note is saved as a shared file dated when it was shared`() = runBlocking {
-        assertTrue(recorder(prefs()).save(note, "rappelle-moi demain", durationMillis = 42_000, readWith = reading))
+        assertNotNull(recorder(prefs()).save(note, "rappelle-moi demain", durationMillis = 42_000, readWith = reading))
 
         val saved = repository.observeAll().first().single()
         assertEquals(TranscriptionSource.SHARED_FILE, saved.source)
@@ -82,35 +82,35 @@ class VoiceNoteHistoryRecorderTest {
 
     @Test
     fun `history switched off, nothing is saved`() = runBlocking {
-        assertFalse(recorder(prefs(historyOn = false)).save(note, "texte", durationMillis = 1_000, readWith = reading))
+        assertNull(recorder(prefs(historyOn = false)).save(note, "texte", durationMillis = 1_000, readWith = reading))
         assertTrue(repository.observeAll().first().isEmpty())
     }
 
     @Test
     fun `without Pro, nothing is saved`() = runBlocking {
-        assertFalse(recorder(prefs(pro = false)).save(note, "texte", durationMillis = 1_000, readWith = reading))
+        assertNull(recorder(prefs(pro = false)).save(note, "texte", durationMillis = 1_000, readWith = reading))
         assertTrue(repository.observeAll().first().isEmpty())
     }
 
     @Test
     fun `a release build with Pro and the history on saves the note`() = runBlocking {
-        assertTrue(recorder(prefs(), debugBuild = false).save(note, "texte", durationMillis = 1_000, readWith = reading))
+        assertNotNull(recorder(prefs(), debugBuild = false).save(note, "texte", durationMillis = 1_000, readWith = reading))
         assertEquals(TranscriptionSource.SHARED_FILE, repository.observeAll().first().single().source)
     }
 
     @Test
     fun `a note already saved still counts as taken after the history is switched off`() = runBlocking {
-        assertTrue(recorder(prefs()).save(note, "premier passage", durationMillis = 1_000, readWith = reading))
+        assertNotNull(recorder(prefs()).save(note, "premier passage", durationMillis = 1_000, readWith = reading))
 
         // Its queue write failed, the history was switched off, then the note ran again.
-        assertTrue(recorder(prefs(historyOn = false)).save(note, "second passage", durationMillis = 1_000, readWith = reading))
+        assertEquals("premier passage", recorder(prefs(historyOn = false)).save(note, "second passage", durationMillis = 1_000, readWith = reading)?.text)
         assertEquals(listOf("premier passage"), repository.observeAll().first().map { it.text })
     }
 
     @Test
-    fun `a settings read failure returns false, so the queue keeps the transcript`() = runBlocking {
+    fun `a settings read failure returns no row, so the queue keeps the transcript`() = runBlocking {
         val failing = VoiceNoteHistoryRecorder(repository, preferences = { throw IOException("disk") }, debugBuild = true)
-        assertFalse(failing.save(note, "texte", durationMillis = 1_000, readWith = reading))
+        assertNull(failing.save(note, "texte", durationMillis = 1_000, readWith = reading))
         assertTrue(repository.observeAll().first().isEmpty())
     }
 
@@ -121,7 +121,7 @@ class VoiceNoteHistoryRecorderTest {
         changed[PreferenceKeys.ACTIVE_MODEL] = "parakeet-ctc-110m-int8"
         changed[PreferenceKeys.TRANSCRIPTION_LANGUAGE] = "en"
 
-        assertTrue(recorder(changed).save(note, "texte", durationMillis = 1_000, readWith = reading))
+        assertNotNull(recorder(changed).save(note, "texte", durationMillis = 1_000, readWith = reading))
 
         val saved = repository.observeAll().first().single()
         assertEquals("small-q5_1", saved.modelKey)
@@ -132,14 +132,23 @@ class VoiceNoteHistoryRecorderTest {
     @Test
     fun `a note saved again, after its queue write failed, keeps a single row`() = runBlocking {
         val recorder = recorder(prefs())
-        assertTrue(recorder.save(note, "premier passage", durationMillis = 1_000, readWith = reading))
-        assertTrue(recorder.save(note, "second passage", durationMillis = 1_000, readWith = reading))
+        assertNotNull(recorder.save(note, "premier passage", durationMillis = 1_000, readWith = reading))
+        // The row kept is returned, so the keyboard offers the text the history shows.
+        assertEquals("premier passage", recorder.save(note, "second passage", durationMillis = 1_000, readWith = reading)?.text)
 
         assertEquals(listOf("premier passage"), repository.observeAll().first().map { it.text })
 
         // Another note shared at the same instant is another row.
         val sibling = note.copy(id = UUID.randomUUID())
-        assertTrue(recorder.save(sibling, "autre note", durationMillis = 1_000, readWith = reading))
+        assertNotNull(recorder.save(sibling, "autre note", durationMillis = 1_000, readWith = reading))
         assertEquals(2, repository.observeAll().first().size)
+    }
+
+    @Test
+    fun `an unreadable preferences file keeps the note in the queue rather than ending the run`() = runBlocking {
+        val unreadable = VoiceNoteHistoryRecorder(repository, preferences = { throw java.io.IOException("corrupt") }, debugBuild = true)
+
+        assertNull(unreadable.save(note, "texte", durationMillis = 1_000, readWith = reading))
+        assertTrue(repository.observeAll().first().isEmpty())
     }
 }

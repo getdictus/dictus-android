@@ -64,8 +64,8 @@ sealed class AppDestination(val route: String) {
     /** « Suggestions depuis l’historique » (#211), from the Vocabulary screen's « Analyser mes transcriptions ». */
     data object VocabularySuggestions : AppDestination("vocabulary_suggestions")
 
-    /** Shared voice notes (#204): from the share target, and the Dictus Pro hub as on iOS. */
-    data object VoiceNotes : AppDestination("voice_notes")
+    /** The voice notes switch (#428, iOS `VoiceNoteSettingsView`), from the Dictus Pro hub. */
+    data object VoiceNoteSettings : AppDestination("voice_note_settings")
 
     /** Sound settings — volume slider, start/stop/cancel sound pickers. */
     data object SoundSettings : AppDestination("sound_settings")

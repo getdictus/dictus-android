@@ -16,9 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
-import dev.pivisolutions.dictus.MainActivity
 import dev.pivisolutions.dictus.R
-import dev.pivisolutions.dictus.core.navigation.AppLaunchContract
 import dev.pivisolutions.dictus.core.premium.ProFeature
 import dev.pivisolutions.dictus.core.premium.ProFeatureSwitches
 import dev.pivisolutions.dictus.core.premium.ProStatus
@@ -34,9 +32,11 @@ import javax.inject.Inject
 
 /**
  * Receives audio shared from another app (#204), iOS `ShareViewController`: `ACTION_SEND` with one
- * file, `ACTION_SEND_MULTIPLE` with several. Accepted files join the voice note queue and Dictus
- * opens on « Messages vocaux », where they are transcribed; a refusal is said in a dialog over the
- * sharing app, with iOS's sentences.
+ * file, `ACTION_SEND_MULTIPLE` with several. Accepted files join the voice note queue, which is
+ * transcribed in the background under [VoiceNoteTranscriptionService], and the share closes:
+ * Dictus does not come to the front (#428).
+ * The transcript reaches the keyboard and, when it takes it, the history. A refusal is said in a
+ * dialog over the sharing app, with iOS's sentences.
  *
  * Reached through the `VoiceNoteShareTarget` alias, enabled for Pro users only. The decision is
  * still taken here, for a share that was already on its way when Pro lapsed.
@@ -113,14 +113,11 @@ class VoiceNoteShareActivity : ComponentActivity() {
             refusal = refusalMessage ?: R.string.voice_notes_share_could_not_receive
             return
         }
-        // Some files were taken, others not: the queue opens, and a toast says why one is missing.
+        // Some files were taken, others not: a toast says why one is missing.
         refusalMessage?.let { Toast.makeText(applicationContext, it, Toast.LENGTH_LONG).show() }
-        processor.kick()
-        startActivity(
-            Intent(this, MainActivity::class.java)
-                .setAction(AppLaunchContract.ACTION_OPEN_VOICE_NOTES)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
-        )
+        // Started while this screen is still visible, which Android 12+ requires of a foreground
+        // service: the transcription then outlives the share (#428).
+        if (!VoiceNoteTranscriptionService.start(this)) processor.kick()
         finish()
     }
 

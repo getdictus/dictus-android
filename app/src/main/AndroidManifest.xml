@@ -44,11 +44,14 @@
             filters and is disabled until the user has Pro (VoiceNoteShareTarget), so Dictus is in
             the share sheet for Pro users only. iOS accepts the same containers: Ogg / Opus
             (WhatsApp, Telegram, Signal), MPEG-4 / AAC, MP3, WAV, FLAC, AMR, WebM.
+            The empty task affinity keeps a share sent with FLAG_ACTIVITY_NEW_TASK out of the
+            Dictus task: finishing the activity then returns to the sharing app, not to Dictus (#428).
         -->
         <activity
             android:name=".voicenotes.VoiceNoteShareActivity"
             android:exported="false"
             android:excludeFromRecents="true"
+            android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <activity-alias
@@ -65,6 +68,12 @@
                 <data android:mimeType="application/ogg" />
             </intent-filter>
         </activity-alias>
+
+        <!-- Keeps the process alive while shared voice notes are transcribed (#428). -->
+        <service
+            android:name=".voicenotes.VoiceNoteTranscriptionService"
+            android:foregroundServiceType="dataSync"
+            android:exported="false" />
 
         <service
             android:name=".service.DictationService"

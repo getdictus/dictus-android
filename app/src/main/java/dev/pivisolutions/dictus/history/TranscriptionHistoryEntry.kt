@@ -38,6 +38,6 @@ data class TranscriptionHistoryEntry(
      */
     val voiceNoteId: String? = null,
 ) {
-    /** iOS `isUnreadVoiceNote`: what « Messages vocaux » still shows. */
+    /** iOS `isUnreadVoiceNote`: a shared voice note nobody has opened, here or in the keyboard reader. */
     val isUnreadVoiceNote: Boolean get() = source == TranscriptionSource.SHARED_FILE && openedAtEpochMillis == null
 }
