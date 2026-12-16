@@ -1,0 +1,7 @@
+VoiceNoteDeletionTest > when Settings cannot clear because the queue cannot be written it keeps everything and reports the error FAILED
+VoiceNoteDeletionTest > a voice note saved while Settings clears History is never deleted then brought back FAILED
+VoiceNoteDeletionTest > a voice note saved while History is being cleared is never deleted then brought back FAILED
+VoiceNoteDeletionTest > a row deleted while the processor is saving it again does not come back FAILED
+10 tests completed, 4 failed
+> Task :app:testPlaystoreDebugUnitTest FAILED
+BUILD FAILED in 15s

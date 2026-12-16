@@ -45,3 +45,48 @@ VoiceNoteQueueStoreTest        5 tests, 0 failures
 ```
 
 Full report: `after-VoiceNoteDeletionTest.xml`. CI runs the whole `./gradlew test` and `lint`.
+
+---
+
+## Review round (commit c07ef49b): three review threads
+
+Review findings on #562: (1) a deletion landing between the processor's "still queued?" check and
+the History save, (2) « Tout supprimer » / Settings clear deleting a note saved mid-clear without
+taking it out of the queue, (3) Settings silent when the clear is refused.
+
+Fix: one shared lock (`VoiceNoteHistoryLock`) around the processor's check + save + queue update +
+keyboard offer, and around every History deletion (`HistoryDeletion.delete` / `.clear`, which reads
+the rows from Room inside the lock). Settings shows History's error toast on a refused clear. No
+change to the stored data (Room schema, queue file).
+
+### Before (fixes disabled)
+
+Processor lock replaced by a fresh `Mutex()` on each save (not shared), and Settings' failure not set.
+
+```
+10 tests completed, 4 failed
+FAILED  a row deleted while the processor is saving it again does not come back
+        the deleted note came back in History expected:<[]> but was:<[2313f75c-…]>
+FAILED  a voice note saved while History is being cleared is never deleted then brought back
+        a note the clear deleted came back: cleared=[19ec5278-…] rows=[19ec5278-…]
+FAILED  a voice note saved while Settings clears History is never deleted then brought back
+        a note the clear deleted came back: cleared=[384ad27c-…] rows=[384ad27c-…]
+FAILED  when Settings cannot clear because the queue cannot be written it keeps everything and reports the error
+        expected:<DELETE> but was:<null>
+(the 6 tests of the first round still pass)
+```
+
+Files: `review-before-VoiceNoteDeletionTest.xml`, `review-before-gradle.txt`.
+
+### After
+
+```
+BUILD SUCCESSFUL
+VoiceNoteDeletionTest     10 tests, 0 failures
+VoiceNoteProcessorTest    19 tests, 0 failures
+HistoryViewModelTest      14 tests, 0 failures
+HistoryClearViewModelTest  6 tests, 0 failures
+(+ all other history / voicenotes suites, green)
+```
+
+Files: `review-after-VoiceNoteDeletionTest.xml`, `review-after-gradle.txt`.
