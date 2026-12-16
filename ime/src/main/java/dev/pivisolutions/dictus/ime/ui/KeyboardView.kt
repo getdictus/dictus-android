@@ -82,10 +82,9 @@ fun KeyboardView(
             .then(swipeTrailModifier()),
     ) {
         // A page with fewer rows than the grid (123 and #+= under the number row) stretches them to
-        // fill it, as iOS; every other page keeps the sizing it was given, the same object.
-        val pageRowHeightDp = sizing.pageRowHeightDp(rows.size)
-        val pageSizing = if (pageRowHeightDp == sizing.rowHeightDp) sizing else sizing.copy(rowHeightDp = pageRowHeightDp)
-        CompositionLocalProvider(LocalKeyboardSizing provides pageSizing) {
+        // fill it, as iOS, and takes its own key margin (#552); a page that changes neither keeps
+        // the sizing it was given, the same object.
+        CompositionLocalProvider(LocalKeyboardSizing provides sizing.forPage(rows.size)) {
             rows.forEachIndexed { rowIndex, rowKeys ->
                 KeyRow(
                     keys = rowKeys,

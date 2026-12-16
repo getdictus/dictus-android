@@ -88,14 +88,15 @@ private val KEY_PREVIEW_WIDTH = 42.dp
 private val KEY_PREVIEW_HEIGHT = 52.dp
 
 /**
- * Where a popup of [popupHeight] above a key starts, from the drawn key's top (#311 row 13): its
- * bottom one row pitch above the key's bottom, so the two key margins above the key's top. iOS
+ * Where a popup of [popupHeight] above a key drawn [keyMargin] in from its row starts, from the
+ * drawn key's top (#311 row 13): its bottom one row pitch above the key's bottom, so the two key
+ * margins above the key's top (#552: 11 dp upright, 8 dp turned). iOS
  * draws its key popup there, the preview and the accent strip alike: the overlay's bottom is the
  * key's bottom and it is a whole key cell taller than its bubble (getdictus/dictus-ios develop,
  * KeyboardView.swift `applyOverlayConstraints`, KeyOverlayView.swift `init`). In dp, so the gap is
  * the same at every screen density.
  */
-internal fun keyPopupTop(popupHeight: Dp): Dp = -(popupHeight + KEY_VERTICAL_PADDING * 2)
+internal fun keyPopupTop(popupHeight: Dp, keyMargin: Dp): Dp = -(popupHeight + keyMargin * 2)
 
 /**
  * Two letter-key fixes from iOS 2.1 (#443), on together with [LocalApostropheReturnTaps]:
@@ -289,6 +290,7 @@ fun KeyButton(
     // Return asks the apostrophe above it whether a tap at their border is its (#443).
     val apostropheReturnTaps = LocalApostropheReturnTaps.current
     val currentApostropheReturnTaps = rememberUpdatedState(apostropheReturnTaps.takeIf { key.type == KeyType.RETURN })
+    val keyMargin = LocalKeyboardSizing.current.keyVerticalMargin
     val currentRowPitchPx = rememberUpdatedState(with(density) { LocalKeyboardSizing.current.rowHeight.toPx() })
     if (apostropheReturnTaps != null && key.type == KeyType.ACCENT_ADAPTIVE && key.output == "'") {
         DisposableEffect(apostropheReturnTaps, touchArea) {
@@ -642,7 +644,7 @@ fun KeyButton(
     Box(
         modifier = modifier
             .height(LocalKeyboardSizing.current.rowHeight)
-            .padding(vertical = KEY_VERTICAL_PADDING)
+            .padding(vertical = keyMargin)
             .touchArea(touchArea, realSamples.then(gestureModifier))
             .onSizeChanged { keyWidthPx = it.width }
             .onGloballyPositioned { coordinates ->
@@ -690,7 +692,7 @@ fun KeyButton(
         if (showPreviewPopup) {
             Popup(
                 alignment = Alignment.TopCenter,
-                offset = IntOffset(0, with(density) { keyPopupTop(KEY_PREVIEW_HEIGHT).roundToPx() }),
+                offset = IntOffset(0, with(density) { keyPopupTop(KEY_PREVIEW_HEIGHT, keyMargin).roundToPx() }),
                 properties = PopupProperties(clippingEnabled = false),
             ) {
                 Box(
@@ -716,7 +718,7 @@ fun KeyButton(
         if (showAccentPopup && !accentChars.isNullOrEmpty()) {
             Popup(
                 alignment = Alignment.TopCenter,
-                offset = IntOffset(accentShiftPx, with(density) { keyPopupTop(ACCENT_CELL_HEIGHT).roundToPx() }),
+                offset = IntOffset(accentShiftPx, with(density) { keyPopupTop(ACCENT_CELL_HEIGHT, keyMargin).roundToPx() }),
                 properties = PopupProperties(clippingEnabled = false),
             ) {
                 val stripRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
