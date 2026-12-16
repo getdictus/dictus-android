@@ -121,7 +121,7 @@ class KeyLabelFontTest {
 
     @Test fun `an accent strip draws a digit in the system font and a letter in DM Sans`() {
         composeRule.setContent {
-            DictusTheme { AccentPopup(listOf("0", "é"), highlightedIndex = null, cellWidth = 40.dp, onAccentSelected = {}) }
+            DictusTheme { AccentPopup(listOf("0", "é"), highlightedIndex = null, cellWidth = 40.dp, cellHeight = 24.dp, onAccentSelected = {}) }
         }
 
         assertEquals(FontFamily.Default, fontOf("0"))

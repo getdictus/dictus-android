@@ -5,6 +5,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -50,17 +51,23 @@ class KeyPopupPlacementUiTest {
         return (keyTop - (popup.y + popupHeightPx)) / density
     }
 
+    /** The held key's row: the drawn key and its two vertical margins. */
+    private fun rowHeightDp(): Float =
+        composeRule.onAllNodes(SemanticsMatcher.expectValue(KeyPressedSemantics, true))
+            .fetchSemanticsNodes().single().size.height / density + 2 * KEY_VERTICAL_PADDING.value
+
     private fun previewGapDp(): Float {
         pressE()
-        return gapAboveKeyDp(52f * density)
+        return gapAboveKeyDp(keyPopupHeight(rowHeightDp().dp).value * density)
     }
 
     private fun accentStripGapDp(): Float {
         pressE()
         composeRule.mainClock.advanceTimeBy(700L)
         composeRule.waitForIdle()
-        // An accent cell is as tall as the strip.
-        return gapAboveKeyDp(composeRule.onNodeWithText("é").fetchSemanticsNode().size.height.toFloat())
+        // The strip is an accent cell and its two insets tall.
+        val cell = composeRule.onNodeWithText("é").fetchSemanticsNode().size.height.toFloat()
+        return gapAboveKeyDp(cell + 2 * KEY_POPUP_INSET.value * density)
     }
 
     @Test

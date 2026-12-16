@@ -84,9 +84,6 @@ import timber.log.Timber
 /** Room kept between the accent popup and each screen edge. */
 private val ACCENT_POPUP_SCREEN_INSET = 4.dp
 
-private val KEY_PREVIEW_WIDTH = 42.dp
-private val KEY_PREVIEW_HEIGHT = 52.dp
-
 /**
  * Where a popup of [popupHeight] above a key starts, from the drawn key's top (#311 row 13): its
  * bottom one row pitch above the key's bottom, so the two key margins above the key's top. iOS
@@ -96,6 +93,25 @@ private val KEY_PREVIEW_HEIGHT = 52.dp
  * the same at every screen density.
  */
 internal fun keyPopupTop(popupHeight: Dp): Dp = -(popupHeight + KEY_VERTICAL_PADDING * 2)
+
+/**
+ * How far, in px, a popup [popupWidthPx] wide centred on a key at [keyLeftPx], [keyWidthPx] wide,
+ * moves sideways to stay [insetPx] inside a screen [screenWidthPx] wide.
+ */
+private fun popupShiftPx(
+    keyLeftPx: Float,
+    keyWidthPx: Int,
+    popupWidthPx: Float,
+    screenWidthPx: Float,
+    insetPx: Float,
+): Int {
+    val naturalLeftPx = keyLeftPx + (keyWidthPx - popupWidthPx) / 2f
+    val clampedLeftPx = naturalLeftPx.coerceIn(
+        insetPx,
+        (screenWidthPx - popupWidthPx - insetPx).coerceAtLeast(insetPx),
+    )
+    return (clampedLeftPx - naturalLeftPx).toInt()
+}
 
 /**
  * Two letter-key fixes from iOS 2.1 (#443), on together with [LocalApostropheReturnTaps]:
@@ -220,29 +236,42 @@ fun KeyButton(
     var highlightedAccentIndex by remember { mutableStateOf<Int?>(null) }
     val accentStrip = remember { AccentStripBounds() }
     val showPreviewPopup = isPressed && key.type == KeyType.CHARACTER && !showAccentPopup
+    // The popups follow the height of this page's rows, as iOS (#554).
+    val rowHeight = LocalKeyboardSizing.current.rowHeight
+    val popupOptionHeight = keyPopupOptionHeight(rowHeight)
+    val popupHeight = keyPopupHeight(rowHeight)
+    val popupInsetPx = with(density) { KEY_POPUP_INSET.toPx() }
     // Narrowed below 44 dp only when the list would not fit the screen on one row (#406).
     val accentCellWidthPx = AccentPopupFit.optionWidth(
         cellWidth = with(density) { 44.dp.toPx() },
-        availableWidth = view.rootView.width - with(density) { 2 * ACCENT_POPUP_SCREEN_INSET.toPx() },
+        availableWidth = view.rootView.width - with(density) { 2 * ACCENT_POPUP_SCREEN_INSET.toPx() } - 2 * popupInsetPx,
         count = accentChars?.size ?: 0,
     )
     val selectionSlopPx = with(density) { 8.dp.toPx() }
 
     // Horizontal shift (px) needed to keep the accent popup within screen bounds.
     // Computed once and shared between the Popup offset and resolveAccentIndex().
-    val accentShiftPx = remember(keyWidthPx, keyPositionXPx, accentChars, accentCellWidthPx) {
+    val accentShiftPx = remember(keyWidthPx, keyPositionXPx, accentChars, accentCellWidthPx, popupInsetPx) {
         val accents = accentChars ?: return@remember 0
         if (accents.isEmpty() || keyWidthPx <= 0) return@remember 0
-        val popupWidthPx = accents.size * accentCellWidthPx
-        val naturalLeftPx = keyPositionXPx + (keyWidthPx - popupWidthPx) / 2f
-        val screenWidthPx = view.rootView.width.toFloat()
-        val insetPx = with(density) { ACCENT_POPUP_SCREEN_INSET.toPx() }
-        val clampedLeftPx = naturalLeftPx.coerceIn(
-            insetPx,
-            (screenWidthPx - popupWidthPx - insetPx).coerceAtLeast(insetPx),
+        popupShiftPx(
+            keyLeftPx = keyPositionXPx,
+            keyWidthPx = keyWidthPx,
+            popupWidthPx = accents.size * accentCellWidthPx + 2 * popupInsetPx,
+            screenWidthPx = view.rootView.width.toFloat(),
+            insetPx = with(density) { ACCENT_POPUP_SCREEN_INSET.toPx() },
         )
-        (clampedLeftPx - naturalLeftPx).toInt()
     }
+    val previewWidth = keyPreviewWidth(with(density) { keyWidthPx.toDp() })
+    // The preview stays on screen over a row's first and last key, as iOS keeps its bubble inside
+    // the keyboard (`applyOverlayConstraints`).
+    val previewShiftPx = popupShiftPx(
+        keyLeftPx = keyPositionXPx,
+        keyWidthPx = keyWidthPx,
+        popupWidthPx = with(density) { previewWidth.toPx() },
+        screenWidthPx = view.rootView.width.toFloat(),
+        insetPx = 0f,
+    )
 
     val dictusColors = LocalDictusColors.current
     val releasedBackgroundColor = releasedKeyBackground(key.type, isShifted, isCapsLock, returnKeyRole, dictusColors)
@@ -301,10 +330,10 @@ fun KeyButton(
         val accents = accentChars ?: return null
         if (accents.isEmpty() || keyWidthPx <= 0) return null
 
-        val popupWidthPx = accents.size * accentCellWidthPx
+        val popupWidthPx = accents.size * accentCellWidthPx + 2 * popupInsetPx
         // Natural centered offset + clamping shift to match the popup's actual position
         val popupLeftPx = touchArea.left + (keyWidthPx - popupWidthPx) / 2f + accentShiftPx
-        val index = ((pointerX - popupLeftPx) / accentCellWidthPx).toInt()
+        val index = ((pointerX - popupLeftPx - popupInsetPx) / accentCellWidthPx).toInt()
         return index.takeIf { it in accents.indices }
     }
     // The letter gesture outlives a change of case (#423): it reads the accents and their
@@ -641,7 +670,7 @@ fun KeyButton(
 
     Box(
         modifier = modifier
-            .height(LocalKeyboardSizing.current.rowHeight)
+            .height(rowHeight)
             .padding(vertical = KEY_VERTICAL_PADDING)
             .touchArea(touchArea, realSamples.then(gestureModifier))
             .onSizeChanged { keyWidthPx = it.width }
@@ -690,12 +719,12 @@ fun KeyButton(
         if (showPreviewPopup) {
             Popup(
                 alignment = Alignment.TopCenter,
-                offset = IntOffset(0, with(density) { keyPopupTop(KEY_PREVIEW_HEIGHT).roundToPx() }),
+                offset = IntOffset(previewShiftPx, with(density) { keyPopupTop(popupHeight).roundToPx() }),
                 properties = PopupProperties(clippingEnabled = false),
             ) {
                 Box(
                     modifier = Modifier
-                        .size(width = KEY_PREVIEW_WIDTH, height = KEY_PREVIEW_HEIGHT)
+                        .size(width = previewWidth, height = popupHeight)
                         .shadow(elevation = 4.dp, shape = RoundedCornerShape(8.dp))
                         .clip(RoundedCornerShape(8.dp))
                         .background(LocalDictusColors.current.keyBackground),
@@ -716,18 +745,20 @@ fun KeyButton(
         if (showAccentPopup && !accentChars.isNullOrEmpty()) {
             Popup(
                 alignment = Alignment.TopCenter,
-                offset = IntOffset(accentShiftPx, with(density) { keyPopupTop(ACCENT_CELL_HEIGHT).roundToPx() }),
+                offset = IntOffset(accentShiftPx, with(density) { keyPopupTop(popupHeight).roundToPx() }),
                 properties = PopupProperties(clippingEnabled = false),
             ) {
                 val stripRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                 AccentPopup(
-                    modifier = Modifier.onGloballyPositioned {
+                    // The finger is read against the cells, inside the strip's insets.
+                    cellsModifier = Modifier.onGloballyPositioned {
                         accentStrip.left = it.positionOnScreen().x
                         accentStrip.width = it.size.width.toFloat()
                         accentStrip.rtl = stripRtl
                     },
                     accents = accentChars,
                     cellWidth = with(density) { accentCellWidthPx.toDp() },
+                    cellHeight = popupOptionHeight,
                     highlightedIndex = highlightedAccentIndex,
                     onAccentSelected = { accent ->
                         showAccentPopup = false
