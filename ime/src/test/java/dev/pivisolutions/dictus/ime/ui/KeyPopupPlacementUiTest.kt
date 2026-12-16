@@ -217,4 +217,22 @@ class KeyPopupPlacementUiTest {
         composeRule.waitForIdle()
         assertEquals(heldKey().positionInWindow.y.roundToInt() - 12, popupBottomPx())
     }
+
+    /** The open popup window's flags. */
+    private fun popupFlags(): Int {
+        val global = Class.forName("android.view.WindowManagerGlobal").getMethod("getInstance").invoke(null)
+        return ReflectionHelpers.getField<List<WindowManager.LayoutParams>>(global, "mParams")
+            .last { it.type == WindowManager.LayoutParams.TYPE_APPLICATION_SUB_PANEL }.flags
+    }
+
+    // Its tail covers the held key's row: the preview takes no touch, as iOS's overlay, so a second
+    // finger on the key beside reaches the keyboard. The accent strip is untouched by #553.
+    @Test
+    fun `the preview takes no touch, the accent strip still does`() {
+        pressE()
+        assertEquals(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, popupFlags() and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+        composeRule.mainClock.advanceTimeBy(700L)
+        composeRule.waitForIdle()
+        assertEquals(0, popupFlags() and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+    }
 }

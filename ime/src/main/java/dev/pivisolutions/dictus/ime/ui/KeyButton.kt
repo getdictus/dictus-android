@@ -1,6 +1,7 @@
 package dev.pivisolutions.dictus.ime.ui
 
 import android.view.MotionEvent
+import android.view.WindowManager
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -94,6 +95,18 @@ private val KEY_PREVIEW_RADIUS = 8.dp
 
 /** The preview's bubble, without its tail, for the tests. */
 internal const val KEY_PREVIEW_BUBBLE_TAG = "keyPreviewBubble"
+
+/**
+ * The preview's window takes no touch, as iOS's overlay (KeyOverlayView.swift:56,
+ * `isUserInteractionEnabled = false`): a second finger landing on it, on the row above or, with
+ * its tail (#553), beside the held key, reaches the keyboard. Otherwise Compose's popup flags:
+ * not focusable, not clipped to the screen.
+ */
+private val PREVIEW_POPUP_PROPERTIES = PopupProperties(
+    flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+        WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+        WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+)
 
 /** Room kept between the accent popup and each screen edge. */
 private val ACCENT_POPUP_SCREEN_INSET = 4.dp
@@ -796,7 +809,7 @@ fun KeyButton(
         if (showPreviewPopup) {
             Popup(
                 popupPositionProvider = previewPosition,
-                properties = PopupProperties(clippingEnabled = false),
+                properties = PREVIEW_POPUP_PROPERTIES,
             ) {
                 Box(
                     modifier = Modifier
