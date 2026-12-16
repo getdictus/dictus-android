@@ -401,7 +401,7 @@ fun KeyButton(
     val accentStripLeftPx = keyPopupLeftPx(heldKeyLeftPx, keyWidthPx, accentStripWidthPx, screenWidthPx, screenInsetPx)
     val accentOutlineLeftPx = minOf(accentStripLeftPx, heldKeyLeftPx)
     val accentOutlineWidthPx = maxOf(accentStripLeftPx + accentStripWidthPx, heldKeyLeftPx + keyWidthPx) - accentOutlineLeftPx
-    val accentShape = remember(keyWidthPx, heldKeyLeftPx, accentStripLeftPx, accentOutlineLeftPx, accentStripWidthPx, popupTailPx, density) {
+    val accentShape = remember(keyWidthPx, keyHeightPx, heldKeyLeftPx, accentStripLeftPx, accentOutlineLeftPx, accentStripWidthPx, popupTailPx, density) {
         with(density) {
             val wide = isWideAccentStrip(accentStripWidthPx.toFloat(), (keyWidthPx + KEY_GAP.roundToPx()).toFloat())
             val stripRadiusPx = ACCENT_STRIP_RADIUS.toPx()
@@ -414,6 +414,7 @@ fun KeyButton(
                     stripHeight = size.height - popupTailPx,
                     keyLeft = (heldKeyLeftPx - accentOutlineLeftPx).toFloat(),
                     keyWidth = keyWidthPx.toFloat(),
+                    keyTop = size.height - keyHeightPx,
                     keyBottom = size.height,
                     wide = wide,
                     stripRadius = stripRadiusPx,

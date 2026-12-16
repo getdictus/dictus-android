@@ -24,6 +24,7 @@ class AccentStripOutlineTest {
         stripHeight = 48f,
         keyLeft = keyLeft,
         keyWidth = keyWidth,
+        keyTop = 59f,
         keyBottom = 99f,
         wide = wide,
         stripRadius = 10f,
@@ -76,13 +77,13 @@ class AccentStripOutlineTest {
     }
 
     // The screen keeps the strip 4 dp in, and a key nearer the edge than that reaches 1 dp past the
-    // strip's side: the popup starts at the key, and the tail turns out to the key's side, as the
-    // preview's does, to cover it to its edge.
+    // strip's side: the popup starts at the key, and the outline steps out along the strip's bottom
+    // to the key's side, its turn no rounder than that 1 dp, then runs down the key.
     @Test fun `a key past the strip's side keeps its tail on the key's side`() {
         val corners = outline(keyLeft = 0f, stripLeft = 1f)
         assertEquals(listOf(35f, 0f), corners.filter { it.y == 99f }.map { it.x })
-        assertEquals(OutlineCorner(1f, 48f, 12f), corners[7])
-        assertEquals(OutlineCorner(0f, 60f, 12f), corners[6])
+        assertEquals(OutlineCorner(1f, 48f, 0f), corners[7])
+        assertEquals(OutlineCorner(0f, 48f, 1f), corners[6])
         assertEquals(OutlineCorner(35f, 48f, 12f), corners[3])
     }
 
@@ -91,10 +92,10 @@ class AccentStripOutlineTest {
     @Test fun `a strip narrower than its key has a tail reaching both of the key's sides`() {
         val corners = outline(keyLeft = 0f, stripLeft = 5f, stripWidth = 68f, keyWidth = 78f, wide = false)
         assertEquals(listOf(78f, 0f), corners.filter { it.y == 99f }.map { it.x })
-        assertEquals(OutlineCorner(73f, 48f, 12f), corners[2])
-        assertEquals(OutlineCorner(78f, 60f, 12f), corners[3])
-        assertEquals(OutlineCorner(0f, 60f, 12f), corners[6])
-        assertEquals(OutlineCorner(5f, 48f, 12f), corners[7])
+        assertEquals(OutlineCorner(73f, 48f, 0f), corners[2])
+        assertEquals(OutlineCorner(78f, 48f, 5f), corners[3])
+        assertEquals(OutlineCorner(0f, 48f, 5f), corners[6])
+        assertEquals(OutlineCorner(5f, 48f, 0f), corners[7])
     }
 
     // iOS draws an overlay narrower than two key cells as its regular bubble (KeyOverlayView.swift:145).

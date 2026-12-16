@@ -63,7 +63,7 @@ internal fun isWideAccentStrip(stripWidth: Float, keyCellWidth: Float): Boolean 
 /**
  * The accent strip and its tail onto the held key, in the popup's px, clockwise from the top
  * centre. The strip runs [stripLeft] to [stripLeft] + [stripWidth], [stripHeight] tall with
- * [stripRadius] top corners; the key runs [keyLeft] to [keyLeft] + [keyWidth], down to
+ * [stripRadius] top corners; the key runs [keyLeft] to [keyLeft] + [keyWidth], [keyTop] to
  * [keyBottom], with [keyRadius] corners. The popup spans both: a key may be wider than its strip,
  * or reach past its side into the screen inset.
  *
@@ -73,7 +73,9 @@ internal fun isWideAccentStrip(stripWidth: Float, keyCellWidth: Float): Boolean 
  * turn into the key is no rounder than the room beside it. Otherwise it is iOS's regular bubble
  * (:158-177), the preview's shape ([keyPreviewOutline]): below the strip the outline goes to the
  * key's sides over [tailRadius], turns rounded by [tailRadius]. A side where the key reaches past
- * the strip takes that shape too, so the tail always follows the key's sides.
+ * the strip runs along the strip's bottom out to the key's side, then down it: its turns are
+ * capped by the room out there and by the gap down to the key's top plus the key's corner,
+ * so the path encloses the rounded key and none of it shows (#561 review).
  */
 internal fun accentStripOutline(
     stripLeft: Float,
@@ -81,6 +83,7 @@ internal fun accentStripOutline(
     stripHeight: Float,
     keyLeft: Float,
     keyWidth: Float,
+    keyTop: Float,
     keyBottom: Float,
     wide: Boolean,
     stripRadius: Float,
@@ -90,13 +93,15 @@ internal fun accentStripOutline(
     val stripRight = stripLeft + stripWidth
     val keyRight = keyLeft + keyWidth
     // The strip's bottom corner on one side and the key's top corner below it.
-    fun side(stripX: Float, keyX: Float, room: Float): Pair<OutlineCorner, OutlineCorner> =
-        if (wide && room >= 0f) {
-            OutlineCorner(stripX, stripHeight, if (room < stripRadius + tailRadius) 0f else stripRadius) to
-                OutlineCorner(keyX, stripHeight, minOf(tailRadius, room))
-        } else {
-            OutlineCorner(stripX, stripHeight, tailRadius) to OutlineCorner(keyX, stripHeight + tailRadius, tailRadius)
+    fun side(stripX: Float, keyX: Float, room: Float): Pair<OutlineCorner, OutlineCorner> = when {
+        room < 0f -> {
+            val outer = minOf(tailRadius, -room, keyTop - stripHeight + keyRadius)
+            OutlineCorner(stripX, stripHeight, minOf(tailRadius, -room - outer)) to OutlineCorner(keyX, stripHeight, outer)
         }
+        wide -> OutlineCorner(stripX, stripHeight, if (room < stripRadius + tailRadius) 0f else stripRadius) to
+            OutlineCorner(keyX, stripHeight, minOf(tailRadius, room))
+        else -> OutlineCorner(stripX, stripHeight, tailRadius) to OutlineCorner(keyX, stripHeight + tailRadius, tailRadius)
+    }
     val (rightStrip, rightKey) = side(stripRight, keyRight, stripRight - keyRight)
     val (leftStrip, leftKey) = side(stripLeft, keyLeft, keyLeft - stripLeft)
     val topCentre = OutlineCorner(stripLeft + stripWidth / 2, 0f, 0f)
