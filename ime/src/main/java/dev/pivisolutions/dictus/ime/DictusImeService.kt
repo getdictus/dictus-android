@@ -87,6 +87,7 @@ import dev.pivisolutions.dictus.ime.suggestion.UserDictionaryShortcuts
 import dev.pivisolutions.dictus.ime.ui.ApostropheReturnTaps
 import dev.pivisolutions.dictus.ime.ui.KeyboardScreen
 import dev.pivisolutions.dictus.ime.ui.LocalApostropheReturnTaps
+import dev.pivisolutions.dictus.ime.ui.LocalAccentStripHitTest
 import dev.pivisolutions.dictus.ime.ui.LocalIosTypingFixes
 import dev.pivisolutions.dictus.ime.ui.LocalSuggestionCapsules
 import dev.pivisolutions.dictus.ime.ui.LocalKeyboardSizing
@@ -133,12 +134,12 @@ import dev.pivisolutions.dictus.ime.input.ImeTranscriptionRetentionSession
 import dev.pivisolutions.dictus.ime.input.KeyboardDictationOwnership
 import dev.pivisolutions.dictus.ime.input.PersonalizedLearningEntryPoint
 import dev.pivisolutions.dictus.ime.input.RecoveredTranscription
+import dev.pivisolutions.dictus.ime.input.TrackpadCursor
 import dev.pivisolutions.dictus.ime.input.DeleteSwipeMove
 import dev.pivisolutions.dictus.ime.input.DeleteWordSwipe
 import dev.pivisolutions.dictus.ime.input.InputConnectionDeleteSwipeEditor
 import dev.pivisolutions.dictus.ime.input.deletePrecedingWord
 import dev.pivisolutions.dictus.ime.input.sendBackspaceKey
-import dev.pivisolutions.dictus.ime.input.moveCursorBy
 import dev.pivisolutions.dictus.ime.input.afterFrenchAdaptiveText
 import dev.pivisolutions.dictus.ime.input.applyFrenchAdaptiveKey
 import dev.pivisolutions.dictus.ime.input.applyFrenchAdaptiveVariant
@@ -271,6 +272,7 @@ class DictusImeService : LifecycleInputMethodService() {
     private var lastAutoCapContext: String? = null
     // Double-space full stop (#193): allowed per field from EditorInfo, undone by the next Backspace.
     private val autoFullStop = AutoFullStopInput()
+    private val trackpadCursor = TrackpadCursor()
 
     /** The delete slide of the touch on delete in progress, from its first move (#408). */
     private var deleteSwipe: DeleteWordSwipe? = null
@@ -464,6 +466,8 @@ class DictusImeService : LifecycleInputMethodService() {
     private val _numberRowEnabled = MutableStateFlow(false)
     // iOS 2.1 typing fixes (#443): off unless their debug switch is on in a debuggable build.
     private val _iosTypingFixesEnabled = MutableStateFlow(false)
+    // The accent strip's hit test (#311): off unless its debug switch is on in a debuggable build.
+    private val _accentStripHitTestEnabled = MutableStateFlow(false)
     // « Coller la transcription » (#439): off unless its debug switch is on in a debuggable build.
     private var pasteTranscriptionEnabled = false
     private val recoveredTranscription = RecoveredTranscription()
@@ -638,6 +642,16 @@ class DictusImeService : LifecycleInputMethodService() {
                 .collect { enabled ->
                     _iosTypingFixesEnabled.value = enabled
                     if (debuggable) Timber.d("iOS typing fixes: %s", if (enabled) "on" else "off")
+                }
+        }
+        bindingScope.launch {
+            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            entryPoint.dataStore().data
+                .map { debuggable && it[PreferenceKeys.DEBUG_ACCENT_STRIP_HIT_TEST] == true }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    _accentStripHitTestEnabled.value = enabled
+                    if (debuggable) Timber.d("Accent strip hit test: %s", if (enabled) "on" else "off")
                 }
         }
         bindingScope.launch {
@@ -928,6 +942,7 @@ class DictusImeService : LifecycleInputMethodService() {
         editorSelEnd = newSelEnd
         dictationUndo.onSelectionChanged(newSelStart, newSelEnd)
         autoFullStop.onSelectionChanged(newSelStart, newSelEnd)
+        trackpadCursor.onSelectionChanged(newSelStart, newSelEnd)
         isEditorSelectionCollapsed = newSelStart >= 0 && newSelStart == newSelEnd
         refreshFrenchAdaptiveKeyState()
         refreshAutoCapitalization()
@@ -1255,6 +1270,7 @@ class DictusImeService : LifecycleInputMethodService() {
     ) {
         super.onStartInput(attribute, restarting)
         correctionSessionId++
+        trackpadCursor.forget()
         if (!restarting) editorSession++
         swipedWord = null
         val resolution = attribute?.let {
@@ -1455,6 +1471,7 @@ class DictusImeService : LifecycleInputMethodService() {
 
     override fun onFinishInput() {
         correctionSessionId++
+        trackpadCursor.forget()
         swipedWord = null
         editorPolicyTracker.reset()
         autocorrectCoordinator.finishSession()
@@ -1721,6 +1738,7 @@ class DictusImeService : LifecycleInputMethodService() {
         // Nothing covers the keyboard while the model loads, fails or is missing (#247).
         val spatialEnabled by _spatialEnabled.collectAsState()
         val iosTypingFixesEnabled by _iosTypingFixesEnabled.collectAsState()
+        val accentStripHitTestEnabled by _accentStripHitTestEnabled.collectAsState()
         val suggestionCapsulesEnabled by _suggestionCapsulesEnabled.collectAsState()
         val lightKeyboardIosColors by _lightKeyboardIosColors.collectAsState()
         val swipeTypingEnabled by _swipeTypingEnabled.collectAsState()
@@ -1730,6 +1748,7 @@ class DictusImeService : LifecycleInputMethodService() {
             LocalDensity provides labelDensity,
             LocalKeyTouches provides spatialAutocorrect.keyTouches.takeIf { spatialEnabled },
             LocalIosTypingFixes provides iosTypingFixesEnabled,
+            LocalAccentStripHitTest provides accentStripHitTestEnabled,
             LocalApostropheReturnTaps provides apostropheReturnTaps.takeIf { iosTypingFixesEnabled },
             LocalSuggestionCapsules provides suggestionCapsulesEnabled,
             LocalLightKeyboardIosColors provides lightKeyboardIosColors,
@@ -1900,9 +1919,12 @@ class DictusImeService : LifecycleInputMethodService() {
                         autocorrectCoordinator.onOtherInput()
                         dictationFeedback.withdraw()
                         clearSuggestionState()
-                        currentInputConnection?.let { moveCursorBy(it, delta) }
+                        currentInputConnection?.let { trackpadCursor.moveBy(it, delta) }
                         refreshFrenchAdaptiveKeyState()
                     },
+                    // Each gesture starts from a full read: typing between two gestures moves the
+                    // cursor in editors that never report selections.
+                    onTrackpadActiveChange = { active -> if (active) trackpadCursor.forget() },
                     keyboardLayout = activeLayout.persistedValue,
                     frenchAdaptiveKeyState = if (usesFrenchAdaptiveKey) {
                         frenchAdaptiveKeyState

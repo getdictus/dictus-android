@@ -434,6 +434,7 @@ private fun MainTabsScreen(
             popExitTransition = { screenPopExit() },
         ) {
             composable(AppDestination.Home.route) {
+                TabBackHandler(navController, AppDestination.Home.route)
                 val context = LocalContext.current
                 val modelInstaller = remember(context) { ModelInstaller(context.applicationContext) }
                 if (microphoneRequested) KeyboardMicRequest(onOpenAppSettings)
@@ -501,11 +502,13 @@ private fun MainTabsScreen(
                 )
             }
             composable(AppDestination.Models.route) {
+                TabBackHandler(navController, AppDestination.Models.route)
                 Box(Modifier.padding(bottom = tabBottomPadding)) {
                     ModelsScreen(dictationController = dictationController)
                 }
             }
             composable(AppDestination.Settings.route) {
+                TabBackHandler(navController, AppDestination.Settings.route)
                 // The debug log has no observer: read it again each time Settings is shown, the app
                 // back in front included, as iOS refreshes `hasSomethingToClear` (#906).
                 LifecycleResumeEffect(Unit) {

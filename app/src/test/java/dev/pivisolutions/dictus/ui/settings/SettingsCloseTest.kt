@@ -7,6 +7,7 @@ import androidx.compose.ui.test.performClick
 import dev.pivisolutions.dictus.core.premium.ProStatus
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.model.ModelManager
+import dev.pivisolutions.dictus.navigation.swipeBack
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -54,6 +55,20 @@ class SettingsCloseTest {
 
         pressSystemBack()
 
+        assertEquals(1, closes)
+    }
+
+    @Test
+    fun `a back swipe leaves Settings opened from the keyboard once released, not when cancelled`() {
+        showSettings(onClose = { closes++ })
+        val dispatcher = composeRule.activity.onBackPressedDispatcher
+
+        composeRule.runOnUiThread { dispatcher.swipeBack(cancel = true) }
+        composeRule.waitForIdle()
+        assertEquals(0, closes)
+
+        composeRule.runOnUiThread { dispatcher.swipeBack() }
+        composeRule.waitForIdle()
         assertEquals(1, closes)
     }
 

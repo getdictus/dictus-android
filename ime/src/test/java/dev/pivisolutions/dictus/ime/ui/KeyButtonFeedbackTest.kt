@@ -104,9 +104,9 @@ class KeyButtonFeedbackTest {
 
         composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
             down(center)
-            advanceEventTime(310L)
+            advanceEventTime(360L)
         }
-        composeRule.mainClock.advanceTimeBy(310L)
+        composeRule.mainClock.advanceTimeBy(360L)
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
             moveTo(center + Offset(24f, 0f))
@@ -140,9 +140,9 @@ class KeyButtonFeedbackTest {
 
         composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
             down(center)
-            advanceEventTime(310L)
+            advanceEventTime(360L)
         }
-        composeRule.mainClock.advanceTimeBy(310L)
+        composeRule.mainClock.advanceTimeBy(360L)
         composeRule.waitForIdle()
         composeRule.runOnIdle { showKey.value = false }
         composeRule.waitForIdle()
