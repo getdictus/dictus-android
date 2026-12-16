@@ -13,6 +13,14 @@ internal val KEY_GAP = 4.dp
 /** Between the screen edge and a row's first and last drawn key ([KeyRow]'s padding). */
 internal val ROW_EDGE_PADDING = 2.dp
 
+/**
+ * Above and below a drawn key that sits outside the key grid, inside the height it is given
+ * ([KeyButton]): the emoji search's mini keyboard. Its keys have no touch area past their drawing,
+ * so a larger margin would take touch away from them; the grid's keys take
+ * [KeyboardSizing.keyVerticalMargin] (#552).
+ */
+internal val KEY_VERTICAL_MARGIN = 2.dp
+
 /** Above the top row and below the bottom row, inside the grid ([KeyboardView]). */
 internal val GRID_VERTICAL_PADDING = 2.dp
 

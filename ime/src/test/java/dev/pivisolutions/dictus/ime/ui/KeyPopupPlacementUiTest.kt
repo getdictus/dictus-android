@@ -50,12 +50,15 @@ class KeyPopupPlacementUiTest {
     private fun heldKey() = composeRule.onAllNodes(SemanticsMatcher.expectValue(KeyPressedSemantics, true))
         .fetchSemanticsNodes().single()
 
-    private fun gapAboveKeyDp(popupHeightPx: Float): Float {
+    private fun gapAboveKeyDp(popupHeightPx: Float): Float = gapAboveKeyPx(popupHeightPx) / density
+
+    /** As [gapAboveKeyDp], in px. */
+    private fun gapAboveKeyPx(popupHeightPx: Float): Float {
         val keyTop = heldKey().positionInWindow.y
         val global = Class.forName("android.view.WindowManagerGlobal").getMethod("getInstance").invoke(null)
         val popup = ReflectionHelpers.getField<List<WindowManager.LayoutParams>>(global, "mParams")
             .last { it.type == WindowManager.LayoutParams.TYPE_APPLICATION_SUB_PANEL }
-        return (keyTop - (popup.y + popupHeightPx)) / density
+        return keyTop - (popup.y + popupHeightPx)
     }
 
     private fun previewGapDp(): Float {
@@ -118,5 +121,23 @@ class KeyPopupPlacementUiTest {
         sizing = keyboardSizing(screenWidthDp = 830f, screenHeightDp = 393f, fontScale = 1f)
         pressE()
         assertEquals(sizing.rowHeightDp - 8f, heldKey().size.height / density, 1f)
+    }
+
+    // The popup's bottom is level with the bottom of the keys one row up, to the px: at mdpi each
+    // 5.5 dp margin is drawn 6 px, so 12 px, not 11 dp rounded as one length (#558 review).
+    @Test
+    @Config(qualifiers = "mdpi")
+    fun `at mdpi the preview bubble ends exactly two drawn margins above the key`() {
+        pressE()
+        assertEquals(12f, gapAboveKeyPx(52f), 0f)
+    }
+
+    @Test
+    @Config(qualifiers = "mdpi")
+    fun `at mdpi the accent strip ends exactly two drawn margins above the key`() {
+        pressE()
+        composeRule.mainClock.advanceTimeBy(700L)
+        composeRule.waitForIdle()
+        assertEquals(12f, gapAboveKeyPx(composeRule.onNodeWithText("é").fetchSemanticsNode().size.height.toFloat()), 0f)
     }
 }

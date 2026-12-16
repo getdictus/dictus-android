@@ -107,6 +107,7 @@ fun KeyRow(
                 onTrackpadActiveChange = onTrackpadActiveChange,
                 onTrackpadMove = onTrackpadMove,
                 touchArea = keyTouchArea(density, keyIndex, keys.size, rowIndex, rowCount, keyMargin),
+                verticalMargin = keyMargin,
                 returnKeyRole = returnKeyRole,
                 onSwipedWord = onSwipedWord,
                 modifier = Modifier.weight(key.widthMultiplier),
