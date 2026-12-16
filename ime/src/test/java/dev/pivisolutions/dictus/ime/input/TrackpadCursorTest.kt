@@ -34,7 +34,7 @@ class TrackpadCursorTest {
             selections = calls,
         )
 
-        assertTrue(moveCursorBy(input, 1))
+        assertTrue(TrackpadCursor().moveBy(input, 1))
         assertEquals(listOf(3 to 3), calls)
     }
 
@@ -51,7 +51,7 @@ class TrackpadCursorTest {
             selections = calls,
         )
 
-        assertTrue(moveCursorBy(input, 1))
+        assertTrue(TrackpadCursor().moveBy(input, 1))
         assertEquals(listOf(103 to 103), calls)
     }
 
@@ -63,7 +63,7 @@ class TrackpadCursorTest {
             selections = calls,
         )
 
-        assertTrue(moveCursorBy(input, 1))
+        assertTrue(TrackpadCursor().moveBy(input, 1))
         assertEquals(listOf(3 to 3), calls)
     }
 
@@ -88,7 +88,7 @@ class TrackpadCursorTest {
             keyEvents = keyEvents,
         )
 
-        assertTrue(moveCursorBy(input, 1))
+        assertTrue(TrackpadCursor().moveBy(input, 1))
         assertEquals(KeyEvent.KEYCODE_DPAD_RIGHT, keyEvents.first().keyCode)
     }
 
@@ -100,7 +100,7 @@ class TrackpadCursorTest {
             keyEvents = keyEvents,
         )
 
-        assertTrue(moveCursorBy(input, 1))
+        assertTrue(TrackpadCursor().moveBy(input, 1))
         assertEquals(KeyEvent.KEYCODE_DPAD_RIGHT, keyEvents.first().keyCode)
     }
 
@@ -113,7 +113,7 @@ class TrackpadCursorTest {
             keyEvents = keyEvents,
         )
 
-        assertTrue(moveCursorBy(input, -1))
+        assertTrue(TrackpadCursor().moveBy(input, -1))
         assertEquals(
             listOf(
                 KeyEvent.ACTION_DOWN to KeyEvent.KEYCODE_DPAD_LEFT,
@@ -128,14 +128,118 @@ class TrackpadCursorTest {
         val keyEvents = mutableListOf<KeyEvent>()
         val input = inputConnection(extractedText = null, keyEvents = keyEvents)
 
-        assertTrue(moveCursorBy(input, 1))
+        assertTrue(TrackpadCursor().moveBy(input, 1))
         assertEquals(2, keyEvents.size)
         assertEquals(KeyEvent.KEYCODE_DPAD_RIGHT, keyEvents.first().keyCode)
     }
 
     @Test
     fun `zero movement is a no-op`() {
-        assertFalse(moveCursorBy(inputConnection(extractedText = null), 0))
+        assertFalse(TrackpadCursor().moveBy(inputConnection(extractedText = null), 0))
+    }
+
+    @Test
+    fun `moves read a bounded window whatever the field length`() {
+        for (length in listOf(3_000, 100_000)) {
+            val trackpad = TrackpadCursor()
+            val editor = FakeEditor("lorem ipsum ".repeat(length / 12), cursor = length / 2, reportTo = trackpad)
+
+            trackpad.moveBy(editor.connection, -1) // first move: the cursor's offset is unknown
+            editor.charsRead = 0
+            repeat(50) { trackpad.moveBy(editor.connection, -1) }
+
+            assertEquals(length / 2 - 51, editor.cursor)
+            assertTrue(
+                "length $length: ${editor.charsRead} chars read for 50 moves",
+                editor.charsRead <= 50 * 2 * TrackpadCursor.WINDOW_UTF16_UNITS,
+            )
+        }
+    }
+
+    @Test
+    fun `late echo of an earlier move keeps the bounded read`() {
+        val editor = FakeEditor("abcdefghij".repeat(100), cursor = 500)
+        val trackpad = TrackpadCursor()
+
+        trackpad.moveBy(editor.connection, 1)
+        trackpad.moveBy(editor.connection, 1)
+        trackpad.onSelectionChanged(501, 501) // the editor reports the first move after the second
+        editor.extractions = 0
+        trackpad.moveBy(editor.connection, 1)
+
+        assertEquals(503, editor.cursor)
+        assertEquals(0, editor.extractions)
+    }
+
+    @Test
+    fun `selection moved by someone else is read again in full`() {
+        val trackpad = TrackpadCursor()
+        val editor = FakeEditor("abcdefghij".repeat(100), cursor = 500, reportTo = trackpad)
+        trackpad.moveBy(editor.connection, 1)
+
+        editor.cursor = 100 // the user taps elsewhere in the field
+        trackpad.onSelectionChanged(100, 100)
+        editor.extractions = 0
+        trackpad.moveBy(editor.connection, 1)
+
+        assertEquals(101, editor.cursor)
+        assertEquals(1, editor.extractions)
+    }
+
+    @Test
+    fun `editor that never reports selections still moves with setSelection`() {
+        val editor = FakeEditor("abcdefghij".repeat(100), cursor = 500)
+        val trackpad = TrackpadCursor()
+
+        repeat(100) { trackpad.moveBy(editor.connection, -1) }
+
+        assertEquals(400, editor.cursor)
+        assertEquals(0, editor.keyEvents)
+    }
+
+    /**
+     * An editor holding [text], with the bounded reads and the full extraction of a real one. It
+     * reports each selection to [reportTo], as `onUpdateSelection` would; null reports nothing.
+     */
+    private class FakeEditor(
+        val text: String,
+        var cursor: Int,
+        private val reportTo: TrackpadCursor? = null,
+    ) {
+        var charsRead = 0
+        var extractions = 0
+        var keyEvents = 0
+
+        val connection: InputConnection = Proxy.newProxyInstance(
+            InputConnection::class.java.classLoader,
+            arrayOf(InputConnection::class.java),
+        ) { _, method, args ->
+            when (method.name) {
+                "getExtractedText" -> {
+                    extractions++
+                    charsRead += text.length
+                    ExtractedText().apply {
+                        text = this@FakeEditor.text
+                        selectionStart = cursor
+                        selectionEnd = cursor
+                    }
+                }
+                "getTextBeforeCursor" -> text.substring((cursor - args!![0] as Int).coerceAtLeast(0), cursor)
+                    .also { charsRead += it.length }
+                "getTextAfterCursor" -> text.substring(cursor, (cursor + args!![0] as Int).coerceAtMost(text.length))
+                    .also { charsRead += it.length }
+                "setSelection" -> {
+                    cursor = args!![1] as Int
+                    reportTo?.onSelectionChanged(cursor, cursor)
+                    true
+                }
+                "sendKeyEvent" -> {
+                    keyEvents++
+                    true
+                }
+                else -> null
+            }
+        } as InputConnection
     }
 
     private fun extractedText(

@@ -134,12 +134,12 @@ import dev.pivisolutions.dictus.ime.input.ImeTranscriptionRetentionSession
 import dev.pivisolutions.dictus.ime.input.KeyboardDictationOwnership
 import dev.pivisolutions.dictus.ime.input.PersonalizedLearningEntryPoint
 import dev.pivisolutions.dictus.ime.input.RecoveredTranscription
+import dev.pivisolutions.dictus.ime.input.TrackpadCursor
 import dev.pivisolutions.dictus.ime.input.DeleteSwipeMove
 import dev.pivisolutions.dictus.ime.input.DeleteWordSwipe
 import dev.pivisolutions.dictus.ime.input.InputConnectionDeleteSwipeEditor
 import dev.pivisolutions.dictus.ime.input.deletePrecedingWord
 import dev.pivisolutions.dictus.ime.input.sendBackspaceKey
-import dev.pivisolutions.dictus.ime.input.moveCursorBy
 import dev.pivisolutions.dictus.ime.input.afterFrenchAdaptiveText
 import dev.pivisolutions.dictus.ime.input.applyFrenchAdaptiveKey
 import dev.pivisolutions.dictus.ime.input.applyFrenchAdaptiveVariant
@@ -272,6 +272,7 @@ class DictusImeService : LifecycleInputMethodService() {
     private var lastAutoCapContext: String? = null
     // Double-space full stop (#193): allowed per field from EditorInfo, undone by the next Backspace.
     private val autoFullStop = AutoFullStopInput()
+    private val trackpadCursor = TrackpadCursor()
 
     /** The delete slide of the touch on delete in progress, from its first move (#408). */
     private var deleteSwipe: DeleteWordSwipe? = null
@@ -941,6 +942,7 @@ class DictusImeService : LifecycleInputMethodService() {
         editorSelEnd = newSelEnd
         dictationUndo.onSelectionChanged(newSelStart, newSelEnd)
         autoFullStop.onSelectionChanged(newSelStart, newSelEnd)
+        trackpadCursor.onSelectionChanged(newSelStart, newSelEnd)
         isEditorSelectionCollapsed = newSelStart >= 0 && newSelStart == newSelEnd
         refreshFrenchAdaptiveKeyState()
         refreshAutoCapitalization()
@@ -1268,6 +1270,7 @@ class DictusImeService : LifecycleInputMethodService() {
     ) {
         super.onStartInput(attribute, restarting)
         correctionSessionId++
+        trackpadCursor.forget()
         if (!restarting) editorSession++
         swipedWord = null
         val resolution = attribute?.let {
@@ -1468,6 +1471,7 @@ class DictusImeService : LifecycleInputMethodService() {
 
     override fun onFinishInput() {
         correctionSessionId++
+        trackpadCursor.forget()
         swipedWord = null
         editorPolicyTracker.reset()
         autocorrectCoordinator.finishSession()
@@ -1915,7 +1919,7 @@ class DictusImeService : LifecycleInputMethodService() {
                         autocorrectCoordinator.onOtherInput()
                         dictationFeedback.withdraw()
                         clearSuggestionState()
-                        currentInputConnection?.let { moveCursorBy(it, delta) }
+                        currentInputConnection?.let { trackpadCursor.moveBy(it, delta) }
                         refreshFrenchAdaptiveKeyState()
                     },
                     keyboardLayout = activeLayout.persistedValue,
