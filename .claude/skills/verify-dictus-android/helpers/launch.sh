@@ -2,6 +2,7 @@
 # Build the debug APK, install it over the existing app (data kept), make the Dictus keyboard
 # the default IME, launch the app and wait until it is usable.
 #   launch.sh [--no-build]
+#   DICTUS_FLAVOR=playstore launch.sh   the Play build (paywall, #5) in place of libre
 # Requires the Pixel lock held by THIS session (lock.sh acquire): refuses with another session's lock.
 # Last line on success: READY serial=… run=… pid=… version=… apk_sha=…
 set -euo pipefail
@@ -24,10 +25,10 @@ mkdir -p "$run" "$DICTUS_SESSION_DIR"
 # The run belongs to this session's lock token: cleanup.sh and evidence.sh refuse any other run.
 echo "TOKEN=$(session_token)" > "$run/run.env"
 echo "$(session_token) $run" > "$DICTUS_SESSION_PTR"
-report "$run" "launch commit=$(git -C "$REPO_ROOT" rev-parse HEAD) branch=$(git -C "$REPO_ROOT" branch --show-current)"
+report "$run" "launch commit=$(git -C "$REPO_ROOT" rev-parse HEAD) branch=$(git -C "$REPO_ROOT" branch --show-current) flavor=$DICTUS_FLAVOR"
 
 if [ "$build" = 1 ]; then
-  (cd "$REPO_ROOT" && git submodule update --init >/dev/null && ./gradlew assembleLibreDebug) > "$run/build.log" 2>&1 \
+  (cd "$REPO_ROOT" && git submodule update --init >/dev/null && ./gradlew "assemble${DICTUS_FLAVOR_TASK}Debug") > "$run/build.log" 2>&1 \
     || { echo "error: build failed, see $run/build.log"; exit 1; }
 fi
 [ -f "$DICTUS_APK" ] || { echo "error: no APK at $DICTUS_APK"; exit 1; }
@@ -67,7 +68,7 @@ done
 [ -n "$pid" ] || { echo "error: Dictus not resumed after 20 s (see $run/am-start.log)"; exit 1; }
 
 version="$(adbs shell dumpsys package "$DICTUS_PKG" | grep -m1 versionName | sed 's/.*=//' | tr -d '\r')"
-{ echo "SERIAL=$DICTUS_SERIAL"; echo "PID=$pid"; echo "APP_UID=$(adbs shell pm list packages -U "$DICTUS_PKG" | sed -n 's/.*uid://p' | tr -d '\r' | head -1)"; echo "APK_SHA=$apk_sha"; echo "VERSION=$version"; } >> "$run/run.env"
+{ echo "SERIAL=$DICTUS_SERIAL"; echo "FLAVOR=$DICTUS_FLAVOR"; echo "PID=$pid"; echo "APP_UID=$(adbs shell pm list packages -U "$DICTUS_PKG" | sed -n 's/.*uid://p' | tr -d '\r' | head -1)"; echo "APK_SHA=$apk_sha"; echo "VERSION=$version"; } >> "$run/run.env"
 adbs exec-out screencap -p > "$run/00-launch.png"
 report "$run" "READY pid=$pid version=$version"
 echo "READY serial=$DICTUS_SERIAL run=$run pid=$pid version=$version apk_sha=$apk_sha"

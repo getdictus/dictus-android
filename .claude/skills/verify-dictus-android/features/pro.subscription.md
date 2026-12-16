@@ -24,7 +24,7 @@ Product identifiers are iOS's (`ProProductId`): `solutions.pivi.dictus.pro.month
 
 ## Driving it with Argent
 
-Preconditions: a `playstoreDebug` build (`./gradlew :app:installPlaystoreDebug`; the default `installDebug` is libre), Launch and Doctor OK.
+Preconditions: Launch with the Play build, `DICTUS_FLAVOR=playstore $H/launch.sh` (it builds `assemblePlaystoreDebug`, installs it with `-r` and records its APK, so Doctor's identity check holds; a plain `launch.sh` installs libre over it and the paywall is gone), then Doctor OK.
 
 ```bash
 # The switch is read once per process: set it with the app stopped (the script stops it).

@@ -17,8 +17,13 @@ case "$DICTUS_LOCK_NAME" in pixel|emulator) ;; *) echo "error: DICTUS_LOCK_NAME 
 DICTUS_LOCK="$DICTUS_PROOFS/.$DICTUS_LOCK_NAME-lock"
 DICTUS_PREFS_REMOTE="files/datastore/dictus_prefs.preferences_pb"
 REPO_ROOT="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
-# The libre flavor is the GitHub build, the one users have (#2).
-DICTUS_APK="$REPO_ROOT/app/build/outputs/apk/libre/debug/app-libre-debug.apk"
+# The libre flavor is the GitHub build, the one users have (#2). DICTUS_FLAVOR=playstore builds,
+# installs and records the Play build instead (Play Billing and its paywall, #5). Both flavors
+# share one application ID: installing one replaces the other, data kept.
+DICTUS_FLAVOR="${DICTUS_FLAVOR:-libre}"
+case "$DICTUS_FLAVOR" in libre|playstore) ;; *) echo "error: DICTUS_FLAVOR must be libre or playstore" >&2; exit 2 ;; esac
+DICTUS_FLAVOR_TASK="$(printf '%s' "${DICTUS_FLAVOR:0:1}" | tr a-z A-Z)${DICTUS_FLAVOR:1}"   # Libre / Playstore
+DICTUS_APK="$REPO_ROOT/app/build/outputs/apk/$DICTUS_FLAVOR/debug/app-$DICTUS_FLAVOR-debug.apk"
 # Gradle property that adds the x86_64 native libs to the debug APK (emulator builds only);
 # the only place that names it.
 DICTUS_EMULATOR_GRADLE_PROP="${DICTUS_EMULATOR_GRADLE_PROP:--Pdictus.emulatorAbi=true}"
