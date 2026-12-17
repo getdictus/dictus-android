@@ -22,7 +22,7 @@ import org.junit.Test
  * tapped, not swiped, and words the decoder cannot read are left out and counted.
  *
  * Skipped unless `SWIPE_BENCH` is set: run it with `tools/swipe-bench/run.sh`, which also takes
- * `SWIPE_BENCH_LANGS` (en,fr), `SWIPE_BENCH_STYLES` (clean,neat,typical,sloppy), `SWIPE_BENCH_SPLIT`
+ * `SWIPE_BENCH_LANGS` (en,fr,es,de), `SWIPE_BENCH_STYLES` (clean,neat,typical,sloppy), `SWIPE_BENCH_SPLIT`
  * (test), `SWIPE_BENCH_LIMIT`, `SWIPE_BENCH_SEED` (1), `SWIPE_BENCH_CONTRACTIONS` (`autocorrect`, as
  * iOS's bench, or `keyboard`, the keyboard's longer swipe list) and `SWIPE_BENCH_OUT` (where the
  * report and one TSV per run go, default `build/swipe-bench` at the repository root).
@@ -30,7 +30,7 @@ import org.junit.Test
 class SwipeBench {
     private val env = System.getenv()
     private val root = File("..").canonicalFile
-    private val langs = env["SWIPE_BENCH_LANGS"]?.split(",") ?: listOf("en", "fr")
+    private val langs = env["SWIPE_BENCH_LANGS"]?.split(",") ?: listOf("en", "fr", "es", "de")
     private val styles = env["SWIPE_BENCH_STYLES"]?.split(",") ?: listOf("clean", "neat", "typical", "sloppy")
     private val split = env["SWIPE_BENCH_SPLIT"] ?: "test"
     private val limit = env["SWIPE_BENCH_LIMIT"]?.toInt() ?: Int.MAX_VALUE
@@ -172,7 +172,7 @@ class SwipeBench {
     }
 
     private companion object {
-        /** Added to seed * 7919 for the sentence loop, as Hex's generator has it (en 0, fr 37). */
+        /** Added to seed * 7919 for the sentence loop, as Hex's generator has it. */
         val SEED_OFFSET = mapOf("en" to 0, "es" to 17, "de" to 29, "fr" to 37)
     }
 }

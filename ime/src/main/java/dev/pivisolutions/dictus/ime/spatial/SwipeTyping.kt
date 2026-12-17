@@ -4,6 +4,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.compose.runtime.staticCompositionLocalOf
 import java.util.concurrent.Executor
+import java.util.concurrent.FutureTask
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
 import timber.log.Timber
@@ -29,8 +30,10 @@ import timber.log.Timber
  */
 class SwipeTyping internal constructor(
     private val openModel: (language: String) -> TypingModel,
-    background: Executor? = null,
+    private val background: Executor? = null,
     main: Executor? = null,
+    /** German's capitals table for its model (`spatial/de.capitals`); null without one. */
+    private val openCapitals: (model: TypingModel) -> GermanCapitals? = { null },
 ) {
     /** The letter keys a swipe is read against, registered by the keys while they are composed. */
     val keys = KeyTouches()
@@ -80,6 +83,12 @@ class SwipeTyping internal constructor(
     /** The swipe under way, if any. Main thread, like everything here but the preview's decode. */
     private var active: Stroke? = null
 
+    /**
+     * The language of the last swipe, for [written]: another language can activate while the
+     * finger is down, and the word still goes in as the language that decoded it.
+     */
+    private var writtenLanguage: String? = null
+
     /** Bumped by every swipe's start and end, so a preview of an older one is dropped. */
     private var generation = 0
     private var previewInFlight = false
@@ -94,6 +103,8 @@ class SwipeTyping internal constructor(
         internal val grid: KeyGrid,
         internal val decoder: SwipeDecoder,
         private val trail: SwipeTrail?,
+        /** The language whose [decoder] reads it: its word is written in that language. */
+        internal val language: String = "",
         /** The swipe typing it belongs to, for the preview; null in tests of the stroke alone. */
         private val owner: SwipeTyping? = null,
         internal val shifted: Boolean = false,
@@ -173,14 +184,16 @@ class SwipeTyping internal constructor(
         val letter = output.singleOrNull()?.takeIf(Char::isLetter) ?: return null
         if (point == null || !allowsSwipes()) return null
         val grid = keys.grid() ?: return null
-        val decoder = decoder(language()) ?: return null
-        return Stroke(letter.lowercase(), grid, decoder, trail, this, shifted, capsLock).also { it.add(point, time) }
+        val language = language()
+        val decoder = decoder(language) ?: return null
+        return Stroke(letter.lowercase(), grid, decoder, trail, language, this, shifted, capsLock).also { it.add(point, time) }
     }
 
     /** [stroke] became a swipe (iOS `moved`, on its first sample past the reach). */
     private fun began(stroke: Stroke) {
         syncOwnWords(stroke.decoder)
         active = stroke
+        writtenLanguage = stroke.language
         generation++
         lastPreviewAt = 0L
         stroke.previousWord = SwipeTypingText.previousWord(contextBefore())
@@ -228,6 +241,7 @@ class SwipeTyping internal constructor(
     /** The swipe's finger lifted: decodes it, on the main thread, so no key tapped after the lift lands before the word. */
     internal fun end(stroke: Stroke): End {
         if (active === stroke) active = null
+        writtenLanguage = stroke.language
         generation++
         stroke.lift()
         val started = System.nanoTime()
@@ -304,27 +318,75 @@ class SwipeTyping internal constructor(
     }
 
     /**
-     * [readings] as the user writes them (iOS `ownWordsWritten`): a lexicon word or a curated name in
-     * its casing, unless the swipe model knows the word (iOS asks tap typing's dictionary). Brands
-     * come back from the decoder in their casing already.
+     * [readings] as the user writes them, in the language of the last swipe, after [before] (the text
+     * before the cursor): a lexicon word or a curated name in its casing, unless the swipe model knows the word (iOS
+     * `ownWordsWritten`, which asks tap typing's dictionary), then in German a noun with its capital
+     * (iOS `nounsCapitalised`, DictusKeyboardBridge+SwipeTyping.swift:223-230). Brands come back from
+     * the decoder in their casing already.
+     *
+     * [wait]: whether to wait for German's table while it is still being read. The word typed on
+     * lift waits; the preview, shown many times while the finger moves, does not, and goes without
+     * the capital until the table is in.
      */
-    internal fun written(readings: List<String>): List<String> {
+    internal fun written(readings: List<String>, before: String?, wait: Boolean = true): List<String> {
         val lexicon = lexicon()
-        val model = decoders[language()]?.model
-        return readings.map { reading ->
+        val language = writtenLanguage ?: language()
+        val model = decoders[language]?.model
+        val own = readings.map { reading ->
             SwipeOwnWords.written(
                 reading,
                 lexiconDecision = { word -> lexicon.decision(word) { model != null && model.index(it.lowercase()) >= 0 } },
                 learned = { null },
             )
         }
+        val capitals = if (language == "de" && model != null) germanCapitals(model, wait) else null
+        return capitals?.written(own, before) ?: own
+    }
+
+    /**
+     * German's table, read once, off the main thread, from the moment the German model opens (the
+     * first touch on a German letter key with swipe typing on), and kept. WHY not on first use as
+     * iOS does (`SpatialAutocorrect.capitals(for:)`): parsing its 48,481 lines took 540 ms on the
+     * main thread of the x86_64 emulator's debug build, a frozen keyboard at the first German lift;
+     * read while the finger moves, it is usually ready when it lifts.
+     */
+    private var capitals: FutureTask<GermanCapitals?>? = null
+
+    private fun readCapitals(model: TypingModel) {
+        if (capitals != null) return
+        val task = FutureTask {
+            val started = System.nanoTime()
+            openCapitals(model).also {
+                Timber.d("German capitals: %s in %d ms", if (it != null) "loaded" else "missing", (System.nanoTime() - started) / 1_000_000)
+            }
+        }
+        capitals = task
+        (background ?: Dispatchers.IO.asExecutor()).execute(task)
+    }
+
+    /** German's table, waiting for it if it is still being read and [wait]; null without one, or not read yet. */
+    private fun germanCapitals(model: TypingModel, wait: Boolean): GermanCapitals? {
+        readCapitals(model)
+        val task = capitals ?: return null
+        if (!task.isDone) {
+            if (!wait) return null
+            val started = System.nanoTime()
+            val table = runCatching { task.get() }.getOrNull()
+            Timber.d("German capitals: waited %d ms", (System.nanoTime() - started) / 1_000_000)
+            return table
+        }
+        return runCatching { task.get() }.getOrNull()
     }
 
     /** The decoder for [language], its model opened on first use; null without a model. */
     private fun decoder(language: String): SwipeDecoder? = decoders.getOrPut(language) {
         if (language !in SwipeTypingText.LANGUAGES) return@getOrPut null
         try {
-            SwipeDecoder(openModel(language)).apply { extraWords = extraWords(language, model, emptyList()) }
+            SwipeDecoder(openModel(language)).apply {
+                extraWords = extraWords(language, model, emptyList())
+                Timber.d("Swipe decoder model loaded: %s", language)
+                if (language == "de") readCapitals(model)
+            }
         } catch (error: Exception) {
             Timber.w(error, "Swipe decoder model not loaded: %s", language)
             null

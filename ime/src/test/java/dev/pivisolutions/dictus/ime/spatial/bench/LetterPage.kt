@@ -5,9 +5,9 @@ import dev.pivisolutions.dictus.ime.spatial.KeyPoint
 
 /**
  * Dictus's iOS letter page, as iOS's swipe bench lays it out (getdictus/dictus-ios develop
- * 48acfa2c, tools/swipe-bench/Sources/swipe-bench/LetterPage.swift): QWERTY for en, AZERTY for fr,
- * an iPhone 17 held upright (402 x 216 pt), laid out as `KeyPlaneGeometry.apple(.standard,
- * .portrait).layout` lays it out (DictusCore/Sources/DictusCore/KeyPlaneGeometry.swift:86-87,
+ * 48acfa2c, tools/swipe-bench/Sources/swipe-bench/LetterPage.swift): QWERTY for en and es (no ñ
+ * key), AZERTY for fr, QWERTZ for de, an iPhone 17 held upright (402 x 216 pt), laid out as
+ * `KeyPlaneGeometry.apple(.standard, .portrait).layout` lays it out (DictusCore/Sources/DictusCore/KeyPlaneGeometry.swift:86-87,
  * :132-163). The finger aims at the keycaps; the decoder gets the keys as iOS's `targets` source
  * gives them: each letter at its touch target's centre, one key unit across by the first letter
  * row's target height.
@@ -96,6 +96,14 @@ internal class LetterPage(language: String, val width: Double = 402.0, height: D
                 return listOf(
                     letters("azertyuiop"), letters("qsdfghjklm"),
                     listOf<Pair<Char?, Double>>(null to 1.5) + letters("wxcvbn") + listOf(null to 1.0, null to 1.5), bottom,
+                )
+            }
+            if (language == "de") {
+                // iOS `QWERTZLayout.lowercasedLettersRows` (DictusCore/Sources/DictusCore/KeyboardLayoutData.swift:90-94):
+                // eleven keys on the first two rows, with ü, ö and ä.
+                return listOf(
+                    letters("qwertzuiopü"), letters("asdfghjklöä"),
+                    listOf<Pair<Char?, Double>>(null to 1.5) + letters("yxcvbnm") + listOf(null to 1.5), bottom,
                 )
             }
             return listOf(

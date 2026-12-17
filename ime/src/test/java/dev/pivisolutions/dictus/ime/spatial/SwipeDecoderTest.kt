@@ -7,22 +7,28 @@ import kotlin.math.ceil
 import kotlin.math.hypot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
  * The swipe decoder (#432) on the models the keyboard ships, ported from iOS `SwipeDecoderTests`
  * (getdictus/dictus-ios develop 48acfa2c, DictusCore/Tests/DictusCoreTests/SwipeDecoderTests.swift,
- * #948), itself from Hex (MIT, Copyright (c) 2026 Christopher Langton). The English and French
- * cases, English reading its contractions as on iOS (#432 part 5); Spanish, German and the
- * never-suggest hook come with later parts. The swipes are straight strokes through the key
- * centres of iOS's letter pages ([SwipeKeys]), as iOS draws them.
+ * #948), itself from Hex (MIT, Copyright (c) 2026 Christopher Langton). The English, French,
+ * Spanish and German cases (#432 part 7), English reading its contractions as on iOS (#432 part 5);
+ * the never-suggest hook comes later. The swipes are straight strokes through the key centres of
+ * iOS's letter pages ([SwipeKeys]), as iOS draws them.
  */
 class SwipeDecoderTest {
     private val en = englishDecoder()
     private val fr = SwipeDecoder(TypingModel.file(File("src/main/assets/spatial/fr.hextm"), "fr"))
     private val qwerty = SwipeKeys.letterPage("en")
     private val azerty = SwipeKeys.letterPage("fr")
+    private val es = SwipeDecoder(TypingModel.file(File("src/main/assets/spatial/es.hextm"), "es"))
+    private val de = SwipeDecoder(TypingModel.file(File("src/main/assets/spatial/de.hextm"), "de"))
+    private val spanish = SwipeKeys.letterPage("es")
+    private val qwertz = SwipeKeys.letterPage("de")
 
     private fun read(
         word: String,
@@ -64,6 +70,97 @@ class SwipeDecoderTest {
     fun `french accents are read beside their base letters`() {
         assertTrue(read("tres", fr, azerty).take(2).contains("très"))
         assertTrue(read("ete", fr, azerty).take(4).contains("été"))
+    }
+
+    /**
+     * Spanish (Hex's `es.hextm`, unmodified) on QWERTY, which has no ñ key: the model gives ñ the
+     * base n, so a swipe through n reads a word with ñ, and an accented vowel is read on its plain
+     * key, as in French. iOS `testSpanishModelLoadsAndKnowsItsLetters`.
+     */
+    @Test
+    fun `the spanish model loads and knows its letters`() {
+        assertEquals("es", es.model.language)
+        for (word in listOf("mañana", "año", "niño", "español", "está", "también", "pingüino")) {
+            assertTrue(word, es.model.index(word) >= 0)
+        }
+        assertNull("Dictus's Spanish page has no ñ key", spanish.centres['ñ'])
+    }
+
+    /** iOS `testSpanishWordsWithÑAreReadThroughN`. */
+    @Test
+    fun `spanish words with ñ are read through n`() {
+        // The path a-n-o is both "año" and "ano": the word model reads the commoner first.
+        assertEquals("año", read("ano", es, spanish).first())
+        for (word in listOf("mañana", "niño", "español", "hola", "gracias")) {
+            assertEquals(word, read(word, es, spanish).first())
+        }
+        assertEquals("a path through n, not ñ", "mañana", read("manana", es, spanish).first())
+    }
+
+    /** iOS `testSpanishAccentsAreReadOnTheirBaseKeys`. */
+    @Test
+    fun `spanish accents are read on their base keys`() {
+        for (word in listOf("también", "aquí", "después", "corazón")) {
+            assertEquals(word, read(word, es, spanish).first())
+        }
+        assertEquals("a path through the plain e", "también", read("tambien", es, spanish).first())
+        // "esta" and "está" draw one path, both common: only the word model and the word before tell them apart.
+        assertTrue(read("esta", es, spanish).take(2).contains("está"))
+    }
+
+    /** German on QWERTZ, which has keys for ä ö ü and none for ß. iOS `testGermanModelLoadsAndKnowsItsLetters`. */
+    @Test
+    fun `the german model loads and knows its letters`() {
+        assertEquals("de", de.model.language)
+        for (word in listOf("straße", "groß", "weiß", "schön", "über", "mädchen", "haus", "gehen", "krankenversicherung")) {
+            assertTrue(word, de.model.index(word) >= 0)
+        }
+        for (umlaut in listOf('ä', 'ö', 'ü')) assertNotNull("QWERTZ has an $umlaut key", qwertz.centres[umlaut])
+        assertNull("no Dictus layout has an ß key", qwertz.centres['ß'])
+        // The model gives ß the base s, so the decoder reads it on the s key.
+        val sharp = de.model.code('ß')
+        assertEquals('s', de.model.character(de.model.bases[sharp]))
+    }
+
+    /** ß is held on s and swiped through it: s-t-r-a-s-e reads "straße". iOS `testGermanßIsReadOnTheSKey`. */
+    @Test
+    fun `german ß is read on the s key`() {
+        for (word in listOf("straße", "groß", "weiß", "heißt", "fuß")) {
+            assertEquals(word, read(word, de, qwertz).first())
+        }
+        assertEquals("a path through s, not ß", "straße", read("strasse", de, qwertz).first())
+    }
+
+    /**
+     * On QWERTZ an umlaut is swiped through its own key; on QWERTY, which German may use, through its
+     * base letter's key. iOS `testGermanUmlautsAreReadOnTheirKeysOrTheirBaseKeys`.
+     */
+    @Test
+    fun `german umlauts are read on their keys or their base keys`() {
+        for (word in listOf("schön", "über", "mädchen", "für", "möglich", "grün", "gehen", "zeit")) {
+            assertEquals("QWERTZ", word, read(word, de, qwertz).first())
+        }
+        assertNotEquals("through o, not ö", "schön", read("schon", de, qwertz).first())
+        for (word in listOf("über", "für", "möglich", "grün")) {
+            assertEquals("QWERTY", word, read(word, de, qwerty).first())
+        }
+        // m-a-d-c on QWERTY: the straight line from a to c already runs over d, so the path is also
+        // the far commoner "machen", read first; "mädchen" waits in the bar.
+        assertTrue(read("mädchen", de, qwerty).take(4).contains("mädchen"))
+        // One path for "schon" and "schön" without an ö key: both common, both offered.
+        assertTrue(read("schon", de, qwerty).take(4).contains("schön"))
+    }
+
+    /**
+     * A long compound swipes like any word; one rarer than the model's words can't be read
+     * ("geschwindigkeitsbegrenzung" is not in the list at all). iOS `testGermanCompoundsRead`.
+     */
+    @Test
+    fun `german compounds read`() {
+        for (word in listOf("krankenversicherung", "bundesregierung", "bundesverfassungsgericht", "selbstverständlichkeit")) {
+            assertEquals(word, read(word, de, qwertz).first())
+        }
+        assertTrue(de.model.index("geschwindigkeitsbegrenzung") < 0)
     }
 
     @Test
