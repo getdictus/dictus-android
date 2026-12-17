@@ -312,10 +312,12 @@ class AudioCaptureManager internal constructor(
             return
         }
         val job = captureJob
+        // Clear it before the blocking join: a post-roll stop that resumes during the join
+        // (nested runBlocking shares its event loop) must see the take abandoned, not ended.
+        captureJob = null
         val activeRecorder = recorder
         job?.cancel()
         stopCaptureAndAwait(job) { stopRecorder(activeRecorder) }
-        captureJob = null
         activeRecorder?.release()
         recorder = null
         audioFocus?.release()

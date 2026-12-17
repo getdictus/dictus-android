@@ -170,7 +170,7 @@ class AudioCaptureManagerTest {
         manager.cancel()
         val samples = stop.await()
 
-        assertEquals(0, samples.size)
+        assertEquals("the cancelled take was returned", 0, samples.size)
         assertTrue("cancel waited for the post-roll", now() - tapAtMs < 300)
         assertTrue(mic.released)
     }
