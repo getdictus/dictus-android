@@ -608,8 +608,9 @@ fun KeyButton(
                             delay(SPACE_TRACKPAD_HOLD_MS)
                             motion.start(latestPositionX)
                             trackpadActive = true
+                            // No haptic on arming, as iOS: the touch-down tick is the space
+                            // bar's only one (#311 row 7).
                             currentOnTrackpadActiveChange.value(true)
-                            HapticHelper.performMicHaptic(view)
                         }
 
                         try {
@@ -631,8 +632,8 @@ fun KeyButton(
                                     } else {
                                         if (trackpadActive) {
                                             val steps = motion.moveTo(latestPositionX)
-                                            // No haptic per move, as iOS: after the touch-down and
-                                            // arming ticks the cursor moves silently (#311 row 7).
+                                            // No haptic per move, as iOS: after the touch-down
+                                            // tick the cursor moves silently (#311 row 7).
                                             if (steps != 0) currentOnTrackpadMove.value(steps)
                                         }
                                         if (!trackedPointer.pressed) {
