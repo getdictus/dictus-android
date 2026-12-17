@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.center
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
@@ -25,7 +26,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * The space-bar trackpad asks for no haptic while the cursor moves, as iOS (#311 row 7):
+ * The space-bar trackpad asks for no haptic when it arms nor while the cursor moves, as iOS
+ * (#311 row 7): the spacebar hold in `KeyboardView` starts the trackpad without feedback and
  * `DictusKeyboardBridge.didMoveCursor` fires none, after the space bar's own touch-down tick.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -34,6 +36,7 @@ class SpaceTrackpadHapticTest {
 
     private val view = HapticRecordingView(ApplicationProvider.getApplicationContext())
     private val moves = mutableListOf<Int>()
+    private val activeStates = mutableListOf<Boolean>()
 
     @After
     fun restoreHaptics() {
@@ -41,10 +44,33 @@ class SpaceTrackpadHapticTest {
     }
 
     @Test
+    fun `arming the trackpad asks for no haptic after the touch-down tick`() {
+        armTrackpad()
+
+        composeRule.runOnIdle {
+            assertEquals(listOf(true), activeStates)
+            assertEquals(TOUCH_DOWN_HAPTICS, view.haptics)
+        }
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput { up() }
+        composeRule.runOnIdle { assertEquals(TOUCH_DOWN_HAPTICS, view.haptics) }
+    }
+
+    @Test
+    fun `a quick tap asks for one tick`() {
+        setKey()
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput { click(center) }
+
+        composeRule.runOnIdle {
+            assertEquals(emptyList<Boolean>(), activeStates)
+            assertEquals(TOUCH_DOWN_HAPTICS, view.haptics)
+        }
+    }
+
+    @Test
     fun `a move of three steps in one pointer event asks for no haptic`() {
         armTrackpad()
         val armed = view.haptics.toList()
-        assertEquals(ARMING_HAPTICS, armed)
+        assertEquals(TOUCH_DOWN_HAPTICS, armed)
 
         // 8 dp per step at density 1: 28 px is three steps in a single event.
         composeRule.onNodeWithTag(KEY_TAG).performTouchInput { moveTo(center + Offset(28f, 0f)) }
@@ -86,8 +112,18 @@ class SpaceTrackpadHapticTest {
         }
     }
 
-    /** Holds the space bar past the 300 ms arming delay: touch-down tick, then the arming one. */
+    /** Holds the space bar past the 350 ms arming delay. */
     private fun armTrackpad() {
+        setKey()
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
+            down(center)
+            advanceEventTime(360L)
+        }
+        composeRule.mainClock.advanceTimeBy(360L)
+        composeRule.waitForIdle()
+    }
+
+    private fun setKey() {
         composeRule.setContent {
             CompositionLocalProvider(LocalView provides view) {
                 DictusTheme {
@@ -96,17 +132,12 @@ class SpaceTrackpadHapticTest {
                         isShifted = false,
                         onPress = {},
                         onTrackpadMove = moves::add,
+                        onTrackpadActiveChange = activeStates::add,
                         modifier = Modifier.testTag(KEY_TAG),
                     )
                 }
             }
         }
-        composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
-            down(center)
-            advanceEventTime(360L)
-        }
-        composeRule.mainClock.advanceTimeBy(360L)
-        composeRule.waitForIdle()
     }
 
     /** Records every haptic the key asks of its view, instead of buzzing. */
@@ -121,6 +152,6 @@ class SpaceTrackpadHapticTest {
 
     private companion object {
         const val KEY_TAG = "trackpad-haptic-key"
-        val ARMING_HAPTICS = listOf(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.LONG_PRESS)
+        val TOUCH_DOWN_HAPTICS = listOf(HapticFeedbackConstants.KEYBOARD_TAP)
     }
 }
