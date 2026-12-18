@@ -2,6 +2,7 @@ package dev.pivisolutions.dictus.ime.input
 
 import android.icu.text.BreakIterator
 import android.view.KeyEvent
+import android.view.inputmethod.ExtractedText
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 import java.util.Locale
@@ -86,11 +87,20 @@ class TrackpadCursor {
      */
     private var goalX: Float? = null
 
+    /** This gesture's text for moves by rows, from UTF-16 [rowTextStart] of the document. */
+    private var rowText: TrackpadRowText? = null
+    private var rowTextStart = 0L
+
+    /** This gesture's field is single-line: moves by rows do nothing. */
+    private var singleLine = false
+
     /** Forgets the cursor, for a new editor or a selection this trackpad did not make. */
     fun forget() {
         cursor = -1
         pending.clear()
         goalX = null
+        rowText = null
+        singleLine = false
     }
 
     /** Moves the cursor by [delta] characters; true when the editor accepted the move. */
@@ -129,36 +139,43 @@ class TrackpadCursor {
      * Moves the cursor by [delta] rows (negative: up), as iOS's trackpad moves its point up and
      * down: to the nearest place in the row above or below, at the row's end when that row is
      * shorter, and not past the text's first or last row. True when the move was handled (also
-     * when the cursor was already on the first or last row).
+     * when nothing moved: the first or last row, or a single-line field).
+     *
+     * The text is read once a gesture with `getExtractedText` and kept while the editor only
+     * echoes this trackpad's moves ([onSelectionChanged]); [forget] drops it. Its end counts as the
+     * document's only for a whole extraction (`partialStartOffset` -1, `startOffset` 0): a short
+     * read is never taken for the end (#567 review).
+     *
+     * [editorMultiLine]: the editor's `EditorInfo` asks for several lines. A field is single-line,
+     * and a vertical move a no-op, when its extraction says `FLAG_SINGLE_LINE` and this is false:
+     * Compose sets that flag on any text without a line break, multi-line field or not.
      *
      * [beforeMove] runs once, right before the editor is asked to move the cursor (a selection or
-     * DPAD keys), and not when the cursor is already on the first or last row: a move that
-     * changes nothing keeps the undo offers the service would otherwise withdraw.
+     * DPAD keys), never for a move that changes nothing: that keeps the undo offers the service
+     * would otherwise withdraw.
      */
     fun moveByRows(
         inputConnection: InputConnection,
         delta: Int,
         metrics: TrackpadTextMetrics,
+        editorMultiLine: Boolean = false,
         beforeMove: () -> Unit = {},
     ): Boolean {
         if (delta == 0) return false
         if (pending.size >= MAX_PENDING) forget()
 
-        val resolved = runCatching {
-            // The bounded window first; when it cuts the lines it needs, the whole text.
-            (if (cursor >= 0) boundedRowWindow(inputConnection, cursor) else null)
-                ?.let { it to it.move(delta, goalX, metrics) }
-                ?.takeIf { it.second != RowMove.Unresolved }
-                ?: extractedRowWindow(inputConnection)?.let { it to it.move(delta, goalX, metrics) }
-        }.getOrNull()
-        val window = resolved?.first
-        when (val move = resolved?.second) {
-            is RowMove.Target -> if (
-                // The last row of an extraction that may stop mid-line: only if the text ends there.
-                !move.lastRow || window!!.endsText || !window.endAssumed ||
-                runCatching { window.reachesEnd(inputConnection) }.getOrDefault(false)
-            ) {
-                val target = (window!!.start + move.offset).toInt()
+        val move = runCatching {
+            val rows = rowText?.takeIf { cursor >= 0 } ?: readRowText(inputConnection, editorMultiLine)
+            when {
+                singleLine -> RowMove.Edge
+                rows == null || cursor < 0 -> RowMove.Unresolved
+                else -> rows.move((cursor - rowTextStart).toInt(), delta, goalX, metrics.wrapWidth, metrics.width)
+            }
+        }.getOrDefault(RowMove.Unresolved)
+        when (move) {
+            RowMove.Edge -> return true
+            is RowMove.Target -> {
+                val target = (rowTextStart + move.offset).toInt()
                 cursor = target
                 pending.addLast(target)
                 beforeMove()
@@ -169,14 +186,7 @@ class TrackpadCursor {
                 forget()
                 return sendDpadRows(inputConnection, delta)
             }
-            // On the first row: nothing above, the cursor stays (a DPAD up would take it to the
-            // text's start in a framework EditText).
-            RowMove.PastStart -> return true
-            // On the last row of a window that may not hold the text's end: ask the editor.
-            RowMove.PastEnd -> if (window!!.endsText || runCatching { window.reachesEnd(inputConnection) }.getOrDefault(false)) {
-                return true
-            }
-            RowMove.Unresolved, null -> Unit
+            RowMove.Unresolved -> Unit
         }
         forget()
         beforeMove()
@@ -193,65 +203,19 @@ class TrackpadCursor {
         return handled
     }
 
-    /**
-     * Text around the cursor for a move by rows: [start] its absolute offset, [cursor] the cursor
-     * within it, [startsText] / [endsText] whether it reaches the text's start or end for sure.
-     * [endAssumed]: laid out as if it ended the text (an extraction, which framework editors give
-     * whole); a move past its last row is checked with the editor before it is refused.
-     */
-    private class RowWindow(
-        val text: CharSequence,
-        val start: Long,
-        val cursor: Int,
-        val startsText: Boolean,
-        val endsText: Boolean,
-        val endAssumed: Boolean = false,
-    ) {
-        fun move(delta: Int, goalX: Float?, metrics: TrackpadTextMetrics): RowMove = moveByRows(
-            text = text,
-            cursor = cursor,
-            delta = delta,
-            goalX = goalX,
-            atTextStart = startsText,
-            atTextEnd = endsText || endAssumed,
-            wrapWidth = metrics.wrapWidth,
-            width = metrics.width,
-        )
-
-        /** Nothing follows the window: the editor has no more text after it. */
-        fun reachesEnd(inputConnection: InputConnection): Boolean {
-            val after = text.length - cursor
-            val read = inputConnection.getTextAfterCursor(after + 1, 0) ?: return false
-            return read.length <= after
-        }
-    }
-
-    private fun boundedRowWindow(inputConnection: InputConnection, cursor: Int): RowWindow? {
-        val before = inputConnection.getTextBeforeCursor(WINDOW_UTF16_UNITS, 0) ?: return null
-        val after = inputConnection.getTextAfterCursor(WINDOW_UTF16_UNITS, 0) ?: return null
-        if (before.length > cursor) return null
-        return RowWindow(
-            text = StringBuilder(before.length + after.length).append(before).append(after),
-            start = (cursor - before.length).toLong(),
-            cursor = before.length,
-            startsText = before.length == cursor,
-            endsText = after.length < WINDOW_UTF16_UNITS,
-        )
-    }
-
-    private fun extractedRowWindow(inputConnection: InputConnection): RowWindow? {
+    /** Reads the text for this gesture's moves by rows, and the cursor with it; null without one. */
+    private fun readRowText(inputConnection: InputConnection, editorMultiLine: Boolean): TrackpadRowText? {
         val extracted = inputConnection.getExtractedText(ExtractedTextRequest(), 0) ?: return null
         val text = extracted.text ?: return null
         if (extracted.selectionEnd !in 0..text.length) return null
-        return RowWindow(
-            text = text,
-            start = extracted.startOffset.coerceAtLeast(0).toLong(),
-            cursor = extracted.selectionEnd,
-            // A partial extraction (startOffset > 0) may start mid-line: its first line is cut.
-            startsText = extracted.startOffset <= 0,
-            endsText = false,
-            endAssumed = true,
-        )
+        val start = extracted.startOffset.coerceAtLeast(0)
+        cursor = start + extracted.selectionEnd
+        singleLine = extracted.flags and ExtractedText.FLAG_SINGLE_LINE != 0 && !editorMultiLine
+        val whole = extracted.startOffset == 0 && extracted.partialStartOffset == -1 &&
+            (extracted.partialEndOffset == -1 || extracted.partialEndOffset == text.length)
+        rowTextStart = start.toLong()
+        return TrackpadRowText(text, knowsStart = extracted.startOffset == 0, knowsEnd = whole)
+            .also { rowText = it }
     }
 
     /** Text around the cursor, [start] its absolute offset, [cursor] the cursor within it. */

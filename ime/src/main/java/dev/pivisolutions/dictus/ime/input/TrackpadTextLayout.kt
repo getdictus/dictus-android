@@ -150,74 +150,138 @@ internal class TrackpadTextLayout(
     }
 }
 
-/** The outcome of moving the cursor by rows in a window of text. */
+/** The outcome of moving the cursor by rows. */
 internal sealed interface RowMove {
+    /** The cursor goes to UTF-16 [offset] of the text; [goalX] is the place it aims to keep. */
+    data class Target(val offset: Int, val goalX: Float) : RowMove
+
+    /** Already on the text's first row going up, or its last going down: the cursor stays. */
+    data object Edge : RowMove
+
     /**
-     * The cursor goes to UTF-16 [offset] of the window; [goalX] is the place it aims to keep.
-     * [lastRow]: the target is on the window's last row, complete only if the window ends the text.
+     * The rows needed are not known for sure: a line cut by the edge of a partial extraction, or
+     * longer than the layout budget. The editor resolves the move (DPAD).
      */
-    data class Target(val offset: Int, val goalX: Float, val lastRow: Boolean = false) : RowMove
-
-    /** Already on the window's first row (or last): nothing above (or below) in the window. */
-    data object PastStart : RowMove
-    data object PastEnd : RowMove
-
-    /** The window does not show enough of the text around the cursor to lay its rows out. */
     data object Unresolved : RowMove
 }
 
 /**
- * Moves the cursor at UTF-16 [cursor] of [text] by [delta] rows (negative: up), keeping its place
- * along the row at [goalX] (its own when null) as closely as the target row allows: at that row's
- * end when the row is shorter, as iOS and Apple's trackpad keep their x across short lines. A move
- * past the first or last row stops at it.
+ * The field's text for moves by rows within one trackpad gesture: read once, then each hard line
+ * (paragraph) the cursor passes through is laid out once and kept, so a row step costs a lookup
+ * (#567 review). Only complete hard lines are laid out: one cut by the edge of a partial
+ * extraction ([knowsStart] / [knowsEnd] false), or longer than [maxParagraphUtf16], is
+ * [RowMove.Unresolved], never guessed.
  *
- * [atTextStart] / [atTextEnd]: the window starts (ends) where the text does. Otherwise its first
- * (last) line may be cut, so its rows are unknown: the window is cut at the first line break
- * before the cursor (the last one after it), and a move into what was cut is [RowMove.Unresolved].
+ * [knowsStart] / [knowsEnd]: the text starts (ends) where the document does, so a move past its
+ * first (last) row is an [RowMove.Edge].
  */
-internal fun moveByRows(
-    text: CharSequence,
-    cursor: Int,
-    delta: Int,
-    goalX: Float?,
-    atTextStart: Boolean,
-    atTextEnd: Boolean,
-    wrapWidth: Float,
-    width: (CharSequence) -> Float,
-): RowMove {
-    if (cursor !in 0..text.length || delta == 0) return RowMove.Unresolved
-    // Cut on the raw text: a line break always ends a character, whatever comes before it.
-    val start = if (atTextStart) {
-        0
-    } else {
-        (0 until cursor).firstOrNull { text[it] == '\n' }?.plus(1) ?: return RowMove.Unresolved
+internal class TrackpadRowText(
+    private val text: CharSequence,
+    private val knowsStart: Boolean,
+    private val knowsEnd: Boolean,
+    private val maxParagraphUtf16: Int = MAX_PARAGRAPH_UTF16,
+) {
+    /** A complete hard line, [start] to [end] (its line break, and a CR before it, excluded). */
+    private class Paragraph(val start: Int, val end: Int, val nextStart: Int?)
+
+    private var wrapWidth = Float.NaN
+    private val layouts = HashMap<Int, TrackpadTextLayout>()
+
+    /** Hard lines laid out so far in this gesture (for the tests: each only once). */
+    val layoutCount: Int get() = layouts.size
+
+    val length: Int get() = text.length
+
+    /**
+     * The complete hard line holding UTF-16 [offset], or null when it is cut by the text's edge
+     * without that edge being the document's, or is longer than the budget. The scan for its
+     * breaks stops at the budget too.
+     */
+    private fun paragraphAt(offset: Int): Paragraph? {
+        var start = offset
+        while (start > 0 && text[start - 1] != '\n') {
+            if (offset - start >= maxParagraphUtf16) return null
+            start--
+        }
+        if (start == 0 && !knowsStart) return null
+        var lineBreak = offset
+        while (lineBreak < text.length && text[lineBreak] != '\n') {
+            if (lineBreak - start >= maxParagraphUtf16) return null
+            lineBreak++
+        }
+        if (lineBreak == text.length && !knowsEnd) return null
+        val end = if (lineBreak > start && text[lineBreak - 1] == '\r') lineBreak - 1 else lineBreak
+        return Paragraph(start, end, nextStart = (lineBreak + 1).takeIf { lineBreak < text.length })
     }
-    val lineBreakAfter = if (atTextEnd) null else (cursor until text.length).lastOrNull { text[it] == '\n' }
-    // A CRLF break is cut before its CR, so the last line keeps no half of it.
-    val end = lineBreakAfter?.let { if (it > cursor && text[it - 1] == '\r') it - 1 else it } ?: text.length
-    // No line break after the cursor in a window cut short: its last row may wrap differently.
-    val lastRowCut = !atTextEnd && lineBreakAfter == null
 
-    val layout = TrackpadTextLayout(text.subSequence(start, end), wrapWidth, width)
-    val position = layout.positionOf(cursor - start) ?: return RowMove.Unresolved
-    val row = layout.rowOf(position)
-    val lastRow = layout.rows.size - 1
-    if (lastRowCut && row == lastRow) return RowMove.Unresolved
+    private fun layoutOf(paragraph: Paragraph, width: (CharSequence) -> Float): TrackpadTextLayout =
+        layouts.getOrPut(paragraph.start) {
+            TrackpadTextLayout(text.subSequence(paragraph.start, paragraph.end), wrapWidth, width)
+        }
 
-    var target = row + delta
-    if (target < 0) {
-        if (!atTextStart) return RowMove.Unresolved
-        if (row == 0) return RowMove.PastStart
-        target = 0
-    } else if (target > lastRow) {
-        if (!atTextEnd) return RowMove.Unresolved
-        if (row == lastRow) return RowMove.PastEnd
-        target = lastRow
+    /**
+     * Moves the cursor at UTF-16 [cursor] by [delta] rows (negative: up), keeping its place along
+     * the row at [goalX] (its own when null) as closely as the target row allows: at that row's
+     * end when the row is shorter, as iOS and Apple's trackpad keep their x across short lines. A
+     * move past the first or last row stops at it.
+     */
+    fun move(cursor: Int, delta: Int, goalX: Float?, wrapWidth: Float, width: (CharSequence) -> Float): RowMove {
+        if (cursor !in 0..text.length || delta == 0) return RowMove.Unresolved
+        if (wrapWidth != this.wrapWidth) {
+            layouts.clear()
+            this.wrapWidth = wrapWidth
+        }
+        var paragraph = paragraphAt(cursor) ?: return RowMove.Unresolved
+        if (cursor > paragraph.end) return RowMove.Unresolved // between a CR and its LF
+        var layout = layoutOf(paragraph, width)
+        val position = layout.positionOf(cursor - paragraph.start) ?: return RowMove.Unresolved
+        val sourceRow = layout.rowOf(position)
+        val x = goalX ?: layout.xOf(position)
+
+        var row = sourceRow
+        var remaining = delta
+        var moved = false
+        while (remaining != 0) {
+            val target = row + remaining
+            if (target in layout.rows.indices) {
+                row = target
+                moved = true
+                break
+            }
+            if (target < 0) {
+                if (paragraph.start == 0) { // the document's first line (knowsStart)
+                    moved = moved || row != 0
+                    row = 0
+                    break
+                }
+                remaining += row + 1
+                paragraph = paragraphAt(paragraph.start - 1) ?: return RowMove.Unresolved
+                layout = layoutOf(paragraph, width)
+                row = layout.rows.size - 1
+            } else {
+                val next = paragraph.nextStart
+                if (next == null) { // the document's last line (knowsEnd)
+                    moved = moved || row != layout.rows.size - 1
+                    row = layout.rows.size - 1
+                    break
+                }
+                remaining -= layout.rows.size - row
+                paragraph = paragraphAt(next) ?: return RowMove.Unresolved
+                layout = layoutOf(paragraph, width)
+                row = 0
+            }
+            moved = true
+        }
+        if (!moved) return RowMove.Edge
+        val targetPosition = layout.rows[row].nearest(x)
+        return RowMove.Target(paragraph.start + layout.utf16[targetPosition], x)
     }
-    if (lastRowCut && target == lastRow) return RowMove.Unresolved
 
-    val x = goalX ?: layout.xOf(position)
-    val targetPosition = layout.rows[target].nearest(x)
-    return RowMove.Target(start + layout.utf16[targetPosition], x, lastRow = target == lastRow)
+    companion object {
+        /**
+         * The longest hard line laid out, in UTF-16 units: one layout measures each of its
+         * characters once (a few ms on a Pixel 4 at this size); a longer paragraph takes DPAD.
+         */
+        const val MAX_PARAGRAPH_UTF16 = 4096
+    }
 }

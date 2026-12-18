@@ -102,7 +102,7 @@ class TrackpadRowsTest {
     }
 
     @Test
-    fun `rows far into a long text are read from the bounded window`() {
+    fun `rows far into a long text are read once a gesture`() {
         val text = (1..400).joinToString("\n") { "row %03d".format(it) }
         val start = text.indexOf("row 200") + 4
         val editor = Editor(text, cursor = start)
@@ -110,7 +110,8 @@ class TrackpadRowsTest {
         val extractions = editor.extractions
         repeat(3) { editor.trackpad.moveByRows(editor.connection, -1, metrics) }
         assertEquals(text.indexOf("row 196") + 4, editor.cursor)
-        assertEquals("later moves read only around the cursor", extractions, editor.extractions)
+        assertEquals("later moves reuse the text read", extractions, editor.extractions)
+        assertEquals(0, editor.boundedReads)
     }
 
     @Test
@@ -139,15 +140,15 @@ class TrackpadRowsTest {
     @Test
     fun `a partial extraction cut mid-line gets dpad instead of guessing rows`() {
         // The editor shares text from offset 100 on, with no line break before the cursor.
-        val editor = Editor("abcdef ghijkl mnopqr", cursor = 9, extractedFrom = 100)
+        val editor = Editor("abcdef ghijkl mnopqr", cursor = 9, extractedFrom = 100, whole = false)
         editor.trackpad.moveByRows(editor.connection, -1, metrics)
         assertEquals(listOf(KeyEvent.KEYCODE_DPAD_UP), editor.keyCodes)
     }
 
     @Test
-    fun `the last row of a cut extraction asks the editor before refusing to go down`() {
-        // The extraction stops at "mnopqr" but the editor has more text after it.
-        val editor = Editor(threeLines + "\nstuvwx", cursor = 16, extractedLength = threeLines.length)
+    fun `the last row of a partial extraction is not taken for the document's end`() {
+        // The extraction stops at "mnopqr" and does not say it is the whole text.
+        val editor = Editor(threeLines + "\nstuvwx", cursor = 16, extractedLength = threeLines.length, whole = false)
         editor.trackpad.moveByRows(editor.connection, 1, metrics)
         assertEquals(listOf(KeyEvent.KEYCODE_DPAD_DOWN), editor.keyCodes)
     }
@@ -155,10 +156,80 @@ class TrackpadRowsTest {
     @Test
     fun `a cut extraction's last row is not taken for a short row`() {
         // The extraction stops at "abcdef\nab" but the line goes on: "abcdefgh".
-        val editor = Editor("abcdef\nabcdefgh", cursor = 5, extractedLength = 9)
+        val editor = Editor("abcdef\nabcdefgh", cursor = 5, extractedLength = 9, whole = false)
         editor.trackpad.moveByRows(editor.connection, 1, metrics)
         assertEquals(0, editor.selections)
         assertEquals(listOf(KeyEvent.KEYCODE_DPAD_DOWN), editor.keyCodes)
+    }
+
+    @Test
+    fun `a single-line field ignores vertical drags, also after a horizontal step`() {
+        // A URL wider than a row: laid out it would wrap into several rows.
+        val url = "https://example.com/a/very/long/path"
+        val editor = Editor(url, cursor = 5, flags = ExtractedText.FLAG_SINGLE_LINE)
+        var before = 0
+        assertTrue(editor.trackpad.moveByRows(editor.connection, 1, metrics) { before++ })
+        assertTrue(editor.trackpad.moveBy(editor.connection, 1))
+        assertEquals(6, editor.cursor)
+        assertTrue(editor.trackpad.moveByRows(editor.connection, 1, metrics) { before++ })
+        assertEquals(6, editor.cursor)
+        assertEquals(1, editor.selections)
+        assertEquals(emptyList<Int>(), editor.keyCodes)
+        assertEquals(0, before)
+    }
+
+    @Test
+    fun `a multi-line editor flagged single-line, as Compose flags text with no line break, still moves`() {
+        // One soft-wrapped paragraph: "aaaa bbbb " then "cccc dddd".
+        val editor = Editor("aaaa bbbb cccc dddd", cursor = 2, flags = ExtractedText.FLAG_SINGLE_LINE)
+        editor.trackpad.moveByRows(editor.connection, 1, metrics, editorMultiLine = true)
+        assertEquals(12, editor.cursor)
+    }
+
+    @Test
+    fun `steps in a long soft-wrapped paragraph read and lay it out once`() {
+        val paragraph = "lorem ipsum ".repeat(250) // 3,000 units, no line break
+        var measured = 0
+        val counting = TrackpadTextMetrics(wrapWidth = 100f, width = { measured++; 10f })
+        val editor = Editor(paragraph, cursor = 1500)
+        repeat(10) { editor.trackpad.moveByRows(editor.connection, -1, counting) }
+        assertEquals(1, editor.extractions)
+        assertTrue("one layout, $measured characters measured", measured <= paragraph.length)
+        assertEquals(emptyList<Int>(), editor.keyCodes)
+        assertEquals(10, editor.selections)
+    }
+
+    @Test
+    fun `a paragraph over the layout budget gets dpad without being laid out`() {
+        val paragraph = "lorem ipsum ".repeat(500) // 6,000 units, no line break
+        var measured = 0
+        val counting = TrackpadTextMetrics(wrapWidth = 100f, width = { measured++; 10f })
+        val editor = Editor(paragraph, cursor = 3000)
+        editor.trackpad.moveByRows(editor.connection, -1, counting)
+        assertEquals(listOf(KeyEvent.KEYCODE_DPAD_UP), editor.keyCodes)
+        assertEquals(0, measured)
+    }
+
+    @Test
+    fun `a capped context read is not taken for the document's end`() {
+        // The editor answers at most 4 characters around the cursor: after a horizontal step the
+        // text after it reads "cdef", short of the request, yet "ghijkl" follows.
+        val editor = Editor("abcdef\nghijkl", cursor = 1, readCap = 4)
+        editor.trackpad.moveBy(editor.connection, 1)
+        assertEquals(2, editor.cursor)
+        assertTrue(editor.trackpad.moveByRows(editor.connection, 1, metrics))
+        assertEquals(9, editor.cursor)
+    }
+
+    @Test
+    fun `a source row on a partial extraction's cut line is not guessed`() {
+        // "abcdefghij\nabcd efghijkl" read only through "abcd efgh", the caret after "g": in the
+        // whole text "efghijkl" wraps onto its own row, which the cut text cannot show.
+        val text = "abcdefghij\nabcd efghijkl"
+        val editor = Editor(text, cursor = 18, extractedLength = 20, whole = false)
+        editor.trackpad.moveByRows(editor.connection, -1, metrics)
+        assertEquals(0, editor.selections)
+        assertEquals(listOf(KeyEvent.KEYCODE_DPAD_UP), editor.keyCodes)
     }
 
     @Test
@@ -194,7 +265,8 @@ class TrackpadRowsTest {
     /**
      * An editor holding [text] that reports its selections to its own trackpad, as
      * `onUpdateSelection` would. [extracts] false: it declines `getExtractedText`.
-     * [extractedFrom] / [extractedLength]: the extraction is a partial one.
+     * [extractedFrom] / [extractedLength]: the extraction is a partial one; [whole] false: it
+     * does not say it holds the whole text. [readCap]: the most `getTextBefore/AfterCursor` return.
      */
     private class Editor(
         val text: String,
@@ -202,10 +274,14 @@ class TrackpadRowsTest {
         private val extracts: Boolean = true,
         private val extractedFrom: Int = 0,
         private val extractedLength: Int = text.length,
+        private val whole: Boolean = true,
+        private val flags: Int = 0,
+        private val readCap: Int = Int.MAX_VALUE,
     ) {
         val trackpad = TrackpadCursor()
         var selections = 0
         var extractions = 0
+        var boundedReads = 0
         val keyCodes = mutableListOf<Int>()
 
         val connection: InputConnection = Proxy.newProxyInstance(
@@ -220,6 +296,9 @@ class TrackpadRowsTest {
                     ExtractedText().apply {
                         text = this@Editor.text.substring(0, extractedLength)
                         startOffset = extractedFrom
+                        partialStartOffset = if (whole) -1 else 0
+                        partialEndOffset = if (whole) -1 else 0
+                        flags = this@Editor.flags
                         selectionStart = cursor
                         selectionEnd = cursor
                     }
@@ -227,12 +306,14 @@ class TrackpadRowsTest {
                 "getTextBeforeCursor" -> if (!extracts) {
                     null
                 } else {
-                    text.substring((cursor - args!![0] as Int).coerceAtLeast(0), cursor)
+                    boundedReads++
+                    text.substring((cursor - minOf(args!![0] as Int, readCap)).coerceAtLeast(0), cursor)
                 }
                 "getTextAfterCursor" -> if (!extracts) {
                     null
                 } else {
-                    text.substring(cursor, (cursor + args!![0] as Int).coerceAtMost(text.length))
+                    boundedReads++
+                    text.substring(cursor, (cursor + minOf(args!![0] as Int, readCap)).coerceAtMost(text.length))
                 }
                 "setSelection" -> {
                     selections++

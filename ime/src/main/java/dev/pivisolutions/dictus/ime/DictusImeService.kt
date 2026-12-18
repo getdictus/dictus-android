@@ -61,6 +61,7 @@ import dev.pivisolutions.dictus.core.navigation.AppLaunchContract
 import dev.pivisolutions.dictus.core.navigation.SettingsLaunchAuthorization
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.core.theme.ThemeMode
+import dev.pivisolutions.dictus.core.ui.LargeScreen
 import dev.pivisolutions.dictus.ime.audio.KeyboardSoundPlayer
 import dev.pivisolutions.dictus.ime.bilingual.BilingualAutocorrectSetting
 import dev.pivisolutions.dictus.ime.bilingual.KeyboardLanguagePair
@@ -285,11 +286,15 @@ class DictusImeService : LifecycleInputMethodService() {
     private val trackpadPaint by lazy { Paint(Paint.ANTI_ALIAS_FLAG) }
 
     /**
-     * The field as the trackpad lays it out: as wide as the keyboard less margins, in body text,
-     * as iOS (`TrackpadCursor.wrapWidth(forWidth:)`). Read per move: rotation changes both.
+     * The field as the trackpad lays it out: as wide as the keys less margins, in body text, as
+     * iOS (`TrackpadCursor.wrapWidth(forWidth:)`). The keys are capped on large screens (#365,
+     * [BoundedKeyboardWidth]), so is the width. Read per move: rotation changes both.
      */
     private fun trackpadTextMetrics(): TrackpadTextMetrics {
         val metrics = resources.displayMetrics
+        val keysWidthPx = LargeScreen.keyboardMaxWidthDp(resources.configuration.smallestScreenWidthDp)
+            ?.let { minOf(metrics.widthPixels.toFloat(), it * metrics.density) }
+            ?: metrics.widthPixels.toFloat()
         val paint = trackpadPaint.apply {
             textSize = TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_SP, TrackpadCursor.TEXT_SIZE_SP, metrics,
@@ -297,7 +302,7 @@ class DictusImeService : LifecycleInputMethodService() {
         }
         return TrackpadTextMetrics(
             wrapWidth = trackpadWrapWidth(
-                keyboardWidthPx = metrics.widthPixels.toFloat(),
+                keyboardWidthPx = keysWidthPx,
                 marginsPx = TrackpadCursor.LINE_MARGINS_DP * metrics.density,
                 minimumPx = TrackpadCursor.MIN_WRAP_WIDTH_DP * metrics.density,
             ),
@@ -1986,7 +1991,14 @@ class DictusImeService : LifecycleInputMethodService() {
                         currentInputConnection?.let { connection ->
                             // Withdrawn only before a move: up on the first row (or down on the
                             // last) changes nothing and keeps the undo offers.
-                            trackpadCursor.moveByRows(connection, delta, trackpadTextMetrics()) {
+                            val inputType = currentInputEditorInfo?.inputType ?: 0
+                            trackpadCursor.moveByRows(
+                                connection,
+                                delta,
+                                trackpadTextMetrics(),
+                                editorMultiLine = inputType and EditorInfo.TYPE_TEXT_FLAG_MULTI_LINE != 0 ||
+                                    inputType and EditorInfo.TYPE_TEXT_FLAG_IME_MULTI_LINE != 0,
+                            ) {
                                 autocorrectCoordinator.onOtherInput()
                                 dictationFeedback.withdraw()
                                 clearSuggestionState()
