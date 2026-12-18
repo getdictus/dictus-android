@@ -112,7 +112,9 @@ internal class TrackpadTextLayout(
             val character = characters[i]
             val advance = width(character)
             val isSpace = character.all { it.isWhitespace() }
-            if (!isSpace && x.last() + advance > wrapWidth && i > rowStart) {
+            // Again after a carry: the word carried past the last space may still not fit with
+            // this character, which then starts a row of its own.
+            while (!isSpace && x.last() + advance > wrapWidth && i > rowStart) {
                 val cut = lastBreak?.takeIf { it > rowStart } ?: i
                 val kept = cut - rowStart
                 into += Row(rowStart, cut, wraps = true, x = x.subList(0, kept + 1).toFloatArray())
@@ -181,7 +183,7 @@ internal class TrackpadRowText(
     private val knowsEnd: Boolean,
     private val maxParagraphUtf16: Int = MAX_PARAGRAPH_UTF16,
 ) {
-    /** A complete hard line, [start] to [end] (its line break, and a CR before it, excluded). */
+    /** A complete hard line, [start] to [end] (its line break excluded); [nextStart] after it. */
     private class Paragraph(val start: Int, val end: Int, val nextStart: Int?)
 
     private var wrapWidth = Float.NaN
@@ -198,21 +200,34 @@ internal class TrackpadRowText(
      * breaks stops at the budget too.
      */
     private fun paragraphAt(offset: Int): Paragraph? {
+        // Inside a CRLF break: no character boundary there.
+        if (offset in 1 until text.length && text[offset - 1] == '\r' && text[offset] == '\n') return null
         var start = offset
-        while (start > 0 && text[start - 1] != '\n') {
+        while (start > 0 && !isBreak(text[start - 1])) {
             if (offset - start >= maxParagraphUtf16) return null
             start--
         }
         if (start == 0 && !knowsStart) return null
         var lineBreak = offset
-        while (lineBreak < text.length && text[lineBreak] != '\n') {
+        while (lineBreak < text.length && !isBreak(text[lineBreak])) {
             if (lineBreak - start >= maxParagraphUtf16) return null
             lineBreak++
         }
         if (lineBreak == text.length && !knowsEnd) return null
-        val end = if (lineBreak > start && text[lineBreak - 1] == '\r') lineBreak - 1 else lineBreak
-        return Paragraph(start, end, nextStart = (lineBreak + 1).takeIf { lineBreak < text.length })
+        val nextStart = when {
+            lineBreak == text.length -> null
+            text[lineBreak] == '\r' && lineBreak + 1 < text.length && text[lineBreak + 1] == '\n' -> lineBreak + 2
+            else -> lineBreak + 1
+        }
+        return Paragraph(start, lineBreak, nextStart)
     }
+
+    /** Where the hard line before the one starting at [start] ends: before its CRLF, CR or LF. */
+    private fun previousLineEnd(start: Int): Int =
+        if (start >= 2 && text[start - 1] == '\n' && text[start - 2] == '\r') start - 2 else start - 1
+
+    /** A hard line break, as the row layout reads one: LF, CR, or the two as CRLF. */
+    private fun isBreak(c: Char) = c == '\n' || c == '\r'
 
     private fun layoutOf(paragraph: Paragraph, width: (CharSequence) -> Float): TrackpadTextLayout =
         layouts.getOrPut(paragraph.start) {
@@ -232,7 +247,6 @@ internal class TrackpadRowText(
             this.wrapWidth = wrapWidth
         }
         var paragraph = paragraphAt(cursor) ?: return RowMove.Unresolved
-        if (cursor > paragraph.end) return RowMove.Unresolved // between a CR and its LF
         var layout = layoutOf(paragraph, width)
         val position = layout.positionOf(cursor - paragraph.start) ?: return RowMove.Unresolved
         val sourceRow = layout.rowOf(position)
@@ -255,7 +269,7 @@ internal class TrackpadRowText(
                     break
                 }
                 remaining += row + 1
-                paragraph = paragraphAt(paragraph.start - 1) ?: return RowMove.Unresolved
+                paragraph = paragraphAt(previousLineEnd(paragraph.start)) ?: return RowMove.Unresolved
                 layout = layoutOf(paragraph, width)
                 row = layout.rows.size - 1
             } else {

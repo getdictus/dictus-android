@@ -1,10 +1,12 @@
 package dev.pivisolutions.dictus.ime.input
 
 import android.view.KeyEvent
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedText
 import android.view.inputmethod.InputConnection
 import java.lang.reflect.Proxy
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -252,6 +254,51 @@ class TrackpadRowsTest {
         assertEquals(text.indexOf('e') + 2, editor.cursor)
         editor.trackpad.moveByRows(editor.connection, -1, metrics)
         assertEquals(5, editor.cursor)
+    }
+
+    @Test
+    fun `only the field's own multi-line flag makes an editor multi-line`() {
+        val text = EditorInfo.TYPE_CLASS_TEXT
+        assertTrue(editorAllowsMultipleLines(text or EditorInfo.TYPE_TEXT_FLAG_MULTI_LINE))
+        assertFalse(editorAllowsMultipleLines(text or EditorInfo.TYPE_TEXT_FLAG_IME_MULTI_LINE))
+        assertFalse(editorAllowsMultipleLines(text))
+    }
+
+    @Test
+    fun `a paragraph of exactly the budget ending in CRLF is laid out`() {
+        val paragraph = "a".repeat(TrackpadRowText.MAX_PARAGRAPH_UTF16)
+        val editor = Editor("$paragraph\r\nbc", cursor = paragraph.length + 3)
+        editor.trackpad.moveByRows(editor.connection, -1, metrics)
+        assertEquals(emptyList<Int>(), editor.keyCodes)
+        assertEquals(1, editor.selections)
+    }
+
+    @Test
+    fun `a trailing CR leaves an empty last row, as CRLF and LF do`() {
+        for (lineBreak in listOf("\r", "\n", "\r\n")) {
+            val text = "abc$lineBreak"
+            val editor = Editor(text, cursor = 1)
+            editor.trackpad.moveByRows(editor.connection, 1, metrics)
+            assertEquals(lineBreak, text.length, editor.cursor)
+        }
+    }
+
+    @Test
+    fun `lines broken by CRLF move by rows and land before the CR`() {
+        val text = "abcdef\r\nab\r\nabcdef"
+        val editor = Editor(text, cursor = text.length)
+        editor.trackpad.moveByRows(editor.connection, -1, metrics)
+        assertEquals(10, editor.cursor) // the end of "ab", before its CR
+        editor.trackpad.moveByRows(editor.connection, -1, metrics)
+        assertEquals(6, editor.cursor)
+    }
+
+    @Test
+    fun `a word carried past a space still wraps when the next character does not fit`() {
+        // Rows 80 wide: "a bbbbbb" fills one, a 30-wide W would overflow the carried "bbbbbb".
+        val layout = TrackpadTextLayout("a bbbbbbW", wrapWidth = 80f) { if (it == "W") 30f else 10f }
+        assertEquals(listOf(0 to 2, 2 to 8, 8 to 9), layout.rows.map { it.start to it.end })
+        assertTrue(layout.rows.all { it.width <= 80f })
     }
 
     @Test

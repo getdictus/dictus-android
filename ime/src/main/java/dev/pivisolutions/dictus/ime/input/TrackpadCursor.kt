@@ -3,6 +3,7 @@ package dev.pivisolutions.dictus.ime.input
 import android.icu.text.BreakIterator
 import android.view.KeyEvent
 import android.view.inputmethod.ExtractedText
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 import java.util.Locale
@@ -291,3 +292,12 @@ class TrackpadTextMetrics(
     val wrapWidth: Float,
     val width: (CharSequence) -> Float,
 )
+
+/**
+ * Whether an editor's `EditorInfo.inputType` asks for several lines in the field itself. Only
+ * `TYPE_TEXT_FLAG_MULTI_LINE`: `TYPE_TEXT_FLAG_IME_MULTI_LINE` is about the fullscreen extract
+ * view, and a single-line `TextView` may set it.
+ */
+internal fun editorAllowsMultipleLines(inputType: Int): Boolean =
+    inputType and EditorInfo.TYPE_MASK_CLASS == EditorInfo.TYPE_CLASS_TEXT &&
+        inputType and EditorInfo.TYPE_TEXT_FLAG_MULTI_LINE != 0

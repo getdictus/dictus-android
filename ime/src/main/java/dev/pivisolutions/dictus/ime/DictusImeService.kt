@@ -142,6 +142,7 @@ import dev.pivisolutions.dictus.ime.input.PersonalizedLearningEntryPoint
 import dev.pivisolutions.dictus.ime.input.RecoveredTranscription
 import dev.pivisolutions.dictus.ime.input.TrackpadCursor
 import dev.pivisolutions.dictus.ime.input.TrackpadTextMetrics
+import dev.pivisolutions.dictus.ime.input.editorAllowsMultipleLines
 import dev.pivisolutions.dictus.ime.input.trackpadWrapWidth
 import dev.pivisolutions.dictus.ime.input.DeleteSwipeMove
 import dev.pivisolutions.dictus.ime.input.DeleteWordSwipe
@@ -1991,13 +1992,11 @@ class DictusImeService : LifecycleInputMethodService() {
                         currentInputConnection?.let { connection ->
                             // Withdrawn only before a move: up on the first row (or down on the
                             // last) changes nothing and keeps the undo offers.
-                            val inputType = currentInputEditorInfo?.inputType ?: 0
                             trackpadCursor.moveByRows(
                                 connection,
                                 delta,
                                 trackpadTextMetrics(),
-                                editorMultiLine = inputType and EditorInfo.TYPE_TEXT_FLAG_MULTI_LINE != 0 ||
-                                    inputType and EditorInfo.TYPE_TEXT_FLAG_IME_MULTI_LINE != 0,
+                                editorMultiLine = editorAllowsMultipleLines(currentInputEditorInfo?.inputType ?: 0),
                             ) {
                                 autocorrectCoordinator.onOtherInput()
                                 dictationFeedback.withdraw()
