@@ -153,6 +153,26 @@ class TrackpadRowsTest {
     }
 
     @Test
+    fun `a cut extraction's last row is not taken for a short row`() {
+        // The extraction stops at "abcdef\nab" but the line goes on: "abcdefgh".
+        val editor = Editor("abcdef\nabcdefgh", cursor = 5, extractedLength = 9)
+        editor.trackpad.moveByRows(editor.connection, 1, metrics)
+        assertEquals(0, editor.selections)
+        assertEquals(listOf(KeyEvent.KEYCODE_DPAD_DOWN), editor.keyCodes)
+    }
+
+    @Test
+    fun `a move that changes nothing does not run beforeMove`() {
+        val editor = Editor(threeLines, cursor = 2)
+        var before = 0
+        editor.trackpad.moveByRows(editor.connection, -1, metrics) { before++ }
+        assertEquals(0, before)
+        editor.trackpad.moveByRows(editor.connection, 1, metrics) { before++ }
+        assertEquals(1, before)
+        assertEquals(9, editor.cursor)
+    }
+
+    @Test
     fun `rows lay out graphemes, not UTF-16 units`() {
         // "a👍🏽b" is 3 characters but 6 UTF-16 units; the place kept is after "a👍🏽".
         val text = "a👍🏽bcd\nefghij"

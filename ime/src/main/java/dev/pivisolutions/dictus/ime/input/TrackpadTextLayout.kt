@@ -152,8 +152,11 @@ internal class TrackpadTextLayout(
 
 /** The outcome of moving the cursor by rows in a window of text. */
 internal sealed interface RowMove {
-    /** The cursor goes to UTF-16 [offset] of the window; [goalX] is the place it aims to keep. */
-    data class Target(val offset: Int, val goalX: Float) : RowMove
+    /**
+     * The cursor goes to UTF-16 [offset] of the window; [goalX] is the place it aims to keep.
+     * [lastRow]: the target is on the window's last row, complete only if the window ends the text.
+     */
+    data class Target(val offset: Int, val goalX: Float, val lastRow: Boolean = false) : RowMove
 
     /** Already on the window's first row (or last): nothing above (or below) in the window. */
     data object PastStart : RowMove
@@ -216,5 +219,5 @@ internal fun moveByRows(
 
     val x = goalX ?: layout.xOf(position)
     val targetPosition = layout.rows[target].nearest(x)
-    return RowMove.Target(start + layout.utf16[targetPosition], x)
+    return RowMove.Target(start + layout.utf16[targetPosition], x, lastRow = target == lastRow)
 }

@@ -1983,10 +1983,15 @@ class DictusImeService : LifecycleInputMethodService() {
                         refreshFrenchAdaptiveKeyState()
                     },
                     onMoveCursorRows = { delta ->
-                        autocorrectCoordinator.onOtherInput()
-                        dictationFeedback.withdraw()
-                        clearSuggestionState()
-                        currentInputConnection?.let { trackpadCursor.moveByRows(it, delta, trackpadTextMetrics()) }
+                        currentInputConnection?.let { connection ->
+                            // Withdrawn only before a move: up on the first row (or down on the
+                            // last) changes nothing and keeps the undo offers.
+                            trackpadCursor.moveByRows(connection, delta, trackpadTextMetrics()) {
+                                autocorrectCoordinator.onOtherInput()
+                                dictationFeedback.withdraw()
+                                clearSuggestionState()
+                            }
+                        }
                         refreshFrenchAdaptiveKeyState()
                     },
                     // Each gesture starts from a full read: typing between two gestures moves the

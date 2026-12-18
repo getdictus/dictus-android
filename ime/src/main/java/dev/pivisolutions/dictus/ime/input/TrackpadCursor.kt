@@ -130,8 +130,17 @@ class TrackpadCursor {
      * down: to the nearest place in the row above or below, at the row's end when that row is
      * shorter, and not past the text's first or last row. True when the move was handled (also
      * when the cursor was already on the first or last row).
+     *
+     * [beforeMove] runs once, right before the editor is asked to move the cursor (a selection or
+     * DPAD keys), and not when the cursor is already on the first or last row: a move that
+     * changes nothing keeps the undo offers the service would otherwise withdraw.
      */
-    fun moveByRows(inputConnection: InputConnection, delta: Int, metrics: TrackpadTextMetrics): Boolean {
+    fun moveByRows(
+        inputConnection: InputConnection,
+        delta: Int,
+        metrics: TrackpadTextMetrics,
+        beforeMove: () -> Unit = {},
+    ): Boolean {
         if (delta == 0) return false
         if (pending.size >= MAX_PENDING) forget()
 
@@ -144,14 +153,21 @@ class TrackpadCursor {
         }.getOrNull()
         val window = resolved?.first
         when (val move = resolved?.second) {
-            is RowMove.Target -> {
+            is RowMove.Target -> if (
+                // The last row of an extraction that may stop mid-line: only if the text ends there.
+                !move.lastRow || window!!.endsText || !window.endAssumed ||
+                runCatching { window.reachesEnd(inputConnection) }.getOrDefault(false)
+            ) {
                 val target = (window!!.start + move.offset).toInt()
                 cursor = target
                 pending.addLast(target)
+                beforeMove()
                 if (runCatching { inputConnection.setSelection(target, target) }.getOrDefault(false)) {
                     goalX = move.goalX
                     return true
                 }
+                forget()
+                return sendDpadRows(inputConnection, delta)
             }
             // On the first row: nothing above, the cursor stays (a DPAD up would take it to the
             // text's start in a framework EditText).
@@ -163,7 +179,11 @@ class TrackpadCursor {
             RowMove.Unresolved, null -> Unit
         }
         forget()
+        beforeMove()
+        return sendDpadRows(inputConnection, delta)
+    }
 
+    private fun sendDpadRows(inputConnection: InputConnection, delta: Int): Boolean {
         val keyCode = if (delta < 0) KeyEvent.KEYCODE_DPAD_UP else KeyEvent.KEYCODE_DPAD_DOWN
         var handled = true
         repeat(abs(delta)) {
