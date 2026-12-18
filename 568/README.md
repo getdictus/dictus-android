@@ -1,6 +1,8 @@
 # PR #568: #567, the space-bar trackpad moves the cursor up and down by rows
 
-Code: branch `feat/567-trackpad-vertical`, head 783b265f.
+Code: branch `feat/567-trackpad-vertical`, head 106aef46 (after the review fixes: one read
+per gesture, complete hard lines only, single-line no-op). The first recording, on head
+783b265f, is in this branch's history; this one replaces it, same scenario, same result.
 
 `trackpad-up-down.mp4` (13 s, emulator `dictus_api35`, API 35, 1080x2280, debug x86_64 build
 of that head). Google Messages with a 6-line draft (« Ligne un du texte » … « Ligne six du
