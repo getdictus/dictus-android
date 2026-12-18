@@ -72,6 +72,7 @@ import dev.pivisolutions.dictus.ime.input.BackspaceRepeatPolicy
 import dev.pivisolutions.dictus.ime.input.DeleteSwipeMove
 import dev.pivisolutions.dictus.ime.input.DeleteWordSwipe
 import dev.pivisolutions.dictus.ime.input.ReturnKeyRole
+import dev.pivisolutions.dictus.ime.input.TrackpadCursor
 import dev.pivisolutions.dictus.ime.input.TrackpadMotionAccumulator
 import dev.pivisolutions.dictus.ime.model.KeyDefinition
 import dev.pivisolutions.dictus.ime.model.KeyType
@@ -298,6 +299,7 @@ fun KeyButton(
     labelsVisible: Boolean = true,
     onTrackpadActiveChange: (Boolean) -> Unit = {},
     onTrackpadMove: (Int) -> Unit = {},
+    onTrackpadMoveRows: (Int) -> Unit = {},
     touchArea: KeyTouchArea = KeyTouchArea.NONE,
     returnKeyRole: ReturnKeyRole = ReturnKeyRole.NEWLINE,
     onSwipedWord: (readings: List<String>) -> Unit = {},
@@ -458,6 +460,7 @@ fun KeyButton(
     val currentOnSound = rememberUpdatedState(onSound)
     val currentOnTrackpadActiveChange = rememberUpdatedState(onTrackpadActiveChange)
     val currentOnTrackpadMove = rememberUpdatedState(onTrackpadMove)
+    val currentOnTrackpadMoveRows = rememberUpdatedState(onTrackpadMoveRows)
     val currentKeyTouches = rememberUpdatedState(keyTouches)
     val currentSwipeTyping = rememberUpdatedState(swipeTyping)
     val currentSwipeTrail = rememberUpdatedState(LocalSwipeTrail.current)
@@ -593,11 +596,15 @@ fun KeyButton(
                             ?: return@awaitPointerEventScope
 
                         var latestPositionX = pointer.position.x
+                        var latestPositionY = pointer.position.y
                         var trackpadActive = false
                         var released = false
                         var tapSucceeded = !pointer.isConsumed
                         var shouldCommitSpace = false
                         val motion = TrackpadMotionAccumulator(8.dp.toPx())
+                        // Up and down by rows, as iOS's trackpad moves its point in two
+                        // dimensions (#567): about a line of body text per row.
+                        val rowMotion = TrackpadMotionAccumulator(TrackpadCursor.ROW_DISTANCE_DP.dp.toPx())
                         val holdSlopPx = SPACE_TRACKPAD_HOLD_SLOP.toPx()
 
                         isPressed = true
@@ -607,6 +614,7 @@ fun KeyButton(
                         val activationJob = launch {
                             delay(SPACE_TRACKPAD_HOLD_MS)
                             motion.start(latestPositionX)
+                            rowMotion.start(latestPositionY)
                             trackpadActive = true
                             // No haptic on arming, as iOS: the touch-down tick is the space
                             // bar's only one (#311 row 7).
@@ -619,6 +627,7 @@ fun KeyButton(
                                 val trackedPointer = event.changes.firstOrNull { it.id == pointer.id }
                                 if (trackedPointer != null) {
                                     latestPositionX = trackedPointer.position.x
+                                    latestPositionY = trackedPointer.position.y
                                     // A batched move carries the frame's earlier samples: any of them past the slop counts.
                                     if (!trackpadActive &&
                                         (trackedPointer.historical.map { it.position } + trackedPointer.position)
@@ -635,6 +644,8 @@ fun KeyButton(
                                             // No haptic per move, as iOS: after the touch-down
                                             // tick the cursor moves silently (#311 row 7).
                                             if (steps != 0) currentOnTrackpadMove.value(steps)
+                                            val rows = rowMotion.moveTo(latestPositionY)
+                                            if (rows != 0) currentOnTrackpadMoveRows.value(rows)
                                         }
                                         if (!trackedPointer.pressed) {
                                             tapSucceeded = tapSucceeded &&

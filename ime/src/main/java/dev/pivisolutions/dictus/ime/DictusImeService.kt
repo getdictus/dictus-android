@@ -7,11 +7,13 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.graphics.Paint
 import android.media.AudioManager
 import android.os.Build
 import android.os.IBinder
 import android.os.SystemClock
 import android.util.DisplayMetrics
+import android.util.TypedValue
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -138,6 +140,8 @@ import dev.pivisolutions.dictus.ime.input.KeyboardDictationOwnership
 import dev.pivisolutions.dictus.ime.input.PersonalizedLearningEntryPoint
 import dev.pivisolutions.dictus.ime.input.RecoveredTranscription
 import dev.pivisolutions.dictus.ime.input.TrackpadCursor
+import dev.pivisolutions.dictus.ime.input.TrackpadTextMetrics
+import dev.pivisolutions.dictus.ime.input.trackpadWrapWidth
 import dev.pivisolutions.dictus.ime.input.DeleteSwipeMove
 import dev.pivisolutions.dictus.ime.input.DeleteWordSwipe
 import dev.pivisolutions.dictus.ime.input.InputConnectionDeleteSwipeEditor
@@ -276,6 +280,30 @@ class DictusImeService : LifecycleInputMethodService() {
     // Double-space full stop (#193): allowed per field from EditorInfo, undone by the next Backspace.
     private val autoFullStop = AutoFullStopInput()
     private val trackpadCursor = TrackpadCursor()
+
+    /** Measures the field's text for the trackpad's moves by rows (#567), at a body text size. */
+    private val trackpadPaint by lazy { Paint(Paint.ANTI_ALIAS_FLAG) }
+
+    /**
+     * The field as the trackpad lays it out: as wide as the keyboard less margins, in body text,
+     * as iOS (`TrackpadCursor.wrapWidth(forWidth:)`). Read per move: rotation changes both.
+     */
+    private fun trackpadTextMetrics(): TrackpadTextMetrics {
+        val metrics = resources.displayMetrics
+        val paint = trackpadPaint.apply {
+            textSize = TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_SP, TrackpadCursor.TEXT_SIZE_SP, metrics,
+            )
+        }
+        return TrackpadTextMetrics(
+            wrapWidth = trackpadWrapWidth(
+                keyboardWidthPx = metrics.widthPixels.toFloat(),
+                marginsPx = TrackpadCursor.LINE_MARGINS_DP * metrics.density,
+                minimumPx = TrackpadCursor.MIN_WRAP_WIDTH_DP * metrics.density,
+            ),
+            width = { character -> paint.measureText(character, 0, character.length) },
+        )
+    }
 
     /** The delete slide of the touch on delete in progress, from its first move (#408). */
     private var deleteSwipe: DeleteWordSwipe? = null
@@ -1952,6 +1980,13 @@ class DictusImeService : LifecycleInputMethodService() {
                         dictationFeedback.withdraw()
                         clearSuggestionState()
                         currentInputConnection?.let { trackpadCursor.moveBy(it, delta) }
+                        refreshFrenchAdaptiveKeyState()
+                    },
+                    onMoveCursorRows = { delta ->
+                        autocorrectCoordinator.onOtherInput()
+                        dictationFeedback.withdraw()
+                        clearSuggestionState()
+                        currentInputConnection?.let { trackpadCursor.moveByRows(it, delta, trackpadTextMetrics()) }
                         refreshFrenchAdaptiveKeyState()
                     },
                     // Each gesture starts from a full read: typing between two gestures moves the
