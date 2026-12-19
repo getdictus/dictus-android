@@ -15,19 +15,33 @@ package dev.pivisolutions.dictus.core.whisper
 object TextPostProcessor {
 
     private val TRAILING_PUNCTUATION = setOf('.', '!', '?', '…', ',', ';', ':')
+    private val CLOSING_DELIMITERS = setOf('"', '\'', '”', '’', '»', ')', ']', '}')
 
     fun process(rawText: String): String {
         if (rawText.isBlank()) return ""
 
-        val trimmed = rawText.trim(::isHorizontalSpace)
+        val trimmed = rawText.trim(::isHorizontalSpace).let { text ->
+            if ('\n' in text) {
+                text.split('\n').joinToString("\n") { it.trimEnd(::isHorizontalSpace) }
+            } else {
+                text
+            }
+        }
         if (trimmed.isEmpty()) return ""
 
-        val lastChar = trimmed.last()
         return when {
-            lastChar == '\n' -> trimmed
-            lastChar in TRAILING_PUNCTUATION || trimmed.endsWith("...") -> "$trimmed "
+            trimmed.last() == '\n' -> trimmed
+            endsWithPunctuation(trimmed) -> "$trimmed "
             else -> "$trimmed. "
         }
+    }
+
+    private fun endsWithPunctuation(text: String): Boolean {
+        var i = text.length - 1
+        while (i >= 0 && (text[i] in CLOSING_DELIMITERS || isHorizontalSpace(text[i]))) {
+            i--
+        }
+        return i >= 0 && text[i] in TRAILING_PUNCTUATION
     }
 
     private fun isHorizontalSpace(c: Char): Boolean =

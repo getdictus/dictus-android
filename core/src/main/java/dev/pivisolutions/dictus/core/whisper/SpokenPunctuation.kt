@@ -71,6 +71,8 @@ object SpokenPunctuation {
         /** Previous words that make any cue of this language a noun. */
         val blockedPrev: Set<String>,
         val blockedPrevSuffixes: List<String>,
+        /** Components of hyphenated compound number words (e.g. "trente-deux"). */
+        val compoundNumberParts: Set<String>,
         val spaceBeforeHighMarks: Boolean,
     )
 
@@ -84,7 +86,13 @@ object SpokenPunctuation {
         "important", "importante", "essentiel", "clé", "mort", "culminant",
     )
 
-    private val FR_LINE_NEXT = setOf("de", "du", "des", "d'")
+    private val FR_LINE_NEXT = setOf("de", "du", "des", "d'", "suivante")
+
+    private val FR_COMPOUND_NUMBER_PARTS = setOf(
+        "et", "un", "une", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf",
+        "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize",
+        "vingt", "vingts", "trente", "quarante", "cinquante", "soixante", "cent", "cents", "mille",
+    )
 
     private val FRENCH = Language(
         cues = listOf(
@@ -116,6 +124,7 @@ object SpokenPunctuation {
             "vingt", "trente", "quarante", "cinquante", "soixante", "cent", "cents", "mille",
         ),
         blockedPrevSuffixes = listOf("ième"),
+        compoundNumberParts = FR_COMPOUND_NUMBER_PARTS,
         spaceBeforeHighMarks = true,
     )
 
@@ -147,6 +156,7 @@ object SpokenPunctuation {
             "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred", "thousand", "million",
         ),
         blockedPrevSuffixes = emptyList(),
+        compoundNumberParts = emptySet(),
         spaceBeforeHighMarks = false,
     )
 
@@ -202,7 +212,8 @@ object SpokenPunctuation {
             Word.startsWithDigit(word) ||
                 word in language.blockedPrev ||
                 word in cue.blockedPrev ||
-                language.blockedPrevSuffixes.any { word.endsWith(it) }
+                language.blockedPrevSuffixes.any { word.endsWith(it) } ||
+                isCompoundNumber(word, language.compoundNumberParts)
 
         fun blocksNext(word: String): Boolean =
             Word.startsWithDigit(word) || word in cue.blockedNext
@@ -386,11 +397,19 @@ object SpokenPunctuation {
         true
     }
 
+    private fun isCompoundNumber(word: String, numberParts: Set<String>): Boolean {
+        if (numberParts.isEmpty() || '-' !in word) return false
+        val parts = word.split('-')
+        return parts.all { it in numberParts } && parts.any { it != "et" }
+    }
+
     /**
      * Whisper punctuation between a neighbour and the cue marks a pause, so only a neighbour
-     * separated by spaces can turn the cue into an ordinary word.
+     * separated by spaces can turn the cue into an ordinary word. Cues inside URL tokens
+     * (e.g. `https://example.com/period`) are always skipped.
      */
     private fun blocked(text: String, words: List<Word>, i: Int, rule: Rule): Boolean {
+        if (isInUrlToken(text, words[i].start)) return true
         val last = i + rule.cue.words.size - 1
         val prev = if (i > 0 && adjacent(text, words[i - 1].end, words[i].start)) words[i - 1] else null
         val next = if (last + 1 < words.size && adjacent(text, words[last].end, words[last + 1].start)) words[last + 1] else null
@@ -455,17 +474,22 @@ object SpokenPunctuation {
             var lineBreakAfter = mark == Mark.PeriodLineBreak
 
             if (mark.isPunctuation) {
-                val kept = buildString(gap.length) {
+                val rawKept = buildString(gap.length) {
                     for (c in gap) {
                         if (c !in SENTENCE_PUNCTUATION) append(c)
                     }
-                }.trimEnd(::isSpaceOrWhitespace)
+                }.trimEnd(::isInlineSpace)
+                val kept = if ('\n' in rawKept) {
+                    rawKept.split('\n').joinToString("\n") { it.trimEnd(::isInlineSpace) }
+                } else {
+                    rawKept
+                }
                 if (kept.isEmpty()) {
                     val prev = lastMark
                     lastMark = null
                     if (prev != null && prev.mark.isPunctuation) {
                         out.setLength(prev.start)
-                        lineBreakAfter = prev.lineBreakAfter
+                        lineBreakAfter = lineBreakAfter || prev.lineBreakAfter
                     }
                 } else {
                     push(kept)
@@ -549,7 +573,7 @@ object SpokenPunctuation {
             val c = text[i]
             if (c !in FRENCH_HIGH_MARKS) continue
             if (c == ':' && !isProseColon(text, i)) continue
-            if (c != ':' && isInsideUrl(text, i)) continue
+            if (isInsideUrl(text, i)) continue
 
             var spaceStart = i
             while (spaceStart > copiedTo && isInlineSpace(text[spaceStart - 1])) {
@@ -586,11 +610,8 @@ object SpokenPunctuation {
         return next == '\n' || next == '\r' || isSpaceOrWhitespace(next) || next in COLON_CLOSING_DELIMITERS
     }
 
-    /**
-     * True when [index] sits inside a URL/URI token before its end (e.g. `?` in
-     * `https://dictus.app/search?q=1`), false for trailing sentence punctuation (`https://dictus.app!`).
-     */
-    private fun isInsideUrl(text: String, index: Int): Boolean {
+    /** Bounds of the whitespace-delimited token around [index] when it looks like a URL/URI. */
+    private fun urlTokenBounds(text: String, index: Int): IntRange? {
         var tokenStart = index
         while (tokenStart > 0 && !isSpaceOrWhitespace(text[tokenStart - 1])) tokenStart--
         var tokenEnd = index + 1
@@ -601,9 +622,19 @@ object SpokenPunctuation {
         val looksLikeUrl = token.contains("://") ||
             trimmedToken.startsWith("mailto:", ignoreCase = true) ||
             trimmedToken.startsWith("www.", ignoreCase = true)
-        if (!looksLikeUrl) return false
+        return if (looksLikeUrl) tokenStart until tokenEnd else null
+    }
 
-        for (k in index + 1 until tokenEnd) {
+    private fun isInUrlToken(text: String, index: Int): Boolean =
+        urlTokenBounds(text, index) != null
+
+    /**
+     * True when [index] sits inside a URL/URI token before its end (e.g. `?` in
+     * `https://dictus.app/search?q=1`), false for trailing sentence punctuation (`https://dictus.app!`).
+     */
+    private fun isInsideUrl(text: String, index: Int): Boolean {
+        val bounds = urlTokenBounds(text, index) ?: return false
+        for (k in index + 1..bounds.last) {
             if (text[k] !in URL_TRAILING_PUNCTUATION) return true
         }
         return false

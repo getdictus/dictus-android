@@ -531,6 +531,17 @@ class SpokenPunctuationTest {
         Row("auto", false, "What is this? It is great!", "What is this? It is great!", "auto-detected English stays unspaced"),
         Row("auto", false, "Bonjour!", "Bonjour!", "auto with no language markers stays unchanged"),
         Row("auto", false, "Super!", "Super!", "auto single word with no markers stays unchanged"),
+        // Review follow-up edge cases
+        Row("fr", false, "Il est à la ligne suivante", "Il est à la ligne suivante", "suivante after à la ligne is a noun modifier"),
+        Row("fr", false, "trente-deux virgule cinq", "trente-deux virgule cinq", "hyphenated French compound number before virgule"),
+        Row("fr", false, "vingt-et-un virgule cinq", "vingt-et-un virgule cinq", "hyphenated compound number with et before virgule"),
+        Row("fr", false, "Bonjour virgule Paul", "Bonjour, Paul", "ordinary cue still converts"),
+        Row("en", false, "https://example.com/period", "https://example.com/period", "spoken cue inside URL path stays untouched"),
+        Row("fr", false, "https://example.com/point", "https://example.com/point", "French spoken cue inside URL path stays untouched"),
+        Row("en", false, "https://example.com period", "https://example.com.", "standalone cue after URL still converts"),
+        Row("en", false, "Hello\n\nquestion mark", "Hello\n\n?", "existing line breaks before punctuation cue are preserved"),
+        Row("fr", false, "fin virgule point à la ligne virgule suite", "fin,\nSuite", "current cue line break survives replacing a previous mark"),
+        Row("fr", false, "https://[2001:db8::]/", "https://[2001:db8::]/", "IPv6 URL colons stay untouched"),
     )
 
     @Test

@@ -59,6 +59,7 @@ class TextPostProcessorTest {
         assertEquals("fin.\n", TextPostProcessor.process("fin.\n"))
         assertEquals("fin\n\n", TextPostProcessor.process("fin\n\n"))
         assertEquals("fin\n", TextPostProcessor.process("  fin\n  "))
+        assertEquals("fin\n", TextPostProcessor.process("fin  \n"))
     }
 
     @Test
@@ -69,7 +70,15 @@ class TextPostProcessorTest {
 
     @Test
     fun `multiline text keeps internal line breaks and finishes the last line`() {
-        assertEquals("Ligne 1\nLigne 2. ", TextPostProcessor.process("Ligne 1\nLigne 2"))
+        assertEquals("Ligne 1\nLigne 2. ", TextPostProcessor.process("Ligne 1  \nLigne 2"))
         assertEquals("Ligne 1.\nÇa va ? ", TextPostProcessor.process("Ligne 1.\nÇa va ?"))
+    }
+
+    @Test
+    fun `sentence punctuation inside closing quotes or parens does not get a second period`() {
+        assertEquals("She said \"done.\" ", TextPostProcessor.process("She said \"done.\""))
+        assertEquals("Il a dit « c'est fini. » ", TextPostProcessor.process("Il a dit « c'est fini. »"))
+        assertEquals("(hello.) ", TextPostProcessor.process("(hello.)"))
+        assertEquals("She said \"done\". ", TextPostProcessor.process("She said \"done\""))
     }
 }
