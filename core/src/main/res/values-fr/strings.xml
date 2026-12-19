@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Dictus</string>
     <string name="ime_name">Dictus</string>
+    <string name="voice_ime_name">Dictus Voice</string>
     <string name="enable_ime_instructions">Activez le clavier Dictus dans Param\u00e8tres &gt; Syst\u00e8me &gt; Langues et saisie &gt; Clavier \u00e0 l\u0027\u00e9cran</string>
     <string name="model_loading_title">Préparation de la reconnaissance vocale</string>
     <string name="model_loading_body">Tout reste sur votre appareil. Cette opération peut prendre un instant.</string>

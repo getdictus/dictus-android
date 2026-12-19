@@ -265,6 +265,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `appearance.large-screen` | Free | present — app and its sheets at most 600 dp wide, centred, on tablets and open foldables (#365) | yes |
 | `dictation.notification` | Free | present — « Dictus – Enregistrement » notification + « Arrêter » (not visible on the Pixel: notifications denied) | yes |
 | `dictation.switch-keyboard` | Free | present — globe « Changer de clavier » during a recording → keyboard picker (#190) | yes |
+| `dictation.voice-ime` | Free | present — opt-in « Dictus Voice » auxiliary voice IME callable from FlorisBoard / HeliBoard mic key (#572) | yes |
 | `keyboard.large-screen` | Free | present — keys at most 600 dp wide and 54 dp rows on tablets and open foldables (#365) | yes |
 | `typing.cursor-trackpad` | Free | present — long press on space + drag, along and up/down by rows (#567; was `typing.trackpad`) | yes |
 | `typing.adaptive-accent-key` | Free | present — AZERTY ' key → é à ù î ô | yes |
@@ -281,12 +282,13 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `app.settings.picker` | Free | present — inline choice menus (#189) | yes |
 | `kbd.model-loading` | Free | retired (#247) — the keyboard is never covered | yes |
 | `kbd.mic-refused` | Free | present — notice and « Ouvrir Dictus » (#307) | yes |
+| `kbd.voice-ime` | Free | present — voice-only IME overlay (« Dictus Voice », #572) | yes |
 | `sys.ime-picker` | Free | present | yes |
 | `sys.settings.ime` | Free | present | yes |
 | `sys.notification.recording` | Free | present | yes |
 | `sys.notification.voice-note` | Pro | present — Android's stand-in for iOS's Live Activity (`voice-notes.progress-activity`, N/A), #428 | yes |
 
-**Count** (214 IDs: 188 iOS + 26 Android-only): present **108**, partial **18**, absent **36**, iOS-only (N/A) **27**, retired **1**, Android-only **26**.
+**Count** (216 IDs: 188 iOS + 28 Android-only): present **110**, partial **18**, absent **36**, iOS-only (N/A) **27**, retired **1**, Android-only **28**.
 
 Of the 157 iOS IDs that apply to Android: 104 present, 18 partial, 35 absent. 20 of these absent IDs are iOS Pro features (Smart Modes, history, vocabulary, voice notes, subscription, with their screens); the other 15 are free on iOS.
 

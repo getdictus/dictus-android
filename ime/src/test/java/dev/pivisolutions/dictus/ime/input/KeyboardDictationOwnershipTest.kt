@@ -44,4 +44,11 @@ class KeyboardDictationOwnershipTest {
         assertTrue(ownership.isForeign(DictationState.Recording(DictationSource.APP)))
         assertTrue(ownership.isForeign(DictationState.Transcribing))
     }
+
+    @Test
+    fun `a voice IME dictation is foreign to DictusImeService`() {
+        assertTrue(ownership.isForeign(DictationState.Recording(DictationSource.VOICE_IME)))
+        assertTrue(ownership.isForeign(DictationState.Transcribing))
+        assertFalse(ownership.isForeign(DictationState.Idle))
+    }
 }

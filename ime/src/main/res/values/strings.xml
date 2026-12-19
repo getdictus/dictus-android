@@ -56,4 +56,8 @@
     <string name="ime_voice_note_insert">Insert</string>
     <string name="ime_voice_note_empty_title">No recent voice note</string>
     <string name="ime_voice_note_empty_body">Share a voice message to Dictus from a messaging app, and its transcript will show up here.</string>
+    <!-- Dedicated voice IME overlay (#572). -->
+    <string name="ime_voice_back_to_keyboard">Back to keyboard</string>
+    <string name="ime_voice_start_failed">Could not start dictation.</string>
+    <string name="ime_voice_dictation_failed">The dictation failed.</string>
 </resources>

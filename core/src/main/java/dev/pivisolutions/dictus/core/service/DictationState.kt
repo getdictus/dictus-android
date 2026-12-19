@@ -41,5 +41,6 @@ sealed class DictationState {
 /** Surface that started a dictation. */
 enum class DictationSource {
     KEYBOARD,
+    VOICE_IME,
     APP,
 }

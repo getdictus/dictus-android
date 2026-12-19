@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Dedicated voice-only IME metadata (#572) so third-party keyboards (FlorisBoard, HeliBoard,
+    AOSP) can invoke Dictus from their microphone key without modifying DictusImeService (#195).
+    showInInputMethodPicker="false" keeps it out of the switcher on Android 12+ (API 31+).
+-->
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:settingsActivity="dev.pivisolutions.dictus.MainActivity"
+    android:showInInputMethodPicker="false"
+    tools:targetApi="s">
+    <subtype
+        android:imeSubtypeMode="voice"
+        android:isAuxiliary="true"
+        android:overridesImplicitlyEnabledSubtype="true" />
+</input-method>

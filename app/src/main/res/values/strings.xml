@@ -93,6 +93,7 @@
     <string name="settings_bilingual_autocorrect_unavailable">Not available for this keyboard language: switch the keyboard to French or English to use it.</string>
     <string name="settings_sounds">Sounds</string>
     <string name="settings_reset_learned_words">Reset learned words</string>
+    <string name="settings_voice_ime_footer">To dictate from another keyboard (FlorisBoard, HeliBoard), enable Dictus Voice in Android keyboard settings. Disable Google Voice Typing if it takes precedence.</string>
     <string name="settings_reset_learned_words_title">Reset learned words?</string>
     <string name="settings_reset_learned_words_message">Words the keyboard learned from your typing will be forgotten and autocorrect will apply to them again.</string>
     <plurals name="settings_reset_learned_words_confirm">

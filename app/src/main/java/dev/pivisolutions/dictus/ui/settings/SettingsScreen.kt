@@ -339,6 +339,8 @@ fun SettingsScreen(
         if (numberRowSettingVisible && numberRowEnabled) {
             SettingFooter(stringResource(R.string.settings_number_row_footer))
         }
+        // Android-only opt-in hint for third-party keyboards (#572).
+        SettingFooter(stringResource(R.string.settings_voice_ime_footer))
 
         // ---------- Swipe typing (#432) ----------
         // iOS KeyboardSettingsView `swipeTypingSection` (KeyboardSettingsView.swift:215-226 at
