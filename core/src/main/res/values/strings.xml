@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Dictus</string>
     <string name="ime_name">Dictus</string>
+    <string name="voice_ime_name">Dictus Voice</string>
     <string name="enable_ime_instructions">Enable Dictus Keyboard in Settings &gt; System &gt; Languages &amp; Input &gt; On-screen keyboard</string>
     <string name="model_loading_title">Preparing speech recognition</string>
     <string name="model_loading_body">This stays on your device and may take a moment.</string>

@@ -93,6 +93,7 @@
     <string name="settings_bilingual_autocorrect_unavailable">Indisponible pour la langue de ce clavier : passez le clavier en français ou en anglais pour l’utiliser.</string>
     <string name="settings_sounds">Sons</string>
     <string name="settings_reset_learned_words">R\u00e9initialiser les mots appris</string>
+    <string name="settings_voice_ime_footer">Pour dicter depuis un autre clavier (FlorisBoard, HeliBoard), activez Dictus Voice dans les paramètres clavier Android. Désactivez Saisie vocale Google s’il prend le dessus.</string>
     <string name="settings_reset_learned_words_title">R\u00e9initialiser les mots appris\u00a0?</string>
     <string name="settings_reset_learned_words_message">Les mots que le clavier a appris de votre frappe seront oubli\u00e9s et la correction automatique s\u2019y appliquera de nouveau.</string>
     <plurals name="settings_reset_learned_words_confirm">

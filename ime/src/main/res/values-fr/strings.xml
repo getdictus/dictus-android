@@ -52,4 +52,8 @@
     <string name="ime_voice_note_insert">Insérer</string>
     <string name="ime_voice_note_empty_title">Aucune note vocale récente</string>
     <string name="ime_voice_note_empty_body">Partagez un message vocal vers Dictus depuis une app de messagerie, et sa transcription apparaîtra ici.</string>
+    <!-- Dedicated voice IME overlay (#572). -->
+    <string name="ime_voice_back_to_keyboard">Retour au clavier</string>
+    <string name="ime_voice_start_failed">Impossible de démarrer la dictée.</string>
+    <string name="ime_voice_dictation_failed">La dictée a échoué.</string>
 </resources>

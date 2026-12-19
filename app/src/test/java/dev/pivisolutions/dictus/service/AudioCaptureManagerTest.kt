@@ -248,6 +248,17 @@ class AudioCaptureManagerTest {
         assertEquals(StopPostRoll.End.ABANDONED, StopPostRoll.end(1_010, tap, lastReadAtMs = 1_400, readLoopEnded = true, abandoned = true))
     }
 
+    @Test
+    fun `null recorder from opener reports input failure`() = runBlocking {
+        var failureCode: Int? = null
+        val manager = AudioCaptureManager(null, null, null, openRecorder = { null }, nowMs = ::now)
+        manager.onInputFailed = { code -> failureCode = code }
+
+        manager.start(this)
+
+        assertEquals(AudioRecord.ERROR_INVALID_OPERATION, failureCode)
+    }
+
     private companion object {
         const val IN_FLIGHT = -1f
     }

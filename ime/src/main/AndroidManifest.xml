@@ -13,5 +13,17 @@
                 android:name="android.view.im"
                 android:resource="@xml/method" />
         </service>
+        <service
+            android:name="dev.pivisolutions.dictus.ime.DictusVoiceImeService"
+            android:label="@string/voice_ime_name"
+            android:permission="android.permission.BIND_INPUT_METHOD"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/method_voice" />
+        </service>
     </application>
 </manifest>

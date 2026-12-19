@@ -185,7 +185,7 @@ internal class DictationTranscriber(
         timestampMs = now(),
         raw = raw,
         writer = when (dictation.source) {
-            DictationSource.KEYBOARD -> "<KBD>"
+            DictationSource.KEYBOARD, DictationSource.VOICE_IME -> "<KBD>"
             DictationSource.APP -> "<APP>"
         },
         metrics = TranscriptionDebugMetrics(
