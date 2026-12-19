@@ -492,4 +492,51 @@ class VoiceImeSessionControllerTest {
 
         assertEquals(listOf(TranscriptionRetention.EPHEMERAL), controller.confirmRetentions)
     }
+
+    @Test
+    fun `confirm does not commit or switch keyboards when focus moved to another editor during transcription`() = runTest(StandardTestDispatcher()) {
+        val deferred = CompletableDeferred<TranscriptionOutcome>()
+        val controller = RecordingFakeController().apply { pendingConfirm = deferred }
+        val (session, host, _) = createSession(controller = controller)
+
+        // Editor A starts and confirms dictation.
+        session.onStartInput(restarting = false)
+        session.onStartInputView(restarting = false)
+        session.onConfirm()
+
+        // User switches focus to Editor B while transcription is in flight.
+        session.onFinishInputView()
+        session.onFinishInput()
+        session.onStartInput(restarting = false)
+        session.onStartInputView(restarting = false)
+
+        // Editor A's transcription finishes.
+        deferred.complete(TranscriptionOutcome.Text("From editor A"))
+        advanceUntilIdle()
+
+        assertTrue(host.committedTexts.isEmpty())
+        assertEquals(0, host.switchCalls)
+        assertEquals(0, host.hideSelfCalls)
+    }
+
+    @Test
+    fun `confirm still commits and switches back when same editor restarts during transcription`() = runTest(StandardTestDispatcher()) {
+        val deferred = CompletableDeferred<TranscriptionOutcome>()
+        val controller = RecordingFakeController().apply { pendingConfirm = deferred }
+        val (session, host, _) = createSession(controller = controller)
+
+        session.onStartInput(restarting = false)
+        session.onStartInputView(restarting = false)
+        session.onConfirm()
+
+        // Same editor restarts (restarting = true) while transcribing.
+        session.onStartInput(restarting = true)
+        session.onStartInputView(restarting = true)
+
+        deferred.complete(TranscriptionOutcome.Text("Same editor"))
+        advanceUntilIdle()
+
+        assertEquals(listOf("Same editor"), host.committedTexts)
+        assertEquals(listOf("commit:Same editor", "switchToPrevious"), host.events)
+    }
 }

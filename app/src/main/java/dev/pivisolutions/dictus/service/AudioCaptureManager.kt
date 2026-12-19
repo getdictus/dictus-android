@@ -133,7 +133,10 @@ class AudioCaptureManager internal constructor(
      *              doesn't block the main thread.
      */
     override fun start(scope: CoroutineScope) {
-        val activeRecorder = (openRecorder ?: ::openAudioRecord).invoke() ?: return
+        val activeRecorder = (openRecorder ?: ::openAudioRecord).invoke() ?: run {
+            onInputFailed?.invoke(AudioRecord.ERROR_INVALID_OPERATION)
+            return
+        }
         recorder = activeRecorder
         stopRequested = false
 

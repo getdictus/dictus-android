@@ -93,11 +93,14 @@ class VoiceImeSessionController(
     private var engineState: SttEngineState = SttEngineState.Cold
 
     private var inputViewActive = false
+    private var editorActive = false
+    private var editorSessionId = 0L
     private var windowVisible = false
     private var pendingAutoStart = false
     private var startPending = false
     private var ownsCurrentSession = false
     private var confirmInFlight = false
+    private var confirmedEditorSessionId: Long? = null
 
     private var editorEligible = false
     private var personalizedLearningAllowed = false
@@ -138,7 +141,15 @@ class VoiceImeSessionController(
         }
     }
 
+    fun onStartInput(restarting: Boolean) {
+        editorActive = true
+        if (!restarting) {
+            editorSessionId++
+        }
+    }
+
     fun onStartInputView(restarting: Boolean, windowVisible: Boolean = true) {
+        editorActive = true
         inputViewActive = true
         this.windowVisible = windowVisible
         if (restarting) return
@@ -146,7 +157,13 @@ class VoiceImeSessionController(
         syncFromController()
 
         // Already running or starting our own session — never trigger a second capture.
-        if (ownsCurrentSession || confirmInFlight || startPending) return
+        if (confirmInFlight) {
+            if (confirmedEditorSessionId != editorSessionId) {
+                _uiState.value = VoiceImeUiState.Message(VoiceImeMessageReason.DICTATION_IN_PROGRESS)
+            }
+            return
+        }
+        if (ownsCurrentSession || startPending) return
 
         if (!DictationStartGuard.canStartNewDictation(serviceState, startPending)) {
             _uiState.value = VoiceImeUiState.Message(VoiceImeMessageReason.DICTATION_IN_PROGRESS)
@@ -261,17 +278,21 @@ class VoiceImeSessionController(
         startPending = false
         _uiState.value = VoiceImeUiState.Transcribing
         val retention = retentionSession.consume()
+        val sessionAtConfirm = editorSessionId
+        confirmedEditorSessionId = sessionAtConfirm
 
         scope.launch {
             val outcome = try {
                 activeController.confirmAndTranscribe(retention)
             } finally {
                 confirmInFlight = false
+                confirmedEditorSessionId = null
                 ownsCurrentSession = false
                 syncFromController()
             }
             onOutcomeLogged(outcome)
-            handleOutcome(outcome)
+            val sameEditor = editorActive && inputViewActive && editorSessionId == sessionAtConfirm
+            handleOutcome(outcome, sameEditor)
         }
     }
 
@@ -300,6 +321,7 @@ class VoiceImeSessionController(
     }
 
     fun onFinishInput() {
+        editorActive = false
         editorEligible = false
         personalizedLearningAllowed = false
         retentionSession.restrict(editorEligible = false, personalizedLearningAllowed = false)
@@ -373,22 +395,21 @@ class VoiceImeSessionController(
         }
     }
 
-    private fun handleOutcome(outcome: TranscriptionOutcome) {
+    private fun handleOutcome(outcome: TranscriptionOutcome, sameEditor: Boolean) {
         when (outcome) {
             is TranscriptionOutcome.Transcribed -> {
+                if (!sameEditor) return
                 val committed = host.commitText(outcome.text)
                 host.onTextCommitted(committed)
-                if (inputViewActive) {
-                    returnToPreviousIme()
-                }
+                returnToPreviousIme()
             }
             TranscriptionOutcome.NoWordsDetected -> {
-                if (inputViewActive) {
+                if (sameEditor) {
                     _uiState.value = VoiceImeUiState.Message(VoiceImeMessageReason.NO_WORDS_DETECTED)
                 }
             }
             TranscriptionOutcome.Failed -> {
-                if (inputViewActive) {
+                if (sameEditor) {
                     _uiState.value = VoiceImeUiState.Message(VoiceImeMessageReason.TRANSCRIPTION_FAILED)
                 }
             }

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.os.IBinder
+import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.compose.foundation.background
@@ -202,7 +203,16 @@ class DictusVoiceImeService : LifecycleInputMethodService() {
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
+        sessionController.onStartInput(restarting = restarting)
         updateEditorPolicy(attribute)
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_BACK && isInputViewShown && (event == null || event.repeatCount == 0)) {
+            sessionController.onBackToKeyboard()
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
