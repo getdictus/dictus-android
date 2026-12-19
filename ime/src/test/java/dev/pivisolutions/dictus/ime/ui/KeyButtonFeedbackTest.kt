@@ -3,6 +3,7 @@ package dev.pivisolutions.dictus.ime.ui
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.SemanticsMatcher
@@ -121,6 +122,62 @@ class KeyButtonFeedbackTest {
     }
 
     @Test
+    fun `space hold dragged up then down moves the cursor by rows, not along`() {
+        val moves = mutableListOf<Int>()
+        val rows = mutableListOf<Int>()
+        setKey(
+            key = KeyDefinition(label = "space", type = KeyType.SPACE, widthMultiplier = 4f),
+            onTrackpadMove = moves::add,
+            onTrackpadMoveRows = rows::add,
+        )
+
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
+            down(center)
+            advanceEventTime(360L)
+        }
+        composeRule.mainClock.advanceTimeBy(360L)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
+            // Three rows up (20 dp each, plus a little), then three back down.
+            moveTo(center + Offset(0f, -65.dp.toPx()))
+            moveTo(center + Offset(0f, 2.dp.toPx()))
+            up()
+        }
+
+        composeRule.runOnIdle {
+            assertEquals(listOf(-3, 3), rows)
+            assertEquals(emptyList<Int>(), moves)
+        }
+    }
+
+    @Test
+    fun `space hold dragged along moves no rows`() {
+        val moves = mutableListOf<Int>()
+        val rows = mutableListOf<Int>()
+        setKey(
+            key = KeyDefinition(label = "space", type = KeyType.SPACE, widthMultiplier = 4f),
+            onTrackpadMove = moves::add,
+            onTrackpadMoveRows = rows::add,
+        )
+
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
+            down(center)
+            advanceEventTime(360L)
+        }
+        composeRule.mainClock.advanceTimeBy(360L)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(KEY_TAG).performTouchInput {
+            moveTo(center + Offset(44.dp.toPx(), 3.dp.toPx()))
+            up()
+        }
+
+        composeRule.runOnIdle {
+            assertEquals(5, moves.sum())
+            assertEquals(emptyList<Int>(), rows)
+        }
+    }
+
+    @Test
     fun `disposing active space gesture always exits trackpad`() {
         val showKey = mutableStateOf(true)
         val activeStates = mutableListOf<Boolean>()
@@ -226,6 +283,7 @@ class KeyButtonFeedbackTest {
         onPress: () -> Unit = {},
         onTrackpadActiveChange: (Boolean) -> Unit = {},
         onTrackpadMove: (Int) -> Unit = {},
+        onTrackpadMoveRows: (Int) -> Unit = {},
     ) {
         composeRule.setContent {
             DictusTheme {
@@ -237,6 +295,7 @@ class KeyButtonFeedbackTest {
                     onAccentSelected = {},
                     onTrackpadActiveChange = onTrackpadActiveChange,
                     onTrackpadMove = onTrackpadMove,
+                    onTrackpadMoveRows = onTrackpadMoveRows,
                     modifier = Modifier.testTag(KEY_TAG),
                 )
             }

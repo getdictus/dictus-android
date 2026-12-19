@@ -266,7 +266,7 @@ Every iOS ID (the 185 of the iOS « All IDs » table, same order: 18 features, 1
 | `dictation.notification` | Free | present — « Dictus – Enregistrement » notification + « Arrêter » (not visible on the Pixel: notifications denied) | yes |
 | `dictation.switch-keyboard` | Free | present — globe « Changer de clavier » during a recording → keyboard picker (#190) | yes |
 | `keyboard.large-screen` | Free | present — keys at most 600 dp wide and 54 dp rows on tablets and open foldables (#365) | yes |
-| `typing.trackpad` | Free | present — long press on space + drag | yes |
+| `typing.cursor-trackpad` | Free | present — long press on space + drag, along and up/down by rows (#567; was `typing.trackpad`) | yes |
 | `typing.adaptive-accent-key` | Free | present — AZERTY ' key → é à ù î ô | yes |
 | `typing.suggestions-toggle` | Free | present | yes |
 | `typing.private-fields` | Free | present — no suggestions or learning in sensitive fields | yes |

@@ -86,6 +86,8 @@ fun KeyboardScreen(
     themeMode: ThemeMode = ThemeMode.DARK,
     onKeySound: (KeyType) -> Unit = {},
     onMoveCursor: (Int) -> Unit = {},
+    // The trackpad went up (negative) or down by rows (#567).
+    onMoveCursorRows: (Int) -> Unit = {},
     // The space bar armed (true) or released (false) the trackpad.
     onTrackpadActiveChange: (Boolean) -> Unit = {},
     keyboardLayout: String = "azerty",  // NEW — AZERTY/QWERTY from DataStore
@@ -215,6 +217,7 @@ fun KeyboardScreen(
                         onTrackpadActiveChange(it)
                     },
                     onTrackpadMove = onMoveCursor,
+                    onTrackpadMoveRows = onMoveCursorRows,
                     frenchAdaptiveKeyState = frenchAdaptiveKeyState,
                     returnKeyStyle = returnKeyStyle,
                     onKeyPress = { key ->
