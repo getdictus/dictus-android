@@ -115,6 +115,92 @@ class DictationTranscriberTest {
         assertEquals(" on passe sur cubernetes [Musique]", debugEntries.single().raw)
     }
 
+    // --- Spoken punctuation & French spacing (#569) ---
+
+    @Test
+    fun `pipeline runs NonSpeechMarkers, vocabulary, spoken punctuation, then post-processor`() = runTest {
+        var seenByVocab: String? = null
+        val outcome = transcriber(
+            engine = { _, _ -> " on passe sur cubernetes virgule [Musique] est-ce que ça marche?" },
+            correctVocabulary = { text ->
+                seenByVocab = text
+                text.replace("cubernetes", "Kubernetes")
+            },
+        ).transcribe(halfSecond, "tiny", fixed("fr"))
+
+        assertEquals("on passe sur cubernetes virgule est-ce que ça marche?", seenByVocab)
+        assertEquals(
+            TranscriptionOutcome.Text("on passe sur Kubernetes, est-ce que ça marche ? "),
+            outcome,
+        )
+        assertEquals(" on passe sur cubernetes virgule [Musique] est-ce que ça marche?", debugEntries.single().raw)
+    }
+
+    @Test
+    fun `Parakeet in French gets French spacing and spoken punctuation conversion`() = runTest {
+        val spacing = transcriber(
+            engine = { _, _ -> "Bonjour! Ça marche? Oui; rendez-vous à 14:30: https://dictus.app" },
+            providerId = "parakeet",
+        ).transcribe(
+            halfSecond,
+            "parakeet-tdt-0.6b-v3",
+            DictationContext("fr", TranscriptionLanguage.FOLLOW, "fr", DictationSource.KEYBOARD),
+        )
+        assertEquals(
+            TranscriptionOutcome.Text("Bonjour ! Ça marche ? Oui ; rendez-vous à 14:30 : https://dictus.app. "),
+            spacing,
+        )
+
+        val cues = transcriber(
+            engine = { _, _ -> "Bonjour virgule retour à la ligne c'est un point de vue intéressant" },
+            providerId = "parakeet",
+        ).transcribe(
+            halfSecond,
+            "parakeet-tdt-0.6b-v3",
+            DictationContext("fr", TranscriptionLanguage.FOLLOW, "fr", DictationSource.KEYBOARD),
+        )
+        assertEquals(
+            TranscriptionOutcome.Text("Bonjour,\nC'est un point de vue intéressant. "),
+            cues,
+        )
+    }
+
+    @Test
+    fun `auto language applies French spacing when French is detected and leaves English untouched`() = runTest {
+        val french = transcriber(
+            engine = { _, _ -> "Est-ce que ça marche?" },
+            providerId = "parakeet",
+        ).transcribe(
+            halfSecond,
+            "parakeet-tdt-0.6b-v3",
+            DictationContext("auto", TranscriptionLanguage.AUTO, "fr", DictationSource.KEYBOARD),
+        )
+        assertEquals(TranscriptionOutcome.Text("Est-ce que ça marche ? "), french)
+
+        val english = transcriber(
+            engine = { _, _ -> "How are you? This is great!" },
+            providerId = "parakeet",
+        ).transcribe(
+            halfSecond,
+            "parakeet-tdt-0.6b-v3",
+            DictationContext("auto", TranscriptionLanguage.AUTO, "fr", DictationSource.KEYBOARD),
+        )
+        assertEquals(TranscriptionOutcome.Text("How are you? This is great! "), english)
+    }
+
+    @Test
+    fun `trailing spoken line break is preserved and cue-only line break is no words`() = runTest {
+        val withWords = transcriber(
+            engine = { _, _ -> "Bonjour point à la ligne" },
+        ).transcribe(halfSecond, "tiny", fixed("fr"))
+        assertEquals(TranscriptionOutcome.Text("Bonjour.\n"), withWords)
+
+        val cueOnly = transcriber(
+            engine = { _, _ -> "à la ligne" },
+        ).transcribe(halfSecond, "tiny", fixed("fr"))
+        assertEquals(TranscriptionOutcome.NoWordsDetected, cueOnly)
+    }
+
     // --- Dictation tally (#201) ---
 
     @Test
