@@ -58,6 +58,7 @@ $H/lock.sh acquire                # waits (retry every 60 s, max 30 min) while a
 $H/lock.sh status                 # free / held by this session / held by another session: token=… session=…
 $H/launch.sh                      # build + install -r + IME + launch
 $H/launch.sh --no-build           # same, reusing app/build/outputs/apk/libre/debug/app-libre-debug.apk
+DICTUS_FLAVOR=playstore $H/launch.sh   # the Play build (Play Billing, paywall #5) in place of libre
 ```
 
 `launch.sh`, in order:

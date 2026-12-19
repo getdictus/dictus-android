@@ -9,6 +9,7 @@ import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import dev.pivisolutions.dictus.core.premium.ProFeature
 import dev.pivisolutions.dictus.core.premium.ProFeatureSwitches
 import dev.pivisolutions.dictus.core.premium.ProStatus
+import dev.pivisolutions.dictus.core.premium.ProUnlocker
 import dev.pivisolutions.dictus.ime.haptics.HapticHelper
 import dev.pivisolutions.dictus.ime.language.KeyboardLayoutPreference
 import dev.pivisolutions.dictus.ui.settings.LogExporter
@@ -40,6 +41,9 @@ class DictusApplication : Application() {
 
     @Inject
     lateinit var proStatus: ProStatus
+
+    @Inject
+    lateinit var proUnlocker: ProUnlocker
 
     @Inject
     lateinit var proFeatureSwitches: ProFeatureSwitches
@@ -88,5 +92,8 @@ class DictusApplication : Application() {
         }
         // What the keyboard showed or inserted becomes « read » in the history (#428).
         scope.launch { keyboardVoiceNoteReceipts.run() }
+        // Re-reads what the store holds, as iOS scans its entitlements at launch (#5). A no-op
+        // in libre, and in playstore while its debug switch is off.
+        proUnlocker.start()
     }
 }
