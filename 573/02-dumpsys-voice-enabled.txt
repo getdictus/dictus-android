@@ -1,0 +1,29 @@
+=== ime list -s (enabled IMEs) ===
+com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+com.callstack.agentdevice.imehelper/.TestInputMethodService
+dev.pivisolutions.dictus/.ime.DictusImeService
+com.google.android.tts/com.google.android.apps.speech.tts.googletts.settings.asr.voiceime.VoiceInputMethodService
+dev.pivisolutions.dictus/.ime.DictusVoiceImeService
+dev.patrickgold.florisboard/.FlorisImeService
+=== dumpsys input_method (DictusVoiceImeService) ===
+    mId=dev.pivisolutions.dictus/.ime.DictusVoiceImeService mSettingsActivityName=dev.pivisolutions.dictus.MainActivity mLanguageSettingsActivityName=null mIsVrOnly=false mIsVirtualDeviceOnly=false mSupportsSwitchingToNextInputMethod=false mInlineSuggestionsEnabled=false mSupportsInlineSuggestionsWithTouchExploration=false mSuppressesSpellChecker=false mShowInInputMethodPicker=false mSupportsStylusHandwriting=false mSupportsConnectionlessStylusHandwriting=false mStylusHandwritingSettingsActivityAttr=null
+    InputMethodSubtype array: count=1
+      InputMethodSubtype #0:
+        mSubtypeNameOverride= mPkLanguageTag= mPkLayoutType= mSubtypeId=0 mSubtypeLocale= mSubtypeLanguageTag= mSubtypeMode=voice mIsAuxiliary=true mOverridesImplicitlyEnabledSubtype=true mIsAsciiCapable=false mSubtypeHashCode=-1943950323
+=== mSwitchingController ===
+  mSwitchingController:
+    mSwitchingAwareRotationList:
+      rank=0 item=ImeSubtypeListItem{mImeName=FlorisBoard mSubtypeName=null mSubtypeId=0 mIsSystemLocale=false mIsSystemLanguage=false}
+      rank=1 item=ImeSubtypeListItem{mImeName=Gboard mSubtypeName=English (US) mSubtypeId=144 mIsSystemLocale=false mIsSystemLanguage=false}
+    mSwitchingUnawareRotationList:
+      rank=0 item=ImeSubtypeListItem{mImeName=Agent Device Test IME mSubtypeName=null mSubtypeId=-1 mIsSystemLocale=false mIsSystemLanguage=false}
+      rank=1 item=ImeSubtypeListItem{mImeName=Dictus mSubtypeName=null mSubtypeId=-1 mIsSystemLocale=false mIsSystemLanguage=false}
+  mStartInputHistory:
+    StartInput #0:
+      time=2026-10-31 14:58:59.885 (timestamp=24288) reason=SESSION_CREATED_BY_IME restarting=false
+      imeToken=android.os.Binder@c39b17d [dev.pivisolutions.dictus/.ime.DictusImeService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@f5ebf82 [com.android.settings] targetUserId=0 targetDisplayId=0 clientBindSeq=3
+      softInputMode=STATE_UNSPECIFIED|ADJUST_PAN
+      inputType=0x0 imeOptions=0x0 fieldId=0x0 fieldName=null actionId=0 actionLabel=null
+    StartInput #1:
+      time=2026-10-31 14:59:04.575 (timestamp=28978) reason=SESSION_CREATED_BY_IME restarting=false

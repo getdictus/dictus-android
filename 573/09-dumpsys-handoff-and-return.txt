@@ -1,0 +1,17 @@
+=== 1. BEFORE FLORISBOARD MIC TAP ===
+  mCurMethodId=dev.patrickgold.florisboard/.FlorisImeService
+  mInputShown=true
+=== 2. DURING VOICE IME RECORDING ===
+  mCurMethodId=dev.pivisolutions.dictus/.ime.DictusVoiceImeService
+  mInputShown=true
+=== 3. AFTER CONFIRM (AUTO-RETURN TO FLORISBOARD) ===
+  mCurMethodId=dev.patrickgold.florisboard/.FlorisImeService
+  mInputShown=true
+=== 4. DICTUS LOGS ===
+12-19 13:44:27.874  8196  8196 I INSERT  : Dictation inserted: d=d0aedc, length=10, committed=true, t+=16907ms
+12-19 13:44:27.876  8196  8196 D DictusVoiceImeService$sessionController: Voice IME switchToPreviousInputMethod=true
+12-19 13:44:27.960  8196  8196 D DictusVoiceImeService: Voice IME hidden: finishingInput=true
+12-19 13:44:27.986  8196  8196 D DictationService: DictationService destroyed
+=== 5. AFTER MIC-MISSING BACK TO KEYBOARD ===
+  mCurMethodId=dev.patrickgold.florisboard/.FlorisImeService
+  mInputShown=true
