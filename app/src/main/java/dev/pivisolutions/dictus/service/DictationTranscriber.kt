@@ -8,6 +8,7 @@ import dev.pivisolutions.dictus.core.stats.DictationTally
 import dev.pivisolutions.dictus.core.stt.SttProvider
 import dev.pivisolutions.dictus.core.stt.SttTranscript
 import dev.pivisolutions.dictus.core.whisper.NonSpeechMarkers
+import dev.pivisolutions.dictus.core.whisper.SpokenPunctuation
 import dev.pivisolutions.dictus.core.whisper.TextPostProcessor
 import dev.pivisolutions.dictus.debug.LanguageResolution
 import dev.pivisolutions.dictus.debug.Timings
@@ -129,11 +130,13 @@ internal class DictationTranscriber(
                 return TranscriptionOutcome.Failed
             }
 
-            // Drop non-speech tags (#161), apply the vocabulary (#203), then post-process
-            // (trim + punctuation). The debug log keeps the engine's own text, as iOS keeps
+            // Drop non-speech tags (#161), apply the vocabulary (#203), convert spoken
+            // punctuation cues and French spacing (#569), then post-process (trim + trailing
+            // punctuation/space). The debug log keeps the engine's own text, as iOS keeps
             // `engineRaw` beside the corrected one.
             val spokenText = correctVocabulary(NonSpeechMarkers.spokenText(transcript.text))
-            val processedText = TextPostProcessor.process(spokenText)
+            val punctuatedText = SpokenPunctuation.apply(spokenText, dictation.sttLanguage)
+            val processedText = TextPostProcessor.process(punctuatedText)
             Timber.d("%s, t+=%dms", PrivacySafeLog.transcriptionProcessed(transcript.text, processedText), DictationTrace.elapsedMs())
             val timings = Timings(
                 preprocessMs = elapsedMs(startedAt, engineStartedAt),
