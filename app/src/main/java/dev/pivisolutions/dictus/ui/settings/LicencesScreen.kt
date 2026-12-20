@@ -177,15 +177,15 @@ fun LicencesScreen(
         }
 
         // Hex credits both the long-press accent lists (#406) and the spatial autocorrect (#385):
-        // Hex's decoder, ported code, and where its models come from. Google Books asks for the
-        // attribution, SCOWL's notice travels with its output, and fr.hextm, derived from
+        // Hex's decoder, ported code, and where its two models come from. Google Books asks for
+        // the attribution, SCOWL's notice travels with its output, and fr.hextm, derived from
         // Grammalecte's dictionary, is offered under the MPL 2.0.
         LicenceBlock(
             name = "Hex",
             author = "Christopher Langton",
             url = "https://github.com/anomalyco/hex",
-            licenceText = "The keyboard's long-press accent lists, per language, its spatial " +
-                "autocorrect and swipe decoders, and German's capitals rules come from Hex.\n\n" +
+            licenceText = "The keyboard's long-press accent lists, per language, and its spatial " +
+                "autocorrect decoder come from Hex.\n\n" +
                 mitLicence("Copyright (c) 2026 Christopher Langton"),
             onLinkClick = openLink,
         )
@@ -382,7 +382,9 @@ private const val GOOGLE_BOOKS_SPATIAL_NOTICE =
         "word-pair counts are summed over 1980-2019, lowercased and kept only for words in the word " +
         "lists below, probabilities quantized; for German, the share of capitalised uses is computed " +
         "per word. The English and Spanish models are Hex's; the French and German ones Dictus's, " +
-        "built with Hex's script."
+        "built with Hex's script.\n\n" +
+        "The swipe decoder and German capitalisation rules also come from Hex. See the Hex " +
+        "notice above."
 
 private const val GRAMMALECTE_NOTICE =
     "The French spatial autocorrect model (fr.hextm) keeps only the words the \"Classique\" French " +
