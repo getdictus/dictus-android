@@ -121,3 +121,9 @@ byte-identical at 5c9d9867, 6e718a81 and c8ee0baa.
 
 Limits: the licence wording of 06700b05 is not in the batch. Pixel timing and
 feel are not measured by any recording here.
+
+### Head 2b291f3a354b1ad8b235487220836cf34c52126f
+
+`2b291f3a` adds `--serial <serial>` to the `dictus_prefs.py` language step of
+`features/typing.swipe.md` (CodeRabbit). Docs only: everything stated above
+for c8ee0baa holds for 2b291f3a, including the gaps to the 17/12 batch.
