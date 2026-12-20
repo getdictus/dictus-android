@@ -6,6 +6,7 @@ import java.util.concurrent.Executor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -122,12 +123,17 @@ class GermanCapitalsTest {
         var language = "de"
         typing.language = { language }
         typing.allowsSwipes = { true }
+        typing.contextBefore = { "das " }
         val page = SwipeKeys.letterPage("de")
         for ((letter, centre) in page.centres) typing.keys.register(letter.toString(), At(centre))
         val stroke = typing.begin("h", page.centres.getValue('h'), 0L)!!
         "aus".forEachIndexed { i, letter -> stroke.add(page.centres.getValue(letter), 50L * (i + 1)) }
         language = "en"
-        assertEquals(listOf("Haus"), typing.written(listOf("haus"), "das "))
+        val end = typing.end(stroke)
+        assertTrue(end is SwipeTyping.End.Word)
+        val readings = (end as SwipeTyping.End.Word).readings
+        assertEquals("decoded by the German decoder", "haus", readings.first())
+        assertEquals("Haus", typing.written(readings, "das ").first())
     }
 
     private class At(centre: KeyPoint) : KeyPlacement() {

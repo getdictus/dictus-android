@@ -14,13 +14,15 @@ engineering provenance record, not legal advice.
 | `de.hextm` | 3,599,995 | `564c1b05c62dc26f925b85a1682126bb57cc18128bab50a6c06c78b1d4e92545` | built by the iOS team on 2026-11-25 (`build-typing-model.py de`) |
 | `de.capitals` | 738,275 | `16c5c71b3cb4c3861c682bbd32016d7fb051bedb5f537dc7f531d5be75341ede` | built by the iOS team on 2026-11-25 (`build-german-capitals.py`): 48,481 lines `word<TAB>percent`, the share of each word's uses written with a capital |
 
-Spanish and German are read by swipe typing only (#432's seventh part, behind the debug switch
-`debug_swipe_typing`): the spatial autocorrect still reads fr and en alone
-(`SpatialAutocorrect.MODEL_LANGUAGES`). With swipe typing on, a Spanish or German model is opened
-on the first touch of a letter key in that language, a plain tap included (the stroke begins at
-touch-down, before the keyboard knows whether it is a swipe); opening the German model starts
-reading `de.capitals` on a background thread at the same time. With swipe typing off, neither is
-opened. `es.hextm` holds a–z and á é í ó ú ü ñ, each on its plain letter's key (ñ on n, which
+Spanish and German are read by swipe typing only (#432's seventh part): the spatial autocorrect
+still reads fr and en alone (`SpatialAutocorrect.MODEL_LANGUAGES`). Swipe typing is on when
+`SwipeTypingSettings.swipeTyping` says so, in debug builds only: the « Saisie par glissement »
+setting (`keyboard_swipe_typing`, on when unset) while `debug_swipe_setting_visible` is on, and
+`debug_swipe_typing` only while that setting is hidden. With swipe typing on, a Spanish or German
+model is opened on the first touch of a letter key in that language, a plain tap included (the
+stroke begins at touch-down, before the keyboard knows whether it is a swipe); opening the German
+model starts reading `de.capitals` on a background thread at the same time. With swipe typing off,
+neither is opened. `es.hextm` holds a–z and á é í ó ú ü ñ, each on its plain letter's key (ñ on n, which
 Dictus's Spanish QWERTY lacks); `de.hextm` holds a–z and ä ö ü ß, ß on s (no layout has an ß key).
 
 The format is Hex's HXTM v3: a sorted word list, a quantized cost per word and the word pairs
