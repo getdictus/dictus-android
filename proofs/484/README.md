@@ -31,3 +31,23 @@ Same switch-on check on the new head: x86_64 debug build (`-Pdictus.emulatorAbi=
 - Spanish, QWERTY: m-a-n-a-n-a gives `Mañana`, then a-n-o gives `año` (ñ through n).
 - German, QWERTZ: `in der ` tapped, then s-t-r-a-s-e gives `Straße` (ß through s, the noun's capital), then h-a-u-s gives `Haus`. Field: `In der Straße Haus`.
 - `logs/branch-5c9d9867-on.txt`: `Swipe decoder model loaded: es` / `de`, then `German capitals: loaded in 1130 ms` on a worker thread (thread id ≠ the main thread's), no `waited` line. A first German take dropped the tapped `d` (`In er`, taps 60 ms apart); the retake with 0.4 s between taps is the one filmed, and both read `Straße` and `Haus`.
+
+## Coverage at 06700b05e805c94e716ccba8bf436297d13b1406 (20 December)
+
+No new device run. The captures and logs above are historical emulator evidence.
+The 5c9d986760f4267cc4da0fd30bc476056ad317b1 video covers **on only**.
+The on/off comparison is from ebcb0ec2caf81f15f6ba055a14d9272afc831c27.
+The spatial assets match both builds byte for byte. The video predates the
+language-at-touch-down fix in 83a3ef55 (covered by GermanCapitalsTest) and
+later IME changes. Commit 06700b05 only relocates the swipe description and
+Hex attribution. None of these recordings establishes Pixel timing or feel.
+
+### Reserved test checklist (pending)
+
+- [ ] Use a debug build and a field with suggestions. Check which switch controls
+  swipe typing. With debug_swipe_setting_visible off, use debug_swipe_typing.
+- [ ] ES on, QWERTY. Swipe m-a-n-a-n-a then a-n-o. Expect Mañana and año.
+- [ ] DE on, QWERTZ. Tap in der and a space, then swipe s-t-r-a-s-e and h-a-u-s.
+  Expect Straße and Haus capitalised mid-sentence. Check the first German lift.
+- [ ] Off, repeat the first drag in each empty field. Expect M and S only.
+  Check ordinary taps and accents. Restore the original settings.
