@@ -51,3 +51,73 @@ Hex attribution. None of these recordings establishes Pixel timing or feel.
   Expect Straße and Haus capitalised mid-sentence. Check the first German lift.
 - [ ] Off, repeat the first drag in each empty field. Expect M and S only.
   Check ordinary taps and accents. Restore the original settings.
+
+## Coverage at c8ee0baa0c3b59708774ca64ba7b916b94509e33 (20 December, afternoon)
+
+No new device run, no new binary. Nothing above was re-filmed or relabelled.
+
+### What changed since the filmed head 5c9d9867
+
+Swipe side (the PR's own commits):
+
+- `83a3ef55`: `ime/.../spatial/SwipeTyping.kt` writes a swipe in the language
+  its stroke began with (`Stroke.language`, kept by `began` and `end`), not the
+  language active at lift. Not filmed. Covered by `GermanCapitalsTest`, which
+  since `c8ee0baa` lifts the finger (`end`) after English activates and expects
+  the German reading `haus` written `Haus`. Replacing the language kept in
+  `end` with the active one fails that test.
+- `2b854bc8`, `c8ee0baa`: `docs/spatial-decoder-models.md`,
+  `.claude/skills/verify-dictus-android/features/typing.swipe.md` and the test
+  file only. They state that a Spanish or German model opens on the first
+  letter touch, a tap included, and that swipe typing follows
+  `SwipeTypingSettings.swipeTyping` (`keyboard_swipe_typing` while
+  `debug_swipe_setting_visible` is on, `debug_swipe_typing` only while it is
+  hidden).
+- `06700b05`: `app/.../ui/settings/LicencesScreen.kt` (the Hex and swipe
+  wording of the licence notices) and `features/screens.md`. Text only, not
+  filmed.
+
+Develop side (merge `6e718a81`, PRs #513, #539, #540-#543, #546, #548-#551,
+#555, #556, #558, #559): 113 files. The ones on the swipe's touch path are
+`ime/.../ui/KeyButton.kt` (where a stroke begins), `AccentPopup.kt`,
+`KeyPreviewShape.kt`, `KeyTouchArea.kt`, `KeyRow.kt`, `KeyboardScreen.kt`,
+`KeyboardView.kt`, `input/TrackpadCursor.kt` and `DictusImeService.kt`. None
+changes `spatial/` or the models. No swipe was filmed on top of them.
+
+The models (`es.hextm`, `de.hextm`, `de.capitals`, `fr.hextm`, `en.hextm`) are
+byte-identical at 5c9d9867, 6e718a81 and c8ee0baa.
+
+### The 17/12 batch: playstoreDebug 1.6.0 (10501000), test/batch-1217 c8401bce
+
+- `c8401bce` contains 5c9d9867, 83a3ef55, 2b854bc8 and 6e718a81 (merged as
+  `d76517ce`), and not 06700b05 or c8ee0baa. The branch is local, not pushed.
+- Its APK (`app-playstore-debug.apk`, 17 Dec 12:18, built from a clean
+  worktree at c8401bce, sha256 `d66a0c04…de32249`) holds the five models
+  byte-identical to c8ee0baa's.
+- `ime/.../spatial/`, the models and `SwipeTypingSettings.kt` are identical
+  between c8401bce and c8ee0baa. So the batch runs this head's swipe code.
+- Gaps between the batch and this head:
+  - The batch has more: #560/#561 (accent strip tail, `KeyButton.kt`,
+    `AccentPopup.kt`, `KeyPreviewShape.kt`), #562 (voice note deletion) and
+    `feat/5-play-billing` (paywall). The `KeyButton.kt` gap has no swipe line.
+  - The batch has less: 06700b05 (licence wording) and c8ee0baa (test and docs).
+- It is an ARM phone build (arm64-v8a, armeabi-v7a). It does not prove the
+  head and was not run here. No other binary proves the head.
+
+### Reserved test checklist, on the 17/12 batch (pending)
+
+- [ ] Note the installed build: 1.6.0 (10501000), from c8401bce. Use a field
+  with suggestions.
+- [ ] Note the effective switch. With debug_swipe_setting_visible off, turn on
+  debug_swipe_typing. With it on, keyboard_swipe_typing decides (on when unset).
+- [ ] ES, QWERTY. Swipe m-a-n-a-n-a then a-n-o. Expect Mañana and año.
+- [ ] DE, QWERTZ. Tap in der and a space, then swipe s-t-r-a-s-e and h-a-u-s.
+  Expect Straße and Haus, capitalised mid-sentence.
+- [ ] ES then DE without restarting: after the Spanish swipes, switch to German,
+  tap das and a space, swipe h-a-u-s. Expect Haus. A language switch while
+  the finger is still down cannot be made by hand; GermanCapitalsTest covers it.
+- [ ] Off, repeat the first drag in each empty field. Expect M and S only.
+  Check ordinary taps and accents. Restore the original settings.
+
+Limits: the licence wording of 06700b05 is not in the batch. Pixel timing and
+feel are not measured by any recording here.
