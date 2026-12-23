@@ -12,12 +12,9 @@ import dev.pivisolutions.dictus.core.releasenotes.ReleaseNotes
 import dev.pivisolutions.dictus.core.releasenotes.WhatsNew
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -25,10 +22,6 @@ import javax.inject.Inject
 /**
  * What's new in the app (#442): the launch's record, the sheet after an update, and the notes of
  * the « Nouveautés » row. The rule is [WhatsNew] in :core; this holds the app's state around it.
- *
- * WHY nothing runs while [WhatsNew.visible] is off: the debug switch keeps What's new out of every
- * build until Pierre has tried it. Off, not even the launch's record is written, so the day the
- * switch goes, the first update still finds the key as it was.
  */
 @HiltViewModel
 class WhatsNewViewModel @Inject constructor(
@@ -38,11 +31,6 @@ class WhatsNewViewModel @Inject constructor(
 
     /** The version whose notes this build shows, e.g. `1.6.0` (see [WhatsNew.notesVersion]). */
     private val version = WhatsNew.notesVersion(BuildConfig.VERSION_NAME)
-
-    /** Whether What's new exists in this build: the debug switch, in a debug build. */
-    val visible: StateFlow<Boolean> = dataStore.data
-        .map { WhatsNew.visible(it, debuggable = BuildConfig.DEBUG) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     private val _sheet = MutableStateFlow<ReleaseNotes?>(null)
 
@@ -58,7 +46,6 @@ class WhatsNewViewModel @Inject constructor(
      * the same state and writes the same value.
      */
     private val launchRecord: Job = viewModelScope.launch {
-        if (!WhatsNew.visible(dataStore.data.first(), debuggable = BuildConfig.DEBUG)) return@launch
         // English is every version's fallback file: it says whether the version has notes at all.
         val hasNotes = notes(language = null) != null
         WhatsNew.recordLaunch(dataStore, hasNotes = hasNotes, currentVersion = version)
@@ -81,8 +68,7 @@ class WhatsNewViewModel @Inject constructor(
         if (_sheet.value != null || !mayAppear) return
         viewModelScope.launch {
             launchRecord.join()
-            val prefs = dataStore.data.first()
-            if (!WhatsNew.visible(prefs, debuggable = BuildConfig.DEBUG) || !WhatsNew.isDue(prefs, version)) return@launch
+            if (!WhatsNew.isDue(dataStore.data.first(), version)) return@launch
             val notes = notes(language) ?: return@launch
             sheetRecorded = false
             _sheet.value = notes

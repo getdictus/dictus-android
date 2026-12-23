@@ -278,14 +278,6 @@ object PreferenceKeys {
     val DEBUG_NUMBER_ROW_VISIBLE = booleanPreferencesKey("debug_number_row_visible")
 
     /**
-     * What's new (#442) until Pierre has tried it on his phone: the sheet after an update and the
-     * « Nouveautés » row of Réglages. Off: neither shows, and [LAST_VERSION_SEEN] is never read or
-     * written, so the real first showing stays intact. Read in debuggable builds only, set with
-     * `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
-     */
-    val DEBUG_WHATS_NEW_VISIBLE = booleanPreferencesKey("debug_whats_new_visible")
-
-    /**
      * The colors of the iOS light keyboard (#498) until Pierre has tried them on his phone: in the
      * light theme, every key white, special keys included, on a darker board (1.28:1 between a key
      * and the board, 1.09:1 off). Display only; the dark theme and the app's screens never change.
