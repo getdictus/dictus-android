@@ -3,14 +3,12 @@ package dev.pivisolutions.dictus.service
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
-import androidx.datastore.preferences.core.Preferences
-import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import timber.log.Timber
 
 /** Platform side of [DictationAudioFocus]: one focus request and its abandon. */
 interface AudioFocusBackend {
-    /** True when Android granted the focus. */
-    fun request(): Boolean
+    /** Request the `AudioManager.AUDIOFOCUS_*` [gain]; true when Android granted it. */
+    fun request(gain: Int): Boolean
 
     fun abandon()
 }
@@ -34,8 +32,8 @@ class DictationAudioFocus(private val backend: AudioFocusBackend) {
     private var held = false
 
     /** Request the focus once per capture; true while it is held. */
-    fun acquire(): Boolean {
-        if (!held) held = backend.request()
+    fun acquire(gain: Int): Boolean {
+        if (!held) held = backend.request(gain)
         return held
     }
 
@@ -44,21 +42,15 @@ class DictationAudioFocus(private val backend: AudioFocusBackend) {
         if (!held) return
         held = false
         backend.abandon()
-    }
-
-    companion object {
-        /**
-         * The debug switch [PreferenceKeys.DEBUG_DICTATION_AUDIO_FOCUS]: off when unset, and off in a
-         * build that is not debuggable, until Pierre has tried it with Bluetooth earphones.
-         */
-        fun isEnabled(debuggable: Boolean, prefs: Preferences): Boolean =
-            debuggable && prefs[PreferenceKeys.DEBUG_DICTATION_AUDIO_FOCUS] == true
+        Timber.d("Dictation audio focus given back")
     }
 }
 
 internal class AndroidAudioFocusBackend(private val audioManager: AudioManager) : AudioFocusBackend {
 
-    private val focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+    private var focusRequest: AudioFocusRequest? = null
+
+    private fun buildRequest(gain: Int) = AudioFocusRequest.Builder(gain)
         .setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ASSISTANT)
@@ -69,14 +61,17 @@ internal class AndroidAudioFocusBackend(private val audioManager: AudioManager) 
         .setOnAudioFocusChangeListener { change -> Timber.d("Dictation audio focus changed: %d", change) }
         .build()
 
-    override fun request(): Boolean = runCatching {
-        audioManager.requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+    override fun request(gain: Int): Boolean = runCatching {
+        val request = buildRequest(gain).also { focusRequest = it }
+        audioManager.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
     }.onFailure {
         Timber.w("Dictation audio focus request failed; other audio left as is")
     }.getOrDefault(false)
 
     override fun abandon() {
-        runCatching { audioManager.abandonAudioFocusRequest(focusRequest) }
+        val request = focusRequest ?: return
+        focusRequest = null
+        runCatching { audioManager.abandonAudioFocusRequest(request) }
             .onFailure { Timber.w("Dictation audio focus abandon failed") }
     }
 }

@@ -216,9 +216,6 @@ class DictationService : Service(), DictationController {
     private var soundEnabled: Boolean = false
     private var soundVolume: Float = 0.5f
 
-    // Other apps' audio lowered while a dictation records (#25): debug switch, off when unset.
-    private var audioFocusEnabled: Boolean = false
-
     // Phone calls during a dictation (#523): debug switch, off when unset. Loaded once its first
     // DataStore read has landed.
     private var callGuardEnabled: Boolean = false
@@ -270,7 +267,7 @@ class DictationService : Service(), DictationController {
         AudioCaptureManager(
             audioManager,
             if (source == DictationSource.APP) takeFiles.startLive() else null,
-            if (audioFocusEnabled && audioManager != null) DictationAudioFocus(AndroidAudioFocusBackend(audioManager)) else null,
+            audioManager?.let { DictationAudioFocus(AndroidAudioFocusBackend(it)) },
             if (isSilenceAutoStopEnabled()) SilenceAutoStop() else null,
             onSilence = { serviceScope.launch { onSilenceAfterSpeech(source) } },
         )
@@ -339,17 +336,6 @@ class DictationService : Service(), DictationController {
             dataStore.data
                 .map { it[PreferenceKeys.SOUND_ENABLED] ?: false }
                 .collect { soundEnabled = it }
-        }
-
-        serviceScope.launch {
-            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-            dataStore.data
-                .map { DictationAudioFocus.isEnabled(debuggable, it) }
-                .distinctUntilChanged()
-                .collect { enabled ->
-                    audioFocusEnabled = enabled
-                    if (debuggable) Timber.d("Dictation audio focus: %s", if (enabled) "on" else "off")
-                }
         }
 
         serviceScope.launch {
