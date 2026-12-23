@@ -432,8 +432,8 @@ class DictusImeService : LifecycleInputMethodService() {
             revisionAnchorAfterSpace = { englishRules()?.pairs?.let { englishContextBeforeCursor() } }
         }
     }
-    // Bilingual autocorrect from iOS 2.1 (#433): on while it is asked for in a debuggable build and
-    // the keyboard language has a partner (`BilingualAutocorrectSetting`).
+    // Bilingual autocorrect from iOS 2.1 (#433): on while the setting is on and the keyboard
+    // language has a partner (`BilingualAutocorrectSetting`).
     @Volatile private var bilingualEnabled = false
     // The bilingual path of the last word whose suggestions were published, and that word, for the
     // debug line at its Space (#433). Main thread.
@@ -740,15 +740,12 @@ class DictusImeService : LifecycleInputMethodService() {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
             entryPoint.dataStore().data
                 .map { preferences ->
-                    val requested = BilingualAutocorrectSetting.isRequested(preferences, debuggable)
                     val language = KeyboardPreferenceResolver.language(preferences[PreferenceKeys.KEYBOARD_LANGUAGE])
-                    // The engine applies the partner rule itself, on the language it activates.
-                    requested to (requested && BilingualAutocorrectSetting.partnerLanguage(preferences, language) != null)
+                    BilingualAutocorrectSetting.isEffective(preferences, language)
                 }
                 .distinctUntilChanged()
-                .collect { (requested, enabled) ->
+                .collect { enabled ->
                     bilingualEnabled = enabled
-                    dictionaryEngine.setBilingualAutocorrect(requested)
                     if (debuggable) Timber.d("Bilingual autocorrect: %s", if (enabled) "on" else "off")
                 }
         }

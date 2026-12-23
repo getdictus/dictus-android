@@ -39,7 +39,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -252,8 +251,8 @@ class NativeTrieSuggestionEngine(
 
     /**
      * The bilingual check's dictionaries (#433): the other language of the pair, opened while the
-     * check is on ([setBilingualAutocorrect]) and the keyboard has a partner. [active] is the keyboard
-     * language's evidence, [other] the partner's, null when its trie takes any letters for a word
+     * setting acts on the keyboard language ([BilingualAutocorrectSetting.isEffective]). [active] is the
+     * keyboard language's evidence, [other] the partner's, null when its trie takes any letters for a word
      * ([BilingualCheck.isWorking]); the keyboard's language then decides alone.
      */
     internal class Partner(
@@ -309,7 +308,6 @@ class NativeTrieSuggestionEngine(
     private val retiredHandles = mutableListOf<NativeTrieHandle>()
     private var closed = false
     private val preferenceJob: Job
-    private val bilingualRequested = MutableStateFlow(false)
     // Words Space, a mark or Return ended, with the word before each, not yet voted into the
     // language window (#433). Filled on the main thread, drained by the query worker, under [lock];
     // emptied when a new activation replaces the window they were meant for.
@@ -348,14 +346,12 @@ class NativeTrieSuggestionEngine(
                     val language = KeyboardPreferenceResolver.language(
                         preferences[PreferenceKeys.KEYBOARD_LANGUAGE],
                     )
-                    Triple(
+                    RequestedActivation(
                         language,
                         KeyboardLayoutPreference.layout(preferences, language),
-                        BilingualAutocorrectSetting.partnerLanguage(preferences, language) != null,
+                        // On, the other language's dictionary is opened too (#433).
+                        bilingual = BilingualAutocorrectSetting.isEffective(preferences, language),
                     )
-                }
-                .combine(bilingualRequested) { (language, layout, partnered), bilingual ->
-                    RequestedActivation(language, layout, bilingual && partnered)
                 }
                 .distinctUntilChanged()
                 .collect(::requestActivation)
@@ -363,25 +359,15 @@ class NativeTrieSuggestionEngine(
     }
 
     /**
-     * Turns the bilingual check on or off (#433): on, a keyboard with a partner
-     * ([BilingualAutocorrectSetting.partnerLanguage]) also opens the other language's dictionary, and
-     * Space keeps a word that language has rather than correcting it into the keyboard language's.
-     * The service passes [BilingualAutocorrectSetting.isRequested]. Off, no second dictionary is opened.
-     */
-    fun setBilingualAutocorrect(enabled: Boolean) {
-        bilingualRequested.value = enabled
-    }
-
-    /**
      * A word Space, a punctuation mark or Return ended, as typed, and the word before it (#433): it
      * votes in the language window before the next lookup, as iOS's `BilingualKeyboard.commit` does at
      * each space (`BilingualAutocorrect.swift:203-212`). No dictionary is read here: the votes are
-     * computed by the query worker, in order. Ignored while the bilingual check is off.
+     * computed by the query worker, in order. Ignored while no partner dictionary is open.
      */
     fun wordCommitted(word: String, previous: String?) {
-        if (!bilingualRequested.value || word.isBlank()) return
+        if (word.isBlank()) return
         synchronized(lock) {
-            if (!closed) committedWords.addLast(word to previous)
+            if (!closed && _activation.value?.partner != null) committedWords.addLast(word to previous)
         }
     }
 

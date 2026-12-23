@@ -137,13 +137,9 @@ class SettingsViewModel @Inject constructor(
         .map { it[PreferenceKeys.KEEP_AUTOCORRECT_MID_FIELD_ENABLED] == true }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    /**
-     * The « Correction bilingue » switch (#433), null while hidden: shown in debug builds behind
-     * `debug_bilingual_setting_visible` until Pierre has tested it on his phone.
-     */
+    /** The « Correction bilingue » switch (#433), null until the settings are read. */
     val bilingualRow: StateFlow<BilingualRowState?> = dataStore.data
         .map { preferences ->
-            if (!BilingualAutocorrectSetting.isRowVisible(preferences, BuildConfig.DEBUG)) return@map null
             val keyboard = KeyboardPreferenceResolver.language(preferences[PreferenceKeys.KEYBOARD_LANGUAGE])
             BilingualRowState(
                 offered = KeyboardLanguagePair.of(keyboard) != null,

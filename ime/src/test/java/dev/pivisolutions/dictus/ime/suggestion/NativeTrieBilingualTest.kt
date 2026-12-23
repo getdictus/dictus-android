@@ -71,8 +71,9 @@ class NativeTrieBilingualTest {
         scope.cancel()
     }
 
-    private suspend fun start(language: String, bilingual: Boolean) {
+    private suspend fun start(language: String, bilingual: Boolean?) {
         dataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = language }
+        bilingual?.let { setBilingual(it) }
         engine = NativeTrieSuggestionEngine(dataStore, scope, { asset, _ ->
             opened += asset
             when (asset) {
@@ -81,11 +82,11 @@ class NativeTrieBilingualTest {
                 else -> TableHandle(emptyMap())
             }.also(handles::add)
         }, dispatcher)
-        engine.setBilingualAutocorrect(bilingual)
     }
 
-    /** The assets of the activation in force: the switch lands after the first one, which opens the keyboard language alone. */
-    private fun lastActivation(): List<String> = opened.drop(1)
+    private suspend fun setBilingual(on: Boolean) {
+        dataStore.edit { it[PreferenceKeys.KEYBOARD_BILINGUAL_AUTOCORRECT] = on }
+    }
 
     private fun result(input: String, textBeforeCursor: String): NativeTrieSuggestionEngine.SuggestionResult {
         requireNotNull(engine.requestSuggestions(input, textBeforeCursor = textBeforeCursor))
@@ -102,11 +103,20 @@ class NativeTrieBilingualTest {
         assertEquals("Ils", result("Its", "Its").primaryCorrection)
     }
 
+    /** Each keyboard start opens the two dictionaries once, not the keyboard's alone first. */
+    @Test
+    fun `setting never touched, the French keyboard opens English with it, once each`() = runTest(dispatcher) {
+        start("fr", bilingual = null)
+        advanceUntilIdle()
+        assertEquals(listOf("fr_spellcheck.dict", "en_spellcheck.dict"), opened)
+        assertNull(result("call", "on se fait un call").primaryCorrection)
+    }
+
     @Test
     fun `switch on, a word English likes better stays and the bar offers French's reading`() = runTest(dispatcher) {
         start("fr", bilingual = true)
         advanceUntilIdle()
-        assertEquals(listOf("fr_spellcheck.dict", "en_spellcheck.dict"), lastActivation())
+        assertEquals(listOf("fr_spellcheck.dict", "en_spellcheck.dict"), opened)
         val call = result("call", "on se fait un call")
         assertNull(call.primaryCorrection)
         assertTrue(call.keepsTypedWord)
@@ -259,7 +269,6 @@ class NativeTrieBilingualTest {
         engine = NativeTrieSuggestionEngine(dataStore, scope, { asset, _ ->
             if (asset == "en_spellcheck.dict") englishTrie else frenchTrie
         }, dispatcher)
-        engine.setBilingualAutocorrect(true)
         advanceUntilIdle()
         engine.wordCommitted("Its", null)
         engine.wordCommitted("raining", "it's")
@@ -285,9 +294,9 @@ class NativeTrieBilingualTest {
         start("fr", bilingual = true)
         advanceUntilIdle()
         commit("see", "you")
-        engine.setBilingualAutocorrect(false)
+        setBilingual(false)
         advanceUntilIdle()
-        engine.setBilingualAutocorrect(true)
+        setBilingual(true)
         advanceUntilIdle()
         assertEquals(listOf("demain"), predictions("you"))
         assertEquals("juste", result("jusge", "jusge").primaryCorrection)
@@ -307,7 +316,7 @@ class NativeTrieBilingualTest {
         dataStore.edit { it[PreferenceKeys.KEYBOARD_PARTNER_LANGUAGE] = "fr" }
         start("en", bilingual = true)
         advanceUntilIdle()
-        assertEquals(listOf("en_spellcheck.dict", "fr_spellcheck.dict"), lastActivation())
+        assertEquals(listOf("en_spellcheck.dict", "fr_spellcheck.dict"), opened)
     }
 
     /** iOS #1144: `tbh` → `Tu`, `idk` → `Ici` on an English keyboard with French behind it. */
@@ -318,7 +327,7 @@ class NativeTrieBilingualTest {
         assertEquals(listOf("en_spellcheck.dict"), opened)
         dataStore.edit { it[PreferenceKeys.TRANSCRIPTION_LANGUAGE] = "fr" }
         advanceUntilIdle()
-        assertEquals(listOf("en_spellcheck.dict", "fr_spellcheck.dict"), lastActivation())
+        assertEquals(listOf("en_spellcheck.dict", "fr_spellcheck.dict"), opened.drop(1))
     }
 
     @Test
@@ -332,13 +341,13 @@ class NativeTrieBilingualTest {
     fun `turning the switch off releases the partner, closing releases both`() = runTest(dispatcher) {
         start("fr", bilingual = true)
         advanceUntilIdle()
-        engine.setBilingualAutocorrect(false)
+        setBilingual(false)
         advanceUntilIdle()
-        assertEquals(listOf("fr_spellcheck.dict", "en_spellcheck.dict", "fr_spellcheck.dict"), lastActivation())
-        assertEquals(listOf(1, 1, 1, 0), handles.map { it.closeCount })
+        assertEquals(listOf("fr_spellcheck.dict", "en_spellcheck.dict", "fr_spellcheck.dict"), opened)
+        assertEquals(listOf(1, 1, 0), handles.map { it.closeCount })
         assertEquals("camp", result("call", "on se fait un call").primaryCorrection)
         engine.close()
-        assertEquals(listOf(1, 1, 1, 1), handles.map { it.closeCount })
+        assertEquals(listOf(1, 1, 1), handles.map { it.closeCount })
     }
 
     /** A trie answering from a table of nats, stored as the asset builders store frequencies. */
