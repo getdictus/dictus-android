@@ -3,15 +3,10 @@ package dev.pivisolutions.dictus.ui
 import android.os.Build
 import android.view.Window
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
-
-/**
- * Whether the system bars need dark icons over [background], the screen colour of the Dictus
- * theme: dark icons on a light screen, light icons on a dark one (#526).
- */
-internal fun systemBarsNeedDarkIcons(background: Color): Boolean = background.luminance() > 0.5f
+import dev.pivisolutions.dictus.core.theme.applyDictusNavigationBar
+import dev.pivisolutions.dictus.core.theme.systemBarsNeedDarkIcons
 
 /**
  * Sets the status and navigation bars from the Dictus theme, not from Android's day / night mode.
@@ -28,19 +23,11 @@ internal fun systemBarsNeedDarkIcons(background: Color): Boolean = background.lu
  * and the layout does not move.
  */
 internal fun Window.applyDictusSystemBars(background: Color) {
-    val darkIcons = systemBarsNeedDarkIcons(background)
-    WindowCompat.getInsetsController(this, decorView).apply {
-        isAppearanceLightStatusBars = darkIcons
-        isAppearanceLightNavigationBars = darkIcons
-    }
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-        isNavigationBarContrastEnforced = false
-        @Suppress("DEPRECATION")
-        navigationBarColor = android.graphics.Color.TRANSPARENT
-    } else {
+    WindowCompat.getInsetsController(this, decorView).isAppearanceLightStatusBars =
+        systemBarsNeedDarkIcons(background)
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
         @Suppress("DEPRECATION")
         statusBarColor = background.toArgb()
-        @Suppress("DEPRECATION")
-        navigationBarColor = background.toArgb()
     }
+    applyDictusNavigationBar(background)
 }
