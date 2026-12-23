@@ -26,11 +26,11 @@ import org.robolectric.annotation.Config
 /**
  * Every point of the key grid types the nearest key, as on iOS (#400): the gaps between two keys
  * and two rows, the screen edge and a key's rounded corner, under the bottom row down to the
- * grid's bottom edge (#401), and the top row's margin (#552). AZERTY letters on the Pixel 4 screen.
+ * grid's bottom edge (#401), and above the top row (#557). AZERTY letters on the Pixel 4 screen.
  *
  * A key narrower or shorter than 48 dp already reaches past its drawing for a finger: Compose
  * gives it the minimum touch target. These taps sit where that does not reach, next to keys at
- * least 48 dp wide and tall (space, return, delete) and between two rows of 49 dp keys.
+ * least 48 dp wide and tall (space, return, delete) and between two rows' keys.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w393dp-h829dp-440dpi")
@@ -96,28 +96,22 @@ class KeyTouchAreaTest {
         assertEquals(listOf("SPACE"), typed)
     }
 
-    // #552: the margin only draws the key smaller; its row stays its touch area.
+    // #557: the first cell reaches the grid's top, as iOS's.
     @Test
-    fun `a tap in the margin above the top row types that row's key`() {
+    fun `a tap above the top row, up to the grid's top edge, types that row's key`() {
         tap(x = keyCentre(LETTERS, 0), y = keyTop(0) - 1.dp.px)
-        tap(x = keyCentre(LETTERS, 0), y = rowTop(0) + 1f)
+        tap(x = keyCentre(LETTERS, 0), y = 1f)
 
         assertEquals(listOf("a", "a"), typed)
     }
 
     @Test
     fun `a tap on either side of the border between two rows types the nearer row`() {
-        tap(x = keyCentre(LETTERS, 0), y = rowTop(1) - 1f)
-        tap(x = keyCentre(LETTERS, 0), y = rowTop(1) + 1f)
+        val border = (keyBottom(0) + keyTop(1)) / 2f
+        tap(x = keyCentre(LETTERS, 0), y = border - 1.5f)
+        tap(x = keyCentre(LETTERS, 0), y = border + 1.5f)
 
         assertEquals(listOf("a", "q"), typed)
-    }
-
-    @Test
-    fun `the grid's strip under the toolbar types nothing`() {
-        tap(x = keyCentre(LETTERS, 0), y = rowTop(0) - 1f)
-
-        assertEquals(emptyList<String>(), typed)
     }
 
     @Test
@@ -131,24 +125,22 @@ class KeyTouchAreaTest {
 
     private val androidx.compose.ui.unit.Dp.px: Float get() = value * density.density
 
-    private val rowHeight: Float get() = keyboardSizing(393f, 829f, 1f).rowHeight.px
+    private val plane = keyboardSizing(393f, 829f, 1f).plane!!
 
     /** A row's keys in width units; every row totals 10. */
     private class Row(val units: List<Float>)
 
-    /** The row's width less its 2 dp padding at each end and the gaps between its keys, per unit. */
-    private fun unit(row: Row) = (gridWidth - 2 * ROW_EDGE_PADDING.px - (row.units.size - 1) * KEY_GAP.px) / 10f
+    /** A key slot one unit wide: the key and half a gap on each side, the slots 3.5 dp in from the sides. */
+    private val slot get() = (gridWidth - 2 * 3.5f.dp.px) / 10f
 
-    private fun keyLeft(row: Row, index: Int) =
-        ROW_EDGE_PADDING.px + index * KEY_GAP.px + row.units.take(index).sum() * unit(row)
-    private fun keyRight(row: Row, index: Int) = keyLeft(row, index) + row.units[index] * unit(row)
+    private fun keyLeft(row: Row, index: Int) = 6.5f.dp.px + row.units.take(index).sum() * slot
+    private fun keyRight(row: Row, index: Int) = keyLeft(row, index) + row.units[index] * slot - 6.dp.px
     private fun keyCentre(row: Row, index: Int) = (keyLeft(row, index) + keyRight(row, index)) / 2f
 
-    /** Rows sit under the grid's own 2 dp top padding; each drawn key is its row less 5.5 dp a side. */
-    private fun rowTop(row: Int) = 2.dp.px + row * rowHeight
-    private fun keyTop(row: Int) = rowTop(row) + 5.5.dp.px
-    private fun keyBottom(row: Int) = rowTop(row) + rowHeight - 5.5.dp.px
-    private fun rowCentre(row: Int) = rowTop(row) + rowHeight / 2f
+    /** Rows sit on the grid's bottom, 3 dp under the last one's keys. */
+    private fun keyBottom(row: Int) = gridHeight - 3.dp.px - (3 - row) * plane.rowPitchDp.dp.px
+    private fun keyTop(row: Int) = keyBottom(row) - plane.keyHeightDp.dp.px
+    private fun rowCentre(row: Int) = (keyTop(row) + keyBottom(row)) / 2f
 
     private fun tap(x: Float, y: Float) {
         composeRule.onNodeWithTag(GRID).performTouchInput { click(Offset(x, y)) }

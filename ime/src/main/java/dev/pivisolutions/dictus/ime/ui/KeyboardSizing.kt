@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.pivisolutions.dictus.core.ui.LargeScreen
@@ -50,46 +51,82 @@ internal data class KeyboardSizing(
     val maxWidthDp: Int? = null,
     val isLandscape: Boolean = false,
     /**
-     * Above and below a drawn key, inside its row (#552): two rows' keys are twice this apart. It
-     * only draws the key smaller: the row keeps its height and the key's touch area its whole row
-     * ([keyTouchArea]). The letter page's value; [forPage] gives another page's.
+     * Above and below a drawn key, inside its row (#552), on a page without a [plane]: two rows'
+     * keys are twice this apart. It only draws the key smaller: the row keeps its height and the
+     * key's touch area its whole row ([keyTouchArea]). The letter page's value; [forPage] gives
+     * another page's.
      */
     val keyVerticalMarginDp: Float = keyVerticalMarginDp(if (drawsNumberRow) KEY_ROWS + 1 else KEY_ROWS, isLandscape),
+    /**
+     * Where a phone's four-row pages draw their keys (#557); null for the even grid: a large
+     * screen, and through [forPage] the letters under the number row.
+     */
+    val plane: KeyPlane? = null,
 ) {
     /** The key grid's rows: four, five with the number row. */
     val keyRows: Int get() = if (drawsNumberRow) KEY_ROWS + 1 else KEY_ROWS
 
     /**
      * The key grid, and the emoji picker in its place: [keyRows] rows plus the grid's 2 + 2 dp.
-     * The same on every page and in every state (#139), as iOS: a page with fewer rows than
-     * [keyRows] (123 and #+= with the number row) stretches them to fill it ([pageRowHeightDp]).
+     * The same on every page and in every state (#139), as iOS. A page with fewer rows than
+     * [keyRows] (123 and #+= with the number row) sits at the grid's bottom with a [plane], and
+     * stretches its rows to fill the grid without one ([pageRowHeightDp]).
      */
     val keyAreaHeightDp: Float get() = rowHeightDp * keyRows + KEY_AREA_PADDING_DP
 
     /**
      * The row height of a page of [pageRows] rows, as iOS divides the grid by the current page's
-     * row count (`KeyboardView.sizeForItemAt`, KeyboardView.swift:1548). [rowHeightDp] itself
-     * whenever the page has [keyRows] rows, so the letters, and every page with the row off, keep
-     * their height to the bit.
+     * row count (`KeyboardView.sizeForItemAt`, KeyboardView.swift:1548): the even grid's rows, and
+     * the popups' measure on every page. [rowHeightDp] itself whenever the page has [keyRows] rows,
+     * so the letters, and every page with the row off, keep their height to the bit.
      */
     fun pageRowHeightDp(pageRows: Int): Float =
         if (pageRows == keyRows) rowHeightDp else rowHeightDp * keyRows / pageRows
 
     /**
-     * The sizing of a page of [pageRows] rows: its row height ([pageRowHeightDp]) and key margin
-     * ([keyVerticalMarginDp]). This same object when both are the letter page's.
+     * The sizing of a page of [pageRows] rows: its row height ([pageRowHeightDp]), key margin
+     * ([keyVerticalMarginDp]) and [plane]. This same object when all are the letter page's.
      */
     fun forPage(pageRows: Int): KeyboardSizing {
         val row = pageRowHeightDp(pageRows)
         val margin = keyVerticalMarginDp(pageRows, isLandscape)
-        return if (row == rowHeightDp && margin == keyVerticalMarginDp) {
+        val pagePlane = plane.takeIf { pageRows == KeyPlane.ROWS }
+        return if (row == rowHeightDp && margin == keyVerticalMarginDp && pagePlane == plane) {
             this
         } else {
-            copy(rowHeightDp = row, keyVerticalMarginDp = margin)
+            copy(rowHeightDp = row, keyVerticalMarginDp = margin, plane = pagePlane)
+        }
+    }
+
+    /**
+     * The rows of a page of [pageRows] rows, from the top: their touch cells tile the key grid,
+     * its own 2 + 2 dp included, as iOS's.
+     */
+    fun rowCells(pageRows: Int, density: Density): List<KeyCell> {
+        val page = forPage(pageRows)
+        page.plane?.let { return it.rowCells(keyAreaHeightDp, density) }
+        return with(density) {
+            val even = KeyCell.even(page.rowHeight.roundToPx(), page.keyVerticalMargin.roundToPx())
+            val gridEdge = (KEY_AREA_PADDING_DP / 2).dp.roundToPx()
+            List(pageRows) { row ->
+                val above = if (row == 0) gridEdge else 0
+                val below = if (row == pageRows - 1) gridEdge else 0
+                even.copy(
+                    heightPx = even.heightPx + above + below,
+                    topPx = even.topPx + above,
+                    bottomPx = even.bottomPx + below,
+                )
+            }
         }
     }
 
     val keyVerticalMargin: Dp get() = keyVerticalMarginDp.dp
+
+    /** Between two drawn keys of a row. */
+    val keyGap: Dp get() = plane?.keyGapDp?.dp ?: KEY_GAP
+
+    /** Between the grid's side and a row's first and last drawn key. */
+    val sideInset: Dp get() = plane?.sideInsetDp?.dp ?: ROW_EDGE_PADDING
 
     /** Toolbar plus key area, the same in every state (#139). */
     val totalHeightDp: Float get() = TOOLBAR_HEIGHT_DP + keyAreaHeightDp
@@ -106,15 +143,13 @@ internal const val MAX_LABEL_FONT_SCALE = 1.3f
 private const val KEY_ROWS = 4
 
 /**
- * The margin above and below a drawn key on a page of [pageRows] rows, as iOS draws its iPhone keys
- * (getdictus/dictus-ios develop dcfd248):
- * - a four-row page, half the gap between two rows of Apple's key plane
+ * The margin above and below a drawn key on a page of [pageRows] rows of the even grid, where no
+ * [KeyPlane] applies (getdictus/dictus-ios develop dcfd248):
+ * - a four-row page (a large screen), half the gap between two rows of Apple's key plane
  *   (`KeyPlaneGeometry.apple`, rowPitch less keyHeight): 11 pt upright, so 5.5, and 8 pt turned,
  *   so 4;
  * - any other page (the letters under the number row, #135), the theme's margin, which iOS keeps
  *   where its key plane does not apply (`Theme.makeiPhoneMetrics`): 5.5 upright, 3.5 turned.
- *
- * One margin on every row: iOS's plane also moves the outer rows' edges, which is #557.
  */
 internal fun keyVerticalMarginDp(pageRows: Int, isLandscape: Boolean): Float = when {
     !isLandscape -> 5.5f
@@ -136,21 +171,24 @@ internal fun keyboardSizing(
     smallestScreenWidthDp: Int = minOf(screenWidthDp, screenHeightDp).toInt(),
 ): KeyboardSizing {
     val isLandscape = screenWidthDp > screenHeightDp
-    val maxRow = if (LargeScreen.isLarge(smallestScreenWidthDp)) {
-        LargeScreen.KEYBOARD_MAX_ROW_HEIGHT_DP
-    } else {
-        MAX_ROW_HEIGHT_DP
+    val isLarge = LargeScreen.isLarge(smallestScreenWidthDp)
+    val maxRow = if (isLarge) LargeScreen.KEYBOARD_MAX_ROW_HEIGHT_DP else MAX_ROW_HEIGHT_DP
+    val narrowSide = minOf(screenWidthDp, screenHeightDp)
+    val preferredRow = ROW_SHARE_OF_NARROW_SIDE * narrowSide
+    fun row(maxShare: Float, height: Float): Float {
+        val cappedRow = (maxShare * height - TOOLBAR_HEIGHT_DP - KEY_AREA_PADDING_DP) / KEY_ROWS
+        return minOf(preferredRow, cappedRow, maxRow).coerceAtLeast(MIN_ROW_HEIGHT_DP)
     }
-    val preferredRow = ROW_SHARE_OF_NARROW_SIDE * minOf(screenWidthDp, screenHeightDp)
-    val maxShare = if (isLandscape) MAX_SHARE_LANDSCAPE else MAX_SHARE_PORTRAIT
-    val cappedRow = (maxShare * screenHeightDp - TOOLBAR_HEIGHT_DP - KEY_AREA_PADDING_DP) / KEY_ROWS
-    val row = minOf(preferredRow, cappedRow, maxRow).coerceAtLeast(MIN_ROW_HEIGHT_DP)
+    val uprightRow = row(MAX_SHARE_PORTRAIT, maxOf(screenWidthDp, screenHeightDp))
+    val row = if (isLandscape) row(MAX_SHARE_LANDSCAPE, screenHeightDp) else uprightRow
     return KeyboardSizing(
         rowHeightDp = row,
         labelFontScale = minOf(fontScale, MAX_LABEL_FONT_SCALE),
         drawsNumberRow = numberRow && !isLandscape,
         maxWidthDp = LargeScreen.keyboardMaxWidthDp(smallestScreenWidthDp),
         isLandscape = isLandscape,
+        // iOS has another table for the iPad: a large screen keeps the even grid.
+        plane = if (isLarge) null else KeyPlane.forPhone(uprightRow * KEY_ROWS + KEY_AREA_PADDING_DP, isLandscape),
     )
 }
 

@@ -22,9 +22,9 @@ import kotlin.math.roundToInt
 
 /**
  * The preview bubble and the accent strip of a held « e » sit the same distance in dp above the
- * key at every screen density (#311 row 13): their bottom is the two key margins above the key's
- * top, as iOS draws its key popup. The margins are iOS's (#552): 5.5 dp upright, so 11 dp, and
- * 4 dp turned, so 8 dp; the drawn key is its row less both.
+ * key at every screen density (#311 row 13): their bottom is one row gap above the key's
+ * top, as iOS draws its key popup: the gap between two rows' keys on the key plane (#557), 11 dp
+ * upright and 8 dp turned.
  */
 @RunWith(RobolectricTestRunner::class)
 class KeyPopupPlacementUiTest {
@@ -120,35 +120,35 @@ class KeyPopupPlacementUiTest {
 
     @Test
     @Config(qualifiers = "xxhdpi")
-    fun `upright, the drawn key is its row less 5,5 dp a side`() {
+    fun `upright, the drawn key is a quarter of the grid less 11 dp`() {
         pressE()
-        assertEquals(sizing.rowHeightDp - 11f, heldKey().size.height / density, 1f)
+        assertEquals(sizing.keyAreaHeightDp / 4 - 11f, heldKey().size.height / density, 1f)
     }
 
     @Test
     @Config(qualifiers = "xxhdpi")
-    fun `turned, the drawn key is its row less 4 dp a side`() {
+    fun `turned, the drawn key is Apple's 27,3 dp`() {
         sizing = keyboardSizing(screenWidthDp = 830f, screenHeightDp = 393f, fontScale = 1f)
         pressE()
-        assertEquals(sizing.rowHeightDp - 8f, heldKey().size.height / density, 1f)
+        assertEquals(82f / 3, heldKey().size.height / density, 1f)
     }
 
-    // The popup's bottom is level with the bottom of the keys one row up, to the px: at mdpi each
-    // 5.5 dp margin is drawn 6 px, so 12 px, not 11 dp rounded as one length (#558 review).
+    // The popup's bottom is level with the bottom of the keys one row up, to the px: at mdpi rows
+    // of 43 px keys are 54 px apart, so 11 px.
     @Test
     @Config(qualifiers = "mdpi")
-    fun `at mdpi the preview bubble ends exactly two drawn margins above the key`() {
+    fun `at mdpi the preview bubble ends exactly one row gap above the key`() {
         pressE()
-        assertEquals(12f, gapAboveKeyPx(keyPopupHeight(sizing.rowHeight).value * density), 0f)
+        assertEquals(11f, gapAboveKeyPx(keyPopupHeight(sizing.rowHeight).value * density), 0f)
     }
 
     @Test
     @Config(qualifiers = "mdpi")
-    fun `at mdpi the accent strip ends exactly two drawn margins above the key`() {
+    fun `at mdpi the accent strip ends exactly one row gap above the key`() {
         pressE()
         composeRule.mainClock.advanceTimeBy(700L)
         composeRule.waitForIdle()
-        assertEquals(12f, gapAboveKeyPx(accentStripHeightPx()), 0f)
+        assertEquals(11f, gapAboveKeyPx(accentStripHeightPx()), 0f)
     }
 
     /** The bottom of the open popup window, in px, from its measured content. */
@@ -171,14 +171,14 @@ class KeyPopupPlacementUiTest {
         popupTopPx() + composeRule.onNodeWithTag(KEY_PREVIEW_BUBBLE_TAG, useUnmergedTree = true).fetchSemanticsNode().size.height
 
     // At 420 dpi a 12 dp inset is 31.5 px: the popups are placed by their measured height (#554),
-    // two key margins of 5.5 dp each drawn 14 px (#552) above the key.
+    // one gap between two rows' keys above the key.
     @Test
     @Config(qualifiers = "w393dp-h830dp-420dpi")
-    fun `preview and accent strip end exactly two key margins above the key at 420 dpi`() {
+    fun `preview and accent strip end exactly one row gap above the key at 420 dpi`() {
         pressE()
         val keyTop = composeRule.onAllNodes(SemanticsMatcher.expectValue(KeyPressedSemantics, true))
             .fetchSemanticsNodes().single().positionInWindow.y.roundToInt()
-        val gap = 2 * (sizing.keyVerticalMarginDp * density).roundToInt()
+        val gap = sizing.rowCells(4, composeRule.density).first().rowGapPx
         assertEquals("preview", keyTop - gap, previewBubbleBottomPx())
         composeRule.mainClock.advanceTimeBy(700L)
         composeRule.waitForIdle()
@@ -215,11 +215,11 @@ class KeyPopupPlacementUiTest {
     // The accent strip's own window keeps its place: its tail is drawn in a window of its own (#560).
     @Test
     @Config(qualifiers = "mdpi")
-    fun `the accent strip still ends two drawn margins above the key`() {
+    fun `the accent strip still ends one row gap above the key`() {
         pressE()
         composeRule.mainClock.advanceTimeBy(700L)
         composeRule.waitForIdle()
-        assertEquals(heldKey().positionInWindow.y.roundToInt() - 12, popupBottomPx())
+        assertEquals(heldKey().positionInWindow.y.roundToInt() - 11, popupBottomPx())
     }
 
     /** The open popup window's flags. */
