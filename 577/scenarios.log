@@ -1,0 +1,60 @@
+A. FR, light: 1.5.0 (develop) opened, then 1.6.0 installed over it
+theme = light
+Success
+  installed versionName=1.5.0
+  sheet: no
+  last_version_seen=(unset)
+  shot 01-fr-before-1.5.0
+(unset)
+Success
+  installed versionName=1.6.0
+  sheet: YES
+  shot 02-fr-half
+        @e19 [text] "Nouveautés de la 1.6.0"
+        @e20 [text] "Effacer en glissant"
+        @e21 [text] "Glissez vers la gauche depuis la touche Supprimer pour effacer mot par mot."
+        @e22 [text] "Tous les accents"
+        @e23 [text] "Appui long pour œ, æ et les accents de chaque langue, dans l'ordre d'Apple."
+        @e24 [text] "Écrivez-nous depuis l'app"
+        @e25 [text] "Réglages > À propos > Envoyer un retour."
+      @e26 [button] "Continuer"
+  shot 03-fr-full
+  sheet: YES
+18
+  shot 04-fr-full-end
+  sheet: no
+  shot 05-fr-after-continuer
+  sheet: no
+  shot 06-fr-relaunch
+  last_version_seen=1.6.0
+B. downgrade to 1.5.0, then 1.6.0 again
+Success
+  installed versionName=1.5.0
+  sheet: no
+  last_version_seen=1.6.0
+Success
+  installed versionName=1.6.0
+  sheet: no
+  last_version_seen=1.6.0
+C. EN, upgrade from 1.5.0
+last_version_seen = 1.5.0
+Success
+  installed versionName=1.5.0
+Success
+  installed versionName=1.6.0
+  sheet: YES
+  shot 07-en-half
+  shot 08-en-full
+D. FR dark
+theme = dark
+last_version_seen = 1.5.0
+  sheet: YES
+  shot 09-fr-dark-half
+E. fresh install of 1.6.0, simulated: empty preferences file
+  sheet: no
+  shot 10-fresh-install
+  last_version_seen=1.6.0
+has_completed_onboarding = true
+  sheet: no
+  last_version_seen=1.6.0
+  shot 11-fresh-after-onboarding

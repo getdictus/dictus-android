@@ -1,0 +1,10 @@
+[
+  {
+    "language": "fr-FR",
+    "text": "Nouveautés de la 1.6.0\n• Effacer en glissant : Glissez vers la gauche depuis la touche Supprimer pour effacer mot par mot.\n• Tous les accents : Appui long pour œ, æ et les accents de chaque langue, dans l'ordre d'Apple.\n• Écrivez-nous depuis l'app : Réglages > À propos > Envoyer un retour."
+  },
+  {
+    "language": "en-US",
+    "text": "What's new in 1.6.0\n• Swipe to delete words: Slide left from the delete key to erase word by word.\n• Every accent: Long-press for œ, æ and each language's accents, in Apple's order.\n• Write to us from the app: Settings > About > Send feedback."
+  }
+]
