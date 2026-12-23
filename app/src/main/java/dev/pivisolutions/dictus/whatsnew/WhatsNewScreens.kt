@@ -7,15 +7,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -107,9 +105,11 @@ fun WhatsNewSheet(notes: ReleaseNotes, onShown: () -> Unit, onFinish: () -> Unit
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
         sheetMaxWidth = boundedSheetMaxWidth(),
-        // The bottom inset is Continuer's own, so nothing shows under the button at half height.
-        contentWindowInsets = { WindowInsets.safeDrawing.only(WindowInsetsSides.Top) },
+        // No insets inside the sheet: it stops under the status bar, and the bottom one is
+        // Continuer's own, so nothing shows under the button at half height.
+        contentWindowInsets = { WindowInsets(0) },
         modifier = Modifier
+            .statusBarsPadding()
             .onSizeChanged { sheetHeight = it.height }
             .testTag("whatsNew.notes"),
     ) {
