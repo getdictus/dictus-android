@@ -83,7 +83,8 @@ class ReleaseNotesTest {
     /**
      * Every version folder is complete and fits the places it is shown: every language with the
      * same number of highlights (at most three, the sheet) and of changes, a title naming the
-     * version, and iOS's 4,000-character bound on the file.
+     * version, iOS's 4,000-character bound on the file, and Play's 500 on the title and highlights
+     * (`.github/scripts/play-release-notes.sh`).
      */
     @Test
     fun `every version has matching languages`() {
@@ -98,6 +99,8 @@ class ReleaseNotesTest {
                 assertNotNull(name, notes)
                 assertTrue("$name: title names the version", notes!!.title.contains(version.name))
                 assertTrue("$name: ${text.length} characters", text.length <= 4000)
+                val playNote = notes.title + notes.highlights.joinToString("") { "\n• ${it.title} : ${it.text}" }
+                assertTrue("$name: Play note of ${playNote.length} characters", playNote.length <= 500)
                 val theseCounts = listOf(notes.highlights.size, notes.changes.size)
                 assertEquals("$name: counts differ from ${ReleaseNotes.LOCALES.first()}", counts ?: theseCounts, theseCounts)
                 counts = counts ?: theseCounts
