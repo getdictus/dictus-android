@@ -1,0 +1,26 @@
+12-24 00:15:55.682  3401  3401 I DictationService: Recording requested: source=keyboard, t+=33ms
+12-24 00:15:55.712  3401  3442 D DictationService: Engine prewarm complete for model=tiny
+12-24 00:15:55.860  3401  3401 D AudioCaptureManager: AudioRecord started: 16000Hz mono Float32, buffer=10920, inputPreference=BuiltInMicPreferenceAccepted, routedType=15, audioFocus=held
+12-24 00:15:55.862  3401  3401 I DictationService: DictationService started foreground with ACTION_START: source=KEYBOARD, t+=214ms
+12-24 00:16:09.210  3401  3401 D AndroidAudioFocusBackend: Dictation audio focus changed: -1
+12-24 00:16:11.361  3401  3401 I AudioCaptureManager: stopTiming step=postRoll keptAfterTapMs=409 buffers=7 samplesAfterTapMs=457 ended=deadline
+12-24 00:16:11.364  3401  3401 D DictationAudioFocus: Dictation audio focus given back
+12-24 00:16:11.364  3401  3401 D AudioCaptureManager: AudioRecord stopped, captured 247552 samples
+12-24 00:16:11.388  3401  3401 I DictationService: Recording stopped: samples=247552, audioMs=15472, t+=15740ms, transcribing
+12-24 00:16:11.391  3401  3401 I DictationService: confirmAndTranscribe: model=tiny, engine=WHISPER, language=fr, t+=15743ms
+12-24 00:16:21.886  3401  3401 I DictationService: Transcription pipeline done, t+=26238ms
+12-24 00:16:26.756  3401  3401 I DictationService: Recording requested: source=keyboard, t+=4ms
+12-24 00:16:26.757  3401  3442 D DictationService: Engine prewarm complete for model=tiny
+12-24 00:16:26.790  3401  3401 D AudioCaptureManager: AudioRecord started: 16000Hz mono Float32, buffer=10920, inputPreference=BuiltInMicPreferenceAccepted, routedType=15, audioFocus=held
+12-24 00:16:26.791  3401  3401 I DictationService: DictationService started foreground with ACTION_START: source=KEYBOARD, t+=39ms
+12-24 00:16:30.379  3401  3401 D DictationAudioFocus: Dictation audio focus given back
+12-24 00:16:30.383  3401  3401 D AudioCaptureManager: AudioRecord cancelled, samples discarded
+12-24 00:16:30.398  3401  3401 D DictationService: Recording cancelled, samples discarded
+12-24 00:16:48.530  3401  3401 I DictationService: Recording requested: source=app, t+=0ms
+12-24 00:16:48.596  3401  3401 D AudioCaptureManager: AudioRecord started: 16000Hz mono Float32, buffer=10920, inputPreference=BuiltInMicPreferenceAccepted, routedType=15, audioFocus=held
+12-24 00:16:48.597  3401  3401 I DictationService: DictationService started foreground with ACTION_START: source=APP, t+=67ms
+12-24 00:16:56.754  3401  3401 I AudioCaptureManager: stopTiming step=postRoll keptAfterTapMs=379 buffers=7 samplesAfterTapMs=449 ended=deadline
+12-24 00:16:56.758  3401  3401 D DictationAudioFocus: Dictation audio focus given back
+12-24 00:16:56.758  3401  3401 D AudioCaptureManager: AudioRecord stopped, captured 130048 samples
+12-24 00:16:56.761  3401  3401 I DictationService: Recording stopped: samples=130048, audioMs=8128, t+=8231ms, transcribing
+12-24 00:16:56.763  3401  3401 I DictationService: confirmAndTranscribe: model=tiny, engine=WHISPER, language=fr, t+=8234ms
