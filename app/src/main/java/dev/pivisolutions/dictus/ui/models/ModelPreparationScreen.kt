@@ -15,6 +15,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,8 +27,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -197,7 +200,7 @@ fun ModelPreparationScreen(
         }
     }
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .background(colors.background)
@@ -205,13 +208,15 @@ fun ModelPreparationScreen(
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
                 .padding(horizontal = Metrics.horizontalPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
+            // Centred in the height, and its blocks have a fixed one, so nothing moves between
+            // phases. Taller than the window (a phone in landscape), the screen scrolls (#339).
+            verticalArrangement = Arrangement.Center,
         ) {
-            // Centred in the height, with fixed blocks between the two spacers, so the spacers
-            // never change size between phases.
-            Spacer(Modifier.weight(1f))
             PreparationRing(ring = ModelPreparationRing.of(phase), colors = colors)
             Title(phase, colors)
             Subtitle(phase, target, context, colors)
@@ -230,7 +235,6 @@ fun ModelPreparationScreen(
                 },
                 onClose = onClose,
             )
-            Spacer(Modifier.weight(1f))
         }
     }
 }
