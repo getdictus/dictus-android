@@ -310,7 +310,8 @@ class NativeTrieSuggestionEngine(
     private val preferenceJob: Job
     // Words Space, a mark or Return ended, with the word before each, not yet voted into the
     // language window (#433). Filled on the main thread, drained by the query worker, under [lock];
-    // emptied when a new activation replaces the window they were meant for.
+    // emptied when a new activation replaces the window they were meant for, or when no lookup is
+    // coming ([dropCommittedWords]). At most [MAX_COMMITTED_WORDS], the newest.
     private val committedWords = ArrayDeque<Pair<String, String?>>()
 
     init {
@@ -367,9 +368,14 @@ class NativeTrieSuggestionEngine(
     fun wordCommitted(word: String, previous: String?) {
         if (word.isBlank()) return
         synchronized(lock) {
-            if (!closed && _activation.value?.partner != null) committedWords.addLast(word to previous)
+            if (closed || _activation.value?.partner == null) return
+            if (committedWords.size == MAX_COMMITTED_WORDS) committedWords.removeFirst()
+            committedWords.addLast(word to previous)
         }
     }
+
+    /** Suggestions and autocorrect are both off: no lookup is coming to read the pending words. */
+    fun dropCommittedWords() = synchronized(lock) { committedWords.clear() }
 
     private fun requestActivation(request: RequestedActivation) {
         val requestGeneration = synchronized(lock) {
@@ -1233,6 +1239,9 @@ class NativeTrieSuggestionEngine(
         const val MAX_EDIT_DISTANCE = 2f
         const val RANKED_CORRECTIONS = 10
         const val MAX_PREDICTION_RESULTS = 3
+        // Far more than typing leaves between two lookups. A dropped word was worth nothing by then:
+        // the window keeps 0.6 of its score per word, so 32 words later under 0.0000001 of it.
+        const val MAX_COMMITTED_WORDS = 32
         const val MAX_CONTEXT_RANK_BOOST = 2.0
         const val CONTEXT_SCORE_SCALE = 1_000.0
     }

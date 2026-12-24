@@ -311,6 +311,19 @@ class NativeTrieBilingualTest {
         assertEquals("juste", result("jusge", "jusge").primaryCorrection)
     }
 
+    /** Words ended while no lookup reads them: the oldest go, the newest still turn the window. */
+    @Test
+    fun `pending words are capped, the last ones vote`() = runTest(dispatcher) {
+        start("fr", bilingual = true)
+        advanceUntilIdle()
+        val typed = (1..1000).map { "mot$it" }
+        commit(*typed.toTypedArray(), "see", "you", "see", "you")
+        assertEquals("judge", result("jusge", "jusge").primaryCorrection)
+        val voted = handles.flatMap { it.read }.toSet() intersect typed.toSet()
+        assertTrue("${voted.size} words voted", voted.size < 100)
+        assertTrue("mot1000" in voted)
+    }
+
     @Test
     fun `the English keyboard pairs with French once the user chose it`() = runTest(dispatcher) {
         dataStore.edit { it[PreferenceKeys.KEYBOARD_PARTNER_LANGUAGE] = "fr" }
@@ -371,9 +384,13 @@ class NativeTrieBilingualTest {
         override fun frequency(word: String) = stored(word)
         override fun maxFrequency() = top
         override fun complete(prefix: String, maxResults: Int): List<String> = emptyList()
-        override fun correctionCandidates(word: String, maxEditDistance: Float, maxResults: Int) =
-            scored[word.lowercase()]?.map { TrieCorrection(it, 1f, stored(it)) }?.take(maxResults)
+        /** The words whose corrections were asked for: a vote asks for those of an unknown word. */
+        val read = mutableListOf<String>()
+        override fun correctionCandidates(word: String, maxEditDistance: Float, maxResults: Int): List<TrieCorrection> {
+            read += word
+            return scored[word.lowercase()]?.map { TrieCorrection(it, 1f, stored(it)) }?.take(maxResults)
                 ?: listOfNotNull(fixes[word.lowercase()]?.let { TrieCorrection(it, 0.4f, stored(it)) })
+        }
         override fun close() {
             closeCount++
         }

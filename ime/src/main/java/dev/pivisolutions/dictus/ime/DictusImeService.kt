@@ -625,6 +625,7 @@ class DictusImeService : LifecycleInputMethodService() {
                 .map { it[PreferenceKeys.SUGGESTIONS_ENABLED] ?: true }
                 .collect { enabled ->
                     _suggestionsEnabled.value = enabled
+                    dropBilingualWordsIfUnread()
                     configurePredictionCoordinator()
                     if (shouldRequestSuggestions() && _currentWord.value.isNotEmpty()) {
                         requestSuggestionsForCurrentWord()
@@ -1111,16 +1112,22 @@ class DictusImeService : LifecycleInputMethodService() {
 
     /**
      * The word Space, a punctuation mark or Return is about to end, as typed, and the word before it,
-     * for the bilingual language window (#433); null while the check is off or no word ends here.
+     * for the bilingual language window (#433); null while the check is off, while neither suggestions
+     * nor autocorrect look words up, or when no word ends here.
      * Read before the commit, within the suggestion privacy policy.
      */
     private fun bilingualWordEnding(): Pair<String, String?>? {
-        if (!bilingualEnabled) return null
+        if (!bilingualEnabled || !shouldRequestSuggestions()) return null
         val word = _currentWord.value.takeIf { it.isNotBlank() } ?: return null
         val before = ImeServicePrivacyPolicy.readEditorContextIfEligible(isCurrentEditorSuggestionEligible, null) {
             currentInputConnection?.getTextBeforeCursor(SPATIAL_CONTEXT_CHARS, 0)?.toString()
         }?.takeIf { it.endsWith(word) } ?: return null
         return word to WordLanguageVote.previousWord(before.dropLast(word.length))
+    }
+
+    /** With suggestions and autocorrect both off, no lookup reads the words still pending (#433). */
+    private fun dropBilingualWordsIfUnread() {
+        if (!_suggestionsEnabled.value && !_autocorrectEnabled.value) dictionaryEngine.dropCommittedWords()
     }
 
     /**
@@ -1300,6 +1307,7 @@ class DictusImeService : LifecycleInputMethodService() {
             )
         }
         _autocorrectEnabled.value = enabled
+        dropBilingualWordsIfUnread()
         // A false transition synchronously drops pending correction evidence and undo state.
         autocorrectCoordinator.setRuntimeEnabled(enabled)
     }
