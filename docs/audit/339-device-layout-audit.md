@@ -24,9 +24,11 @@ Defects 6 and 7 follow the rule of iOS onboarding: a page that is too tall scrol
 - The number row (#135) is on `develop` behind a debug switch, off by default, and was not captured. It is drawn in portrait only (`KeyboardSizing.drawsNumberRow`), so it does not make defect 5 worse. In portrait it adds one row pitch, 43 to 56 dp on the phone profiles; the table below gives the room there is.
 - The uneven outer key gaps are #557 and are not repeated here.
 
-### Seen, not a layout defect
+### Seen, not ranked
 
 Typing « bonj » into an empty Google Messages field in portrait sometimes gave « BOnj »: the automatic capital stayed on for the second letter. Seen on `std61`, `ratio21` and `fold-ferme`. On `std61`, a script gave a wrong capital in 2 runs out of 5 with no pause after the first letter, and in none of 15 runs with a pause of 0.3, 1 or 3 seconds. The emulator is slower than a phone, so this needs a check by fast typing on a real one.
+
+On `std61`, the first time « Dictus Voice » opened after a boot, Google Messages left a gap of about 33 dp under its field in 3 boots out of 4. It did not come back on later openings, and nothing was hidden.
 
 ## Profiles
 
