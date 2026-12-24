@@ -63,13 +63,15 @@ class KeyTouchAreaRtlTest {
             keys.flatMapIndexed { i, key ->
                 listOf(SLOTS_START + (i + 0.1f) * slot to key, SLOTS_START + (i + 0.9f) * slot to key)
             } + listOf(580f to keys.last(), 638f to keys.last())
-        for ((xDp, _) in taps) {
+        // Everything a tap types, so one that types nothing, or twice, shows at its own place.
+        val got = taps.map { (xDp, _) ->
+            typed.clear()
             composeRule.onNodeWithTag(GRID).performTouchInput { click(Offset(xDp * density, 24f * density)) }
             composeRule.waitForIdle()
-            if (typed.size <= taps.indexOfFirst { it.first == xDp }) typed += "nothing"
+            "$xDp dp: $typed"
         }
 
-        assertEquals(taps.map { "${it.first} ${it.second}" }, taps.mapIndexed { i, tap -> "${tap.first} ${typed[i]}" })
+        assertEquals(taps.map { (xDp, key) -> "$xDp dp: ${listOf(key)}" }, got)
     }
 
     private companion object {
