@@ -99,7 +99,8 @@ class ReleaseNotesTest {
                 assertNotNull(name, notes)
                 assertTrue("$name: title names the version", notes!!.title.contains(version.name))
                 assertTrue("$name: ${text.length} characters", text.length <= 4000)
-                val playNote = notes.title + notes.highlights.joinToString("") { "\n• ${it.title} : ${it.text}" }
+                val separator = if (locale == "fr") " : " else ": "
+                val playNote = notes.title + notes.highlights.joinToString("") { "\n• ${it.title}$separator${it.text}" }
                 assertTrue("$name: Play note of ${playNote.length} characters", playNote.length <= 500)
                 val theseCounts = listOf(notes.highlights.size, notes.changes.size)
                 assertEquals("$name: counts differ from ${ReleaseNotes.LOCALES.first()}", counts ?: theseCounts, theseCounts)

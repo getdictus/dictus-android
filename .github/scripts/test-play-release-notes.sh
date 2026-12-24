@@ -7,6 +7,7 @@ readonly notes="$script_dir/play-release-notes.sh"
 repo="$(mktemp -d)"
 trap 'rm -rf "${repo:?}"' EXIT
 cd "$repo"
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 git init -q
 git -c user.name=t -c user.email=t@t commit -q --allow-empty -m "Merge pull request"
 
@@ -58,6 +59,10 @@ for tag in v4.0.0 v4.0.0-beta.1; do
     assert_note "$tag" fr-FR $'Nouveautés de la 4.0.0\n• Un : Premier point.\n• Deux : Second point.'
     assert_note "$tag" en-US $'What\'s new in 4.0.0\n• One: First point.'
 done
+
+# The app trims every line, so CRLF and trailing spaces give the same note.
+sed -i 's/$/ \r/' ReleaseNotes/4.0.0/fr.txt
+assert_note v4.0.0 fr-FR $'Nouveautés de la 4.0.0\n• Un : Premier point.\n• Deux : Second point.'
 
 # Highlights over 500 characters fall back too.
 printf 'T\n\n## Highlights\n\nUn\n%s\n\n## All changes\n\nA\nB.\n' "$fits" > ReleaseNotes/4.0.0/fr.txt

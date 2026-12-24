@@ -91,7 +91,7 @@ Play limits a note to 500 characters, which the full list does not fit. `Release
 .github/scripts/play-release-notes.sh v1.6.0
 ```
 
-A beta (`v1.6.0-beta.2`) reads the folder of its release, `1.6.0`. A version without a folder shows nothing in the app, and its Play note comes from the message of an annotated tag:
+A beta (`v1.6.0-beta.2`) reads the folder of its release, `1.6.0`. Merge the folder before the first beta: a beta without notes records `1.6.0` as seen, so its testers would not get the sheet with the stable release. A version without a folder shows nothing in the app, and its Play note comes from the message of an annotated tag:
 
 ```bash
 git tag -a v1.5.0 -F notes.txt

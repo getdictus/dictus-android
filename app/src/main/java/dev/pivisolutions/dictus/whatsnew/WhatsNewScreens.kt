@@ -30,6 +30,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -98,7 +99,9 @@ fun WhatsNewSheet(notes: ReleaseNotes, onShown: () -> Unit, onFinish: () -> Unit
     }
     val windowHeight = LocalConfiguration.current.screenHeightDp.dp
     val opensFull = windowHeight < MinHeightForHalfSheet
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = opensFull)
+    // Turning the phone recreates the activity, and restoring a half-height sheet where there is
+    // only the full height throws: the key keeps the two saved states apart.
+    val sheetState = key(opensFull) { rememberModalBottomSheetState(skipPartiallyExpanded = opensFull) }
     var sheetHeight by remember { mutableIntStateOf(0) }
     ModalBottomSheet(
         onDismissRequest = onFinish,

@@ -1,11 +1,15 @@
 package dev.pivisolutions.dictus.whatsnew
 
+import android.content.res.Configuration
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -80,6 +84,26 @@ class WhatsNewSheetTest {
             .performScrollTo().getUnclippedBoundsInRoot()
         val button = composeTestRule.onNodeWithTag("whatsNew.continue").assertIsDisplayed().getUnclippedBoundsInRoot()
         assertTrue("last change ends at ${lastChange.bottom}, button at ${button.top}", lastChange.bottom <= button.top)
+    }
+
+    @Test
+    fun `turning the phone with the sheet at half height restores it at full height`() {
+        val restoration = StateRestorationTester(composeTestRule)
+        var landscape = false
+        restoration.setContent {
+            val configuration = Configuration(LocalConfiguration.current)
+            if (landscape) configuration.screenHeightDp = 360
+            CompositionLocalProvider(LocalConfiguration provides configuration) {
+                DictusTheme { WhatsNewSheet(notes, onShown = {}, onFinish = {}) }
+            }
+        }
+        composeTestRule.onNode(more).assertDoesNotExist()
+
+        // Android recreates the activity: read when the content is composed again.
+        landscape = true
+        restoration.emulateSavedInstanceStateRestore()
+
+        composeTestRule.onNode(more).assertExists()
     }
 
     @Test

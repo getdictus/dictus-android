@@ -35,12 +35,13 @@ section() {
         | sed -e '/./,$!d'
 }
 
-# Prints the title and the highlights of a notes file (the format of ReleaseNotes.kt).
+# Prints the title and the highlights of a notes file (the format of ReleaseNotes.kt, which trims
+# every line: a CRLF file or a trailing space must not lose the highlights here either).
 highlights() {
-    awk -v separator="$2" 'BEGIN { RS = ""; FS = "\n" }
+    sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$1" | awk -v separator="$2" 'BEGIN { RS = ""; FS = "\n" }
         NR == 1 { print $1; next }
         /^## / { on = ($1 == "## Highlights"); next }
-        on { print "• " $1 separator $2 }' "$1"
+        on { print "• " $1 separator $2 }'
 }
 
 # Prints a language's note, or the fallback when there is none or it is too long for Play.
