@@ -1,6 +1,6 @@
 # Device profiles for layout audits
 
-Ten emulator profiles that together cover the Android devices in use: phone sizes from 5.5" to 6.7", a foldable closed and open, 8" and 11" tablets, densities from mdpi to xxxhdpi, aspect ratios from 16:9 to 21:9, gesture and 3-button navigation, Android 10 to 16, and a large-font profile. First used by the pre-release audit of #339 (2026-11-12); its report, captures and defects live in the shared proofs folder (`proofs/339/report.md`), not in the repo.
+Ten emulator profiles that together cover the Android devices in use: phone sizes from 5.5" to 6.7", a foldable closed and open, 8" and 11" tablets, densities from mdpi to xxxhdpi, aspect ratios from 16:9 to 21:9, gesture and 3-button navigation, Android 10 to 16, and a large-font profile. First used by the pre-release audit of #339 (2026-11-12); the latest report is [`docs/audit/339-device-layout-audit.md`](audit/339-device-layout-audit.md) (2026-12-24).
 
 Use them when a change touches the layout of the keyboard or of an app screen, and before a Play release. One emulator at a time, under the emulator lock and the Gradle lock (see the `verify-dictus-android` skill, Emulator tier).
 
