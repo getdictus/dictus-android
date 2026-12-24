@@ -64,7 +64,7 @@ $H/launch.sh --no-build           # same, reusing app/build/outputs/apk/libre/de
 
 1. Refuses to run without **this session's** lock, without the phone (`adb devices`), or if the phone is locked (`dumpsys window`: `isKeyguardShowing=true` or `mDreamingLockscreen=true`). **Never unlock the phone**: run `cleanup.sh` (it releases the lock even without a run), stop, report.
 2. Creates the run directory `/home/pierre/Dev/dictus-proofs/verify-dictus-android/<YYYYMMDD-HHMMSS>-<sha>/`, writes the session token in its `run.env` and points the session's `run` file at it (`<token> <run-dir>`): helpers resolve only a run carrying the current token, so they never touch another session's run or an older one.
-3. `git submodule update --init` then `./gradlew assembleLibreDebug`, the GitHub flavor (#2) (log in `build.log`; ~1 min warm, longer cold: whisper.cpp is compiled by CMake).
+3. `tools/init-submodules.sh` (whisper.cpp from the main clone's objects, or the normal fetch) then `./gradlew assembleLibreDebug`, the GitHub flavor (#2) (log in `build.log`; ~1 min warm, longer cold: whisper.cpp is compiled by CMake).
 4. `adb install -r app-libre-debug.apk` — **`-r` keeps the data. Never `adb uninstall`, never `pm clear`.** The debug keystore is shared with hermesbot, so the install updates in place.
 5. Saves the settings snapshot as `prefs-before.digest`: key names and the sha256 of each value, never a value; volatile keys (last transcription, timestamps) are skipped.
 6. Makes `dev.pivisolutions.dictus/.ime.DictusImeService` the default IME (`ime enable` + `ime set`) only if it is not already, and writes the previous IME to `run.env` for Cleanup.
@@ -218,6 +218,7 @@ For checks that do not need the real phone: the AVD `dictus_api35` (x86_64, API 
 The default debug build has **no x86_64 whisper/trie libs** (it compiles ARM only, like CI): the emulator installs it as x86_64 because AndroidX ships x86_64 libs, then whisper fails to load. Build the emulator APK with the opt-in property:
 
 ```bash
+tools/init-submodules.sh                                  # fresh worktree: whisper.cpp, without downloading it again
 ./gradlew assembleLibreDebug -Pdictus.emulatorAbi=true    # adds lib/x86_64/libwhisper.so, libggml*.so, libdictus_trie.so
 ./gradlew --stop
 # -no-window gives a silent microphone (the headless binary has no PulseAudio input: the guest
