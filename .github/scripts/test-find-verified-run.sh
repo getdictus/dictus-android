@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Tests find-verified-run.sh against a fake `gh` that answers from files, one per API path.
+# Tests find-verified-run.sh against a fake `gh` that answers from files, one per API path, and
+# its REQUIRED_STEPS against ci.yml (or the workflow file given as argument).
 set -euo pipefail
 
+workflow=$(realpath "${1:-$(dirname "$0")/../workflows/ci.yml}")
 cd "$(dirname "$0")"
 script=$PWD/find-verified-run.sh
-workflow=$PWD/../workflows/ci.yml
 tmp=$(mktemp -d)
 trap 'rm -rf "${tmp:?}"' EXIT
 failures=0
@@ -133,16 +134,25 @@ case_full "$none" "job of another commit" "$JOBS" '.jobs[0].head_sha = "x"'
 case_full "$none" "shortened run: tests skipped" "$JOBS" '.jobs[1].steps[0].conclusion = "skipped"'
 case_full "$none" "shortened run: no lint step" "$JOBS" '.jobs[0].steps = []'
 
-# The names in REQUIRED_STEPS must exist in ci.yml, or no run would ever be reused.
+# Each step of REQUIRED_STEPS must be in its job in ci.yml. Otherwise, when a step moves to
+# another job, no run would ever be reused and nothing would say so.
+ci_steps=$(awk '
+  /^jobs:/ { jobs = 1 }
+  !jobs { next }
+  /^  [A-Za-z0-9_-]+:/ { job = "" }
+  /^    name: / { job = substr($0, 11) }
+  /^      - name: / { print job "\t" substr($0, 15) }
+  /^        name: / { print job "\t" substr($0, 15) }
+' "$workflow")
+required=$(sed -n '/^REQUIRED_STEPS=/,/"$/p' "$script" | tail -n +2 | tr -d '"')
+[[ -n $required ]] || { echo "FAIL REQUIRED_STEPS not found in the script"; failures=$((failures + 1)); }
 while IFS=$'\t' read -r job step; do
-  for name in "$job" "$step"; do
-    if grep -qE "^ +(- )?name: " "$workflow" && sed -nE 's/^ +(- )?name: //p' "$workflow" | grep -qxF "$name"; then
-      echo "ok   ci.yml has '$name'"
-    else
-      echo "FAIL ci.yml has no '$name'"
-      failures=$((failures + 1))
-    fi
-  done
-done < <(sed -n '/^REQUIRED_STEPS=/,/"$/p' "$script" | tail -n +2 | tr -d '"')
+  if grep -qxF "$job"$'\t'"$step" <<< "$ci_steps"; then
+    echo "ok   ci.yml: '$step' is in '$job'"
+  else
+    echo "FAIL ci.yml: no step '$step' in job '$job', update REQUIRED_STEPS"
+    failures=$((failures + 1))
+  fi
+done <<< "$required"
 
 [[ $failures == 0 ]] || { echo "$failures failed"; exit 1; }
