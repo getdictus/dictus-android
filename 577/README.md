@@ -18,7 +18,7 @@ The new install is simulated: the preferences file was replaced by an empty one,
 
 ## Review fixes
 
-PR head: `f060011c666ffa6f84dd36baae6ebd6c42dacd1b`. The files above are from `f8779163` and were not redone; at normal text size the half-height and full-height sheets look the same.
+Made at `f060011c666ffa6f84dd36baae6ebd6c42dacd1b`. The files above are from `f8779163` and were not redone; at normal text size the half-height and full-height sheets look the same.
 
 The files below compare `4f9532ff` (before) with `f060011c666ffa6f84dd36baae6ebd6c42dacd1b` (after). Same emulator, both named 1.6.0, the installed APK's SHA-256 checked against the local one, `last_version_seen` set back to 1.5.0 before each launch.
 
@@ -28,3 +28,13 @@ The files below compare `4f9532ff` (before) with `f060011c666ffa6f84dd36baae6ebd
 | `9-landscape-1024x600.png` | a 1024 x 600 dp landscape window: half height before, full height after |
 | `10-rotation.png` | phone turned with the sheet at half height, then turned back, on the new head |
 | `review-fixes.log` | output of both scripted runs, crash count included. The rotation passes on `4f9532ff` too, which already had its fix; the crash itself was only reproduced in a unit test. |
+
+## Momentum at half height
+
+PR head: `a149acf132b5c6656e26989707fd5ec2000a7213`. Left, `f060011c`; right, the app code of this head. Same emulator session, 360 x 640 dp window, text x1.35, same gesture, each installed APK's SHA-256 checked.
+
+| File | What it shows |
+| --- | --- |
+| `11-flick.mp4` | one flick of 300 px in 75 ms. Left, the notes stop where the finger lifts. Right, they go on to their end above « Continuer », and the sheet stays at half height. |
+| `12-two-flicks.mp4` | two flicks 150 ms apart. Left, the second one opens the sheet. Right, it scrolls the notes. |
+| `flick.log` | output of the scripted run, with two more gestures: a slower swipe, and two flicks 600 ms apart |

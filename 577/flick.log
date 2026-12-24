@@ -1,0 +1,22 @@
+15:24:30 6.4 GB available, boot
+15:24:59 booted
+== before
+Success
+  installed APK checked
+  360x640 dp, text x1.35
+  before start: sheet=half continuer=1
+  before flick: sheet=half continuer=1
+  before swipe: sheet=half continuer=1
+  before two: sheet=full continuer=1
+  before two-slow: sheet=half continuer=1
+== after
+Success
+  installed APK checked
+  360x640 dp, text x1.35
+  after start: sheet=half continuer=1
+  after flick: sheet=half continuer=1
+  after swipe: sheet=half continuer=1
+  after two: sheet=half continuer=1
+  after two-slow: sheet=half continuer=1
+crashes: 0
+15:27:21 emulator stopped 171 s
