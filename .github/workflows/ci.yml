@@ -5,6 +5,10 @@ on:
     branches: [ main, develop ]
   pull_request:
     branches: [ main, develop ]
+  # Full run on develop every Monday. PRs skip the libraries' release unit tests, so this one
+  # plays them even if no push to develop did.
+  schedule:
+    - cron: '17 4 * * 1'
 
 jobs:
   lint:
@@ -41,8 +45,11 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # On a PR, without the libraries' release variant: it plays the same test sources as debug.
+      # `test` minus one task, not a list of debug tasks, so that a new module or flavor is
+      # covered by default. Everything runs on develop, main and the weekly schedule.
       - name: Run unit tests
-        run: ./gradlew test
+        run: ./gradlew test ${{ github.event_name == 'pull_request' && '-x testReleaseUnitTest' || '' }}
 
       - name: Assemble debug APK (includes license report via Gradle dependency)
         run: ./gradlew assembleDebug
