@@ -23,6 +23,7 @@ import dev.pivisolutions.dictus.models.ModelPreparationTarget
 import dev.pivisolutions.dictus.service.ModelInstallState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -73,8 +74,7 @@ class ModelPreparationFitTest {
     fun `with a large font the failure title is whole`() {
         setScreen(width = 341.dp, height = 740.dp, fontScale = 1.3f)
 
-        val title = layoutOf("Le modèle vocal n’a pas pu être préparé")
-        assertFalse("the title is cut", title.isLineEllipsized(title.lineCount - 1))
+        assertWhole("Le modèle vocal n’a pas pu être préparé")
     }
 
     @Test
@@ -88,9 +88,18 @@ class ModelPreparationFitTest {
     }
 
     private fun assertOnOneWholeLine(text: String) {
+        assertEquals("lines of « $text »", 1, layoutOf(text).lineCount)
+        assertWhole(text)
+    }
+
+    /** Not cut, with or without a « … ». Not `hasVisualOverflow`: true for a line narrower than the room it had. */
+    private fun assertWhole(text: String) {
         val layout = layoutOf(text)
-        assertEquals("lines of « $text »", 1, layout.lineCount)
-        assertFalse("« $text » is cut", layout.isLineEllipsized(0))
+        assertFalse("« $text » is cut below", layout.didOverflowHeight)
+        repeat(layout.lineCount) {
+            assertTrue("line $it of « $text » is cut at the side", layout.getLineRight(it) - layout.getLineLeft(it) <= layout.size.width)
+        }
+        assertEquals("last character of « $text »", text.length, layout.getLineEnd(layout.lineCount - 1, visibleEnd = true))
     }
 
     private fun layoutOf(text: String): TextLayoutResult {
