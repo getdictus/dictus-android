@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -59,8 +60,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.pivisolutions.dictus.R
@@ -414,7 +417,7 @@ private fun StepRow(state: ModelPreparationStepState, label: String, value: Stri
                 )
             }
         }
-        Text(
+        OneLineText(
             text = label,
             color = when (state) {
                 ModelPreparationStepState.Pending -> colors.tertiary
@@ -423,7 +426,7 @@ private fun StepRow(state: ModelPreparationStepState, label: String, value: Stri
             },
             fontSize = 17.sp,
             fontWeight = if (state == ModelPreparationStepState.Running) FontWeight.SemiBold else FontWeight.Normal,
-            // Wraps on a 360 dp phone, where iOS shrinks the text: it was cut with « … » (#339).
+            minScale = 0.8f,
             modifier = Modifier.weight(1f),
         )
         if (value != null) {
@@ -436,6 +439,32 @@ private fun StepRow(state: ModelPreparationStepState, label: String, value: Stri
                 maxLines = 1,
             )
         }
+    }
+}
+
+/**
+ * A line that shrinks to fit its width, down to [minScale], as iOS's `lineLimit(1)` with
+ * `minimumScaleFactor`: on a 360 dp phone two lines were cut with « … » (#339), and wrapping them
+ * would push the buttons off the smallest screens. Still too long at [minScale] (a large font
+ * size), it wraps.
+ */
+@Composable
+private fun OneLineText(
+    text: String,
+    color: Color,
+    fontSize: TextUnit,
+    fontWeight: FontWeight,
+    minScale: Float,
+    modifier: Modifier = Modifier,
+    textAlign: TextAlign = TextAlign.Start,
+) {
+    val style = LocalTextStyle.current.merge(fontSize = fontSize, fontWeight = fontWeight)
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier) {
+        val fullWidth = measurer.measure(text, style, softWrap = false).size.width
+        // 1 % under the exact fit: glyph widths are rounded, and one pixel over would wrap.
+        val scale = if (fullWidth <= constraints.maxWidth) 1f else (0.99f * constraints.maxWidth / fullWidth).coerceAtLeast(minScale)
+        Text(text = text, color = color, textAlign = textAlign, style = style.copy(fontSize = fontSize * scale))
     }
 }
 
@@ -505,11 +534,12 @@ private fun Caption(
                 } else {
                     R.string.model_preparation_stay
                 }
-                Text(
+                OneLineText(
                     text = stringResource(leaveNotice),
                     color = DictusColors.Accent,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
+                    minScale = 0.75f,
                     textAlign = TextAlign.Center,
                 )
             }

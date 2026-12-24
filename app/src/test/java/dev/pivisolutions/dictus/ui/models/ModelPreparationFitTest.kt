@@ -29,7 +29,8 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The wait for a model on a phone in landscape (#339): the screen is taller than the window, and
  * the download card, « Réessayer » and « Fermer » were below its bottom edge, out of reach. On a
- * 360 dp phone in portrait, two of its lines ended in « … ».
+ * 360 dp phone in portrait, two of its lines ended in « … »; wrapped, they pushed « Réessayer » off
+ * the smallest screens, so they shrink as on iOS.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "fr-w914dp-h914dp-xhdpi")
@@ -56,18 +57,19 @@ class ModelPreparationFitTest {
     }
 
     @Test
-    fun `on a 360 dp phone no line of the download is cut`() {
+    fun `on a 360 dp phone the download stays on its lines, none cut`() {
         setScreen(width = 360.dp, height = 640.dp, install = ModelInstallState.Downloading(49))
 
-        assertNotCut("Préparation pour ce téléphone")
-        assertNotCut("Le téléchargement continue si vous quittez l’app.")
+        assertOnOneWholeLine("Préparation pour ce téléphone")
+        assertOnOneWholeLine("Le téléchargement continue si vous quittez l’app.")
     }
 
-    private fun assertNotCut(text: String) {
+    private fun assertOnOneWholeLine(text: String) {
         val layouts = mutableListOf<TextLayoutResult>()
         composeTestRule.onNodeWithText(text).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         val layout = layouts.single()
-        assertFalse("« $text » is cut", (0 until layout.lineCount).any(layout::isLineEllipsized))
+        assertEquals("lines of « $text »", 1, layout.lineCount)
+        assertFalse("« $text » is cut", layout.isLineEllipsized(0))
     }
 
     private fun setScreen(width: Dp, height: Dp, install: ModelInstallState = ModelInstallState.Failed) {
