@@ -1135,7 +1135,8 @@ class DictusImeService : LifecycleInputMethodService() {
 
     /**
      * The word [ending] read was committed: it votes in the language window before the next lookup.
-     * The debug log says which language read it and which bilingual rule decided, never the word.
+     * A debuggable build logs which language read it and which bilingual rule decided, never the
+     * word. A release build logs nothing: its log file is kept and can be exported.
      */
     private fun bilingualWordEnded(ending: Pair<String, String?>?) {
         val (word, typedPrevious) = ending ?: return
@@ -1143,11 +1144,13 @@ class DictusImeService : LifecycleInputMethodService() {
         // `commitAcrossSpace` (`BilingualAutocorrect.swift:283-293`).
         val repaired = lastAcrossSpaceRepair?.takeIf { autocorrectCoordinator.lastSpaceRepairedAcrossSpace }
         val previous = repaired?.let { WordLanguageVote.previousWord(it.dropLast(word.length)) } ?: typedPrevious
-        if (repaired != null) {
-            Timber.d("Bilingual Space: contraction across the space")
-        } else {
-            bilingualTrace?.takeIf { it.first == word }?.second?.let {
-                Timber.d("Bilingual Space: read in %s, rule %s", it.language.code, it.rule?.name ?: "none")
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            if (repaired != null) {
+                Timber.d("Bilingual Space: contraction across the space")
+            } else {
+                bilingualTrace?.takeIf { it.first == word }?.second?.let {
+                    Timber.d("Bilingual Space: read in %s, rule %s", it.language.code, it.rule?.name ?: "none")
+                }
             }
         }
         dictionaryEngine.wordCommitted(word, previous)

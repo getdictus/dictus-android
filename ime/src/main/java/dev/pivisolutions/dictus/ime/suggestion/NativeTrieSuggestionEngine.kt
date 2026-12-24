@@ -900,9 +900,7 @@ class NativeTrieSuggestionEngine(
         val secondary = checkNotNull(partner.other)
         return synchronized(window) {
             for ((word, previous) in committed) {
-                val before = window.language
                 window.push(WordLanguageVote.vote(word, previous, partner.active, secondary))
-                if (window.language != before) Timber.d("Bilingual window: %s -> %s", before.code, window.language.code)
             }
             val before = textBeforeCursor?.takeIf { it.endsWith(input) }
             if (before == null || !window.mayFlip()) {
