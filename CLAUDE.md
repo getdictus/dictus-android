@@ -64,6 +64,14 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 
 `needs-physical-test` marks PRs touching audio/mic/transcription: test on a physical device with Pierre before merge. Auto-applied from `.github/labeler.yml`; only Titus removes it, after Pierre validates. See `docs/agents/physical-test-label.md`.
 
+### One heavy job at a time
+
+Several agents share one Linux machine (13.5 GB of RAM). Start every Gradle command, native build or emulator session with `scripts/heavy.sh <command>`, for example `scripts/heavy.sh ./gradlew test`. It takes `/tmp/dictus-gradle.lock`, waits until 4 GB are available, and gives the command's exit code back. Exit 75 means the wait ran out and nothing ran: do something else, then try again.
+
+- Wrap the real command only. Never hold the lock in order to wait.
+- Never bypass it with a bare `./gradlew`. A plain `flock /tmp/dictus-gradle.lock <command>` still excludes it.
+- Settings (`HEAVY_LOCK_FILE`, `HEAVY_MIN_FREE_MB`, `HEAVY_WAIT_SECS`): top of `scripts/heavy.sh`. Test: `scripts/test-heavy.sh`.
+
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
