@@ -1,0 +1,70 @@
+[
+ {
+  "build": "develop",
+  "clip": "fr-bonjour.wav",
+  "keyboard": "fr",
+  "engineText": "Uh, bonjour, je pense, uh, que nous.",
+  "screen": [
+   "Fermer",
+   "Résultat",
+   "Uh, bonjour, je pense, uh, que nous. ",
+   "Copier",
+   "Nouvelle dictée",
+   "Nouvelle dictée"
+  ]
+ },
+ {
+  "build": "develop",
+  "clip": "en-coffee.wav",
+  "keyboard": "en",
+  "engineText": "Um, I would like uh a coffee, um, maybe tomorrow.",
+  "screen": [
+   "Fermer",
+   "Résultat",
+   "Um, I would like uh a coffee, um, maybe tomorrow. ",
+   "Copier",
+   "Nouvelle dictée",
+   "Nouvelle dictée"
+  ]
+ },
+ {
+  "build": "head",
+  "clip": "fr-bonjour.wav",
+  "keyboard": "fr",
+  "engineText": "Uh, bonjour, je pense, euh, que nous parlez.",
+  "screen": [
+   "Fermer",
+   "Résultat",
+   "Uh, bonjour, je pense, que nous parlez. ",
+   "Copier",
+   "Nouvelle dictée",
+   "Nouvelle dictée"
+  ]
+ },
+ {
+  "build": "head",
+  "clip": "en-coffee.wav",
+  "keyboard": "en",
+  "engineText": "Um, I would like uh a coffee. Um, maybe tomorrow.",
+  "screen": [
+   "Fermer",
+   "Résultat",
+   "I would like a coffee. Maybe tomorrow. ",
+   "Copier",
+   "Nouvelle dictée",
+   "Nouvelle dictée"
+  ]
+ },
+ {
+  "build": "head",
+  "clip": "en-only-sounds.wav",
+  "keyboard": "en",
+  "engineText": "Um uh um",
+  "screen": [
+   "Fermer",
+   "Aucun mot détecté",
+   "Appuyez sur le micro et parlez.\nDictus transcrira votre voix.",
+   "Enregistrer"
+  ]
+ }
+]
