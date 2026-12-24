@@ -2,7 +2,9 @@ package dev.pivisolutions.dictus.ui.models
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -11,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.pivisolutions.dictus.core.theme.DictusTheme
@@ -65,30 +68,49 @@ class ModelPreparationFitTest {
         assertOnOneWholeLine("Le téléchargement continue si vous quittez l’app.")
     }
 
+    @Test
+    fun `with a large font the failure title is whole`() {
+        setScreen(width = 341.dp, height = 740.dp, fontScale = 1.3f)
+
+        val title = layoutOf("Le modèle vocal n’a pas pu être préparé")
+        assertFalse("the title is cut", title.isLineEllipsized(title.lineCount - 1))
+    }
+
     private fun assertOnOneWholeLine(text: String) {
-        val layouts = mutableListOf<TextLayoutResult>()
-        composeTestRule.onNodeWithText(text).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-        val layout = layouts.single()
+        val layout = layoutOf(text)
         assertEquals("lines of « $text »", 1, layout.lineCount)
         assertFalse("« $text » is cut", layout.isLineEllipsized(0))
     }
 
-    private fun setScreen(width: Dp, height: Dp, install: ModelInstallState = ModelInstallState.Failed) {
+    private fun layoutOf(text: String): TextLayoutResult {
+        val layouts = mutableListOf<TextLayoutResult>()
+        composeTestRule.onNodeWithText(text).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        return layouts.single()
+    }
+
+    private fun setScreen(
+        width: Dp,
+        height: Dp,
+        install: ModelInstallState = ModelInstallState.Failed,
+        fontScale: Float = 1f,
+    ) {
         composeTestRule.setContent {
-            DictusTheme {
-                Box(modifier = Modifier.size(width, height)) {
-                    ModelPreparationScreen(
-                        target = ModelPreparationTarget(
-                            info = ModelCatalog.findByKey("base")!!,
-                            install = install,
-                        ),
-                        engine = null,
-                        context = ModelPreparationContext.ModelSelection,
-                        onRetryInstall = {},
-                        onLoadEngine = {},
-                        onFinished = {},
-                        onClose = {},
-                    )
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                DictusTheme {
+                    Box(modifier = Modifier.size(width, height)) {
+                        ModelPreparationScreen(
+                            target = ModelPreparationTarget(
+                                info = ModelCatalog.findByKey("base")!!,
+                                install = install,
+                            ),
+                            engine = null,
+                            context = ModelPreparationContext.ModelSelection,
+                            onRetryInstall = {},
+                            onLoadEngine = {},
+                            onFinished = {},
+                            onClose = {},
+                        )
+                    }
                 }
             }
         }

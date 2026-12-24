@@ -62,7 +62,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -272,8 +271,8 @@ private fun Title(phase: ModelPreparationPhase, colors: PreparationColors) {
             else -> R.string.model_preparation_title
         },
     )
-    // Two lines, bottom-aligned, so a one-line title sits where the second line of a two-line
-    // one would.
+    // Room for two lines, bottom-aligned, so a one-line title sits where the second line of a
+    // two-line one would. A large font size may take a third: the screen scrolls.
     Box(
         modifier = Modifier
             .padding(top = Metrics.ringToTitle)
@@ -289,8 +288,6 @@ private fun Title(phase: ModelPreparationPhase, colors: PreparationColors) {
                 lineHeight = 36.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .fillMaxWidth()
                     .semantics { heading() },
@@ -328,8 +325,6 @@ private fun Subtitle(
                 fontSize = 17.sp,
                 lineHeight = 22.sp,
                 textAlign = TextAlign.Center,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
