@@ -15,3 +15,5 @@ App build: `f8779163e862ca3e8204c9ba48b0e5c18e5c6bf5`, debug, x86_64, named 1.6.
 | `play-notes-v1.6.0.json` | what `play-release-notes.sh v1.6.0` sends to Play | |
 
 The new install is simulated: the preferences file was replaced by an empty one, because the AVD is shared and clearing the app would have deleted its models. The rule reads nothing but that file.
+
+The PR head is now `4f9532ff0adfa8255452717039ff1d7fee69b8c2`. Its extra commit fixes a crash when the phone is turned with the sheet at half height, plus scripts, tests and docs. The captures were not redone; `WhatsNewSheetTest` covers the rotation.
