@@ -1,8 +1,8 @@
 # Proofs for #576 (closes #557): key plane gaps as iOS
 
-PR head: `a4823d1e786cf3da7945f4640852d71723db4ad1`.
+PR head: `4ff7205b26feb068c89abcdca15da9f947c652c9`, which is the review fix `a4823d1e` plus a merge of develop (one docs line in conflict, no change to the key layout code).
 
-The gap captures were taken on `52679873`. The review fix after it only changes which side a key's touch area grows to in right-to-left; nothing is drawn differently, so they still hold. The right-to-left captures show both builds.
+The gap captures were taken on `52679873`. The review fix `a4823d1e` only changes which side a key's touch area grows to in right-to-left; nothing is drawn differently, so they still hold. The right-to-left captures show both builds.
 
 Boards show each keyboard at the same scale. The red marks on the right are the gaps above, between and below the rows, in dp (pt on iOS), and the grey figure is the key height.
 
