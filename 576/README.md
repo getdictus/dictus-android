@@ -1,6 +1,6 @@
 # Proofs for #576 (closes #557): key plane gaps as iOS
 
-PR head: `a49b8b6466e2c76129388922e84922d4112693f7`, which is the review fix `a4823d1e` plus a merge of develop (one docs line in conflict) and a stricter `KeyTouchAreaRtlTest`: no change to the key layout code since `a4823d1e`.
+PR head: `c6db228ea2b2515199ff3d425241e79fcac2d3af`. It holds the review fix `a4823d1e`, a merge of develop, a stricter `KeyTouchAreaRtlTest`, and the px remainder of the even grid's rows put above the first row (at most a few px, number row and tablets only).
 
 The gap captures were taken on `52679873`. The review fix `a4823d1e` only changes which side a key's touch area grows to in right-to-left; nothing is drawn differently, so they still hold. The right-to-left captures show both builds.
 
@@ -62,7 +62,7 @@ Emulator `dictus_api35`, 640 x 360 dp landscape (`wm size 1080x1920`, `wm densit
 
 ## Page heights with the number row (review of `52679873`)
 
-Not a visible defect: 384 x 800 dp at 2x with the number row on, `KeyboardScreen` renders 630 px (104 toolbar + 526 grid) on letters, `123`, `#+=` and the emoji picker. The five letter rows do add up to 528 px, but `KeyboardScreen` gives the grid a fixed height. With that height removed as an experiment, the letters page alone goes to 632 px and the new test fails. Test: `KeyboardHeightTest`, « with the number row every page has the same height to the px ».
+Not a visible defect: 384 x 800 dp at 2x with the number row on, `KeyboardScreen` renders 630 px (104 toolbar + 526 grid) on letters, `123`, `#+=` and the emoji picker. At `a4823d1e` the five letter rows added up to 528 px, but `KeyboardScreen` gives the grid a fixed height; with that height removed as an experiment, the letters page alone went to 632 px and the new test failed. The rows now add up to the grid's 526 px themselves (`KeyPlaneTest`, « the even grid's cells tile the grid to the px too »). Test: `KeyboardHeightTest`, « with the number row every page has the same height to the px ».
 
 ## Method
 
