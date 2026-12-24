@@ -2,15 +2,16 @@
 # Device lock shared by every thread that installs or drives on the Pixel (other skills and agents
 # use the same directory: /home/pierre/Dev/dictus-proofs/.pixel-lock). DICTUS_LOCK_NAME=emulator
 # works on the emulator lock instead (.emulator-lock, token file token.emulator); default pixel.
-#   lock.sh acquire [label]   wait (retry every DICTUS_LOCK_RETRY_SEC, default 60 s, up to
-#                             DICTUS_LOCK_WAIT_MIN, default 30 min)
-#                             until the lock is free, then take
-#                             it with a token unique to this session (pid + epoch ms + random)
+#   lock.sh acquire [label]   wait up to DICTUS_LOCK_WAIT_MIN (default 30 min) until the lock is
+#                             free, then take it with a token unique to this session (pid +
+#                             epoch ms + random). Looks every second whether it was released
+#                             (DICTUS_LOCK_POLL_SEC); prints one line per owner, not per look
 #   lock.sh release           release it, only if its token is this session's token
 #   lock.sh status            print the owner and whether it is this session
-# Emulator lock only: with DICTUS_LOCK_STALE_MIN set, each acquire attempt first removes another
-# session's lock older than that many minutes while no qemu-system and no pw-loopback runs (age
-# from the owner's since=, else the directory's mtime). Every check-and-change of the lock
+# Emulator lock only: with DICTUS_LOCK_STALE_MIN set, acquire first, then every
+# DICTUS_LOCK_RETRY_SEC (default 60 s) while it waits, removes another session's lock older than
+# that many minutes while no qemu-system and no pw-loopback runs (age from the owner's since=,
+# else the directory's mtime). Every check-and-change of the lock
 # (stale recovery, mkdir + owner write, release) runs under one flock on $DICTUS_LOCK.flock, so a
 # session never removes a lock that another session has just taken. The flock covers both locks:
 # the Pixel lock's acquire and release run under .pixel-lock.flock the same way (it just has no
@@ -39,7 +40,8 @@ break_stale() {
   age=$(( ($(date +%s) - since) / 60 ))
   [ "$age" -ge "$STALE_MIN" ] || return 0
   if [ -n "$(pgrep '^qemu-system' || true)$(pgrep -x pw-loopback || true)" ]; then
-    echo "$DICTUS_LOCK_NAME lock is ${age} min old but an emulator or pw-loopback runs: not stale"; return 0
+    [ "$token" = "$said_not_stale" ] || echo "$DICTUS_LOCK_NAME lock is ${age} min old but an emulator or pw-loopback runs: not stale"
+    return 0
   fi
   [ "$(lock_token)" = "$token" ] || { echo "$DICTUS_LOCK_NAME lock changed owner while checked: kept"; return 0; }
   echo "STALE $DICTUS_LOCK_NAME lock removed (${age} min old, no emulator running): [$(lock_owner_line)]"
@@ -49,19 +51,26 @@ case "$cmd" in
   acquire)
     if lock_is_mine; then echo "LOCK ACQUIRED (already held by this session, token $(session_token))"; exit 0; fi
     token="$$-$(date +%s%3N)-$(od -An -N4 -tx4 /dev/urandom | tr -d ' ')"
-    wait_min="${DICTUS_LOCK_WAIT_MIN:-30}"; retry="${DICTUS_LOCK_RETRY_SEC:-60}"
-    deadline=$(( $(date +%s) + wait_min * 60 ))
+    wait_min="${DICTUS_LOCK_WAIT_MIN:-30}"; retry="${DICTUS_LOCK_RETRY_SEC:-60}"; poll="${DICTUS_LOCK_POLL_SEC:-1}"
+    give_up_at="$(date -d "+$wait_min min" +%H:%M)"; said=""; said_not_stale=none; next_try=0; SECONDS=0
     while :; do
-      # One attempt = one critical section; the guard is let go before sleeping.
-      if ( guard; break_stale
-           mkdir "$DICTUS_LOCK" 2>/dev/null || exit 1
-           printf 'token=%s\nsession=%s\nlabel=%s\nsince=%s\n' "$token" "$DICTUS_SESSION" "$label" "$(date -Is)" > "$DICTUS_LOCK/owner"
-           echo "$token" > "$DICTUS_SESSION_TOKEN" ); then
-        echo "LOCK ACQUIRED token=$token session=$DICTUS_SESSION"; exit 0
+      # A look is one test, without the guard. A try (when the lock is gone, or when it may have
+      # become stale) is one critical section; the guard is let go before sleeping.
+      if [ ! -d "$DICTUS_LOCK" ] || [ "$SECONDS" -ge "$next_try" ]; then
+        if ( guard; break_stale
+             mkdir "$DICTUS_LOCK" 2>/dev/null || exit 1
+             printf 'token=%s\nsession=%s\nlabel=%s\nsince=%s\n' "$token" "$DICTUS_SESSION" "$label" "$(date -Is)" > "$DICTUS_LOCK/owner"
+             echo "$token" > "$DICTUS_SESSION_TOKEN" ); then
+          echo "LOCK ACQUIRED token=$token session=$DICTUS_SESSION"; exit 0
+        fi
+        said_not_stale="$(lock_token)"; next_try=$(( SECONDS + retry ))
       fi
-      [ "$(( $(date +%s) + retry ))" -gt "$deadline" ] && break
-      echo "$DICTUS_LOCK_NAME lock held by: $(lock_owner_line) (retry in $retry s, give up at $(date -d "@$deadline" +%H:%M))"
-      sleep "$retry"
+      [ "$SECONDS" -ge "$(( wait_min * 60 ))" ] && break
+      owner="$(lock_owner_line)"
+      if [ "$owner" != "?" ] && [ "$owner" != "$said" ]; then   # "?": just released, or owner not written yet
+        echo "$DICTUS_LOCK_NAME lock held by: $owner (waiting, give up at $give_up_at)"; said="$owner"
+      fi
+      sleep "$poll"
     done
     echo "LOCK TIMEOUT after $wait_min min: $DICTUS_LOCK_NAME lock held by [$(lock_owner_line)]"; exit 1 ;;
   release)

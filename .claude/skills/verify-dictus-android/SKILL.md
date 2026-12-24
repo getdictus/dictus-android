@@ -54,7 +54,7 @@ Take the Pixel lock first. Other threads install APKs on the same phone; the loc
 
 ```bash
 H=.claude/skills/verify-dictus-android/helpers
-$H/lock.sh acquire                # waits (retry every 60 s, max 30 min) while another session holds it
+$H/lock.sh acquire                # waits (takes it 1 to 2 s after its release, max 30 min) while another session holds it
 $H/lock.sh status                 # free / held by this session / held by another session: token=… session=…
 $H/launch.sh                      # build + install -r + IME + launch
 $H/launch.sh --no-build           # same, reusing app/build/outputs/apk/libre/debug/app-libre-debug.apk
@@ -293,7 +293,7 @@ Without access to that repo (no `gh` login, offline), use the espeak clips above
 
 **The emulator lock** is the Pixel lock's code (`lock.sh` with `DICTUS_LOCK_NAME=emulator`): atomic `mkdir`, a token unique to the session in `owner` and in the session's `token.emulator`, release by the owner only; `DICTUS_LOCK_NAME=emulator $H/lock.sh status` shows the owner. `start` adds three rules:
 
-- It waits while another session holds the lock, or while any `qemu-system` or Gradle daemon runs (retry every 2 min, give up after 30 min; `DICTUS_EMU_WAIT_MIN=0` refuses at once). It waits for a free machine before taking the lock, so a waiting session never blocks a build.
+- It waits while another session holds the lock, or while any `qemu-system` or Gradle daemon runs (looks every 2 s, prints only when that changes, gives up after 30 min; `DICTUS_EMU_WAIT_MIN=0` refuses at once). It waits for a free machine before taking the lock, so a waiting session never blocks a build.
 - A lock older than 45 min while no `qemu-system` and no `pw-loopback` runs is stale: `start` passes `DICTUS_LOCK_STALE_MIN=45` to `lock.sh acquire`, which removes it and prints its owner (age from the owner's `since=`, else the directory's mtime). Stale recovery, `mkdir` and the owner write run under one `flock` on `.emulator-lock.flock`, and the owner token is read again just before removal, so two sessions never take the lock at once and none removes a lock just taken. The Pixel lock has no stale rule.
 - `stop` refuses while another session holds the lock: it prints the owner and exits 1. `stop N --force` stops the instance anyway (only when that session is gone); the lock stays with its owner until it is stale.
 - A failed `start` undoes itself (emulator, virtual mic, lock). Hold the lock only while the emulator is in use: `stop` as soon as the check is done, then `mcp__argent__stop-all-simulator-servers { devices: ["emulator-5554"] }`.

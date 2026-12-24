@@ -14,7 +14,7 @@
 #   emulator-mic.sh status           lock owner, then per instance: pids, serial, PipeWire nodes
 # N defaults to 1; the serial is emulator-<5552+2N> (N=1 -> emulator-5554). One emulator at a
 # time on this machine (12 GB): start waits while another session holds the emulator lock, or
-# while any qemu-system or Gradle daemon runs (retry every 2 min, up to 30 min). A lock older than
+# while any qemu-system or Gradle daemon runs (looks every 2 s, up to 30 min). A lock older than
 # 45 min with no qemu-system and no pw-loopback running is stale: lock.sh acquire removes it under
 # the lock's flock and says so.
 # Overrides: DICTUS_AVD (dictus_api35), DICTUS_EMU_MEMORY (2048), DICTUS_EMU_WAIT_MIN (30, 0 =
@@ -31,7 +31,7 @@ STATE_ROOT="$DICTUS_PROOFS/emulator-mic"
 running_emulators() { pgrep -a '^qemu-system' || true; }
 running_gradle() { pgrep -af '^[^ ]*java .*GradleDaemon' || true; }
 running_loopbacks() { pgrep -ax pw-loopback || true; }
-WAIT_MIN="${DICTUS_EMU_WAIT_MIN:-30}"; RETRY_SEC=120; STALE_MIN="${DICTUS_EMU_STALE_MIN:-45}"
+WAIT_MIN="${DICTUS_EMU_WAIT_MIN:-30}"; POLL_SEC=2; STALE_MIN="${DICTUS_EMU_STALE_MIN:-45}"
 
 cmd="${1:-status}"
 die() { echo "error: $*" >&2; exit 1; }
@@ -62,14 +62,18 @@ other_instances_running() {
   return 1
 }
 
-# Wait (RETRY_SEC, up to WAIT_MIN) until no emulator and no Gradle daemon runs on this machine.
+# Wait (up to WAIT_MIN) until no emulator and no Gradle daemon runs on this machine. Looks every
+# POLL_SEC, prints only when what it waits for changes.
 wait_machine_idle() {
-  local deadline=$(( $(date +%s) + WAIT_MIN * 60 )) busy
+  local deadline=$(( $(date +%s) + WAIT_MIN * 60 )) busy said=""
   while busy="$(running_emulators; running_gradle)"; [ -n "$busy" ]; do
-    [ -d "$DICTUS_LOCK" ] && echo "emulator lock held by: $(lock_owner_line)"
-    [ "$(( $(date +%s) + RETRY_SEC ))" -gt "$deadline" ] && die "machine still busy after $WAIT_MIN min: $(echo "$busy" | cut -c1-160)"
-    echo "busy (an emulator or a Gradle build runs), retry in $RETRY_SEC s:"; echo "$busy" | cut -c1-160
-    sleep "$RETRY_SEC"
+    [ "$(date +%s)" -ge "$deadline" ] && die "machine still busy after $WAIT_MIN min: $(echo "$busy" | cut -c1-160)"
+    if [ "$busy" != "$said" ]; then
+      [ -d "$DICTUS_LOCK" ] && echo "emulator lock held by: $(lock_owner_line)"
+      echo "busy (an emulator or a Gradle build runs), waiting:"; echo "$busy" | cut -c1-160
+      said="$busy"
+    fi
+    sleep "$POLL_SEC"
   done
 }
 
@@ -111,7 +115,7 @@ start() {
   # Wait for the machine before taking the lock, so a build elsewhere is not blocked by an idle
   # holder; check again once the lock is ours.
   wait_machine_idle
-  DICTUS_LOCK_STALE_MIN="$STALE_MIN" DICTUS_LOCK_WAIT_MIN="$WAIT_MIN" DICTUS_LOCK_RETRY_SEC="$RETRY_SEC" \
+  DICTUS_LOCK_STALE_MIN="$STALE_MIN" DICTUS_LOCK_WAIT_MIN="$WAIT_MIN" \
     "$H/lock.sh" acquire "emulator-mic $N" \
     || die "emulator lock not acquired (see the owner above); nothing started"
   # From here a failure undoes this start (emulator, virtual mic, lock): nothing is left half up.
@@ -161,11 +165,11 @@ start() {
   echo "$qpid" > "$STATE/emulator.pid"
   echo "emulator: avd=$AVD serial=$SERIAL pid=$(cat "$STATE/emulator.pid") source=$MIC sink=$SPK (log $STATE/emulator.log)"
 
-  local timeout="${DICTUS_EMU_BOOT_TIMEOUT:-300}" t=0
+  local timeout="${DICTUS_EMU_BOOT_TIMEOUT:-300}" boot_start=$SECONDS
   until booted; do
     [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ] || die "emulator exited during boot (see $STATE/emulator.log)"
-    [ "$t" -ge "$timeout" ] && die "no boot_completed after ${timeout}s"
-    sleep 5; t=$((t + 5))
+    [ $((SECONDS - boot_start)) -ge "$timeout" ] && die "no boot_completed after ${timeout}s"
+    sleep 1
   done
   if grep -F "Could not init \`pa' audio driver" "$STATE/emulator.log" >/dev/null; then
     die "the emulator has no PulseAudio input, the virtual mic would be silent (see $STATE/emulator.log)"
@@ -175,7 +179,7 @@ start() {
     || die "'adb emu avd hostmicon' failed: the guest would record silence"
   echo "$SERIAL" > "$STATE/serial"
   trap - EXIT
-  echo "booted in ~${t}s"
+  echo "booted in ~$((SECONDS - boot_start))s"
   echo "SERIAL $SERIAL"
 }
 
