@@ -442,7 +442,7 @@ private fun StepRow(state: ModelPreparationStepState, label: String, value: Stri
  * A line that shrinks to fit its width, down to [minScale], as iOS's `lineLimit(1)` with
  * `minimumScaleFactor`: on a 360 dp phone two lines were cut with « … » (#339), and wrapping them
  * would push the buttons off the smallest screens. Still too long at [minScale] (a large font
- * size), it wraps.
+ * size), it wraps, at its full size.
  */
 @Composable
 private fun OneLineText(
@@ -461,7 +461,7 @@ private fun OneLineText(
         // size, so the width is not proportional to it.
         val styles = (20 downTo (minScale * 20).roundToInt()).map { base.copy(fontSize = fontSize * (it / 20f)) }
         val style = styles.firstOrNull { measurer.measure(text, it, softWrap = false).size.width <= constraints.maxWidth }
-        Text(text = text, color = color, style = style ?: styles.last())
+        Text(text = text, color = color, style = style ?: base.copy(fontSize = fontSize))
     }
 }
 

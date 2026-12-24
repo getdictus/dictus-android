@@ -16,6 +16,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.model.ModelCatalog
 import dev.pivisolutions.dictus.models.ModelPreparationTarget
@@ -74,6 +75,16 @@ class ModelPreparationFitTest {
 
         val title = layoutOf("Le modèle vocal n’a pas pu être préparé")
         assertFalse("the title is cut", title.isLineEllipsized(title.lineCount - 1))
+    }
+
+    @Test
+    @Config(qualifiers = "fr-w914dp-h914dp-hdpi")
+    fun `a line that wraps anyway with a large font keeps its size`() {
+        setScreen(width = 341.dp, height = 740.dp, install = ModelInstallState.Downloading(49), fontScale = 1.3f)
+
+        val caption = layoutOf("Le téléchargement continue si vous quittez l’app.")
+        assertEquals(2, caption.lineCount)
+        assertEquals(13.sp, caption.layoutInput.style.fontSize)
     }
 
     private fun assertOnOneWholeLine(text: String) {
