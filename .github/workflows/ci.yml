@@ -6,6 +6,13 @@ on:
   pull_request:
     branches: [ main, develop ]
 
+# A new push to a PR cancels the run of its previous commit. Each push to develop or main gets
+# a group of its own: in a shared group GitHub drops a pending run when a newer one queues,
+# even with cancel-in-progress false.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   lint:
     name: Lint
