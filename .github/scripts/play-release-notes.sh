@@ -40,7 +40,8 @@ section() {
 highlights() {
     sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$1" | awk -v separator="$2" 'BEGIN { RS = ""; FS = "\n" }
         NR == 1 { print $1; next }
-        /^## / { on = ($1 == "## Highlights"); next }
+        NF == 1 && $1 == "## Highlights" { on = 1; next }
+        NF == 1 && $1 == "## All changes" { on = 0 }
         on { print "• " $1 separator $2 }'
 }
 

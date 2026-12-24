@@ -64,6 +64,10 @@ done
 printf 'Nouveautés de la 4.0.0 \r\n\r\n## Highlights \r\n\r\nUn \r\nPremier point. \r\n \r\nDeux\r\nSecond point.\r\n\r\n## All changes\r\n\r\nTrois\r\nPas ici.\r\n' > ReleaseNotes/4.0.0/fr.txt
 assert_note v4.0.0 fr-FR $'Nouveautés de la 4.0.0\n• Un : Premier point.\n• Deux : Second point.'
 
+# A highlight's title may start with "## ": only a marker alone in its paragraph opens a section.
+printf 'T\n\n## Highlights\n\nUn\nPremier.\n\n## Titres\nDeuxième.\n\n## All changes\nTroisième.\n\n## All changes\n\nA\nPas ici.\n' > ReleaseNotes/4.0.0/fr.txt
+assert_note v4.0.0 fr-FR $'T\n• Un : Premier.\n• ## Titres : Deuxième.\n• ## All changes : Troisième.'
+
 # Highlights over 500 characters fall back too.
 printf 'T\n\n## Highlights\n\nUn\n%s\n\n## All changes\n\nA\nB.\n' "$fits" > ReleaseNotes/4.0.0/fr.txt
 assert_note v4.0.0 fr-FR "Dictus 4.0.0 : améliorations et corrections. Détails : https://github.com/getdictus/dictus-android/releases/tag/v4.0.0"

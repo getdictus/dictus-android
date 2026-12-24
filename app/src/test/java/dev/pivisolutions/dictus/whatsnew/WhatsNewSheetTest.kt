@@ -20,6 +20,10 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.pivisolutions.dictus.core.releasenotes.ReleaseNotes
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import org.junit.Assert.assertEquals
@@ -132,6 +136,53 @@ class WhatsNewSheetTest {
 
         composeTestRule.onNode(more).assertExists()
         composeTestRule.onNodeWithTag("whatsNew.continue").assertIsDisplayed()
+    }
+
+    /** Draws frames until the sheet is recorded as seen, one second at most. */
+    private fun drawUntilShown() = repeat(60) {
+        if (shown == 0) composeTestRule.mainClock.advanceTimeByFrame()
+    }
+
+    @Test
+    fun `the sheet is recorded as seen once it is on screen, not before its entrance`() {
+        composeTestRule.mainClock.autoAdvance = false
+        setSheet()
+
+        drawUntilShown()
+
+        assertEquals(1, shown)
+        composeTestRule.onNodeWithTag("whatsNew.continue").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the sheet is not recorded as seen while the app is not in front`() {
+        val owner = object : LifecycleOwner {
+            override val lifecycle = LifecycleRegistry.createUnsafe(this)
+        }
+        owner.lifecycle.currentState = Lifecycle.State.STARTED
+        composeTestRule.setContent {
+            CompositionLocalProvider(LocalLifecycleOwner provides owner) {
+                DictusTheme { WhatsNewSheet(notes, onShown = { shown++ }, onFinish = {}) }
+            }
+        }
+        composeTestRule.onNodeWithTag("whatsNew.continue").assertIsDisplayed()
+        assertEquals(0, shown)
+
+        composeTestRule.runOnIdle { owner.lifecycle.currentState = Lifecycle.State.RESUMED }
+        composeTestRule.waitForIdle()
+        assertEquals(1, shown)
+    }
+
+    @Test
+    fun `Continuer tapped during the entrance records the sheet as seen`() {
+        composeTestRule.mainClock.autoAdvance = false
+        setSheet()
+        repeat(6) { composeTestRule.mainClock.advanceTimeByFrame() }
+
+        composeTestRule.onNodeWithTag("whatsNew.continue").performSemanticsAction(SemanticsActions.OnClick)
+
+        assertEquals(1, finished)
+        assertTrue("recorded $shown times", shown > 0)
     }
 
     @Test

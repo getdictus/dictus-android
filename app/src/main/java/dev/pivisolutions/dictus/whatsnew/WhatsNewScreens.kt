@@ -36,6 +36,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -66,6 +67,7 @@ import dev.pivisolutions.dictus.ui.boundedSheetMaxWidth
 import dev.pivisolutions.dictus.ui.onboarding.OnboardingMetrics
 import dev.pivisolutions.dictus.ui.onboarding.OnboardingPrimaryButton
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 
 /**
@@ -91,19 +93,13 @@ private val MinHeightForHalfSheet = 480.dp
  * full screen of rows read as a wall. Half a screen with the app behind it is what an update
  * deserves; dragging up reveals the full list.
  *
- * @param onShown the sheet is on screen with the app in front: record it as seen.
+ * @param onShown the sheet is on screen with the app in front, or was closed: record it as seen.
+ *     Can be called more than once.
  * @param onFinish Continuer, or the sheet dragged down.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WhatsNewSheet(notes: ReleaseNotes, onShown: () -> Unit, onFinish: () -> Unit) {
-    // Recorded once the app is really in front (iOS `recordSeenIfOnScreen`), so a sheet composed
-    // while the activity is still starting is not counted before the user can see it.
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(notes) {
-        lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
-        onShown()
-    }
     val configuration = LocalConfiguration.current
     val windowHeight = configuration.screenHeightDp.dp
     val opensFull = windowHeight < MinHeightForHalfSheet ||
@@ -111,6 +107,20 @@ fun WhatsNewSheet(notes: ReleaseNotes, onShown: () -> Unit, onFinish: () -> Unit
     // Turning the phone recreates the activity, and restoring a half-height sheet where there is
     // only the full height throws: the key keeps the two saved states apart.
     val sheetState = key(opensFull) { rememberModalBottomSheetState(skipPartiallyExpanded = opensFull) }
+    // Recorded once the user can see it: the app in front (iOS `recordSeenIfOnScreen`) and the sheet
+    // up, which Material composes hidden and then slides in. A launch left in between shows it again.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(notes, sheetState) {
+        combine(lifecycle.currentStateFlow, snapshotFlow { sheetState.isVisible }) { state, isVisible ->
+            isVisible && state.isAtLeast(Lifecycle.State.RESUMED)
+        }.first { it }
+        onShown()
+    }
+    // Closed while it slides in: seen too.
+    val finish = {
+        onShown()
+        onFinish()
+    }
     var sheetHeight by remember { mutableIntStateOf(0) }
     val showsAllChanges = opensFull || sheetState.targetValue == SheetValue.Expanded
     val scrollState = rememberScrollState()
@@ -140,7 +150,7 @@ fun WhatsNewSheet(notes: ReleaseNotes, onShown: () -> Unit, onFinish: () -> Unit
         else sheetState.requireOffset().roundToInt().coerceIn(0, sheetHeight / 2)
     }
     ModalBottomSheet(
-        onDismissRequest = onFinish,
+        onDismissRequest = finish,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
         sheetMaxWidth = boundedSheetMaxWidth(),
@@ -157,7 +167,7 @@ fun WhatsNewSheet(notes: ReleaseNotes, onShown: () -> Unit, onFinish: () -> Unit
             notes = notes,
             showsAllChanges = showsAllChanges,
             isCompact = windowHeight / 2 < CompactHalfHeight,
-            onFinish = onFinish,
+            onFinish = finish,
             scrollState = scrollState,
             hiddenHeight = hiddenHeight,
             liftedHeight = { if (showsAllChanges) 0 else sheetHeight / 2 - hiddenHeight() },
