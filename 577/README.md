@@ -16,4 +16,15 @@ App build: `f8779163e862ca3e8204c9ba48b0e5c18e5c6bf5`, debug, x86_64, named 1.6.
 
 The new install is simulated: the preferences file was replaced by an empty one, because the AVD is shared and clearing the app would have deleted its models. The rule reads nothing but that file.
 
-The PR head is now `4f9532ff0adfa8255452717039ff1d7fee69b8c2`. Its extra commit fixes a crash when the phone is turned with the sheet at half height, plus scripts, tests and docs. The captures were not redone; `WhatsNewSheetTest` covers the rotation.
+## Review fixes
+
+PR head: `f060011c666ffa6f84dd36baae6ebd6c42dacd1b`. The files above are from `f8779163` and were not redone; at normal text size the half-height and full-height sheets look the same.
+
+The files below compare `4f9532ff` (before) with `f060011c666ffa6f84dd36baae6ebd6c42dacd1b` (after). Same emulator, both named 1.6.0, the installed APK's SHA-256 checked against the local one, `last_version_seen` set back to 1.5.0 before each launch.
+
+| File | What it shows |
+| --- | --- |
+| `8-large-text.png` | 360 x 640 dp, text x1.35. Before, a drag on the notes opens the sheet and the last highlights cannot be read at half height. After, it scrolls them, and they end above « Continuer ». |
+| `9-landscape-1024x600.png` | a 1024 x 600 dp landscape window: half height before, full height after |
+| `10-rotation.png` | phone turned with the sheet at half height, then turned back, on the new head |
+| `review-fixes.log` | output of both scripted runs, crash count included. The rotation passes on `4f9532ff` too, which already had its fix; the crash itself was only reproduced in a unit test. |

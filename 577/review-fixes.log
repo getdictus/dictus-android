@@ -1,0 +1,57 @@
+== before
+Success
+  installed APK checked
+theme = light
+has_completed_onboarding = true
+1. 360x640 dp, text x1.35, half height, slow finger drag up on the notes
+  screen 1080x1920 at 480 dpi, text x1.35
+last_version_seen = 1.5.0
+  1-half: continuer=1 all_changes=0
+  1-dragged: continuer=1 all_changes=1
+  1-second-drag: continuer=1 all_changes=1
+2. 1024x600 dp landscape window
+  screen 2048x1200 at 320 dpi, text x1.0
+last_version_seen = 1.5.0
+  2-landscape: continuer=1 all_changes=0
+3. phone turned with the sheet at half height
+  screen reset at reset dpi, text x1.0
+last_version_seen = 1.5.0
+  3-portrait: continuer=1 all_changes=0
+  3-turned: continuer=1 all_changes=1
+  3-back: continuer=1 all_changes=0
+== after
+Success
+  installed APK checked
+theme = light
+has_completed_onboarding = true
+1. 360x640 dp, text x1.35, half height, slow finger drag up on the notes
+  screen 1080x1920 at 480 dpi, text x1.35
+last_version_seen = 1.5.0
+  1-half: continuer=1 all_changes=0
+  1-dragged: continuer=1 all_changes=0
+  1-second-drag: continuer=1 all_changes=1
+2. 1024x600 dp landscape window
+  screen 2048x1200 at 320 dpi, text x1.0
+last_version_seen = 1.5.0
+  2-landscape: continuer=1 all_changes=1
+3. phone turned with the sheet at half height
+  screen reset at reset dpi, text x1.0
+last_version_seen = 1.5.0
+  3-portrait: continuer=1 all_changes=0
+  3-turned: continuer=1 all_changes=1
+  3-back: continuer=1 all_changes=0
+4. after, 360x640 dp, text x1.35: slow drags 1 s apart, the last one goes past the end
+  screen 1080x1920 at 480 dpi, text x1.35
+last_version_seen = 1.5.0
+  4-drag1: continuer=1 all_changes=0
+  4-drag2: continuer=1 all_changes=0
+  4-drag3: continuer=1 all_changes=0
+  4-drag4: continuer=1 all_changes=0
+5. after, 393x829 dp phone, normal text: drag up, drag down, Continuer, relaunch
+  screen reset at reset dpi, text x1.0
+last_version_seen = 1.5.0
+  5-full: continuer=1 all_changes=1
+  5-half-again: continuer=1 all_changes=0
+  5-closed: continuer=0 all_changes=0
+  5-relaunch: continuer=0 all_changes=0
+crashes: 0
