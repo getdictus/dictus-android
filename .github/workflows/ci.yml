@@ -33,6 +33,29 @@ jobs:
           SHA: ${{ github.sha }}
         run: .github/scripts/find-verified-run.sh
 
+  # TEMPORARY, removed before review: the script on real develop commits, with the token and
+  # permissions of the job above.
+  dry-run:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EVENT: push
+      REF: refs/heads/develop
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          try() { echo "== $1"; REPO=$2 BEFORE=$3 SHA=$4 GITHUB_OUTPUT=/dev/stdout .github/scripts/find-verified-run.sh; echo "exit $?"; }
+          try "identical tree" "$GITHUB_REPOSITORY" c2ab80335390905f3a9adb20aeaa08736626f338 9824ed37a0c7883365212a0a238fa8bc8f57d40b
+          try "different tree" "$GITHUB_REPOSITORY" 340fcc84ed4644f628c478a0033d670f11099c16 fdc76fb92ae6e71aff71258a358dce9a50bd102a
+          try "re-run" "$GITHUB_REPOSITORY" 9824ed37a0c7883365212a0a238fa8bc8f57d40b ac7786600851048928155510654698550039d76b
+          try "build files changed" "$GITHUB_REPOSITORY" d07a7044c3529d423c91bf903f1216244f7f2141 81ca0569c0b9906682567554bb3b7c1bed05c166
+          try "API error, unknown repository" getdictus/does-not-exist c2ab80335390905f3a9adb20aeaa08736626f338 9824ed37a0c7883365212a0a238fa8bc8f57d40b
+          GH_TOKEN=invalid try "API error, invalid token" "$GITHUB_REPOSITORY" c2ab80335390905f3a9adb20aeaa08736626f338 9824ed37a0c7883365212a0a238fa8bc8f57d40b
+
   lint:
     name: Lint
     needs: reuse
