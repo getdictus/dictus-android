@@ -2,14 +2,18 @@ package dev.pivisolutions.dictus.service
 
 import dev.pivisolutions.dictus.core.logging.DictationTrace
 import dev.pivisolutions.dictus.core.logging.PrivacySafeLog
+import dev.pivisolutions.dictus.core.preferences.TranscriptionLanguage
 import dev.pivisolutions.dictus.core.service.DictationSource
 import dev.pivisolutions.dictus.core.service.TranscriptionOutcome
 import dev.pivisolutions.dictus.core.stats.DictationTally
 import dev.pivisolutions.dictus.core.stt.SttProvider
 import dev.pivisolutions.dictus.core.stt.SttTranscript
+import dev.pivisolutions.dictus.core.vocabulary.VocabularyReplacer
+import dev.pivisolutions.dictus.core.whisper.HesitationSounds
 import dev.pivisolutions.dictus.core.whisper.NonSpeechMarkers
 import dev.pivisolutions.dictus.core.whisper.SpokenPunctuation
 import dev.pivisolutions.dictus.core.whisper.TextPostProcessor
+import dev.pivisolutions.dictus.core.whisper.TranscriptLanguage
 import dev.pivisolutions.dictus.debug.LanguageResolution
 import dev.pivisolutions.dictus.debug.Timings
 import dev.pivisolutions.dictus.debug.TranscriptionDebugEntry
@@ -40,9 +44,9 @@ import kotlin.math.roundToInt
  *   for the same reason.
  * @param recordDebugEntry appends to the transcription debug log (#295), for the same reason: one
  *   entry per take the engine returned text for, words or not.
- * @param correctVocabulary `CustomVocabulary.corrected` (#203): the user's spellings, written over
+ * @param correctVocabulary `CustomVocabulary.outcome` (#203): the user's spellings, written over
  *   the engine's variants. Here for the same reason again, as iOS calls it in its coordinator, on
- *   the engine's text before any punctuation pass.
+ *   the engine's text before any other text pass.
  */
 internal class DictationTranscriber(
     private val ensureModel: suspend (modelKey: String) -> String?,
@@ -55,7 +59,7 @@ internal class DictationTranscriber(
     private val lastTranscription: LastTranscriptionStore,
     private val recordTally: suspend (text: String, audioSeconds: Int) -> DictationTally.Totals?,
     private val recordDebugEntry: suspend (TranscriptionDebugEntry) -> Unit,
-    private val correctVocabulary: suspend (String) -> String,
+    private val correctVocabulary: suspend (String) -> VocabularyReplacer.Outcome,
     private val timeoutFactor: (modelKey: String) -> Double = TranscriptionTimeout::factorFor,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
@@ -130,11 +134,17 @@ internal class DictationTranscriber(
                 return TranscriptionOutcome.Failed
             }
 
-            // Drop non-speech tags (#161), apply the vocabulary (#203), convert spoken
-            // punctuation cues and French spacing (#569), then post-process (trim + trailing
-            // punctuation/space). The debug log keeps the engine's own text, as iOS keeps
-            // `engineRaw` beside the corrected one.
-            val spokenText = correctVocabulary(NonSpeechMarkers.spokenText(transcript.text))
+            // Drop non-speech tags (#161), apply the vocabulary (#203), remove hesitation sounds
+            // (#582), convert spoken punctuation cues and French spacing (#569), then post-process
+            // (trim + trailing punctuation/space). The debug log keeps the engine's own text, as
+            // iOS keeps `engineRaw` beside the corrected one.
+            val vocabulary = correctVocabulary(NonSpeechMarkers.spokenText(transcript.text))
+            val language = if (honoursLanguage(providerId) && dictation.sttLanguage != TranscriptionLanguage.AUTO) {
+                dictation.sttLanguage
+            } else {
+                TranscriptLanguage.of(vocabulary.text) ?: dictation.keyboardLanguage
+            }
+            val spokenText = HesitationSounds.removed(vocabulary.text, language, vocabulary.writtenRanges)
             val punctuatedText = SpokenPunctuation.apply(spokenText, dictation.sttLanguage)
             val processedText = TextPostProcessor.process(punctuatedText)
             Timber.d("%s, t+=%dms", PrivacySafeLog.transcriptionProcessed(transcript.text, processedText), DictationTrace.elapsedMs())
@@ -195,8 +205,7 @@ internal class DictationTranscriber(
                 transcriptionMode = LanguageResolution.transcriptionModeDescription(dictation.transcriptionMode),
                 keyboardLanguage = dictation.keyboardLanguage,
                 sttLanguageCode = dictation.sttLanguage,
-                // Parakeet detects the language from the audio and ignores the code.
-                sttLanguageIsEffective = providerId != PARAKEET_PROVIDER_ID,
+                sttLanguageIsEffective = honoursLanguage(providerId),
             ),
             rawCharCount = raw.length,
             polishedCharCount = raw.length,
@@ -241,6 +250,9 @@ internal class DictationTranscriber(
 
     private companion object {
         const val PARAKEET_PROVIDER_ID = "parakeet"
+
+        /** Parakeet detects the language from the audio and ignores the code. */
+        fun honoursLanguage(providerId: String?): Boolean = providerId != PARAKEET_PROVIDER_ID
 
         fun elapsedMs(fromNanos: Long, toNanos: Long): Int = ((toNanos - fromNanos) / 1_000_000).toInt()
     }

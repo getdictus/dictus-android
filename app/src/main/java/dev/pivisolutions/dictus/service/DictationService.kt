@@ -159,7 +159,7 @@ class DictationService : Service(), DictationController {
             lastTranscription = LastTranscriptionStore.instance,
             recordTally = DictationTally(dataStore)::record,
             recordDebugEntry = { entry -> withContext(Dispatchers.IO) { transcriptionDebugStore.append(entry) } },
-            correctVocabulary = customVocabulary::corrected,
+            correctVocabulary = customVocabulary::outcome,
         )
     }
     private val transcriptionDebugStore: TranscriptionDebugStore by lazy {
