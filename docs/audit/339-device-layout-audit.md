@@ -30,20 +30,20 @@ Typing « bonj » into an empty Google Messages field in portrait sometimes gave
 
 ## Profiles
 
-Sizes, AVD setup and emulator limits are in [`docs/device-profiles.md`](../device-profiles.md). One contact sheet per profile, plus every capture and the measurements (`metrics.jsonl`), on `PROOFS_TODO`.
+Sizes, AVD setup and emulator limits are in [`docs/device-profiles.md`](../device-profiles.md). One contact sheet per profile, plus every capture and the measurements (`metrics.jsonl`), on [`proofs/581`](https://github.com/getdictus/dictus-android/tree/proofs/581/581).
 
 | Profile | Size (dp) | Density | Android | Navigation | Stands for | Contact sheet |
 | --- | --- | --- | --- | --- | --- | --- |
-| `petit55` | 360x640, 16:9 | hdpi | 10 | 3-button | small, old entry-level phones | SHEET |
-| `budget65` | 360x800, 20:9 | xhdpi | 12 | 3-button | entry-level phones | SHEET |
-| `std61` | 411x914, 20:9 | 420 dpi | 14 | gestures | standard phones | SHEET |
-| `grand67` | 411x891, 19.5:9 | xxxhdpi | 15 | gestures | large flagships | SHEET |
-| `ratio21` | 392x916, 21:9 | 440 dpi | 16 | 3-button | the tallest phones | SHEET |
-| `police` | 341x740, 19.5:9 | 506 dpi | 11 | gestures | font size 1.3 and larger display size | SHEET |
-| `fold-ferme` | 336x841 | 420 dpi | 14 | gestures | foldable, closed | SHEET |
-| `fold-ouvert` | 673x841 | 420 dpi | 14 | gestures | foldable, open | SHEET |
-| `tab8` | 800x1280, 16:10 | mdpi | 13 | 3-button | 8" tablets | SHEET |
-| `tab11` | 1280x800, 16:10 | xhdpi | 14 | gestures, taskbar | 11" tablets | SHEET |
+| `petit55` | 360x640, 16:9 | hdpi | 10 | 3-button | small, old entry-level phones | [sheet](https://github.com/getdictus/dictus-android/blob/proofs/581/581/petit55.jpg) |
+| `budget65` | 360x800, 20:9 | xhdpi | 12 | 3-button | entry-level phones | [sheet](https://github.com/getdictus/dictus-android/blob/proofs/581/581/budget65.jpg) |
+| `std61` | 411x914, 20:9 | 420 dpi | 14 | gestures | standard phones | [sheet](https://github.com/getdictus/dictus-android/blob/proofs/581/581/std61.jpg) |
+| `grand67` | 411x891, 19.5:9 | xxxhdpi | 15 | gestures | large flagships | [sheet](https://github.com/getdictus/dictus-android/blob/proofs/581/581/grand67.jpg) |
+| `ratio21` | 392x916, 21:9 | 440 dpi | 16 | 3-button | the tallest phones | [sheet](https://github.com/getdictus/dictus-android/blob/proofs/581/581/ratio21.jpg) |
+| `police` | 341x740, 19.5:9 | 506 dpi | 11 | gestures | font size 1.3 and larger display size | [sheet](https://github.com/getdictus/dictus-android/blob/proofs/581/581/police.jpg) |
+| `fold-ferme` | 336x841 | 420 dpi | 14 | gestures | foldable, closed | [sheet](https://github.com/getdictus/dictus-android/blob/proofs/581/581/fold-ferme.jpg) |
+| `fold-ouvert` | 673x841 | 420 dpi | 14 | gestures | foldable, open | [sheet](https://github.com/getdictus/dictus-android/blob/proofs/581/581/fold-ouvert.jpg) |
+| `tab8` | 800x1280, 16:10 | mdpi | 13 | 3-button | 8" tablets | [sheet](https://github.com/getdictus/dictus-android/blob/proofs/581/581/tab8.jpg) |
+| `tab11` | 1280x800, 16:10 | xhdpi | 14 | gestures, taskbar | 11" tablets | [sheet](https://github.com/getdictus/dictus-android/blob/proofs/581/581/tab11.jpg) |
 
 ### Why they cover 80 to 90 % of devices
 
