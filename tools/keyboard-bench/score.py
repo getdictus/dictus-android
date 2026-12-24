@@ -21,6 +21,9 @@ accent-sensitive ("tres" for "très" is a wrong word).
 A device run has no files of its own: what was typed is pasted into one text file per
 language, one sentence per line in corpus order, and passed with --typed.
 
+run.sh --baseline passes --reused for a language whose rows were kept from an earlier replay:
+the report says so, and leaves its times out when the emulator has restarted since.
+
 Usage:
     python3 -I tools/keyboard-bench/score.py --dir <run dir> [--dir <run dir>] --keyboard <name> [--commit <sha>]
     python3 -I tools/keyboard-bench/score.py --typed fr:<file> --typed en:<file> --keyboard <name>
@@ -99,7 +102,7 @@ def tap_us(r):
     return up if up >= 0 else int(r["down_us"])
 
 
-def tap_section(rows):
+def tap_section(rows, untimed=()):
     out = ["## Taps", "",
            "| lang | letter taps | wrong letter | of which a stray space | space taps | missed space | missed space landed on |",
            "|---|---:|---:|---:|---:|---:|---|"]
@@ -122,6 +125,8 @@ def tap_section(rows):
             "of the same session with each other, never with a device.", "",
             "| lang | key | taps | p50 | p95 | max |", "|---|---|---:|---:|---:|---:|"]
     for lang, rs in by_lang.items():
+        if lang in untimed:
+            continue
         # Timed by the key aimed at and what it typed: a space tap that typed `v` is neither.
         for kind, pick in (("letter", lambda r: r["intended"] != "space" and len(r["resolved"]) == 1),
                            ("space", lambda r: r["intended"] == "space" and r["resolved"] == "space")):
@@ -202,11 +207,22 @@ def main():
     parser.add_argument("--typed", action="append", default=[], metavar="LANG:FILE")
     parser.add_argument("--keyboard", required=True)
     parser.add_argument("--commit", default="unknown")
+    parser.add_argument("--reused", action="append", default=[], metavar="LANG:same-boot|other-boot DATE")
     args = parser.parse_args()
     if bool(args.dir) == bool(args.typed):
         parser.error("pass either --dir or --typed")
 
     lines = [f"# Keyboard measurement: {args.keyboard}", "", f"commit: `{args.commit}`", ""]
+    untimed = set()
+    for spec in args.reused:
+        lang, _, kept = spec.partition(":")
+        boot, _, date = kept.partition(" ")
+        note = f"**{lang}: reused, not replayed.** Kept baseline of {date}"
+        if boot != "same-boot":
+            untimed.add(lang)
+            note += ("; its times are left out, they compare within one emulator session only "
+                     "(`--baseline --fresh` to time it now)")
+        lines += [note + ".", ""]
     if args.typed:
         lines += text_section(typed_rows(args.typed))
         print("\n".join(lines))
@@ -221,7 +237,7 @@ def main():
     lines += text_section(texts)
     taps = gather("taps.tsv")
     if taps:
-        lines += tap_section(taps)
+        lines += tap_section(taps, untimed)
     commits = gather("commits.tsv")
     if commits:
         lines += commit_section(commits)

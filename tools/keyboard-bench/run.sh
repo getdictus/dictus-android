@@ -21,6 +21,13 @@
 # keyboard, as iOS's `--pair fr,en`; --keyboard-language en types them on the English one
 # (`--pair en,fr`). Pass --out too, so the two replays keep their own files.
 #
+# --baseline says the installed Dictus is a build of a develop commit, replayed to compare a branch
+# with. Its rows are kept outside git (baseline_cache.py), and the next --baseline run in exactly
+# the same state (commit, APK, run, bench, device, settings, learned words) reuses them instead of
+# typing for 3 minutes. The report says so, with the date. --fresh replays anyway and replaces the
+# kept rows. A build that is not a clean develop commit is refused, and without --baseline nothing
+# is ever reused or kept: a branch is always replayed.
+#
 # Writes taps.tsv, commits.tsv, texts.tsv and keys.tsv per language under
 # build/keyboard-bench/<keyboard>-<lang>/ and prints the report on stdout.
 set -euo pipefail
@@ -39,6 +46,8 @@ CONTEXT=""
 BILINGUAL=""
 KEYBOARD_LANGUAGE=""
 OUT="$ROOT/build/keyboard-bench"
+BASELINE=""
+FRESH=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -52,6 +61,8 @@ while [[ $# -gt 0 ]]; do
     --bilingual) BILINGUAL="$2"; shift 2 ;;
     --keyboard-language) KEYBOARD_LANGUAGE="$2"; shift 2 ;;
     --out) OUT="$2"; shift 2 ;;
+    --baseline) BASELINE=1; shift ;;
+    --fresh) FRESH=1; shift ;;
     *) echo "unknown argument $1" >&2; exit 2 ;;
   esac
 done
@@ -84,6 +95,11 @@ case "$KEYBOARD" in
   *) echo "pass --keyboard dictus|gboard" >&2; exit 2 ;;
 esac
 
+[[ -z "$FRESH" || -n "$BASELINE" ]] || { echo "--fresh goes with --baseline" >&2; exit 2; }
+# Gboard learns from what it types and shows no settings to compare: its replays are never kept.
+[[ -z "$BASELINE" || ( "$KEYBOARD" == dictus && "$MODE" == replay ) ]] \
+  || { echo "--baseline is for a Dictus replay" >&2; exit 2; }
+
 adbs() { adb -s "$SERIAL" "$@"; }
 
 # The keyboard the run is about, or a failure: stopping the Dictus app to set its language can
@@ -99,11 +115,28 @@ select_ime() {
   exit 1
 }
 
-adbs install -r -t "$HARNESS/debug/keyboard-bench-harness-debug.apk" >&2
-adbs install -r -t "$HARNESS/androidTest/debug/keyboard-bench-harness-debug-androidTest.apk" >&2
-adbs shell ime enable "$IME" >&2
+# Everything known to change this language's rows, read from the device (baseline_cache.py).
+baseline_state() {
+  python3 -I "$BENCH/baseline_cache.py" state --serial "$SERIAL" --lang "$lang" --layout "$layout" \
+    --sentences "$SENTENCES" --bench-dir "$BENCH" --harness "$HARNESS" --root "$ROOT"
+}
+
+installed=""
+install_harness() {
+  [[ -z "$installed" ]] || return 0
+  adbs install -r -t "$HARNESS/debug/keyboard-bench-harness-debug.apk" >&2
+  adbs install -r -t "$HARNESS/androidTest/debug/keyboard-bench-harness-debug-androidTest.apk" >&2
+  adbs shell ime enable "$IME" >&2
+  installed=1
+}
+
 COMMIT="$(git -C "$ROOT" rev-parse --short HEAD)"
 dirs=()
+notes=()
+if [[ -n "$BASELINE" ]]; then
+  STATE="$(mktemp -d)"
+  trap 'rm -rf "${STATE:?}"' EXIT
+fi
 IFS=, read -r -a langs <<< "$LANGS"
 for lang in "${langs[@]}"; do
   name="$KEYBOARD-$lang"
@@ -126,6 +159,24 @@ for lang in "${langs[@]}"; do
       python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set keyboard_partner_language fr >&2
     fi
   fi
+  if [[ -n "$BASELINE" ]]; then
+    baseline_state > "$STATE/before.json"
+    COMMIT="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["key"]["commit"][:8])' "$STATE/before.json")"
+    if [[ -z "$FRESH" ]]; then
+      mkdir -p "$OUT"
+      rm -rf "${OUT:?}/$name"
+      if kept="$(python3 -I "$BENCH/baseline_cache.py" get --state "$STATE/before.json" --out "$OUT/$name")"; then
+        echo "$name: REUSED, the baseline replayed on ${kept#* } (--fresh to replay it)" >&2
+        notes+=(--reused "$lang:$kept")
+        dirs+=(--dir "$OUT/$name")
+        continue
+      else
+        code=$?
+        [[ "$code" == 3 ]] || exit "$code"
+      fi
+    fi
+  fi
+  install_harness
   select_ime
   extra=()
   [[ -n "$SENTENCES" ]] && extra=(-e sentences "$SENTENCES")
@@ -137,6 +188,11 @@ for lang in "${langs[@]}"; do
   mkdir -p "$OUT"
   rm -rf "${OUT:?}/$name"
   adbs pull "/sdcard/Android/data/$APP_ID/files/$name" "$OUT/" >&2
+  if [[ -n "$BASELINE" ]]; then
+    baseline_state > "$STATE/after.json"
+    python3 -I "$BENCH/baseline_cache.py" keep --before "$STATE/before.json" --after "$STATE/after.json" \
+      --dir "$OUT/$name" --bench-dir "$BENCH"
+  fi
   dirs+=(--dir "$OUT/$name")
 done
 
@@ -146,5 +202,6 @@ if [[ "$MODE" == replay ]]; then
   [[ "$KEYBOARD" == dictus && -n "$CONTEXT" ]] && label="$label, spatial context $([[ "$CONTEXT" == true ]] && echo on || echo off)"
   [[ "$KEYBOARD" == dictus && -n "$BILINGUAL" ]] && label="$label, bilingual autocorrect $([[ "$BILINGUAL" == true ]] && echo on || echo off)"
   [[ -n "$KEYBOARD_LANGUAGE" ]] && label="$label, $KEYBOARD_LANGUAGE keyboard"
-  python3 -I "$BENCH/score.py" "${dirs[@]}" --keyboard "$label" --commit "$COMMIT"
+  [[ -n "$BASELINE" ]] && label="$label, develop baseline"
+  python3 -I "$BENCH/score.py" "${dirs[@]}" "${notes[@]}" --keyboard "$label" --commit "$COMMIT"
 fi

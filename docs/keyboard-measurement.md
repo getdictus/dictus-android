@@ -75,6 +75,10 @@ tools/keyboard-bench/run.sh --serial emulator-5554 --keyboard dictus > dictus.md
 (`dictus_prefs.py`, every other setting kept) and prints the report. The rows are in
 `build/keyboard-bench/<keyboard>-<lang>/`.
 
+For the develop side of a before/after, add `--baseline`: the same develop build in the same
+state is replayed once, then reused, and the report says so
+([README](../tools/keyboard-bench/README.md#the-develop-baseline)).
+
 **Gboard.** The Google APIs emulator images ship Gboard. Its languages live in its own
 settings, which no script can write, and `dictus_api35` returns to its snapshot at each
 boot, so add French once per emulator session, by hand:
