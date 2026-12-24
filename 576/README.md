@@ -1,6 +1,8 @@
 # Proofs for #576 (closes #557): key plane gaps as iOS
 
-PR head: `5267987391212569ffae8771f02458f60dad9d9d`. The installed APK was built from the same main sources as `7b3b8a51`; the commit after it only changes docs.
+PR head: `a4823d1e786cf3da7945f4640852d71723db4ad1`.
+
+The gap captures were taken on `52679873`. The review fix after it only changes which side a key's touch area grows to in right-to-left; nothing is drawn differently, so they still hold. The right-to-left captures show both builds.
 
 Boards show each keyboard at the same scale. The red marks on the right are the gaps above, between and below the rows, in dp (pt on iOS), and the grey figure is the key height.
 
@@ -12,6 +14,7 @@ Boards show each keyboard at the same scale. The red marks on the right are the 
 | [small-landscape.png](small-landscape.png) | the same, turned |
 | [standard-123.png](standard-123.png) | the `123` page with this PR, both orientations: the same gaps as the letters |
 | [number-row-on.png](number-row-on.png) | the debug number row on: letters keep the even grid, `123` sits at the bottom |
+| [rtl-landscape-taps.png](rtl-landscape-taps.png) | review fix: the same 8 taps before and after, system in Arabic, small phone turned |
 
 ## Measured gaps
 
@@ -39,6 +42,27 @@ The grid keeps the height it has on develop. It is shorter than iOS's when turne
 | y 1700 | upper half of the gap | `E` |
 | y 1716 | lower half of the gap | `d` |
 | y 1557 | strip above row 1 | `e` |
+
+## Right-to-left touch areas (review of `52679873`)
+
+Emulator `dictus_api35`, 640 x 360 dp landscape (`wm size 1080x1920`, `wm density 480`), system language Arabic (`ar-EG`), French AZERTY. The rows are mirrored. Same taps on both builds, 60 ms, y 516 px. Each APK's sha256 was checked on the device before the taps.
+
+| Tap at x | Where | Before `52679873` | After `a4823d1e` |
+| --- | --- | --- | --- |
+| 6 | left edge of the screen | nothing | `p` |
+| 180 | left strip, near `p` | nothing | `p` |
+| 372 | left end of `o` | `p` | `o` |
+| 434 | middle of `o` | `p` | `o` |
+| 540 | left part of `i` | `p` | `i` |
+| 1740 | right strip, near `a` | nothing | `a` |
+| 1914 | right edge of the screen | nothing | `a` |
+| 1488 | middle of `z` | `z` | `z` |
+
+`KeyTouchAreaRtlTest` runs the same check in unit tests, in both directions, on all ten keys.
+
+## Page heights with the number row (review of `52679873`)
+
+Not a visible defect: 384 x 800 dp at 2x with the number row on, `KeyboardScreen` renders 630 px (104 toolbar + 526 grid) on letters, `123`, `#+=` and the emoji picker. The five letter rows do add up to 528 px, but `KeyboardScreen` gives the grid a fixed height. With that height removed as an experiment, the letters page alone goes to 632 px and the new test fails. Test: `KeyboardHeightTest`, « with the number row every page has the same height to the px ».
 
 ## Method
 
