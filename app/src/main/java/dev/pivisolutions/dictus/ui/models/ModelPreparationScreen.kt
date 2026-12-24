@@ -15,6 +15,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,13 +27,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -56,8 +60,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.pivisolutions.dictus.R
@@ -73,6 +78,7 @@ import dev.pivisolutions.dictus.models.downloadedMegabytes
 import dev.pivisolutions.dictus.service.ModelInstallState
 import dev.pivisolutions.dictus.ui.DictusLogo
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 
 /** Where the screen is shown. Decides the subtitle. */
 enum class ModelPreparationContext {
@@ -197,7 +203,7 @@ fun ModelPreparationScreen(
         }
     }
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .background(colors.background)
@@ -205,13 +211,15 @@ fun ModelPreparationScreen(
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
                 .padding(horizontal = Metrics.horizontalPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
+            // Centred in the height, and its blocks have a fixed one, so nothing moves between
+            // phases. Taller than the window (a phone in landscape), the screen scrolls (#339).
+            verticalArrangement = Arrangement.Center,
         ) {
-            // Centred in the height, with fixed blocks between the two spacers, so the spacers
-            // never change size between phases.
-            Spacer(Modifier.weight(1f))
             PreparationRing(ring = ModelPreparationRing.of(phase), colors = colors)
             Title(phase, colors)
             Subtitle(phase, target, context, colors)
@@ -230,7 +238,6 @@ fun ModelPreparationScreen(
                 },
                 onClose = onClose,
             )
-            Spacer(Modifier.weight(1f))
         }
     }
 }
@@ -264,8 +271,8 @@ private fun Title(phase: ModelPreparationPhase, colors: PreparationColors) {
             else -> R.string.model_preparation_title
         },
     )
-    // Two lines, bottom-aligned, so a one-line title sits where the second line of a two-line
-    // one would.
+    // Room for two lines, bottom-aligned, so a one-line title sits where the second line of a
+    // two-line one would. A large font size may take a third: the screen scrolls.
     Box(
         modifier = Modifier
             .padding(top = Metrics.ringToTitle)
@@ -281,8 +288,6 @@ private fun Title(phase: ModelPreparationPhase, colors: PreparationColors) {
                 lineHeight = 36.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .fillMaxWidth()
                     .semantics { heading() },
@@ -320,8 +325,6 @@ private fun Subtitle(
                 fontSize = 17.sp,
                 lineHeight = 22.sp,
                 textAlign = TextAlign.Center,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -410,7 +413,7 @@ private fun StepRow(state: ModelPreparationStepState, label: String, value: Stri
                 )
             }
         }
-        Text(
+        OneLineText(
             text = label,
             color = when (state) {
                 ModelPreparationStepState.Pending -> colors.tertiary
@@ -419,8 +422,7 @@ private fun StepRow(state: ModelPreparationStepState, label: String, value: Stri
             },
             fontSize = 17.sp,
             fontWeight = if (state == ModelPreparationStepState.Running) FontWeight.SemiBold else FontWeight.Normal,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            minScale = 0.8f,
             modifier = Modifier.weight(1f),
         )
         if (value != null) {
@@ -433,6 +435,33 @@ private fun StepRow(state: ModelPreparationStepState, label: String, value: Stri
                 maxLines = 1,
             )
         }
+    }
+}
+
+/**
+ * A line that shrinks to fit its width, down to [minScale], as iOS's `lineLimit(1)` with
+ * `minimumScaleFactor`: on a 360 dp phone two lines were cut with « … » (#339), and wrapping them
+ * would push the buttons off the smallest screens. Still too long at [minScale] (a large font
+ * size), it wraps, at its full size.
+ */
+@Composable
+private fun OneLineText(
+    text: String,
+    color: Color,
+    fontSize: TextUnit,
+    fontWeight: FontWeight,
+    minScale: Float,
+    modifier: Modifier = Modifier,
+    textAlign: TextAlign = TextAlign.Start,
+) {
+    val base = LocalTextStyle.current.merge(fontWeight = fontWeight, textAlign = textAlign)
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier) {
+        // Measured step by step, 5 % at a time: the letter spacing does not shrink with the font
+        // size, so the width is not proportional to it.
+        val styles = (20 downTo (minScale * 20).roundToInt()).map { base.copy(fontSize = fontSize * (it / 20f)) }
+        val style = styles.firstOrNull { measurer.measure(text, it, softWrap = false).size.width <= constraints.maxWidth }
+        Text(text = text, color = color, style = style ?: base.copy(fontSize = fontSize))
     }
 }
 
@@ -502,14 +531,13 @@ private fun Caption(
                 } else {
                     R.string.model_preparation_stay
                 }
-                Text(
+                OneLineText(
                     text = stringResource(leaveNotice),
                     color = DictusColors.Accent,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
+                    minScale = 0.75f,
                     textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
