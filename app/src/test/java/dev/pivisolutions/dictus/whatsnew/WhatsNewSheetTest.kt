@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -98,6 +99,29 @@ class WhatsNewSheetTest {
         composeTestRule.onNode(more).assertDoesNotExist()
         val after = lastHighlight.getUnclippedBoundsInRoot()
         assertTrue("highlight ends at ${after.bottom}, button at ${button.top}", after.bottom <= button.top)
+        assertEquals(button.top, composeTestRule.onNodeWithTag("whatsNew.continue").getUnclippedBoundsInRoot().top)
+    }
+
+    @Test
+    @Config(qualifiers = "fr-w360dp-h640dp-xhdpi")
+    fun `a flick at half height carries the highlights to their end and leaves the sheet there`() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        setSheet()
+        val button = composeTestRule.onNodeWithTag("whatsNew.continue").getUnclippedBoundsInRoot()
+
+        // Let go before the end: 60 dp past the touch slop, in four frames.
+        composeTestRule.onNode(hasScrollAction()).performTouchInput {
+            down(center)
+            moveBy(Offset(0f, -viewConfiguration.touchSlop))
+            repeat(4) { moveBy(Offset(0f, -15.dp.toPx())) }
+            up()
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNode(more).assertDoesNotExist()
+        val lastHighlight = composeTestRule.onNodeWithText(notes.highlights.last().text, substring = true)
+            .getUnclippedBoundsInRoot()
+        assertTrue("highlight ends at ${lastHighlight.bottom}, button at ${button.top}", lastHighlight.bottom <= button.top)
         assertEquals(button.top, composeTestRule.onNodeWithTag("whatsNew.continue").getUnclippedBoundsInRoot().top)
     }
 

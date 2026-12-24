@@ -3,6 +3,7 @@ package dev.pivisolutions.dictus.whatsnew
 import android.content.res.Configuration
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -113,17 +114,22 @@ fun WhatsNewSheet(notes: ReleaseNotes, onShown: () -> Unit, onFinish: () -> Unit
     var sheetHeight by remember { mutableIntStateOf(0) }
     val showsAllChanges = opensFull || sheetState.targetValue == SheetValue.Expanded
     val scrollState = rememberScrollState()
+    val flingBehavior = ScrollableDefaults.flingBehavior()
     // A drag up moves a Material sheet before its content. At half height, highlights that do not
     // fit (short phone, large text) scroll to their end first; dragging on then opens the sheet.
-    val highlightsFirst = remember(scrollState, showsAllChanges) {
+    val highlightsFirst = remember(scrollState, flingBehavior, showsAllChanges) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
                 if (showsAllChanges || available.y >= 0) Offset.Zero
                 else Offset(0f, -scrollState.dispatchRawDelta(-available.y))
 
-            override suspend fun onPreFling(available: Velocity): Velocity =
-                if (showsAllChanges || available.y >= 0 || !scrollState.canScrollForward) Velocity.Zero
-                else available
+            // The flick is theirs too: it carries them to their end at most, and none is left to
+            // open the sheet.
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (showsAllChanges || available.y >= 0 || !scrollState.canScrollForward) return Velocity.Zero
+                scrollState.scroll { with(flingBehavior) { performFling(-available.y) } }
+                return available
+            }
         }
     }
     // The sheet is always full height and slides: this much of it is under the screen's edge. At most
