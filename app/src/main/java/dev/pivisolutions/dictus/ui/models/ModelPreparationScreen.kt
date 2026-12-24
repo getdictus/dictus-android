@@ -423,8 +423,7 @@ private fun StepRow(state: ModelPreparationStepState, label: String, value: Stri
             },
             fontSize = 17.sp,
             fontWeight = if (state == ModelPreparationStepState.Running) FontWeight.SemiBold else FontWeight.Normal,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            // Wraps on a 360 dp phone, where iOS shrinks the text: it was cut with « … » (#339).
             modifier = Modifier.weight(1f),
         )
         if (value != null) {
@@ -512,8 +511,6 @@ private fun Caption(
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

@@ -3,11 +3,14 @@ package dev.pivisolutions.dictus.ui.models
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.pivisolutions.dictus.core.theme.DictusTheme
@@ -15,6 +18,7 @@ import dev.pivisolutions.dictus.model.ModelCatalog
 import dev.pivisolutions.dictus.models.ModelPreparationTarget
 import dev.pivisolutions.dictus.service.ModelInstallState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,7 +28,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The wait for a model on a phone in landscape (#339): the screen is taller than the window, and
- * the download card, « Réessayer » and « Fermer » were below its bottom edge, out of reach.
+ * the download card, « Réessayer » and « Fermer » were below its bottom edge, out of reach. On a
+ * 360 dp phone in portrait, two of its lines ended in « … ».
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "fr-w914dp-h914dp-xhdpi")
@@ -50,14 +55,29 @@ class ModelPreparationFitTest {
         assertEquals(TITLE_BOTTOM_IN_PORTRAIT, title.bottom.value, 0.5f)
     }
 
-    private fun setScreen(width: Dp, height: Dp) {
+    @Test
+    fun `on a 360 dp phone no line of the download is cut`() {
+        setScreen(width = 360.dp, height = 640.dp, install = ModelInstallState.Downloading(49))
+
+        assertNotCut("Préparation pour ce téléphone")
+        assertNotCut("Le téléchargement continue si vous quittez l’app.")
+    }
+
+    private fun assertNotCut(text: String) {
+        val layouts = mutableListOf<TextLayoutResult>()
+        composeTestRule.onNodeWithText(text).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val layout = layouts.single()
+        assertFalse("« $text » is cut", (0 until layout.lineCount).any(layout::isLineEllipsized))
+    }
+
+    private fun setScreen(width: Dp, height: Dp, install: ModelInstallState = ModelInstallState.Failed) {
         composeTestRule.setContent {
             DictusTheme {
                 Box(modifier = Modifier.size(width, height)) {
                     ModelPreparationScreen(
                         target = ModelPreparationTarget(
                             info = ModelCatalog.findByKey("base")!!,
-                            install = ModelInstallState.Failed,
+                            install = install,
                         ),
                         engine = null,
                         context = ModelPreparationContext.ModelSelection,
