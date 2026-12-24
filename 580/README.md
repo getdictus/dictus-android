@@ -1,6 +1,7 @@
 # Proofs for #580 (closes #433): bilingual French + English autocorrect on by default
 
 - **Head tested:** `e6e68acc1d9218a33e68140cc84332a64cecc123`. **Before:** develop `9824ed37a0c7883365212a0a238fa8bc8f57d40b`.
+- **PR head:** `a88447d06d7500baaef777dcf0767f66b96e35c5`, which only changes logging after the tested commit.
 - **Where:** emulator `dictus_api35` (Android 15), 2026-12-24, French keyboard, debug builds with `-Pdictus.emulatorAbi=true`. Each installed APK was checked by sha256 against its build (`installed.txt`).
 
 ## Typing
