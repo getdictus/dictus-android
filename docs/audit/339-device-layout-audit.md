@@ -4,14 +4,14 @@ Run on 2026-12-24 on `develop` `9824ed37`. The keyboard and the app screens, in 
 
 ## Result
 
-**No release blocker.** No key is cut on any profile, in portrait or landscape. Five visible defects: four are fixed by #578 and #579, the fifth belongs to the key grid and is left to #557 and #135. Two cosmetic ones are left as they are.
+**No release blocker.** No key is cut on any profile, in portrait or landscape. Five visible defects, all present in `9824ed37`: #578 and #579 fix four of them, and the release build needs both merged. The fifth belongs to the key grid and is left to #557 and #135. Two cosmetic ones are left as they are.
 
 | # | Severity | Defect | Profiles | Capture | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Visible | « On prépare votre modèle » does not scroll in landscape. The progress card is cut, and after a failed download « Réessayer » is out of reach until the phone is turned back | phones and `fold-ferme`, landscape | `petit55` and `grand67`, `07-attente-modele-paysage` | Fixed by #578 |
-| 2 | Visible | Same screen: « Préparation pour ce téléphone » and « Le téléchargement continue si vous quittez l'app. » end in « … ». With the large font, so does the title of the failure page | `petit55`, `budget65`, `police`, `fold-ferme` | `07-attente-modele-portrait` | Fixed by #578 |
-| 3 | Visible | Android 15 and later, light theme: ⌄ and the keyboard button under the keys are white on near white | `grand67` | `clair-20-clavier-lettres-portrait` | Fixed by #579 |
-| 4 | Visible | The strip under the light keyboard is black up to Android 14, grey on Android 16 with 3 buttons | every profile but `grand67` | `clair-20-clavier-lettres-portrait` | Fixed by #579 |
+| 1 | Visible | « On prépare votre modèle » does not scroll in landscape. The progress card is cut, and after a failed download « Réessayer » is out of reach until the phone is turned back | phones and `fold-ferme`, landscape | `petit55` and `grand67`, `07-attente-modele-paysage` | Fix in #578 |
+| 2 | Visible | Same screen: « Préparation pour ce téléphone » and « Le téléchargement continue si vous quittez l'app. » end in « … ». With the large font, so does the title of the failure page | `petit55`, `budget65`, `police`, `fold-ferme` | `07-attente-modele-portrait` | Fix in #578 |
+| 3 | Visible | Android 15 and later, light theme: ⌄ and the keyboard button under the keys are white on near white | `grand67` | `clair-20-clavier-lettres-portrait` | Fix in #579 |
+| 4 | Visible | The strip under the light keyboard is black up to Android 14, grey on Android 16 with 3 buttons | every profile but `grand67` | `clair-20-clavier-lettres-portrait` | Fix in #579 |
 | 5 | Visible | In landscape the keyboard leaves 49 dp under the status bar. Google Messages' field is clipped while typing, and hidden while recording | `fold-ferme` | `20-clavier-lettres-paysage`, `25-clavier-dictee-paysage` | Key grid, see below |
 | 6 | Cosmetic | « C'est prêt » in landscape: the button hides the title until the page is scrolled | phones, landscape | `06-pret-paysage` | Not fixed, see below |
 | 7 | Cosmetic | « Microphone » in landscape: the button hides the explanation, and the title on `police` | phones, landscape | `04-microphone-paysage` | Not fixed, see below |
@@ -47,9 +47,9 @@ Sizes, AVD setup and emulator limits are in [`docs/device-profiles.md`](../devic
 | `tab8` | 800x1280, 16:10 | mdpi | 13 | 3-button | 8" tablets | [sheet](https://github.com/getdictus/dictus-android/blob/proofs/581/581/tab8.jpg) |
 | `tab11` | 1280x800, 16:10 | xhdpi | 14 | gestures, taskbar | 11" tablets | [sheet](https://github.com/getdictus/dictus-android/blob/proofs/581/581/tab11.jpg) |
 
-### Why they cover 80 to 90 % of devices
+### Which devices they stand for
 
-Read on 2026-12-23. No public source crosses screen size, density and Android version, so coverage is argued one axis at a time.
+Read on 2026-12-23. The target was 80 to 90 % of the Android devices in use. It is met on the Android version alone (93.0 %). No public source crosses version, screen size and density, so there is no combined figure, and the size statistics below include iPhones and iPads: they show which sizes are common, not a share of Android devices.
 
 - **Android version.** Google Play distribution of 2026-10-01, via [composables.com](https://composables.com/android-distribution-chart): API 29 5.7 %, 30 10.5 %, 31 9.6 %, 33 11.8 %, 34 15.3 %, 35 14.7 %, 36 25.4 %. The seven versions used add up to 93.0 %. [StatCounter, November 2026](https://gs.statcounter.com/android-version-market-share/mobile-tablet/worldwide), phones and tablets, gives Android 17 10.94 %, which no profile covers.
 - **Phone size.** [StatCounter, November 2026](https://gs.statcounter.com/screen-resolution-stats/mobile/worldwide), iPhones included: 414x896 12.29 %, 360x800 9.19 %, 384x832 6.61 %, 390x844 5 %, 393x873 3.91 %, 360x780 3.03 %. All are 360 to 414 dp wide and 780 to 896 dp high. The phone profiles go from 341 to 411 dp wide and 640 to 916 dp high.
