@@ -1,7 +1,7 @@
 # Proofs for #580 (closes #433): bilingual French + English autocorrect on by default
 
 - **Head tested:** `e6e68acc1d9218a33e68140cc84332a64cecc123`. **Before:** develop `9824ed37a0c7883365212a0a238fa8bc8f57d40b`.
-- **PR head:** `a88447d06d7500baaef777dcf0767f66b96e35c5`, which only changes logging after the tested commit.
+- **PR head:** `7bdeeaf7efa397aa3a16232479e0b66222fbd4f0`. After the tested commit, `a88447d0` only changes logging, and `7bdeeaf7` only changes what happens while suggestions and autocorrect are both off (see [Review fix](#review-fix-both-settings-off)). Nothing visible changes, so the captures and the bench were not redone.
 - **Where:** emulator `dictus_api35` (Android 15), 2026-12-24, French keyboard, debug builds with `-Pdictus.emulatorAbi=true`. Each installed APK was checked by sha256 against its build (`installed.txt`).
 
 ## Typing
@@ -42,3 +42,7 @@ In the `mixed-1071` report, `Its` is listed as missed: the table looks at each s
 ## Not proven here
 
 Real fingers on a real phone.
+
+## Review fix: both settings off
+
+`review-both-off.txt`: the same tests on `a88447d0` (4 fail) and on the fix (all pass). They run the real keyboard service, typed key by key into a text field, with small test dictionaries. No emulator was used: the fix has no visible effect.

@@ -1,0 +1,19 @@
+Conditions: French keyboard, bilingual correction on (default), Suggestions and Autocorrect both off.
+Type "see you " 100 times, open another field, turn one of the two back on, type "jusge".
+The list is the words from the old text that the first lookups read.
+
+BEFORE (a88447d0 + the new tests): 27 tests, 4 failed
+  BilingualWordCaptureTest
+    words typed with suggestions and autocorrect off are not voted when autocorrect comes back
+      expected:<[]> but was:<[see, see, you, you, see, see, you, you, ...
+    nor when suggestions come back
+      expected:<[]> but was:<[see, see, you, you, see, see, you, you, ...
+    a word still pending when both go off is dropped
+      expected:<[]> but was:<[you, you]>
+  NativeTrieBilingualTest
+    pending words are capped, the last ones vote
+      1000 words voted
+  Passing before too: with suggestions alone / with autocorrect alone, English words still turn the window
+
+AFTER (7bdeeaf7efa397aa3a16232479e0b66222fbd4f0): the same 27 tests pass
+  Whole ime module: 1409 tests, 0 failed, 1 skipped. :ime:lintDebug passes.
