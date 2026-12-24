@@ -57,6 +57,7 @@ class ModelPreparationFitTest {
     }
 
     @Test
+    @Config(qualifiers = "fr-w914dp-h914dp-hdpi")
     fun `on a 360 dp phone the download stays on its lines, none cut`() {
         setScreen(width = 360.dp, height = 640.dp, install = ModelInstallState.Downloading(49))
 

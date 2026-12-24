@@ -79,6 +79,7 @@ import dev.pivisolutions.dictus.models.downloadedMegabytes
 import dev.pivisolutions.dictus.service.ModelInstallState
 import dev.pivisolutions.dictus.ui.DictusLogo
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 
 /** Where the screen is shown. Decides the subtitle. */
 enum class ModelPreparationContext {
@@ -458,13 +459,14 @@ private fun OneLineText(
     modifier: Modifier = Modifier,
     textAlign: TextAlign = TextAlign.Start,
 ) {
-    val style = LocalTextStyle.current.merge(fontSize = fontSize, fontWeight = fontWeight)
+    val base = LocalTextStyle.current.merge(fontWeight = fontWeight, textAlign = textAlign)
     val measurer = rememberTextMeasurer()
     BoxWithConstraints(modifier) {
-        val fullWidth = measurer.measure(text, style, softWrap = false).size.width
-        // 1 % under the exact fit: glyph widths are rounded, and one pixel over would wrap.
-        val scale = if (fullWidth <= constraints.maxWidth) 1f else (0.99f * constraints.maxWidth / fullWidth).coerceAtLeast(minScale)
-        Text(text = text, color = color, textAlign = textAlign, style = style.copy(fontSize = fontSize * scale))
+        // Measured step by step, 5 % at a time: the letter spacing does not shrink with the font
+        // size, so the width is not proportional to it.
+        val styles = (20 downTo (minScale * 20).roundToInt()).map { base.copy(fontSize = fontSize * (it / 20f)) }
+        val style = styles.firstOrNull { measurer.measure(text, it, softWrap = false).size.width <= constraints.maxWidth }
+        Text(text = text, color = color, style = style ?: styles.last())
     }
 }
 
