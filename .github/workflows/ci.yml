@@ -51,27 +51,6 @@ jobs:
       - name: Run unit tests
         run: ./gradlew test ${{ github.event_name == 'pull_request' && '-x testReleaseUnitTest' || '' }}
 
-      # TEMPORARY, removed before review: test counts before and after, from the XML reports.
-      - name: Measure
-        if: always()
-        run: |
-          count() { python3 - "$1" <<'PY'
-          import glob, sys, collections, xml.etree.ElementTree as E
-          c = collections.Counter()
-          for f in glob.glob('*/build/test-results/*/TEST-*.xml'):
-              r = E.parse(f).getroot(); p = f.split('/')
-              for k in ('tests', 'skipped', 'failures', 'errors'):
-                  c[p[0], p[3], k] += int(r.get(k))
-          for m, t in sorted({k[:2] for k in c}):
-              print('COUNT', sys.argv[1], m, t, *[f'{k}={c[m, t, k]}' for k in ('tests', 'skipped', 'failures', 'errors')])
-          PY
-          }
-          count after
-          ./gradlew test
-          count before
-          ./gradlew testAll --dry-run || echo "TESTALL FAILS"
-          ./gradlew test --dry-run | grep -E 'UnitTest |:test ' || true
-
       - name: Assemble debug APK (includes license report via Gradle dependency)
         run: ./gradlew assembleDebug
 
