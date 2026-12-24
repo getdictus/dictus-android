@@ -38,6 +38,24 @@ android {
     }
 }
 
+// Files the tests read from the source tree, in this module and outside it. Declared so that a
+// change to one reruns the tests instead of reusing a cached result.
+tasks.withType<Test>().configureEach {
+    inputs.files(
+        "src/main/AndroidManifest.xml",
+        fileTree("src/main/assets"),
+        fileTree("src/main/res"),
+        rootProject.fileTree("core/src/main/res") { include("values*/strings.xml") },
+        rootProject.fileTree("tools/keyboard-bench/corpus"),
+    ).withPathSensitivity(PathSensitivity.RELATIVE)
+    // ImeDeclarationTest fails if any module's code names InputMethodSubtype. Only the files that
+    // do are inputs, so another change in :app does not rerun the tests of this module.
+    inputs.files(
+        files(rootProject.subprojects.map { it.fileTree("src/main") { include("**/*.kt") } })
+            .filter { it.readText().contains("InputMethodSubtype") },
+    ).withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
     implementation(project(":core"))
     implementation(project(":trie"))
