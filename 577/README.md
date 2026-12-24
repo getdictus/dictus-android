@@ -41,4 +41,4 @@ Left, `f060011c`; right, the app code of `a149acf132b5c6656e26989707fd5ec2000a72
 
 ## PR head
 
-`869ede6ce9e39101cf92f4072d4b3aa9a63d880e`. Its last commit changes when the sheet is recorded as seen, and the Play script. Unit and shell tests cover both; the captures were not redone.
+`a8070dda45abc42700d18632e8b405ad87561eec`. The two commits after `a149acf1` change when the sheet is recorded as seen, the Play script, tests and docs. Unit and shell tests cover them; the captures were not redone.
