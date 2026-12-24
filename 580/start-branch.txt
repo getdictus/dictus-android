@@ -1,0 +1,3 @@
+12-24 01:17:06.408 13244 13244 D DictusImeService$onCreate: Bilingual autocorrect: on
+12-24 01:17:07.037 13244 13293 D NativeTrieSuggestionEngine$requestActivation: Native keyboard dictionary activated: language=fr layout=azerty ngram=true partner=en
+           TOTAL PSS:   263641            TOTAL RSS:   370040       TOTAL SWAP PSS:      421
