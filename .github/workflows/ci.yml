@@ -22,6 +22,7 @@ jobs:
 
       # Keeps ~/.gradle between runs, the build cache included: develop writes it, PRs read it.
       - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: false } # TEMPORARY: lets this PR fill its own cache to measure
 
       - name: Run lint
         run: ./gradlew lint --build-cache
@@ -41,6 +42,7 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: false } # TEMPORARY: lets this PR fill its own cache to measure
 
       - name: Run unit tests
         run: ./gradlew test --build-cache
@@ -60,6 +62,7 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: false } # TEMPORARY: lets this PR fill its own cache to measure
 
       - name: Assemble debug APK (includes license report via Gradle dependency)
         run: ./gradlew assembleDebug --build-cache
