@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.pivisolutions.dictus.ime.input.ReturnKeyRole
 import dev.pivisolutions.dictus.ime.model.KeyDefinition
@@ -51,6 +52,7 @@ fun KeyRow(
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
     val sizing = LocalKeyboardSizing.current
     val rowCell = cell ?: with(density) {
         KeyCell.even(sizing.rowHeight.roundToPx(), sizing.keyVerticalMargin.roundToPx())
@@ -119,7 +121,9 @@ fun KeyRow(
                 onTrackpadActiveChange = onTrackpadActiveChange,
                 onTrackpadMove = onTrackpadMove,
                 onTrackpadMoveRows = onTrackpadMoveRows,
-                touchArea = keyTouchArea(density, keyIndex, keys.size, rowCell, sizing.sideInset, sizing.keyGap),
+                touchArea = keyTouchArea(
+                    density, keyIndex, keys.size, rowCell, sizing.sideInset, sizing.keyGap, layoutDirection,
+                ),
                 cell = rowCell,
                 keyGap = sizing.keyGap,
                 returnKeyRole = returnKeyRole,

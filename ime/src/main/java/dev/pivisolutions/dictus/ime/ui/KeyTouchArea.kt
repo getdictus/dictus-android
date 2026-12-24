@@ -4,6 +4,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 
@@ -41,7 +42,8 @@ data class KeyTouchArea(val left: Int, val top: Int, val right: Int, val bottom:
 
 /**
  * The touch area of the key at [keyIndex] of [keyCount] in a row laid out in [cell]: [sideInset]
- * from the grid's sides, [keyGap] between keys.
+ * from the grid's sides, [keyGap] between keys. A right-to-left [layoutDirection] mirrors the row:
+ * its first key is at the right, so the start and end sides swap (#576).
  *
  * Computed on each padding and spacing rounded to px, the way the layout rounds them, so two
  * neighbours' halves add up to the gap exactly: one px less leaves a dead line, one more lets two
@@ -54,14 +56,18 @@ internal fun keyTouchArea(
     cell: KeyCell,
     sideInset: Dp,
     keyGap: Dp,
+    layoutDirection: LayoutDirection,
 ): KeyTouchArea =
     with(density) {
         val gap = keyGap.roundToPx()
         val edge = sideInset.roundToPx()
+        val start = if (keyIndex == 0) edge else gap / 2
+        val end = if (keyIndex == keyCount - 1) edge else gap - gap / 2
+        val isRtl = layoutDirection == LayoutDirection.Rtl
         KeyTouchArea(
-            left = if (keyIndex == 0) edge else gap / 2,
+            left = if (isRtl) end else start,
             top = cell.topPx,
-            right = if (keyIndex == keyCount - 1) edge else gap - gap / 2,
+            right = if (isRtl) start else end,
             bottom = cell.bottomPx,
         )
     }

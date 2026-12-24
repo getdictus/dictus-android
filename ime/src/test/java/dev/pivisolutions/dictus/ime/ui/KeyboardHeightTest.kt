@@ -2,6 +2,9 @@ package dev.pivisolutions.dictus.ime.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -21,6 +24,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The keyboard's total height never changes (#139), as iOS: grid + 52 (KeyboardViewController
@@ -109,6 +113,30 @@ class KeyboardHeightTest {
         content { TranscribingScreen() }
 
         assertDp("transcribing", expected, rootHeight())
+    }
+
+    // A 51.84 dp row is 103.68 px here, so five rounded rows add up to 2 px more than the grid
+    // rounded once. The key area's own height keeps the pages equal, whatever their rows add up to.
+    @Test
+    @Config(qualifiers = "w384dp-h800dp-xhdpi")
+    fun `with the number row every page has the same height to the px`() {
+        sizing = keyboardSizing(screenWidthDp = 384f, screenHeightDp = 800f, fontScale = 1f, numberRow = true)
+        var emoji by mutableStateOf(false)
+        content { KeyboardScreen({}, {}, onSendReturn = {}, isEmojiPickerOpen = emoji) }
+        fun rootPx() = composeRule.onRoot().fetchSemanticsNode().size.height
+
+        val letters = rootPx()
+        composeRule.onNodeWithText("123").performTouchInput { click() }
+        composeRule.onNodeWithText("#+=").assertExists()
+        val numbers = rootPx()
+        composeRule.onNodeWithText("#+=").performTouchInput { click() }
+        val symbols = rootPx()
+        emoji = true
+        composeRule.waitForIdle()
+        val picker = rootPx()
+
+        val expectedPx = with(composeRule.density) { 52.dp.roundToPx() + sizing.keyAreaHeight.roundToPx() }
+        assertEquals(List(4) { expectedPx }, listOf(letters, numbers, symbols, picker))
     }
 
     // iOS RecordingOverlay.topBar: 10 + 36 + 6, so the pills do not move when recording starts.
