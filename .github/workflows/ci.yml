@@ -20,13 +20,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # Keeps ~/.gradle between runs, the build cache included: develop writes it, PRs read it.
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Run lint
-        run: ./gradlew lint
+        run: ./gradlew lint --build-cache
 
   test:
-    name: Unit Tests + Debug Build
+    name: Unit Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -42,10 +43,26 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Run unit tests
-        run: ./gradlew test
+        run: ./gradlew test --build-cache
+
+  assemble:
+    name: Debug Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
 
       - name: Assemble debug APK (includes license report via Gradle dependency)
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug --build-cache
 
       # The default arm64 Whisper library runs on CPUs without FP16 (#321): it and the
       # ggml libraries it loads must hold no ARMv8.1+ instruction (#322).
@@ -59,3 +76,20 @@ jobs:
         with:
           name: debug-apk
           path: app/build/outputs/apk/libre/debug/app-libre-debug.apk
+
+  # Required check of develop, kept under its old name. `always()` matters: without it this job
+  # is skipped when one it needs fails, and GitHub counts a skipped required check as a success.
+  tests-and-build:
+    name: Unit Tests + Debug Build
+    needs: [ test, assemble ]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check that both jobs succeeded
+        env:
+          TEST: ${{ needs.test.result }}
+          ASSEMBLE: ${{ needs.assemble.result }}
+        run: |
+          echo "Unit Tests: $TEST, Debug Build: $ASSEMBLE"
+          [[ $TEST == success && $ASSEMBLE == success ]]
