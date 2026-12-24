@@ -1,6 +1,6 @@
 # Proofs for #576 (closes #557): key plane gaps as iOS
 
-PR head: `4ff7205b26feb068c89abcdca15da9f947c652c9`, which is the review fix `a4823d1e` plus a merge of develop (one docs line in conflict, no change to the key layout code).
+PR head: `a49b8b6466e2c76129388922e84922d4112693f7`, which is the review fix `a4823d1e` plus a merge of develop (one docs line in conflict) and a stricter `KeyTouchAreaRtlTest`: no change to the key layout code since `a4823d1e`.
 
 The gap captures were taken on `52679873`. The review fix `a4823d1e` only changes which side a key's touch area grows to in right-to-left; nothing is drawn differently, so they still hold. The right-to-left captures show both builds.
 
