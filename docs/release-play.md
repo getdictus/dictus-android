@@ -85,7 +85,7 @@ Add the repository variable `PLAY_INTERNAL_UPLOAD` = `true`. Until then the `pla
 | Réglages › À propos › Nouveautés | every change |
 | Play « What's new » | the title and the highlights |
 
-Play limits a note to 500 characters, which the full list does not fit. `ReleaseNotesTest` fails when the highlights do not fit either. Print what CI will send:
+Play limits a note to 500 characters, which the full list does not fit. `ReleaseNotesTest` fails when the highlights do not fit either. Print what CI will send, from a clean checkout of the tag (the script reads the files on disk):
 
 ```bash
 .github/scripts/play-release-notes.sh v1.6.0

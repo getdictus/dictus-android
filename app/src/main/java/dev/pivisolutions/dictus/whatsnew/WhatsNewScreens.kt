@@ -105,7 +105,8 @@ fun WhatsNewSheet(notes: ReleaseNotes, onShown: () -> Unit, onFinish: () -> Unit
     val opensFull = windowHeight < MinHeightForHalfSheet ||
         configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     // Turning the phone recreates the activity, and restoring a half-height sheet where there is
-    // only the full height throws: the key keeps the two saved states apart.
+    // only the full height throws: the key keeps the two saved states apart, so a turn opens the
+    // sheet at the new window's own height.
     val sheetState = key(opensFull) { rememberModalBottomSheetState(skipPartiallyExpanded = opensFull) }
     // Recorded once the user can see it: the app in front (iOS `recordSeenIfOnScreen`) and the sheet
     // up, which Material composes hidden and then slides in. A launch left in between shows it again.

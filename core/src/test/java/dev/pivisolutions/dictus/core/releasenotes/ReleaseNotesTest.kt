@@ -101,7 +101,9 @@ class ReleaseNotesTest {
                 assertTrue("$name: ${text.length} characters", text.length <= 4000)
                 val separator = if (locale == "fr") " : " else ": "
                 val playNote = notes.title + notes.highlights.joinToString("") { "\n• ${it.title}$separator${it.text}" }
-                assertTrue("$name: Play note of ${playNote.length} characters", playNote.length <= 500)
+                // An emoji is one character for the Play script's jq, two for String.length.
+                val playLength = playNote.codePointCount(0, playNote.length)
+                assertTrue("$name: Play note of $playLength characters", playLength <= 500)
                 val theseCounts = listOf(notes.highlights.size, notes.changes.size)
                 assertEquals("$name: counts differ from ${ReleaseNotes.LOCALES.first()}", counts ?: theseCounts, theseCounts)
                 counts = counts ?: theseCounts
