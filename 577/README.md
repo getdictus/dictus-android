@@ -31,10 +31,14 @@ The files below compare `4f9532ff` (before) with `f060011c666ffa6f84dd36baae6ebd
 
 ## Momentum at half height
 
-PR head: `a149acf132b5c6656e26989707fd5ec2000a7213`. Left, `f060011c`; right, the app code of this head. Same emulator session, 360 x 640 dp window, text x1.35, same gesture, each installed APK's SHA-256 checked.
+Left, `f060011c`; right, the app code of `a149acf132b5c6656e26989707fd5ec2000a7213`. Same emulator session, 360 x 640 dp window, text x1.35, same gesture, each installed APK's SHA-256 checked.
 
 | File | What it shows |
 | --- | --- |
 | `11-flick.mp4` | one flick of 300 px in 75 ms. Left, the notes stop where the finger lifts. Right, they go on to their end above « Continuer », and the sheet stays at half height. |
 | `12-two-flicks.mp4` | two flicks 150 ms apart. Left, the second one opens the sheet. Right, it scrolls the notes. |
 | `flick.log` | output of the scripted run, with two more gestures: a slower swipe, and two flicks 600 ms apart |
+
+## PR head
+
+`869ede6ce9e39101cf92f4072d4b3aa9a63d880e`. Its last commit changes when the sheet is recorded as seen, and the Play script. Unit and shell tests cover both; the captures were not redone.
