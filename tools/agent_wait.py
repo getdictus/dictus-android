@@ -3,7 +3,7 @@
 
   python3 -I tools/agent_wait.py log <file> <regex> [--fail <regex>] [--pid <pid>]
   python3 -I tools/agent_wait.py boot [--serial emulator-5554] [--pid <emulator pid>]
-  python3 -I tools/agent_wait.py ci [<commit>] [--workflow CI]
+  python3 -I tools/agent_wait.py ci [<commit>] [--workflow CI] [--every 120]
   python3 -I tools/agent_wait.py lock <lock folder or flock file>
 
 Exit codes:
@@ -18,7 +18,8 @@ log   A line written before the call counts. The first matching line decides, --
 lock  Says that it is free, does not take it. To take one: scripts that own the lock do it
       (helpers/lock.sh acquire, flock), as another session may be quicker than you.
 ci    Watches the runs of that exact commit (default HEAD), never "the latest run". One request
-      per 30 s; an unchanged answer is free of API quota (ETag). Waits when the quota is used up.
+      per 120 s (--every), as all agents share one API quota; an unchanged answer costs none of
+      it (ETag). Waits, instead of failing, when the quota is used up.
 """
 import argparse
 import json
@@ -29,7 +30,6 @@ import sys
 import time
 
 DONE, FAILED, DEAD, TIMEOUT, CANNOT = 0, 1, 3, 4, 5
-CI_POLL = 30
 CI_APPEAR = 300  # a run shows up seconds after a push; none at all means a conflict or a path filter
 
 
@@ -217,6 +217,7 @@ def main():
     ci = kinds.add_parser("ci", parents=[common])
     ci.add_argument("commit", nargs="?", default="HEAD")
     ci.add_argument("--workflow", default="CI")
+    ci.add_argument("--every", type=float, default=120, help="seconds between two requests, at least 30")
     ci.add_argument("--repo", default="getdictus/dictus-android")
     kinds.add_parser("lock", parents=[common]).add_argument("path")
     args = parser.parse_args()
@@ -233,7 +234,7 @@ def main():
             sha = full_sha(args.commit)
             if not sha:
                 parser.error(f"unknown commit {args.commit}")
-            wait(Ci(sha, args.workflow, args.repo).look, CI_POLL, args)
+            wait(Ci(sha, args.workflow, args.repo).look, max(args.every, 30), args)
     except Finished as end:
         word = {DONE: "OK", FAILED: "FAILED", DEAD: "DEAD", TIMEOUT: "TIMEOUT", CANNOT: "CANNOT WATCH"}[end.code]
         print(f"{word} after {time.monotonic() - start:.0f} s: {end}")
