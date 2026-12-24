@@ -100,7 +100,8 @@ internal data class KeyboardSizing(
 
     /**
      * The rows of a page of [pageRows] rows, from the top: their touch cells tile the key grid,
-     * its own 2 + 2 dp included, as iOS's.
+     * its own 2 + 2 dp included, as iOS's. The even grid's rows round to px one by one, so the px
+     * they are over or under the grid go above the first row, where a [plane] puts its own rest.
      */
     fun rowCells(pageRows: Int, density: Density): List<KeyCell> {
         val page = forPage(pageRows)
@@ -108,8 +109,9 @@ internal data class KeyboardSizing(
         return with(density) {
             val even = KeyCell.even(page.rowHeight.roundToPx(), page.keyVerticalMargin.roundToPx())
             val gridEdge = (KEY_AREA_PADDING_DP / 2).dp.roundToPx()
+            val top = keyAreaHeight.roundToPx() - pageRows * even.heightPx - gridEdge
             List(pageRows) { row ->
-                val above = if (row == 0) gridEdge else 0
+                val above = if (row == 0) top else 0
                 val below = if (row == pageRows - 1) gridEdge else 0
                 even.copy(
                     heightPx = even.heightPx + above + below,

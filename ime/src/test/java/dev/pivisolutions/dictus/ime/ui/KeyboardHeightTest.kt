@@ -115,8 +115,8 @@ class KeyboardHeightTest {
         assertDp("transcribing", expected, rootHeight())
     }
 
-    // A 51.84 dp row is 103.68 px here, so five rounded rows add up to 2 px more than the grid
-    // rounded once. The key area's own height keeps the pages equal, whatever their rows add up to.
+    // A 51.84 dp row is 103.68 px here, so five rows rounded one by one come to 2 px more than the
+    // grid rounded once. The keyboard must not move by them when the page changes.
     @Test
     @Config(qualifiers = "w384dp-h800dp-xhdpi")
     fun `with the number row every page has the same height to the px`() {

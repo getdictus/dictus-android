@@ -102,6 +102,26 @@ class KeyPlaneTest {
         }
     }
 
+    // A row's height rounds to px once per row there, and the grid once (#576 review).
+    @Test fun `the even grid's cells tile the grid to the px too`() {
+        val phones = listOf(320f to 480f, 360f to 640f, 384f to 800f, 393f to 830f, 412f to 915f, 480f to 960f)
+        val large = listOf(673f to 841f, 800f to 1280f, 841f to 673f, 1280f to 800f)
+        val sizings = phones.map { (w, h) -> sizing(w, h, numberRow = true) } +
+            large.flatMap { (w, h) -> listOf(sizing(w, h), sizing(w, h, numberRow = true)) }
+        for (s in sizings) {
+            for (scale in listOf(1f, 1.5f, 2f, 2.625f, 2.75f, 3.5f, 4f)) {
+                val density = Density(scale)
+                for (pageRows in setOf(4, s.keyRows)) {
+                    val cells = s.rowCells(pageRows, density)
+                    val name = "$pageRows rows of $s at $scale: $cells"
+                    assertEquals(name, with(density) { s.keyAreaHeight.roundToPx() }, cells.sumOf { it.heightPx })
+                    assertEquals(name, 1, cells.map { it.heightPx - it.topPx - it.bottomPx }.distinct().size)
+                    assertTrue(name, cells.all { it.topPx >= 0 && it.bottomPx >= 0 })
+                }
+            }
+        }
+    }
+
     @Test fun `with the number row the letters keep the even grid`() {
         val on = sizing(393f, 830f, numberRow = true)
 
