@@ -10,17 +10,9 @@ import android.os.IBinder
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.captionBar
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.windowInsetsBottomHeight
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -44,6 +36,7 @@ import dev.pivisolutions.dictus.ime.haptics.HapticHelper
 import dev.pivisolutions.dictus.ime.haptics.InsertHaptic
 import dev.pivisolutions.dictus.ime.input.EditorEligibilityPolicy
 import dev.pivisolutions.dictus.ime.ui.BoundedKeyboardWidth
+import dev.pivisolutions.dictus.ime.ui.KeyboardNavigationBand
 import dev.pivisolutions.dictus.ime.ui.LocalKeyboardSizing
 import dev.pivisolutions.dictus.ime.ui.LocalLightKeyboardIosColors
 import dev.pivisolutions.dictus.ime.ui.VoiceImeOverlay
@@ -332,12 +325,7 @@ class DictusVoiceImeService : LifecycleInputMethodService() {
                     }
                 }
                 DictusTheme(themeMode = themeMode, iosLightKeyboard = false) {
-                    Spacer(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.background)
-                            .windowInsetsBottomHeight(WindowInsets.navigationBars.union(WindowInsets.captionBar)),
-                    )
+                    KeyboardNavigationBand(window?.window)
                 }
             }
         }

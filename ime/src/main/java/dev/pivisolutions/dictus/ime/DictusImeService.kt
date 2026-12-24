@@ -21,17 +21,9 @@ import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import androidx.datastore.preferences.core.edit
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.captionBar
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.windowInsetsBottomHeight
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -89,6 +81,7 @@ import dev.pivisolutions.dictus.ime.suggestion.SystemSpellingCache
 import dev.pivisolutions.dictus.ime.suggestion.TextReplacements
 import dev.pivisolutions.dictus.ime.suggestion.UserDictionaryShortcuts
 import dev.pivisolutions.dictus.ime.ui.ApostropheReturnTaps
+import dev.pivisolutions.dictus.ime.ui.KeyboardNavigationBand
 import dev.pivisolutions.dictus.ime.ui.VoiceNoteReaderScreen
 import dev.pivisolutions.dictus.ime.voicenotes.KeyboardVoiceNoteReader
 import dev.pivisolutions.dictus.ime.ui.KeyboardScreen
@@ -2102,17 +2095,8 @@ class DictusImeService : LifecycleInputMethodService() {
             }
         }
         }
-        // The navigation bar draws over the bottom of the IME window: the keys stay above it, on
-        // the keyboard's colour (#127). With gestures the bar is a 24 dp handle, but Android 13+
-        // also draws the IME's ⌄ and ⌨ buttons there, reported as a 48 dp caption bar
-        // (InputMethodService NavigationBarController.getImeCaptionBarHeight).
         DictusTheme(themeMode = themeMode, iosLightKeyboard = lightKeyboardIosColors) {
-            Spacer(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.background)
-                    .windowInsetsBottomHeight(WindowInsets.navigationBars.union(WindowInsets.captionBar)),
-            )
+            KeyboardNavigationBand(window?.window)
         }
         }
         }
