@@ -61,7 +61,7 @@ for tag in v4.0.0 v4.0.0-beta.1; do
 done
 
 # The app trims every line, so CRLF and trailing spaces give the same note.
-sed -i 's/$/ \r/' ReleaseNotes/4.0.0/fr.txt
+printf 'Nouveautés de la 4.0.0 \r\n\r\n## Highlights \r\n\r\nUn \r\nPremier point. \r\n \r\nDeux\r\nSecond point.\r\n\r\n## All changes\r\n\r\nTrois\r\nPas ici.\r\n' > ReleaseNotes/4.0.0/fr.txt
 assert_note v4.0.0 fr-FR $'Nouveautés de la 4.0.0\n• Un : Premier point.\n• Deux : Second point.'
 
 # Highlights over 500 characters fall back too.

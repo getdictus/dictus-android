@@ -2,6 +2,7 @@ package dev.pivisolutions.dictus.whatsnew
 
 import android.content.res.Configuration
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
@@ -16,6 +17,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import dev.pivisolutions.dictus.core.releasenotes.ReleaseNotes
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import org.junit.Assert.assertEquals
@@ -24,6 +27,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -67,6 +71,43 @@ class WhatsNewSheetTest {
 
         composeTestRule.onNodeWithTag("whatsNew.continue").performClick()
         assertEquals(1, finished)
+    }
+
+    @Test
+    @Config(qualifiers = "fr-w360dp-h640dp-xhdpi")
+    fun `with larger text on a short phone the last highlight scrolls above Continuer at half height`() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        setSheet()
+        val lastHighlight = composeTestRule.onNodeWithText(notes.highlights.last().text, substring = true)
+        val button = composeTestRule.onNodeWithTag("whatsNew.continue").getUnclippedBoundsInRoot()
+        val before = lastHighlight.getUnclippedBoundsInRoot()
+        assertTrue("the text must not fit: ends at ${before.bottom}, button at ${button.top}", before.bottom > button.top)
+
+        // A finger moves the notes to their end, then the sheet; let go there, it falls back to half
+        // height and the notes stay at their end.
+        val distance = before.bottom - button.top + 60.dp
+        composeTestRule.onNodeWithText(notes.title).performTouchInput {
+            down(center)
+            repeat(2) { moveBy(Offset(0f, -viewConfiguration.touchSlop)) }
+            repeat(10) { moveBy(Offset(0f, -distance.toPx() / 10)) }
+            advanceEventTime(500)
+            up()
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNode(more).assertDoesNotExist()
+        val after = lastHighlight.getUnclippedBoundsInRoot()
+        assertTrue("highlight ends at ${after.bottom}, button at ${button.top}", after.bottom <= button.top)
+        assertEquals(button.top, composeTestRule.onNodeWithTag("whatsNew.continue").getUnclippedBoundsInRoot().top)
+    }
+
+    @Test
+    @Config(qualifiers = "fr-w1024dp-h600dp-land-xhdpi")
+    fun `in a tall landscape window the sheet opens at full height too`() {
+        setSheet()
+
+        composeTestRule.onNode(more).assertExists()
+        composeTestRule.onNodeWithTag("whatsNew.continue").assertIsDisplayed()
     }
 
     @Test

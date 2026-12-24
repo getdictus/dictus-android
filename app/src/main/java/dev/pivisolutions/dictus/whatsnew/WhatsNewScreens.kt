@@ -1,5 +1,7 @@
 package dev.pivisolutions.dictus.whatsnew
 
+import android.content.res.Configuration
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
@@ -36,7 +37,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
@@ -45,7 +51,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -69,7 +75,7 @@ import kotlinx.coroutines.flow.first
  */
 private val CompactHalfHeight = 500.dp
 
-/** Window height under which there is no half-height stop, as iOS in landscape. */
+/** Window height under which there is no half-height stop; landscape has none at any height. */
 private val MinHeightForHalfSheet = 480.dp
 
 /**
@@ -97,12 +103,36 @@ fun WhatsNewSheet(notes: ReleaseNotes, onShown: () -> Unit, onFinish: () -> Unit
         lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
         onShown()
     }
-    val windowHeight = LocalConfiguration.current.screenHeightDp.dp
-    val opensFull = windowHeight < MinHeightForHalfSheet
+    val configuration = LocalConfiguration.current
+    val windowHeight = configuration.screenHeightDp.dp
+    val opensFull = windowHeight < MinHeightForHalfSheet ||
+        configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     // Turning the phone recreates the activity, and restoring a half-height sheet where there is
     // only the full height throws: the key keeps the two saved states apart.
     val sheetState = key(opensFull) { rememberModalBottomSheetState(skipPartiallyExpanded = opensFull) }
     var sheetHeight by remember { mutableIntStateOf(0) }
+    val showsAllChanges = opensFull || sheetState.targetValue == SheetValue.Expanded
+    val scrollState = rememberScrollState()
+    // A drag up moves a Material sheet before its content. At half height, highlights that do not
+    // fit (short phone, large text) scroll to their end first; dragging on then opens the sheet.
+    val highlightsFirst = remember(scrollState, showsAllChanges) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
+                if (showsAllChanges || available.y >= 0) Offset.Zero
+                else Offset(0f, -scrollState.dispatchRawDelta(-available.y))
+
+            override suspend fun onPreFling(available: Velocity): Velocity =
+                if (showsAllChanges || available.y >= 0 || !scrollState.canScrollForward) Velocity.Zero
+                else available
+        }
+    }
+    // The sheet is always full height and slides: this much of it is under the screen's edge. At most
+    // half, so the content gets no shorter while the sheet closes. The offset has no value before
+    // the sheet's first measure.
+    val hiddenHeight = {
+        if (opensFull || sheetHeight == 0) 0
+        else sheetState.requireOffset().roundToInt().coerceIn(0, sheetHeight / 2)
+    }
     ModalBottomSheet(
         onDismissRequest = onFinish,
         sheetState = sheetState,
@@ -114,26 +144,26 @@ fun WhatsNewSheet(notes: ReleaseNotes, onShown: () -> Unit, onFinish: () -> Unit
         modifier = Modifier
             .statusBarsPadding()
             .onSizeChanged { sheetHeight = it.height }
+            .nestedScroll(highlightsFirst)
             .testTag("whatsNew.notes"),
     ) {
         WhatsNewContent(
             notes = notes,
-            showsAllChanges = opensFull || sheetState.targetValue == SheetValue.Expanded,
+            showsAllChanges = showsAllChanges,
             isCompact = windowHeight / 2 < CompactHalfHeight,
             onFinish = onFinish,
-            // The sheet is always full height and slides: at half height its bottom half is under
-            // the screen's edge. Continuer goes up by as much, and no further while the sheet closes.
-            buttonLift = {
-                if (opensFull) 0 else sheetState.requireOffset().roundToInt().coerceIn(0, sheetHeight / 2)
-            },
+            scrollState = scrollState,
+            hiddenHeight = hiddenHeight,
+            liftedHeight = { if (showsAllChanges) 0 else sheetHeight / 2 - hiddenHeight() },
         )
     }
 }
 
 /**
- * The sheet's content, filling its height: the notes scroll, Continuer stays at the bottom.
+ * The sheet's content, filling its visible height: the notes scroll, Continuer stays at the bottom.
  *
- * @param buttonLift how far above the sheet's bottom edge Continuer is drawn, in pixels.
+ * @param hiddenHeight how much of the sheet is under the screen's bottom edge, in pixels.
+ * @param liftedHeight how far a finger holds the sheet above its half height, in pixels.
  */
 @Composable
 internal fun WhatsNewContent(
@@ -141,15 +171,25 @@ internal fun WhatsNewContent(
     showsAllChanges: Boolean,
     isCompact: Boolean,
     onFinish: () -> Unit,
-    buttonLift: () -> Int = { 0 },
+    scrollState: ScrollState,
+    hiddenHeight: () -> Int,
+    liftedHeight: () -> Int,
 ) {
     val horizontalPadding = if (isCompact) 24.dp else 28.dp
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .layout { measurable, constraints ->
+                val visibleHeight = (constraints.maxHeight - hiddenHeight()).coerceAtLeast(0)
+                val content = measurable.measure(constraints.copy(minHeight = visibleHeight, maxHeight = visibleHeight))
+                layout(content.width, constraints.maxHeight) { content.place(0, 0) }
+            },
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(horizontal = horizontalPadding)
                 .padding(bottom = 16.dp),
         ) {
@@ -171,11 +211,12 @@ internal fun WhatsNewContent(
                     notes.changes.forEach { ReleaseNoteRow(it) }
                 }
             }
+            // As much blank as the lifted sheet uncovers: without it the notes scroll back, and
+            // their end is under Continuer again once the sheet falls back to half height.
+            Spacer(Modifier.layout { _, constraints -> layout(constraints.minWidth, liftedHeight()) {} })
         }
         Box(
             modifier = Modifier
-                .offset { IntOffset(x = 0, y = -buttonLift()) }
-                .background(MaterialTheme.colorScheme.surface)
                 .navigationBarsPadding()
                 .padding(horizontal = OnboardingMetrics.horizontalPadding)
                 .padding(top = 8.dp, bottom = OnboardingMetrics.buttonBottomPadding),
