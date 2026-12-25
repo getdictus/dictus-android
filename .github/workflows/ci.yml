@@ -57,6 +57,19 @@ jobs:
           .github/scripts/fetch-robolectric-jars.sh &
           .github/scripts/unit-test-shard.sh "$SHARD" --build-cache
 
+      # TEMPORARY: test counts from the XML reports.
+      - run: |
+          python3 - <<'PY'
+          import glob, collections, xml.etree.ElementTree as E
+          c = collections.Counter()
+          for f in glob.glob('*/build/test-results/*/TEST-*.xml'):
+              r = E.parse(f).getroot(); p = f.split('/')
+              for k in ('tests', 'skipped', 'failures', 'errors'):
+                  c[p[0], p[3], k] += int(r.get(k))
+          for m, t in sorted({k[:2] for k in c}):
+              print('COUNT', m, t, *[f'{k}={c[m, t, k]}' for k in ('tests', 'skipped', 'failures', 'errors')])
+          PY
+
       - name: Check that the shards cover every test
         if: matrix.shard == 'others'
         run: .github/scripts/unit-test-shard.sh --check .github/workflows/ci.yml
