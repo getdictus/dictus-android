@@ -89,6 +89,11 @@ class AgentWait(unittest.TestCase):
         self.log.write_text("FAILED\nOK\n")
         self.assertEqual(1, self.run_wait("log", self.log, "OK", "--fail", "FAILED")[0])
 
+    def test_pattern_that_explodes_is_cut(self):
+        self.log.write_text("a" * 40 + "!\n")
+        code, out, took = self.run_wait("log", self.log, "(a+)+$", "--timeout", 1)
+        self.assertEqual((4, True), (code, took < 4), out)
+
     def test_file_emptied_or_replaced(self):
         self.log.write_text("old content, longer than the new one\n")
         self.later(0.8, lambda: self.log.write_text("DONE\n"))
@@ -183,12 +188,25 @@ class AgentWait(unittest.TestCase):
         self.assertEqual(4, self.ci(self.gh([run("success", sha="b" * 40)])), "another commit's run")
         self.assertEqual(4, self.ci(self.gh([run("success", name="PR labels")])), "another workflow")
         self.assertEqual(4, self.ci(self.gh([run("success"), run(None, event="push", status="queued")])), "both events")
-        self.assertEqual(0, self.ci(self.gh([run("success"), run("cancelled")])), "the newest run of an event counts")
+        self.assertEqual(0, self.ci(self.gh([run("success"), run("cancelled")])), "replaced by a newer run")
+        self.assertEqual(1, self.ci(self.gh([run("cancelled"), run("success")])), "the newest one is cancelled")
+        self.assertEqual(1, self.ci(self.gh([run("success"), run("failure")])), "two pull requests on one commit")
+        self.assertEqual(4, self.ci(self.gh([run("success"), run(None, status="queued")])), "the second still runs")
 
     def test_ci_quota_used_up_is_not_a_failure(self):
         env = self.gh([], status="403 Forbidden", body='{"message": "API rate limit exceeded"}')
         code, out, _ = self.run_wait("ci", SHA, "--timeout", 1, env=env)
         self.assertEqual((4, True), (code, "quota" in out), out)
+
+    def test_ci_sees_a_dead_process_between_two_requests(self):
+        env = self.gh([self.ci_run(None, status="in_progress")])
+        with open(self.dir / "gh", "a") as gh:
+            gh.write(f"open({str(self.dir / 'asked')!r}, 'a').write('x')\n")
+        child = subprocess.Popen(["sleep", "2"])
+        self.later(2.2, child.wait)
+        code, out, took = self.run_wait("ci", SHA, "--pid", child.pid, "--timeout", 20, env=env)
+        self.assertEqual((3, True), (code, took < 5), out)
+        self.assertEqual("xx", (self.dir / "asked").read_text(), "one request, and a last one")
 
     def test_ci_refused_or_impossible(self):
         self.assertEqual(5, self.ci(self.gh([], status="401 Unauthorized", body="{}")))

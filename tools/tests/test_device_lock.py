@@ -1,4 +1,4 @@
-"""python3 -m unittest tools/tests/test_device_lock.py (about 40 s). Linux only, no device.
+"""python3 -m unittest tools/tests/test_device_lock.py (about 60 s). Linux only, no device.
 
 Tests helpers/lock.sh and helpers/emulator-mic.sh with a lock folder of their own (DICTUS_PROOFS),
 never the real locks, and fake pgrep, adb, emulator and PipeWire tools, so that an emulator running
@@ -203,6 +203,32 @@ exec -a pw-loopback sleep 60""")
         self.tool("sdk/platform-tools/adb", "exec sleep 60")
         code, out = self.mic("start", "1", DICTUS_EMU_BOOT_TIMEOUT="2")
         self.assertEqual((1, True, False), (code, "no boot_completed" in out, self.lock.exists()), out)
+
+    ANSWERS = 'case "$*" in *getprop*) echo 1 ;; *hostmicon*) echo OK ;; *"emu kill"*) kill $(cat "$D/qemu-pid") ;; esac'
+
+    def test_second_start_asks_a_slow_adb_again(self):
+        self.tool("sdk/platform-tools/adb", self.ANSWERS)
+        self.assertEqual(0, self.mic("start", "1")[0])
+        self.tool("sdk/platform-tools/adb", '[ -e "$D/asked" ] || { touch "$D/asked"; exit 1; }; ' + self.ANSWERS)
+        # As on a real machine, the running emulator now shows up in pgrep.
+        self.tool("jdk/bin/pgrep", 'case "$*" in *qemu*) cat "$D/qemu-pid" ;; esac; true')
+        code, out = self.mic("start", "1", seconds=10)
+        self.assertEqual((0, True), (code, "already running" in out), out)
+
+    def test_boot_that_ends_during_the_last_pause_counts(self):
+        # Not booted at the first look; booted once the limit has passed during the pause.
+        self.tool("sdk/platform-tools/adb", '[ -e "$D/asked" ] || { touch "$D/asked"; exit 1; }; ' + self.ANSWERS)
+        code, out = self.mic("start", "1", DICTUS_EMU_BOOT_TIMEOUT="1")
+        self.assertEqual(0, code, out)
+
+    def test_stop_keeps_lock_and_pids_when_a_process_survives(self):
+        self.tool("sdk/platform-tools/adb", self.ANSWERS)
+        fake = (self.dir / "jdk/bin/pw-loopback").read_text().split("\n", 2)[2]
+        self.tool("jdk/bin/pw-loopback", "trap '' TERM\n" + fake)
+        self.assertEqual(0, self.mic("start", "1")[0])
+        code, out = self.mic("stop", "1")
+        self.assertEqual((1, True, False), (code, self.lock.exists(), "STOPPED" in out), out)
+        self.assertTrue((self.dir / "emulator-mic/1/loopback.pid").exists())
 
     def test_stop_with_a_stalled_adb_gives_the_lock_back(self):
         self.tool("sdk/platform-tools/adb", 'case "$*" in *getprop*) echo 1 ;; *hostmicon*) echo OK ;; esac')

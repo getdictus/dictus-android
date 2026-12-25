@@ -20,7 +20,8 @@ log   A line written before the call counts. The first matching line decides, --
       ends its line, --partial also accepts an unfinished line that did not grow for one look.
 lock  Says that it is free, does not take it. To take one: scripts that own the lock do it
       (helpers/lock.sh acquire, flock), as another session may be quicker than you.
-ci    Watches the runs of that exact commit (default HEAD), never "the latest run". One request
+ci    Watches the runs of that exact commit (default HEAD), never "the latest run". All of them
+      must succeed, except a cancelled one that a newer run replaced. One request
       per 120 s (--every), as all agents share one API quota; an unchanged answer costs none of
       it (ETag). Waits, instead of failing, when the quota is used up.
 """
@@ -29,12 +30,14 @@ import json
 import math
 import os
 import re
+import signal
 import stat
 import subprocess
 import sys
 import time
 
 DONE, FAILED, DEAD, TIMEOUT, CANNOT = 0, 1, 3, 4, 5
+CI_LOOK = 1  # how often "ci" checks --pid and the time; requests are --every apart
 CI_APPEAR = 300  # a run shows up seconds after a push; none at all means a conflict or a path filter
 
 
@@ -155,10 +158,10 @@ def booted(serial, left):
 
 
 class Ci:
-    def __init__(self, sha, workflow, repo):
-        self.sha, self.workflow = sha, workflow
+    def __init__(self, sha, workflow, repo, every):
+        self.sha, self.workflow, self.every = sha, workflow, every
         self.url = f"repos/{repo}/actions/runs?head_sha={sha}&per_page=100"
-        self.etag, self.runs, self.resume, self.start = "", [], 0, time.monotonic()
+        self.etag, self.runs, self.resume, self.next, self.start = "", [], 0, 0, time.monotonic()
 
     def fetch(self, left):
         command = ["gh", "api", "-i", self.url]
@@ -185,23 +188,28 @@ class Ci:
             raise Finished(CANNOT, f"GitHub refused ({code or 'not signed in'})")
         # 304: unchanged. Anything else (5xx, network): ask again at the next turn.
 
-    def look(self, _last, left):
-        if time.monotonic() < self.resume:
+    def look(self, last, left):
+        now = time.monotonic()
+        if now < self.resume or (now < self.next and not last):
             return None
+        self.next = now + self.every
         self.fetch(left)
-        # The newest run per event: a commit has one for its push and one for its pull request.
-        runs = {}
-        for run in self.runs:
+        # Every run counts: a commit has one for its push and one for each pull request, and nothing
+        # in a run says which pull request. Only a cancelled one that a newer run replaced is left out.
+        runs, events = [], set()
+        for run in self.runs:  # newest first
             if run["head_sha"] == self.sha and run["name"] == self.workflow:
-                runs.setdefault(run["event"], run)
+                if run["conclusion"] != "cancelled" or run["event"] not in events:
+                    runs.append(run)
+                events.add(run["event"])
         if not runs:
             if time.monotonic() - self.start > CI_APPEAR:
                 raise Finished(CANNOT, f"no {self.workflow} run for {self.sha[:8]} (conflict with the base branch?)")
             return None
-        if any(run["status"] != "completed" for run in runs.values()):
+        if any(run["status"] != "completed" for run in runs):
             return None
-        result = "; ".join(f"{r['name']} ({e}) {r['conclusion']} {r['html_url']}" for e, r in runs.items())
-        if any(run["conclusion"] != "success" for run in runs.values()):
+        result = "; ".join(f"{r['name']} ({r['event']}) {r['conclusion']} {r['html_url']}" for r in runs)
+        if any(run["conclusion"] != "success" for run in runs):
             raise Finished(FAILED, result)
         return result
 
@@ -249,7 +257,14 @@ def main():
     args = parser.parse_args()
 
     start = time.monotonic()
+
+    def cut(*_):
+        raise Finished(TIMEOUT, f"cut short, one look outlasted {args.timeout:g} s")
+
     try:
+        # Backstop for what takes no limit of its own, such as a pattern that explodes on a long line.
+        signal.signal(signal.SIGALRM, cut)
+        signal.setitimer(signal.ITIMER_REAL, args.timeout + 0.5)
         if args.kind == "log":
             wait(Log(args.file, args.regex, args.fail, args.partial).look, 0.5, args)
         elif args.kind == "boot":
@@ -260,7 +275,7 @@ def main():
             sha = full_sha(args.commit)
             if not sha:
                 parser.error(f"unknown commit {args.commit}")
-            wait(Ci(sha, args.workflow, args.repo).look, max(args.every, 30), args)
+            wait(Ci(sha, args.workflow, args.repo, max(args.every, 30)).look, CI_LOOK, args)
     except Finished as end:
         word = {DONE: "OK", FAILED: "FAILED", DEAD: "DEAD", TIMEOUT: "TIMEOUT", CANNOT: "CANNOT WATCH"}[end.code]
         print(f"{word} after {time.monotonic() - start:.0f} s: {end}")

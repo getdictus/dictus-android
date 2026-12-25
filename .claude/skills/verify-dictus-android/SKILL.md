@@ -63,7 +63,7 @@ $H/launch.sh --no-build           # same, reusing app/build/outputs/apk/libre/de
 **A lock left by an interrupted acquire.** `acquire` gives the lock back when it cannot write its owner or its token. Killed between `mkdir` and those writes, it leaves a lock no session can release. An emulator lock is then taken over by the stale rule. A Pixel lock is never removed automatically: do it by hand, only when all of this holds.
 
 1. The lock is orphaned: `owner` is missing or empty, or the `token` file of the session it names (`…/verify-dictus-android/sessions/<session>/token`) does not hold its token. Any other lock belongs to a live session: leave it.
-2. That state has lasted for several minutes (`ls -la --time-style=full-iso /home/pierre/Dev/dictus-proofs/.pixel-lock`) and nobody is inside the guard: `flock -n /home/pierre/Dev/dictus-proofs/.pixel-lock.flock true` succeeds.
+2. That state has lasted for several minutes (`ls -la --time-style=full-iso /home/pierre/Dev/dictus-proofs/.pixel-lock`) and note which folder you are looking at: `stat -c %i:%Y /home/pierre/Dev/dictus-proofs/.pixel-lock`. Nobody is inside the guard: `flock -n /home/pierre/Dev/dictus-proofs/.pixel-lock.flock true` succeeds.
 3. The owning session is idle. With an owner line, ask that session. Without one, ask the sessions whose folder under `sessions/` changed at about the lock's time, and Pierre.
 4. The phone is idle: twice, one minute apart, `adb -s 99071FFAZ00EBN shell dumpsys activity activities | grep topResumedActivity` shows the same screen, and `adb -s 99071FFAZ00EBN shell dumpsys package dev.pivisolutions.dictus | grep lastUpdateTime` is older than the lock.
 
@@ -71,8 +71,8 @@ Then remove it under the guard. The command looks again: it only removes the sta
 
 ```bash
 cd /home/pierre/Dev/dictus-proofs
-# no owner, or an empty one:
-flock -w 30 .pixel-lock.flock sh -c '[ ! -s .pixel-lock/owner ] && rm -f .pixel-lock/owner && rmdir .pixel-lock'
+# no owner, or an empty one (put the inode:time you noted in step 2):
+flock -w 30 .pixel-lock.flock sh -c '[ "$(stat -c %i:%Y .pixel-lock)" = "$1" ] && [ ! -s .pixel-lock/owner ] && rm -f .pixel-lock/owner && rmdir .pixel-lock' _ '<inode:time>'
 # an owner whose session never got its token (put the token you read in step 1):
 flock -w 30 .pixel-lock.flock sh -c 'grep -qx "token=$1" .pixel-lock/owner && rm .pixel-lock/owner && rmdir .pixel-lock' _ '<token>'
 ```
@@ -312,7 +312,7 @@ Without access to that repo (no `gh` login, offline), use the espeak clips above
 
 - It waits while another session holds the lock, or while any `qemu-system` or Gradle daemon runs (looks every 2 s, prints only when that changes, gives up after 30 min; `DICTUS_EMU_WAIT_MIN=0` refuses at once). It waits for a free machine before taking the lock, so a waiting session never blocks a build.
 - A lock older than 45 min while no `qemu-system` and no `pw-loopback` runs is stale: `start` passes `DICTUS_LOCK_STALE_MIN=45` to `lock.sh acquire`, which removes it and prints its owner (age from the owner's `since=`, else the directory's mtime). Stale recovery, `mkdir` and the owner write run under one `flock` on `.emulator-lock.flock`, and the owner token is read again just before removal, so two sessions never take the lock at once and none removes a lock just taken. The Pixel lock has no stale rule.
-- Every adb call of the boot loop and of `stop` has a time limit, so a stalled adb cannot keep the lock.
+- Every adb call of the boot loop and of `stop` has a time limit, so a stalled adb cannot keep the lock. When a process survives `stop`, it says so, exits 1 and keeps the lock and the pids: run it again.
 - `stop` refuses while another session holds the lock: it prints the owner and exits 1. `stop N --force` stops the instance anyway (only when that session is gone); the lock stays with its owner until it is stale.
 - A failed `start` undoes itself (emulator, virtual mic, lock). Hold the lock only while the emulator is in use: `stop` as soon as the check is done, then `mcp__argent__stop-all-simulator-servers { devices: ["emulator-5554"] }`.
 

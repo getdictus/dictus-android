@@ -58,6 +58,18 @@ booted() {
   answer="$(adb_within "${1:-10}" shell getprop sys.boot_completed 2>/dev/null)" || return 1
   [ "${answer%$'\r'}" = 1 ]
 }
+# Look every second until the emulator has booted: 0 booted, 1 at the time limit, 2 emulator gone.
+# Looks before it gives up, so a boot that ends during the last pause counts.
+wait_booted() {
+  local limit="${DICTUS_EMU_BOOT_TIMEOUT:-300}" begun=$SECONDS left
+  while :; do
+    left=$((limit - (SECONDS - begun)))
+    if booted "$((left < 1 ? 1 : left < 10 ? left : 10))"; then return 0; fi
+    [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ] || return 2
+    [ "$left" -gt 0 ] || return 1
+    sleep 1
+  done
+}
 # 0 when an instance other than N runs (state dirs are per machine); its number in OTHER.
 other_instances_running() {
   local d; OTHER=""
@@ -112,7 +124,9 @@ start() {
     || echo "warn: $AVD has no 'hw.audioInput = yes' in config.ini: Android may not see a microphone" >&2
 
   # Already up (idempotent start): print the serial and leave everything as it is.
-  if lock_is_mine && [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ] && booted; then
+  # A slow adb is asked again: waiting for the machine would be waiting for our own emulator to stop.
+  if lock_is_mine && [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ]; then
+    wait_booted || die "instance $N runs but does not answer as booted: run 'emulator-mic.sh stop $N', then start again"
     echo "already running: serial=$SERIAL mic=$MIC feed=$FEED"; echo "SERIAL $SERIAL"; return 0
   fi
   if other_instances_running; then
@@ -172,14 +186,10 @@ start() {
   echo "$qpid" > "$STATE/emulator.pid"
   echo "emulator: avd=$AVD serial=$SERIAL pid=$(cat "$STATE/emulator.pid") source=$MIC sink=$SPK (log $STATE/emulator.log)"
 
-  local timeout="${DICTUS_EMU_BOOT_TIMEOUT:-300}" boot_start=$SECONDS left
-  while :; do
-    left=$((timeout - (SECONDS - boot_start)))
-    [ "$left" -gt 0 ] || die "no boot_completed after ${timeout}s"
-    if booted "$((left < 10 ? left : 10))"; then break; fi
-    [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ] || die "emulator exited during boot (see $STATE/emulator.log)"
-    sleep 1
-  done
+  local boot_start=$SECONDS result=0
+  wait_booted || result=$?
+  [ "$result" != 1 ] || die "no boot_completed after ${DICTUS_EMU_BOOT_TIMEOUT:-300}s"
+  [ "$result" != 2 ] || die "emulator exited during boot (see $STATE/emulator.log)"
   if grep -F "Could not init \`pa' audio driver" "$STATE/emulator.log" >/dev/null; then
     die "the emulator has no PulseAudio input, the virtual mic would be silent (see $STATE/emulator.log)"
   fi
@@ -214,8 +224,8 @@ stop() {
     # adb failed or stalled: ask the process itself, then give it the same 30 s.
     adb_within 10 emu kill >/dev/null 2>&1 || kill "$pid" 2>/dev/null || true
     for _ in $(seq 1 30); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
-    if kill -0 "$pid" 2>/dev/null; then kill "$pid" 2>/dev/null || true; sleep 2; kill -9 "$pid" 2>/dev/null || true; fi
-    echo "emulator $SERIAL stopped (pid $pid)"
+    if kill -0 "$pid" 2>/dev/null; then kill "$pid" 2>/dev/null || true; sleep 2; kill -9 "$pid" 2>/dev/null || true; sleep 1; fi
+    [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ] || echo "emulator $SERIAL stopped (pid $pid)"
   else
     echo "emulator $N: not running"
   fi
@@ -223,7 +233,7 @@ stop() {
   if [ -n "$pid" ]; then
     kill "$pid" 2>/dev/null || true
     for _ in $(seq 1 10); do kill -0 "$pid" 2>/dev/null || break; sleep 0.3; done
-    echo "virtual mic $MIC removed (pw-loopback pid $pid)"
+    [ -n "$(live_pid "$STATE/loopback.pid" pw-loopback)" ] || echo "virtual mic $MIC removed (pw-loopback pid $pid)"
   else
     echo "virtual mic $N: not running"
   fi
@@ -231,7 +241,13 @@ stop() {
   if [ -n "$pid" ]; then
     kill "$pid" 2>/dev/null || true
     for _ in $(seq 1 10); do kill -0 "$pid" 2>/dev/null || break; sleep 0.3; done
-    echo "virtual speaker $SPK removed (pw-loopback pid $pid)"
+    [ -n "$(live_pid "$STATE/speaker.pid" pw-loopback)" ] || echo "virtual speaker $SPK removed (pw-loopback pid $pid)"
+  fi
+  # Something survived: keep the pids and the lock, so that a second stop can finish the job.
+  pid="$(live_pid "$STATE/emulator.pid" qemu-system) $(live_pid "$STATE/loopback.pid" pw-loopback) $(live_pid "$STATE/speaker.pid" pw-loopback)"
+  if [ -n "${pid// /}" ]; then
+    echo "error: instance $N is not fully stopped, still running: pid $pid; its state and the lock are kept, run stop again" >&2
+    return 1
   fi
   rm -f "$STATE/emulator.pid" "$STATE/loopback.pid" "$STATE/speaker.pid" "$STATE/serial"
   if other_instances_running; then
