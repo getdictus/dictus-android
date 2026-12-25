@@ -336,9 +336,7 @@ android {
 tasks.withType<Test>().configureEach {
     inputs.dir(rootProject.file(".github/scripts")).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.files(
-        rootProject.subprojects.map { module ->
-            module.fileTree("src/main/res") { include("values-fr*/*.xml") }
-        },
+        rootProject.fileTree(rootProject.projectDir) { include("*/src/main/res/values-fr*/*.xml") },
     ).withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
