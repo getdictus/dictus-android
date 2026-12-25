@@ -6,6 +6,15 @@ on:
   pull_request:
     branches: [ main, develop ]
 
+# A new push to a PR cancels the run of its previous commit. Everything else gets a group of its
+# own and cancels nothing:
+# - a push to develop or main: in a shared group GitHub drops a pending run when a newer one
+#   queues, even with cancel-in-progress false;
+# - a re-run: re-running an old commit of a PR must not cancel the run of its current head.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.run_attempt == 1 && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == 1 }}
+
 jobs:
   lint:
     name: Lint
@@ -20,11 +29,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # Keeps ~/.gradle between runs, the build cache included: develop writes it, PRs read it.
       - uses: gradle/actions/setup-gradle@v4
 
+      # Without compiling whisper.cpp and the trie for the two ARM ABIs: Android lint does not
+      # look into those libraries, its reports are the same. assembleDebug builds and checks them.
+      # Gradle fails on a task name that no longer exists.
       - name: Run lint
-        run: ./gradlew lint --build-cache
+        run: |
+          ./gradlew lint \
+            -x ':whisper:configureCMakeRelease[arm64-v8a]' -x ':whisper:buildCMakeRelease[arm64-v8a]' \
+            -x ':whisper:configureCMakeRelease[armeabi-v7a]' -x ':whisper:buildCMakeRelease[armeabi-v7a]' \
+            -x ':trie:configureCMakeRelease[arm64-v8a]' -x ':trie:buildCMakeRelease[arm64-v8a]' \
+            -x ':trie:configureCMakeRelease[armeabi-v7a]' -x ':trie:buildCMakeRelease[armeabi-v7a]'
 
   test:
     name: Unit Tests
@@ -43,7 +59,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Run unit tests
-        run: ./gradlew test --build-cache
+        run: ./gradlew test
 
   assemble:
     name: Debug Build
@@ -62,7 +78,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Assemble debug APK (includes license report via Gradle dependency)
-        run: ./gradlew assembleDebug --build-cache
+        run: ./gradlew assembleDebug
 
       # The default arm64 Whisper library runs on CPUs without FP16 (#321): it and the
       # ggml libraries it loads must hold no ARMv8.1+ instruction (#322).
