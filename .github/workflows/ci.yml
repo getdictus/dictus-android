@@ -28,7 +28,6 @@ jobs:
 
   test:
     name: Unit Tests
-    if: false # TEMPORARY: a skipped job must turn the final check red
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -49,7 +48,9 @@ jobs:
   assemble:
     name: Debug Build
     runs-on: ubuntu-latest
+    timeout-minutes: 1 # TEMPORARY: a cancelled job must turn the final check red
     steps:
+      - run: sleep 120
       - uses: actions/checkout@v4
         with:
           submodules: recursive
