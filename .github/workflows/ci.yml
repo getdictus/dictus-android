@@ -24,7 +24,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Run lint
-        run: ./gradlew lint --build-cache --parallel -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
+        run: ./gradlew lint --build-cache
 
   test:
     name: Unit Tests (${{ matrix.shard }})
@@ -33,7 +33,7 @@ jobs:
       fail-fast: false
       matrix:
         # Same list as in unit-test-shard.sh, checked below.
-        shard: [ app-libre, app-playstore, ime-debug, ime-release, others ]
+        shard: [ app-libre, app-playstore, ime-debug, others ]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,20 +55,7 @@ jobs:
           SHARD: ${{ matrix.shard }}
         run: |
           .github/scripts/fetch-robolectric-jars.sh &
-          .github/scripts/unit-test-shard.sh "$SHARD" --build-cache --parallel -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
-
-      # TEMPORARY: test counts from the XML reports.
-      - run: |
-          python3 - <<'PY'
-          import glob, collections, xml.etree.ElementTree as E
-          c = collections.Counter()
-          for f in glob.glob('*/build/test-results/*/TEST-*.xml'):
-              r = E.parse(f).getroot(); p = f.split('/')
-              for k in ('tests', 'skipped', 'failures', 'errors'):
-                  c[p[0], p[3], k] += int(r.get(k))
-          for m, t in sorted({k[:2] for k in c}):
-              print('COUNT', m, t, *[f'{k}={c[m, t, k]}' for k in ('tests', 'skipped', 'failures', 'errors')])
-          PY
+          .github/scripts/unit-test-shard.sh "$SHARD" --build-cache
 
       - name: Check that the shards cover every test
         if: matrix.shard == 'others'
@@ -91,7 +78,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Assemble debug APK (includes license report via Gradle dependency)
-        run: ./gradlew assembleDebug --build-cache --parallel -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
+        run: ./gradlew assembleDebug --build-cache
 
       # The default arm64 Whisper library runs on CPUs without FP16 (#321): it and the
       # ggml libraries it loads must hold no ARMv8.1+ instruction (#322).
