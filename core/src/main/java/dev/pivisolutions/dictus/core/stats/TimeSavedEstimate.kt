@@ -13,7 +13,6 @@ import kotlin.math.floor
 object TimeSavedEstimate {
 
     const val KEYBOARD_WORDS_PER_MINUTE = 52.24
-    private const val MEASURING_RUN = 6 // TEMPORARY: a small change in :core, to measure CI
 
     /**
      * Seconds saved, rounded down, never negative: long pauses can make the audio outlast the
