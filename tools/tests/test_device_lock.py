@@ -1,39 +1,62 @@
-"""python3 -m unittest tools/tests/test_device_lock.py (about 10 s). Linux only, no device.
+"""python3 -m unittest tools/tests/test_device_lock.py (about 40 s). Linux only, no device.
 
-Tests helpers/lock.sh with a lock folder of its own (DICTUS_PROOFS), never the real locks, and a
-fake pgrep, so that an emulator running on the machine changes nothing."""
+Tests helpers/lock.sh and helpers/emulator-mic.sh with a lock folder of their own (DICTUS_PROOFS),
+never the real locks, and fake pgrep, adb, emulator and PipeWire tools, so that an emulator running
+on the machine changes nothing."""
+import fcntl
 import os
+import signal
 import subprocess
 import tempfile
 import time
 import unittest
 from pathlib import Path
 
-LOCK_SH = Path(__file__).parents[2] / ".claude/skills/verify-dictus-android/helpers/lock.sh"
+HELPERS = Path(__file__).parents[2] / ".claude/skills/verify-dictus-android/helpers"
+LOCK_SH = HELPERS / "lock.sh"
+MIC_SH = HELPERS / "emulator-mic.sh"
 
 
-class DeviceLock(unittest.TestCase):
+class Helpers(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.dir = Path(folder.name)
         self.lock = self.dir / ".emulator-lock"
-        tools = self.dir / "jdk/bin"  # env.sh puts $JAVA_HOME/bin first in PATH
-        tools.mkdir(parents=True)
-        (tools / "pgrep").write_text(f'#!/bin/sh\ncase "$*" in *qemu*) cat "{self.dir}/qemu" 2>/dev/null ;; esac\n')
-        (tools / "pgrep").chmod(0o755)
+        # env.sh puts $JAVA_HOME/bin first in PATH.
+        self.tool("jdk/bin/pgrep", 'case "$*" in *qemu*) cat "$D/qemu" 2>/dev/null ;; esac; true')
 
-    def start(self, session, *args, **env):
-        return subprocess.Popen(["bash", str(LOCK_SH), *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+    def tool(self, name, body):
+        path = self.dir / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f'#!/bin/bash\nD="{self.dir}"\n{body}\n')
+        path.chmod(0o755)
+
+    @staticmethod
+    def reap(process):
+        """Kill what is left of a script and of its children, whatever the test did."""
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        if not process.stdout.closed:
+            process.communicate(timeout=5)
+
+    def start(self, session, *args, script=LOCK_SH, **env):
+        process = subprocess.Popen(["bash", str(script), *args], start_new_session=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                                 env={**os.environ, "DICTUS_PROOFS": str(self.dir), "DICTUS_LOCK_NAME": "emulator",
                                      "DICTUS_VERIFY_SESSION": session, "DICTUS_EVIDENCE_ROOT": str(self.dir / "evidence"),
                                      "JAVA_HOME": str(self.dir / "jdk"), **env})
+        self.addCleanup(self.reap, process)
+        return process
 
     def call(self, session, *args, **env):
         process = self.start(session, *args, **env)
         out = process.communicate(timeout=30)[0]
         return process.returncode, out
 
+
+class DeviceLock(Helpers):
     def age(self, minutes):
         owner = self.lock / "owner"
         since = time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime(time.time() - minutes * 60))
@@ -67,7 +90,9 @@ class DeviceLock(unittest.TestCase):
         self.call("one", "acquire")
         waiters = {name: self.start(name, "acquire", DICTUS_LOCK_POLL_SEC="0.1") for name in "abcd"}
         self.call("one", "release")
+        give_up = time.monotonic() + 20
         while waiters:
+            self.assertLess(time.monotonic(), give_up, f"still waiting: {sorted(waiters)}")
             time.sleep(0.4)
             got = [name for name, process in waiters.items() if process.poll() is not None]
             self.assertLessEqual(len(got), 1)
@@ -86,6 +111,27 @@ class DeviceLock(unittest.TestCase):
         start = time.monotonic()
         code, out = self.call("two", "acquire", DICTUS_LOCK_WAIT_MIN="0")
         self.assertEqual((1, True, True), (code, "LOCK TIMEOUT" in out, time.monotonic() - start < 2), out)
+
+    def test_guard_held_by_another_does_not_outlast_the_limit(self):
+        with open(self.dir / ".emulator-lock.flock", "w") as guard:
+            fcntl.flock(guard, fcntl.LOCK_EX)
+            start = time.monotonic()
+            code, out = self.call("two", "acquire", DICTUS_LOCK_WAIT_MIN="0")
+        self.assertEqual((1, True), (code, time.monotonic() - start < 4), out)
+
+    def test_sleep_is_capped_by_the_limit(self):
+        self.call("one", "acquire")
+        self.tool("jdk/bin/sleep", 'echo "$1" >> "$D/slept"; exec /bin/sleep 3')
+        self.start("two", "acquire", DICTUS_LOCK_WAIT_MIN="1", DICTUS_LOCK_POLL_SEC="600")
+        time.sleep(1.5)
+        self.assertLessEqual(int((self.dir / "slept").read_text().split()[0]), 60)
+
+    def test_lock_is_given_back_when_the_token_or_the_owner_cannot_be_written(self):
+        token = self.dir / "evidence/sessions/two/token.emulator"
+        token.mkdir(parents=True)  # a folder where the file goes: the write fails
+        code, out = self.call("two", "acquire")
+        self.assertEqual((1, True, False), (code, "LOCK ERROR" in out, self.lock.exists()), out)
+        self.assertEqual(0, self.call("one", "acquire")[0], "free for the others")
 
     def test_stale_lock_is_taken_over_at_once(self):
         self.call("one", "acquire")
@@ -111,6 +157,59 @@ class DeviceLock(unittest.TestCase):
         waiter.terminate()
         out = waiter.communicate(timeout=10)[0]
         self.assertEqual((True, 1), (self.lock.exists(), out.count("not stale")), out)
+
+
+class EmulatorStart(Helpers):
+    """start and stop with fakes that look alive: processes named qemu-system and pw-loopback."""
+
+    def setUp(self):
+        super().setUp()
+        self.tool("sdk/emulator/emulator", """[ "$1" = -list-avds ] && { echo dictus_api35; exit; }
+echo $$ | tee -a "$D/pids" > "$D/qemu-pid"
+exec -a qemu-system-fake sleep 60""")
+        self.tool("jdk/bin/pgrep", 'case "$*" in "-f "*) cat "$D/qemu-pid" 2>/dev/null ;; esac; true')
+        self.tool("jdk/bin/pw-loopback", """grep -o 'node.name=[a-z_0-9]*' <<<"$*" | sed 's/.*=\\(.*\\)/node.name = "\\1"/' >> "$D/nodes"
+echo $$ >> "$D/pids"
+exec -a pw-loopback sleep 60""")
+        self.tool("jdk/bin/pw-cli", 'cat "$D/nodes" 2>/dev/null; true')
+        self.addCleanup(self.kill_fakes)
+
+    def kill_fakes(self):
+        pids = self.dir / "pids"
+        for pid in pids.read_text().split() if pids.exists() else []:
+            try:
+                if Path(f"/proc/{pid}/comm").read_text() == "sleep\n":
+                    os.kill(int(pid), signal.SIGKILL)
+            except (FileNotFoundError, ProcessLookupError):
+                pass
+
+    def mic(self, *args, seconds=25, **env):
+        process = self.start("one", *args, script=MIC_SH, ANDROID_HOME=str(self.dir / "sdk"), **env)
+        try:
+            out = process.communicate(timeout=seconds)[0]
+        except subprocess.TimeoutExpired:
+            self.fail(f"emulator-mic.sh {args} still runs after {seconds} s, lock held: {self.lock.exists()}")
+        return process.returncode, out
+
+    def test_start_then_stop(self):
+        self.tool("sdk/platform-tools/adb", """case "$*" in
+*getprop*) echo 1 ;; *hostmicon*) echo OK ;; *"emu kill"*) kill $(cat "$D/qemu-pid") ;; esac""")
+        code, out = self.mic("start", "1")
+        self.assertEqual((0, True, True), (code, "SERIAL emulator-5554" in out, self.lock.exists()), out)
+        code, out = self.mic("stop", "1")
+        self.assertEqual((0, False), (code, self.lock.exists()), out)
+
+    def test_stalled_adb_gives_the_lock_back(self):
+        self.tool("sdk/platform-tools/adb", "exec sleep 60")
+        code, out = self.mic("start", "1", DICTUS_EMU_BOOT_TIMEOUT="2")
+        self.assertEqual((1, True, False), (code, "no boot_completed" in out, self.lock.exists()), out)
+
+    def test_stop_with_a_stalled_adb_gives_the_lock_back(self):
+        self.tool("sdk/platform-tools/adb", 'case "$*" in *getprop*) echo 1 ;; *hostmicon*) echo OK ;; esac')
+        self.assertEqual(0, self.mic("start", "1")[0])
+        self.tool("sdk/platform-tools/adb", "exec sleep 60")
+        code, out = self.mic("stop", "1")
+        self.assertEqual((0, False), (code, self.lock.exists()), out)
 
 
 if __name__ == "__main__":

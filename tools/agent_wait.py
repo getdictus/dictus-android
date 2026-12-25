@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
 """Wait for one event and return as soon as it happens, instead of a sleep loop.
 
-  python3 -I tools/agent_wait.py log <file> <regex> [--fail <regex>] [--pid <pid>]
+  python3 -I tools/agent_wait.py log <file> <regex> [--fail <regex>] [--partial] [--pid <pid>]
   python3 -I tools/agent_wait.py boot [--serial emulator-5554] [--pid <emulator pid>]
   python3 -I tools/agent_wait.py ci [<commit>] [--workflow CI] [--every 120]
   python3 -I tools/agent_wait.py lock <lock folder or flock file>
 
 Exit codes:
   0  it happened
-  1  it ended badly: the --fail pattern showed up, or the CI run did not succeed
+  1  it ended badly: the --fail pattern showed up, or a CI run ended with anything but
+     "success" (failure, cancelled, skipped, neutral...)
   2  wrong usage
   3  the watched process (--pid) is dead and the event had not happened
-  4  time limit (--timeout, default 1800 s)
-  5  cannot watch: adb or gh missing, gh not signed in, no CI run for this commit
+  4  time limit (--timeout, default 1800 s); a request to adb or gh is cut short by it too
+  5  cannot watch: not a regular file, adb or gh missing, gh not signed in, no CI run for this commit
 
 log   A line written before the call counts. The first matching line decides, --fail included.
+      Only whole lines count, and the last fragment once --pid is dead. For a prompt that never
+      ends its line, --partial also accepts an unfinished line that did not grow for one look.
 lock  Says that it is free, does not take it. To take one: scripts that own the lock do it
       (helpers/lock.sh acquire, flock), as another session may be quicker than you.
 ci    Watches the runs of that exact commit (default HEAD), never "the latest run". One request
@@ -23,8 +26,10 @@ ci    Watches the runs of that exact commit (default HEAD), never "the latest ru
 """
 import argparse
 import json
+import math
 import os
 import re
+import stat
 import subprocess
 import sys
 import time
@@ -41,8 +46,8 @@ class Finished(Exception):
 
 def alive(pid):
     try:
-        with open(f"/proc/{pid}/stat") as stat:
-            return stat.read().rsplit(")", 1)[1].split()[0] not in "ZX"
+        with open(f"/proc/{pid}/stat") as line:
+            return line.read().rsplit(")", 1)[1].split()[0] not in "ZX"
     except FileNotFoundError:
         if os.path.isdir("/proc/self"):
             return False
@@ -56,13 +61,14 @@ def alive(pid):
 
 
 def wait(look, poll, args):
-    """Call look() until it returns a message. A dead process gets one last look: it may have
-    written the awaited line, or released the lock, just before it ended."""
+    """Call look(last, seconds left) until it returns a message. A dead process gets one last
+    look: it may have written the awaited line, or released the lock, just before it ended."""
     deadline = time.monotonic() + args.timeout
     while True:
         dead = args.pid is not None and not alive(args.pid)
-        message = look(dead)
-        if message:
+        # Never 0, which some calls take for "no limit".
+        message = look(dead, max(deadline - time.monotonic(), 0.01))
+        if message is not None:
             raise Finished(DONE, message)
         if dead:
             raise Finished(DEAD, f"process {args.pid} is dead, it had not happened")
@@ -73,38 +79,50 @@ def wait(look, poll, args):
 
 
 class Log:
-    def __init__(self, path, ok, fail):
-        self.path, self.ok, self.fail = path, ok, fail
+    def __init__(self, path, ok, fail, partial):
+        self.path, self.ok, self.fail, self.partial = path, ok, fail, partial
         self.file, self.rest = None, b""
 
     def judge(self, line):
+        """The message if the line matches, else None: a blank line can match too."""
         text = line.decode("utf-8", "replace").rstrip("\r\n")
         if self.fail and self.fail.search(text):
             raise Finished(FAILED, f"failure line: {text[:300]}")
-        return text[:300] if self.ok.search(text) else None
+        return f"found: {text[:300]}" if self.ok.search(text) else None
 
-    def look(self, last):
+    def open(self):
+        # Without O_NONBLOCK, opening a pipe waits for a writer, for ever.
+        file = open(os.open(self.path, os.O_RDONLY | os.O_NONBLOCK), "rb")
+        if not stat.S_ISREG(os.fstat(file.fileno()).st_mode):
+            raise Finished(CANNOT, f"{self.path} is not a regular file")
+        return file
+
+    def look(self, last, _left):
         try:
-            now = os.stat(self.path)
+            return self.read(last)
         except FileNotFoundError:
             return None
+        except OSError as error:
+            raise Finished(CANNOT, str(error))
+
+    def read(self, last):
+        now = os.stat(self.path)
         if self.file:
             mine = os.fstat(self.file.fileno())
             if (mine.st_dev, mine.st_ino) != (now.st_dev, now.st_ino) or now.st_size < self.file.tell():
                 self.file.close()  # replaced or emptied: read the new content from its start
                 self.file, self.rest = None, b""
         if not self.file:
-            self.file = open(self.path, "rb")
-        new = self.file.read()
+            self.file = self.open()
+        # Up to the size seen now: a writer that never pauses must not keep us here.
+        new = self.file.read(max(os.fstat(self.file.fileno()).st_size - self.file.tell(), 0))
         *lines, self.rest = (self.rest + new).split(b"\n")
         for line in lines:
             found = self.judge(line)
-            if found:
-                return f"found: {found}"
-        # A line without its end counts once nothing more comes (a prompt, a process that died).
-        if self.rest and (last or not new):
-            found = self.judge(self.rest)
-            return found and f"found: {found}"
+            if found is not None:
+                return found
+        if self.rest and (last or (self.partial and not new)):
+            return self.judge(self.rest)
         return None
 
 
@@ -125,15 +143,15 @@ def lock_free(path):
         raise Finished(CANNOT, "no /proc/locks here: only a lock folder can be watched")
 
 
-def booted(serial):
+def booted(serial, left):
     try:
         answer = subprocess.run(["adb", "-s", serial, "shell", "getprop", "sys.boot_completed"],
-                                capture_output=True, text=True, timeout=10, stdin=subprocess.DEVNULL)
+                                capture_output=True, text=True, timeout=min(10, left), stdin=subprocess.DEVNULL)
     except FileNotFoundError:
         raise Finished(CANNOT, "adb is not in PATH")
     except subprocess.TimeoutExpired:
         return None
-    return f"{serial} has booted" if answer.stdout.strip() == "1" else None
+    return f"{serial} has booted" if answer.returncode == 0 and answer.stdout.strip() == "1" else None
 
 
 class Ci:
@@ -142,12 +160,12 @@ class Ci:
         self.url = f"repos/{repo}/actions/runs?head_sha={sha}&per_page=100"
         self.etag, self.runs, self.resume, self.start = "", [], 0, time.monotonic()
 
-    def fetch(self):
+    def fetch(self, left):
         command = ["gh", "api", "-i", self.url]
         if self.etag:
             command += ["-H", f"If-None-Match: {self.etag}"]
         try:
-            answer = subprocess.run(command, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+            answer = subprocess.run(command, capture_output=True, text=True, timeout=min(60, left), stdin=subprocess.DEVNULL)
         except FileNotFoundError:
             raise Finished(CANNOT, "gh is not in PATH")
         except subprocess.TimeoutExpired:
@@ -167,10 +185,10 @@ class Ci:
             raise Finished(CANNOT, f"GitHub refused ({code or 'not signed in'})")
         # 304: unchanged. Anything else (5xx, network): ask again at the next turn.
 
-    def look(self, _last):
+    def look(self, _last, left):
         if time.monotonic() < self.resume:
             return None
-        self.fetch()
+        self.fetch(left)
         # The newest run per event: a commit has one for its push and one for its pull request.
         runs = {}
         for run in self.runs:
@@ -183,7 +201,7 @@ class Ci:
         if any(run["status"] != "completed" for run in runs.values()):
             return None
         result = "; ".join(f"{r['name']} ({e}) {r['conclusion']} {r['html_url']}" for e, r in runs.items())
-        if any(run["conclusion"] not in ("success", "skipped", "neutral") for run in runs.values()):
+        if any(run["conclusion"] != "success" for run in runs.values()):
             raise Finished(FAILED, result)
         return result
 
@@ -202,22 +220,30 @@ def regex(text):
         raise argparse.ArgumentTypeError(f"bad pattern: {error}")
 
 
+def seconds(text):
+    value = float(text)
+    if not math.isfinite(value) or value <= 0:
+        raise argparse.ArgumentTypeError("a finite number of seconds above 0 is needed")
+    return value
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--timeout", type=float, default=1800, help="seconds, default 1800")
+    common.add_argument("--timeout", type=seconds, default=1800, help="seconds, default 1800")
     common.add_argument("--pid", type=int, help="stop waiting when this process is dead")
     kinds = parser.add_subparsers(dest="kind", required=True)
     log = kinds.add_parser("log", parents=[common])
     log.add_argument("file")
     log.add_argument("regex", type=regex)
     log.add_argument("--fail", type=regex)
+    log.add_argument("--partial", action="store_true", help="accept an unfinished line, such as a prompt")
     boot = kinds.add_parser("boot", parents=[common])
     boot.add_argument("--serial", default="emulator-5554")
     ci = kinds.add_parser("ci", parents=[common])
     ci.add_argument("commit", nargs="?", default="HEAD")
     ci.add_argument("--workflow", default="CI")
-    ci.add_argument("--every", type=float, default=120, help="seconds between two requests, at least 30")
+    ci.add_argument("--every", type=seconds, default=120, help="seconds between two requests, at least 30")
     ci.add_argument("--repo", default="getdictus/dictus-android")
     kinds.add_parser("lock", parents=[common]).add_argument("path")
     args = parser.parse_args()
@@ -225,11 +251,11 @@ def main():
     start = time.monotonic()
     try:
         if args.kind == "log":
-            wait(Log(args.file, args.regex, args.fail).look, 0.5, args)
+            wait(Log(args.file, args.regex, args.fail, args.partial).look, 0.5, args)
         elif args.kind == "boot":
-            wait(lambda _: booted(args.serial), 1, args)
+            wait(lambda _, left: booted(args.serial, left), 1, args)
         elif args.kind == "lock":
-            wait(lambda _: f"{args.path} is free" if lock_free(args.path) else None, 0.5, args)
+            wait(lambda *_: f"{args.path} is free" if lock_free(args.path) else None, 0.5, args)
         else:
             sha = full_sha(args.commit)
             if not sha:

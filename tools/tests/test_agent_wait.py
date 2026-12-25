@@ -1,4 +1,4 @@
-"""python3 -m unittest tools/tests/test_agent_wait.py (about 10 s, no device, no network)."""
+"""python3 -m unittest tools/tests/test_agent_wait.py (about 30 s, no device, no network)."""
 import fcntl
 import json
 import os
@@ -61,9 +61,27 @@ class AgentWait(unittest.TestCase):
         code, out, _ = self.run_wait("log", self.log, "SUCC", "--fail", "BUILD FAILED", "--timeout", 10)
         self.assertEqual(1, code, out)
 
-    def test_prompt_without_a_line_end(self):
+    def test_unfinished_line_is_no_verdict(self):
+        self.log.write_text("OK")
+        self.later(2.5, lambda: self.append(" FAILED\n"))
+        code, out, _ = self.run_wait("log", self.log, "OK", "--fail", "FAILED", "--timeout", 8)
+        self.assertEqual(1, code, out)
+
+    def test_prompt_without_a_line_end_needs_partial(self):
         self.log.write_text("ready>")
-        self.assertEqual(0, self.run_wait("log", self.log, "ready>", "--timeout", 5)[0])
+        self.assertEqual(4, self.run_wait("log", self.log, "ready>", "--timeout", 1.5)[0])
+        self.assertEqual(0, self.run_wait("log", self.log, "ready>", "--partial", "--timeout", 5)[0])
+
+    def test_blank_line_can_match(self):
+        self.log.write_text("a\n\nFAILED\n")
+        code, out, _ = self.run_wait("log", self.log, "^$", "--fail", "FAILED", "--timeout", 1)
+        self.assertEqual(0, code, out)
+
+    def test_pipe_or_folder_is_refused_at_once(self):
+        os.mkfifo(self.dir / "pipe")
+        for path in (self.dir / "pipe", self.dir):
+            code, out, took = self.run_wait("log", path, "x", "--timeout", 5)
+            self.assertEqual((5, True), (code, took < 3), out)
 
     def test_first_matching_line_decides(self):
         self.log.write_text("OK\nFAILED\n")
@@ -93,6 +111,8 @@ class AgentWait(unittest.TestCase):
         self.assertEqual((4, True), (code, took < 2.5))
         self.assertEqual(2, self.run_wait("log", self.log, "(")[0])
         self.assertEqual(2, self.run_wait("nothing")[0])
+        for limit in ("inf", "nan", "0", "-1", "soon"):
+            self.assertEqual(2, self.run_wait("log", self.log, "x", f"--timeout={limit}")[0], limit)
 
     # lock
     def test_lock_folder(self):
@@ -118,6 +138,16 @@ class AgentWait(unittest.TestCase):
         self.later(1, (self.dir / "booted").touch)
         code, out, took = self.run_wait("boot", "--timeout", 10, env=env)
         self.assertEqual((0, True), (code, took < 3.5), out)
+
+    def test_adb_that_fails_after_printing_1_is_no_boot(self):
+        self.assertEqual(4, self.run_wait("boot", "--timeout", 1, env=self.fake("adb", "print(1); sys.exit(1)\n"))[0])
+
+    def test_stalled_adb_or_gh_is_cut_at_the_time_limit(self):
+        env = self.fake("adb", "time.sleep(20)\n")
+        self.fake("gh", "time.sleep(20)\n")
+        for wait in (("boot",), ("ci", SHA)):
+            code, out, took = self.run_wait(*wait, "--timeout", 1, env=env)
+            self.assertEqual((4, True), (code, took < 3), out)
 
     def test_emulator_dies_during_boot(self):
         env = self.fake("adb", "sys.exit(1)\n")
@@ -145,7 +175,9 @@ class AgentWait(unittest.TestCase):
         run = self.ci_run
         self.assertEqual(0, self.ci(self.gh([run("success")])))
         self.assertEqual(1, self.ci(self.gh([run("failure")])))
-        self.assertEqual(1, self.ci(self.gh([run("cancelled")])))
+        for conclusion in ("cancelled", "skipped", "neutral"):
+            self.assertEqual(1, self.ci(self.gh([run(conclusion)])), conclusion)
+            self.assertEqual(1, self.ci(self.gh([run("success"), run(conclusion, event="push")])), conclusion)
         self.assertEqual(4, self.ci(self.gh([run(None, status="in_progress")])))
         self.assertEqual(4, self.ci(self.gh([])), "no run yet")
         self.assertEqual(4, self.ci(self.gh([run("success", sha="b" * 40)])), "another commit's run")

@@ -5,7 +5,9 @@
 #   lock.sh acquire [label]   wait up to DICTUS_LOCK_WAIT_MIN (default 30 min) until the lock is
 #                             free, then take it with a token unique to this session (pid +
 #                             epoch ms + random). Looks every second whether it was released
-#                             (DICTUS_LOCK_POLL_SEC); prints one line per owner, not per look
+#                             (DICTUS_LOCK_POLL_SEC); prints one line per owner, not per look.
+#                             Killed halfway, it can leave a lock nobody can release: SKILL.md,
+#                             "A lock left by an interrupted acquire"
 #   lock.sh release           release it, only if its token is this session's token
 #   lock.sh status            print the owner and whether it is this session
 # Emulator lock only: with DICTUS_LOCK_STALE_MIN set, acquire first, then every
@@ -24,10 +26,10 @@ cmd="${1:-status}"; label="${2:-verify-dictus-android}"
 mkdir -p "$DICTUS_PROOFS" "$DICTUS_SESSION_DIR"
 STALE_MIN="${DICTUS_LOCK_STALE_MIN:-}"
 [ -z "$STALE_MIN" ] || [ "$DICTUS_LOCK_NAME" = emulator ] || { echo "error: DICTUS_LOCK_STALE_MIN is for the emulator lock only" >&2; exit 2; }
-# Serialize on fd 9 (held until the process or the subshell that opened it exits).
+# Serialize on fd 9 (held until the process or the subshell that opened it exits); at most $1 s.
 guard() {
   exec 9>"$DICTUS_LOCK.flock"
-  flock -w 30 9 || { echo "error: no flock on $DICTUS_LOCK.flock after 30 s" >&2; exit 1; }
+  flock -w "$1" 9 || { echo "error: no flock on $DICTUS_LOCK.flock after $1 s" >&2; exit 1; }
 }
 # Caller holds the guard. Remove another session's stale lock; the owner token read at the start
 # must still be the one in place when the lock is removed.
@@ -53,28 +55,35 @@ case "$cmd" in
     token="$$-$(date +%s%3N)-$(od -An -N4 -tx4 /dev/urandom | tr -d ' ')"
     wait_min="${DICTUS_LOCK_WAIT_MIN:-30}"; retry="${DICTUS_LOCK_RETRY_SEC:-60}"; poll="${DICTUS_LOCK_POLL_SEC:-1}"
     give_up_at="$(date -d "+$wait_min min" +%H:%M)"; said=""; said_not_stale=none; next_try=0; SECONDS=0
+    limit=$(( wait_min * 60 )); left=$(( limit > 0 ? limit : 1 ))   # 0 still tries once
     while :; do
       # A look is one test, without the guard. A try (when the lock is gone, or when it may have
       # become stale) is one critical section; the guard is let go before sleeping.
       if [ ! -d "$DICTUS_LOCK" ] || [ "$SECONDS" -ge "$next_try" ]; then
-        if ( guard; break_stale
-             mkdir "$DICTUS_LOCK" 2>/dev/null || exit 1
-             printf 'token=%s\nsession=%s\nlabel=%s\nsince=%s\n' "$token" "$DICTUS_SESSION" "$label" "$(date -Is)" > "$DICTUS_LOCK/owner"
-             echo "$token" > "$DICTUS_SESSION_TOKEN" ); then
-          echo "LOCK ACQUIRED token=$token session=$DICTUS_SESSION"; exit 0
-        fi
+        ( guard "$(( left < 30 ? left : 30 ))"; break_stale
+          mkdir "$DICTUS_LOCK" 2>/dev/null || exit 1
+          # A lock without its owner or without this session's token is one nobody can release.
+          printf 'token=%s\nsession=%s\nlabel=%s\nsince=%s\n' "$token" "$DICTUS_SESSION" "$label" "$(date -Is)" > "$DICTUS_LOCK/owner" \
+            && echo "$token" > "$DICTUS_SESSION_TOKEN" && exit 0
+          rm -f "$DICTUS_LOCK/owner" "$DICTUS_SESSION_TOKEN"; rmdir "$DICTUS_LOCK"; exit 3 )
+        case $? in
+          0) echo "LOCK ACQUIRED token=$token session=$DICTUS_SESSION"; exit 0 ;;
+          3) echo "LOCK ERROR: owner or token not written (see above); $DICTUS_LOCK_NAME lock given back"; exit 1 ;;
+        esac
         said_not_stale="$(lock_token)"; next_try=$(( SECONDS + retry ))
       fi
-      [ "$SECONDS" -ge "$(( wait_min * 60 ))" ] && break
+      left=$(( limit - SECONDS )); [ "$left" -gt 0 ] || break
       owner="$(lock_owner_line)"
       if [ "$owner" != "?" ] && [ "$owner" != "$said" ]; then   # "?": just released, or owner not written yet
         echo "$DICTUS_LOCK_NAME lock held by: $owner (waiting, give up at $give_up_at)"; said="$owner"
       fi
-      sleep "$poll"
+      whole="${poll%%.*}"   # never sleep past the limit, and never try after it
+      if [ "${whole:-0}" -lt "$left" ]; then sleep "$poll"; else sleep "$left"; fi
+      left=$(( limit - SECONDS )); [ "$left" -gt 0 ] || break
     done
     echo "LOCK TIMEOUT after $wait_min min: $DICTUS_LOCK_NAME lock held by [$(lock_owner_line)]"; exit 1 ;;
   release)
-    guard
+    guard 30
     if [ ! -d "$DICTUS_LOCK" ]; then rm -f "$DICTUS_SESSION_TOKEN"; echo "LOCK already free"; exit 0; fi
     if ! lock_is_mine; then
       echo "LOCK REFUSED: held by [$(lock_owner_line)], this session is $DICTUS_SESSION with token '$(session_token)': left in place"

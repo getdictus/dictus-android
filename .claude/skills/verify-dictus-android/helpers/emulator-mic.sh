@@ -50,7 +50,14 @@ live_pid() {
 }
 # grep without -q in pipes: under pipefail an early grep exit fails the pipeline (SIGPIPE).
 node_exists() { pw-cli ls Node 2>/dev/null | grep "node.name = \"$1\"" >/dev/null; }
-booted() { [ "$(adb -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }
+# adb to this instance, at most $1 seconds: a stalled adb must not keep the emulator lock.
+# --foreground: only this adb client is signalled, never the shared adb server it may have started.
+adb_within() { local secs="$1"; shift; timeout --foreground -k 2 "$secs" adb -s "$SERIAL" "$@"; }
+booted() {
+  local answer
+  answer="$(adb_within "${1:-10}" shell getprop sys.boot_completed 2>/dev/null)" || return 1
+  [ "${answer%$'\r'}" = 1 ]
+}
 # 0 when an instance other than N runs (state dirs are per machine); its number in OTHER.
 other_instances_running() {
   local d; OTHER=""
@@ -165,17 +172,19 @@ start() {
   echo "$qpid" > "$STATE/emulator.pid"
   echo "emulator: avd=$AVD serial=$SERIAL pid=$(cat "$STATE/emulator.pid") source=$MIC sink=$SPK (log $STATE/emulator.log)"
 
-  local timeout="${DICTUS_EMU_BOOT_TIMEOUT:-300}" boot_start=$SECONDS
-  until booted; do
+  local timeout="${DICTUS_EMU_BOOT_TIMEOUT:-300}" boot_start=$SECONDS left
+  while :; do
+    left=$((timeout - (SECONDS - boot_start)))
+    [ "$left" -gt 0 ] || die "no boot_completed after ${timeout}s"
+    if booted "$((left < 10 ? left : 10))"; then break; fi
     [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ] || die "emulator exited during boot (see $STATE/emulator.log)"
-    [ $((SECONDS - boot_start)) -ge "$timeout" ] && die "no boot_completed after ${timeout}s"
     sleep 1
   done
   if grep -F "Could not init \`pa' audio driver" "$STATE/emulator.log" >/dev/null; then
     die "the emulator has no PulseAudio input, the virtual mic would be silent (see $STATE/emulator.log)"
   fi
   # -allow-host-audio alone still hands the guest zeroes: switch the host microphone on.
-  [ "$(adb -s "$SERIAL" emu avd hostmicon 2>/dev/null | tr -d '\r' | sed -n 1p)" = OK ] \
+  [ "$(adb_within 10 emu avd hostmicon 2>/dev/null | tr -d '\r' | sed -n 1p)" = OK ] \
     || die "'adb emu avd hostmicon' failed: the guest would record silence"
   echo "$SERIAL" > "$STATE/serial"
   trap - EXIT
@@ -202,7 +211,8 @@ stop() {
   fi
   pid="$(live_pid "$STATE/emulator.pid" qemu-system)"
   if [ -n "$pid" ]; then
-    adb -s "$SERIAL" emu kill >/dev/null 2>&1 || true
+    # adb failed or stalled: ask the process itself, then give it the same 30 s.
+    adb_within 10 emu kill >/dev/null 2>&1 || kill "$pid" 2>/dev/null || true
     for _ in $(seq 1 30); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
     if kill -0 "$pid" 2>/dev/null; then kill "$pid" 2>/dev/null || true; sleep 2; kill -9 "$pid" 2>/dev/null || true; fi
     echo "emulator $SERIAL stopped (pid $pid)"
