@@ -48,6 +48,8 @@ live_pid() {
   [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -- "$pattern" >/dev/null && echo "$pid"
   return 0
 }
+# Send signal $1 to the pid in file $2, only if it still runs $3: the pid may be someone else's by now.
+signal_live() { local pid; pid="$(live_pid "$2" "$3")"; [ -z "$pid" ] || kill "-$1" "$pid" 2>/dev/null || true; }
 # grep without -q in pipes: under pipefail an early grep exit fails the pipeline (SIGPIPE).
 node_exists() { pw-cli ls Node 2>/dev/null | grep "node.name = \"$1\"" >/dev/null; }
 # adb to this instance, at most $1 seconds: a stalled adb must not keep the emulator lock.
@@ -222,25 +224,28 @@ stop() {
   pid="$(live_pid "$STATE/emulator.pid" qemu-system)"
   if [ -n "$pid" ]; then
     # adb failed or stalled: ask the process itself, then give it the same 30 s.
-    adb_within 10 emu kill >/dev/null 2>&1 || kill "$pid" 2>/dev/null || true
-    for _ in $(seq 1 30); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
-    if kill -0 "$pid" 2>/dev/null; then kill "$pid" 2>/dev/null || true; sleep 2; kill -9 "$pid" 2>/dev/null || true; sleep 1; fi
+    adb_within 10 emu kill >/dev/null 2>&1 || signal_live TERM "$STATE/emulator.pid" qemu-system
+    for _ in $(seq 1 30); do [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ] || break; sleep 1; done
+    if [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ]; then
+      signal_live TERM "$STATE/emulator.pid" qemu-system; sleep 2
+      signal_live KILL "$STATE/emulator.pid" qemu-system; sleep 1
+    fi
     [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ] || echo "emulator $SERIAL stopped (pid $pid)"
   else
     echo "emulator $N: not running"
   fi
   pid="$(live_pid "$STATE/loopback.pid" pw-loopback)"
   if [ -n "$pid" ]; then
-    kill "$pid" 2>/dev/null || true
-    for _ in $(seq 1 10); do kill -0 "$pid" 2>/dev/null || break; sleep 0.3; done
+    signal_live TERM "$STATE/loopback.pid" pw-loopback
+    for _ in $(seq 1 10); do [ -n "$(live_pid "$STATE/loopback.pid" pw-loopback)" ] || break; sleep 0.3; done
     [ -n "$(live_pid "$STATE/loopback.pid" pw-loopback)" ] || echo "virtual mic $MIC removed (pw-loopback pid $pid)"
   else
     echo "virtual mic $N: not running"
   fi
   pid="$(live_pid "$STATE/speaker.pid" pw-loopback)"
   if [ -n "$pid" ]; then
-    kill "$pid" 2>/dev/null || true
-    for _ in $(seq 1 10); do kill -0 "$pid" 2>/dev/null || break; sleep 0.3; done
+    signal_live TERM "$STATE/speaker.pid" pw-loopback
+    for _ in $(seq 1 10); do [ -n "$(live_pid "$STATE/speaker.pid" pw-loopback)" ] || break; sleep 0.3; done
     [ -n "$(live_pid "$STATE/speaker.pid" pw-loopback)" ] || echo "virtual speaker $SPK removed (pw-loopback pid $pid)"
   fi
   # Something survived: keep the pids and the lock, so that a second stop can finish the job.

@@ -178,7 +178,7 @@ exec -a pw-loopback sleep 60""")
         pids = self.dir / "pids"
         for pid in pids.read_text().split() if pids.exists() else []:
             try:
-                if Path(f"/proc/{pid}/comm").read_text() == "sleep\n":
+                if Path(f"/proc/{pid}/comm").read_text().strip() in ("sleep", "innocent", "bash"):
                     os.kill(int(pid), signal.SIGKILL)
             except (FileNotFoundError, ProcessLookupError):
                 pass
@@ -220,6 +220,29 @@ exec -a pw-loopback sleep 60""")
         self.tool("sdk/platform-tools/adb", '[ -e "$D/asked" ] || { touch "$D/asked"; exit 1; }; ' + self.ANSWERS)
         code, out = self.mic("start", "1", DICTUS_EMU_BOOT_TIMEOUT="1")
         self.assertEqual(0, code, out)
+
+    def test_stop_never_signals_a_pid_that_is_no_longer_the_emulator(self):
+        """The fake emulator turns into another program under the same pid, as a reused number would:
+        1 = during the adb request, 2 = after adb's failure, 3 = between TERM and KILL."""
+        (self.dir / "innocent").symlink_to("/bin/sleep")
+        for turns in (1, 2, 3):
+            with self.subTest(signals_before_it_ends=turns):
+                (self.dir / "nodes").unlink(missing_ok=True)  # the fake audio nodes of the round before
+                self.tool("jdk/bin/sleep", 'exec /bin/sleep "$@"')
+                self.tool("sdk/emulator/emulator", """[ "$1" = -list-avds ] && { echo dictus_api35; exit; }
+echo $$ | tee -a "$D/pids" > "$D/qemu-pid"
+exec -a qemu-system-fake bash "$D/qemu.sh" """)
+                self.tool("qemu.sh", f"""n=0
+trap 'n=$((n + 1)); [ $n -lt {turns} ] || exec "$D/innocent" 60' TERM
+while :; do /bin/sleep 0.1; done""")
+                self.tool("sdk/platform-tools/adb", """case "$*" in *getprop*) echo 1 ;; *hostmicon*) echo OK ;;
+*"emu kill"*) kill $(cat "$D/qemu-pid"); /bin/sleep 0.5; exit 1 ;; esac""")
+                self.assertEqual(0, self.mic("start", "1")[0])
+                self.tool("jdk/bin/sleep", '[ "$1" = 2 ] && exec /bin/sleep 0.5; exec /bin/sleep 0.05')  # 30 s in 2
+                code, out = self.mic("stop", "1")
+                name = Path("/proc") / (self.dir / "qemu-pid").read_text().strip() / "comm"
+                self.assertTrue(name.exists() and name.read_text() == "innocent\n", f"killed: {out}")
+                self.assertEqual((0, False), (code, self.lock.exists()), out)
 
     def test_stop_keeps_lock_and_pids_when_a_process_survives(self):
         self.tool("sdk/platform-tools/adb", self.ANSWERS)

@@ -128,6 +128,17 @@ class AgentWait(unittest.TestCase):
         code, out, took = self.run_wait("lock", lock, "--timeout", 10)
         self.assertEqual((0, True), (code, took < 2.5), out)
 
+    def test_flock_file_without_proc_locks(self):
+        """macOS, played by a script that hides /proc/locks."""
+        hide = ("import builtins, runpy, sys\nreal = open\n"
+                "def fake(path, *a, **k):\n    if path == '/proc/locks': raise FileNotFoundError(path)\n    return real(path, *a, **k)\n"
+                "builtins.open = fake\nsys.argv = sys.argv[1:]\nrunpy.run_path(sys.argv[0], run_name='__main__')\n")
+        (self.dir / "l.lock").touch()
+        done = subprocess.run([sys.executable, "-I", "-c", hide, str(SCRIPT), "lock", str(self.dir / "l.lock")],
+                              capture_output=True, text=True, timeout=10)
+        self.assertEqual((5, True), (done.returncode, "no /proc/locks" in done.stdout), done.stdout + done.stderr)
+
+    @unittest.skipUnless(os.path.exists("/proc/locks"), "needs /proc/locks (Linux)")
     def test_flock_file(self):
         with open(self.dir / "l.lock", "w") as lock:
             self.assertEqual(0, self.run_wait("lock", lock.name)[0])
@@ -188,8 +199,6 @@ class AgentWait(unittest.TestCase):
         self.assertEqual(4, self.ci(self.gh([run("success", sha="b" * 40)])), "another commit's run")
         self.assertEqual(4, self.ci(self.gh([run("success", name="PR labels")])), "another workflow")
         self.assertEqual(4, self.ci(self.gh([run("success"), run(None, event="push", status="queued")])), "both events")
-        self.assertEqual(0, self.ci(self.gh([run("success"), run("cancelled")])), "replaced by a newer run")
-        self.assertEqual(1, self.ci(self.gh([run("cancelled"), run("success")])), "the newest one is cancelled")
         self.assertEqual(1, self.ci(self.gh([run("success"), run("failure")])), "two pull requests on one commit")
         self.assertEqual(4, self.ci(self.gh([run("success"), run(None, status="queued")])), "the second still runs")
 
@@ -197,6 +206,16 @@ class AgentWait(unittest.TestCase):
         env = self.gh([], status="403 Forbidden", body='{"message": "API rate limit exceeded"}')
         code, out, _ = self.run_wait("ci", SHA, "--timeout", 1, env=env)
         self.assertEqual((4, True), (code, "quota" in out), out)
+
+    def test_ci_cancelled_run_is_never_hidden_by_a_newer_success(self):
+        def runs(*pull_requests):  # newest first
+            return [dict(self.ci_run(end), head_branch="b", pull_requests=[{"number": n} for n in prs])
+                    for end, prs in zip(("success", "cancelled"), pull_requests)]
+        self.assertEqual(1, self.ci(self.gh(runs([2], [1]))), "cancelled for another pull request")
+        self.assertEqual(1, self.ci(self.gh(runs([1, 2], [1, 2]))), "not known which")
+        self.assertEqual(1, self.ci(self.gh(runs([], []))), "not known which")
+        # GitHub gives the pull requests open on the branch now: [1] twice does not prove a replacement.
+        self.assertEqual(1, self.ci(self.gh(runs([1], [1]))), "looks replaced for the same one")
 
     def test_ci_sees_a_dead_process_between_two_requests(self):
         env = self.gh([self.ci_run(None, status="in_progress")])

@@ -21,7 +21,7 @@ log   A line written before the call counts. The first matching line decides, --
 lock  Says that it is free, does not take it. To take one: scripts that own the lock do it
       (helpers/lock.sh acquire, flock), as another session may be quicker than you.
 ci    Watches the runs of that exact commit (default HEAD), never "the latest run". All of them
-      must succeed, except a cancelled one that a newer run replaced. One request
+      must succeed, a cancelled one included: run it again if it no longer matters. One request
       per 120 s (--every), as all agents share one API quota; an unchanged answer costs none of
       it (ETag). Waits, instead of failing, when the quota is used up.
 """
@@ -194,14 +194,9 @@ class Ci:
             return None
         self.next = now + self.every
         self.fetch(left)
-        # Every run counts: a commit has one for its push and one for each pull request, and nothing
-        # in a run says which pull request. Only a cancelled one that a newer run replaced is left out.
-        runs, events = [], set()
-        for run in self.runs:  # newest first
-            if run["head_sha"] == self.sha and run["name"] == self.workflow:
-                if run["conclusion"] != "cancelled" or run["event"] not in events:
-                    runs.append(run)
-                events.add(run["event"])
+        # Every run counts, a cancelled one too: nothing says which pull request started a run, as its
+        # "pull_requests" lists those open on the branch now. So "replaced by a newer run" is unknown.
+        runs = [run for run in self.runs if run["head_sha"] == self.sha and run["name"] == self.workflow]
         if not runs:
             if time.monotonic() - self.start > CI_APPEAR:
                 raise Finished(CANNOT, f"no {self.workflow} run for {self.sha[:8]} (conflict with the base branch?)")
