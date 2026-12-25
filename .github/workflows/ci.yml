@@ -58,8 +58,14 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # The script writes to a file, shown at the end: holding the step's own output, it would keep
+      # the step open when Gradle finishes first. The step ends with Gradle, on its exit code.
       - name: Run unit tests
-        run: ./gradlew test
+        run: |
+          log=$RUNNER_TEMP/robolectric-jars.log
+          .github/scripts/fetch-robolectric-jars.sh > "$log" 2>&1 &
+          trap 'cat "$log"' EXIT
+          ./gradlew test
 
       - name: Assemble debug APK (includes license report via Gradle dependency)
         run: ./gradlew assembleDebug
