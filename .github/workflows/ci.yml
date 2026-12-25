@@ -58,13 +58,12 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      # The script writes to a file, shown at the end: holding the step's own output, it would keep
-      # the step open when Gradle finishes first. The step ends with Gradle, on its exit code.
+      # The jars first, not beside Gradle: see the script. It stops by itself after 60 s; `timeout`
+      # is there so that Gradle starts whatever happens to it.
       - name: Run unit tests
         run: |
-          log=$RUNNER_TEMP/robolectric-jars.log
-          .github/scripts/fetch-robolectric-jars.sh > "$log" 2>&1 &
-          trap '.github/scripts/fetch-robolectric-jars.sh --report "$log"' EXIT
+          timeout -k 5 75 .github/scripts/fetch-robolectric-jars.sh ||
+            echo "::warning title=Robolectric jars not fetched::The script ended with code $?. Robolectric will try by itself."
           ./gradlew test
 
       - name: Assemble debug APK (includes license report via Gradle dependency)

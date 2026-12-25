@@ -1,20 +1,19 @@
 #!/usr/bin/env bash
 # Puts the Android jars that Robolectric needs in ~/.m2, where it looks before downloading.
 #
-# Usage: fetch-robolectric-jars.sh > <log>
-#        fetch-robolectric-jars.sh --report <log>   shows the log, never waits for the downloads
-#
 # WHY: Robolectric downloads them from Maven Central while the tests run, without a retry, and
 # Central refuses GitHub's runners at times (HTTP 429): every Robolectric test of the job then
-# fails. Google's mirror of Central comes first, Central second, in turn. Meant to run in the
-# background while Gradle compiles. If it fails, it leaves a warning on the run and Robolectric
-# downloads them itself, as before: if that fails too, the tests fail.
+# fails. Google's mirror of Central comes first, Central second, in turn. A jar that cannot be
+# fetched leaves a warning on the run and Robolectric downloads it itself, as before: if that
+# fails too, the tests fail.
+#
+# Run it before the tests, never beside them: when its own download fails, Robolectric deletes
+# the jar from ~/.m2, even one that this script has just put there. It takes LIMIT seconds at
+# most and leaves no process behind.
 #
 # The list follows the Robolectric version and the `sdk =` of the tests (CONTRIBUTING.md,
 # Testing): a jar missing here only loses its retries. A jar that does not match its checksum is
 # not installed.
-#
-# --report adds a warning for each jar still being fetched when Gradle ends.
 set -uo pipefail
 
 JARS="\
@@ -24,50 +23,46 @@ JARS="\
 SOURCES=(https://maven-central.storage-download.googleapis.com/maven2 https://repo1.maven.org/maven2)
 ARTIFACT=org/robolectric/android-all-instrumented
 REPOSITORY=${ROBOLECTRIC_REPOSITORY:-$HOME/.m2/repository}
+LIMIT=60    # seconds, for everything
+ATTEMPT=20  # seconds, for one download, so that a stalled source leaves time for the other
 
+# Tries to put one jar in place. Leaves the last reason of a failure in $cause.
 fetch() {
-  local version=$1 sha256=$2 name=android-all-instrumented-$1.jar tmp source cause causes
+  local version=$1 sha256=$2 name=$3 pause source left
   local dir=$REPOSITORY/$ARTIFACT/$version
-  if [[ -f $dir/$name ]]; then
-    echo "Robolectric jar ready: $name was already there"
-    return 0
-  fi
-  mkdir -p "$dir"
-  tmp=$(mktemp "$dir/.fetch.XXXXXX")
+  [[ ! -f $dir/$name ]] || return 0
+  cause=$(mkdir -p "$dir" 2>&1) || return 1
+  tmp=$(mktemp "$dir/.fetch.XXXXXX" 2>&1) || { cause=$tmp tmp=; return 1; }
   for pause in 1 2 4 8 0; do
-    causes=
     for source in "${SOURCES[@]}"; do
-      # No `curl --retry`: it obeys Retry-After, which can be longer than the compilation.
-      if ! cause=$(curl -fsSL --connect-timeout 10 --max-time 120 "$source/$ARTIFACT/$version/$name" -o "$tmp" 2>&1); then
-        cause=${cause//$'\n'/ }
+      left=$((LIMIT - SECONDS))
+      ((left > 0)) || return 1
+      # No `curl --retry`: it obeys Retry-After, which can be longer than the limit.
+      if ! cause=$(curl -fsSL --connect-timeout 10 --max-time $((left < ATTEMPT ? left : ATTEMPT)) \
+        "$source/$ARTIFACT/$version/$name" -o "$tmp" 2>&1); then
+        cause="$source: ${cause//$'\n'/ }"
       elif ! sha256sum --check --status <<< "$sha256  $tmp"; then
-        cause="wrong SHA-256 checksum"
+        cause="$source: wrong SHA-256 checksum"
+      elif ! cause=$(mv -T "$tmp" "$dir/$name" 2>&1); then # whole or not at all
+        return 1
       else
-        # Moved whole, so Robolectric never sees half a jar.
-        mv "$tmp" "$dir/$name"
         echo "$(date -u +%T) Robolectric jar ready: $name from $source"
         return 0
       fi
-      echo "$(date -u +%T) Robolectric jar refused: $name from $source: $cause"
-      causes+=" $source: $cause."
+      echo "$(date -u +%T) Robolectric jar refused: $name from $cause"
     done
+    ((SECONDS + pause < LIMIT)) || return 1
     sleep "$pause"
   done
-  rm -f "$tmp"
-  echo "::warning title=Robolectric jar not fetched::$name.$causes Robolectric will try by itself."
+  return 1
 }
 
-if [[ ${1:-} == --report ]]; then
-  cat "$2"
-  while read -r version _; do
-    name=android-all-instrumented-$version.jar
-    if ! grep -qE "(jar ready: |not fetched::)$name" "$2"; then
-      last=$(grep "refused: $name" "$2" | tail -n 1)
-      echo "::warning title=Robolectric jar still being fetched::$name was not ready when Gradle ended. ${last:-No answer from the first source yet.}"
-    fi
-  done <<< "$JARS"
-  exit 0 # the step keeps Gradle's exit code
-fi
+fetch_or_warn() {
+  local name=android-all-instrumented-$1.jar cause= tmp=
+  fetch "$1" "$2" "$name" && return
+  [[ -z $tmp ]] || rm -f "$tmp"
+  echo "::warning title=Robolectric jar not fetched::$name after $SECONDS s. Last cause: $cause. Robolectric will try by itself."
+}
 
-while read -r version sha256; do fetch "$version" "$sha256" & done <<< "$JARS"
+while read -r version sha256; do fetch_or_warn "$version" "$sha256" & done <<< "$JARS"
 wait
