@@ -163,13 +163,13 @@ object SpokenPunctuation {
     /** Cues dropped when the language is unknown: French "point" is also English "point". */
     private val AMBIGUOUS_WITHOUT_LANGUAGE: Set<List<String>> = setOf(listOf("point"))
 
-    private val FRENCH_MARKERS = setOf(
+    internal val FRENCH_MARKERS = setOf(
         "le", "la", "les", "de", "des", "du", "et", "est", "un", "une", "je", "tu", "il", "elle",
         "nous", "vous", "que", "qui", "pas", "ne", "ce", "pour", "dans", "avec", "mais", "sur",
         "au", "aux", "très", "virgule",
     )
 
-    private val ENGLISH_MARKERS = setOf(
+    internal val ENGLISH_MARKERS = setOf(
         "the", "an", "and", "is", "are", "of", "to", "it", "you", "he", "she", "we", "they",
         "that", "this", "not", "for", "with", "but", "was", "be", "have", "i'm", "don't", "comma",
         "period",
@@ -303,6 +303,12 @@ object SpokenPunctuation {
 
         return Resolved(rules, applyFrenchSpacing)
     }
+
+    /** The words of [text], lowercase with ASCII apostrophes. */
+    internal fun words(text: String): List<String> = tokenize(text).map { it.norm }
+
+    /** Whether the word is elided as only French does: "l'eau", "qu'il". */
+    internal fun isElided(word: String): Boolean = word.substringBefore('\'', "") in ELIDED_HEADS
 
     private fun guess(words: List<Word>): Guess {
         val french = words.count { w -> w.norm in FRENCH_MARKERS || w.elision() != null }
