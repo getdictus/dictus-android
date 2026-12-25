@@ -33,7 +33,7 @@ jobs:
       fail-fast: false
       matrix:
         # Same list as in unit-test-shard.sh, checked below.
-        shard: [ app-libre, app-playstore, ime-debug, others ]
+        shard: [ app-libre, app-playstore, ime-debug, ime-release, others ]
     steps:
       - uses: actions/checkout@v4
         with:
