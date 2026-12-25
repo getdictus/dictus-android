@@ -22,8 +22,16 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # Without compiling whisper.cpp and the trie for the two ARM ABIs: Android lint does not
+      # look into those libraries, its reports are the same. assembleDebug builds and checks them.
+      # Gradle fails on a task name that no longer exists.
       - name: Run lint
-        run: ./gradlew lint
+        run: |
+          ./gradlew lint \
+            -x ':whisper:configureCMakeRelease[arm64-v8a]' -x ':whisper:buildCMakeRelease[arm64-v8a]' \
+            -x ':whisper:configureCMakeRelease[armeabi-v7a]' -x ':whisper:buildCMakeRelease[armeabi-v7a]' \
+            -x ':trie:configureCMakeRelease[arm64-v8a]' -x ':trie:buildCMakeRelease[arm64-v8a]' \
+            -x ':trie:configureCMakeRelease[armeabi-v7a]' -x ':trie:buildCMakeRelease[armeabi-v7a]'
 
   test:
     name: Unit Tests + Debug Build
