@@ -24,7 +24,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Run lint
-        run: ./gradlew lint --build-cache
+        # TEMPORARY: lint without the native build, then the full lint, and compare the reports.
+        run: |
+          N=(); for m in whisper trie; do for a in arm64-v8a armeabi-v7a; do N+=(-x ":$m:configureCMakeRelease[$a]" -x ":$m:buildCMakeRelease[$a]"); done; done
+          ./gradlew lint "${N[@]}"
+      - run: |
+          list() { find . -path '*/build/reports/lint-results-*.xml' | sort; }
+          list; mkdir "$RUNNER_TEMP/a"; list | cpio -pdm "$RUNNER_TEMP/a"
+          ./gradlew lint | tee "$RUNNER_TEMP/log" | grep -E 'CMake|lintAnalyze|lintReport|actionable|BUILD'
+          for f in $(list); do echo "COUNT $f issues $(grep -c '<issue$' "$f")"; diff -q "$f" "$RUNNER_TEMP/a/$f" && echo "COUNT $f identical"; done
 
   test:
     name: Unit Tests (${{ matrix.shard }})
@@ -54,6 +62,19 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
         run: .github/scripts/unit-test-shard.sh "$SHARD" --build-cache
+
+      # TEMPORARY: test counts from the XML reports.
+      - run: |
+          python3 - <<'PY'
+          import glob, collections, xml.etree.ElementTree as E
+          c = collections.Counter()
+          for f in glob.glob('*/build/test-results/*/TEST-*.xml'):
+              r = E.parse(f).getroot(); p = f.split('/')
+              for k in ('tests', 'skipped', 'failures', 'errors'):
+                  c[p[0], p[3], k] += int(r.get(k))
+          for m, t in sorted({k[:2] for k in c}):
+              print('COUNT', m, t, *[f'{k}={c[m, t, k]}' for k in ('tests', 'skipped', 'failures', 'errors')])
+          PY
 
       - name: Check that the shards cover every test
         if: matrix.shard == 'others'
