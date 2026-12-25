@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Puts the Android jars that Robolectric needs in ~/.m2, where it looks before downloading.
 #
+# Usage: fetch-robolectric-jars.sh > <log>
+#        fetch-robolectric-jars.sh --report <log>   shows the log, never waits for the downloads
+#
 # WHY: Robolectric downloads them from Maven Central while the tests run, without a retry, and
 # Central refuses GitHub's runners at times (HTTP 429): every Robolectric test of the job then
 # fails. Google's mirror of Central comes first, Central second, in turn. Meant to run in the
@@ -10,6 +13,8 @@
 # The list follows the Robolectric version and the `sdk =` of the tests (CONTRIBUTING.md,
 # Testing): a jar missing here only loses its retries. A jar that does not match its checksum is
 # not installed.
+#
+# --report adds a warning for each jar still being fetched when Gradle ends.
 set -uo pipefail
 
 JARS="\
@@ -23,7 +28,10 @@ REPOSITORY=${ROBOLECTRIC_REPOSITORY:-$HOME/.m2/repository}
 fetch() {
   local version=$1 sha256=$2 name=android-all-instrumented-$1.jar tmp source cause causes
   local dir=$REPOSITORY/$ARTIFACT/$version
-  [[ ! -f $dir/$name ]] || return 0
+  if [[ -f $dir/$name ]]; then
+    echo "Robolectric jar ready: $name was already there"
+    return 0
+  fi
   mkdir -p "$dir"
   tmp=$(mktemp "$dir/.fetch.XXXXXX")
   for pause in 1 2 4 8 0; do
@@ -48,6 +56,18 @@ fetch() {
   rm -f "$tmp"
   echo "::warning title=Robolectric jar not fetched::$name.$causes Robolectric will try by itself."
 }
+
+if [[ ${1:-} == --report ]]; then
+  cat "$2"
+  while read -r version _; do
+    name=android-all-instrumented-$version.jar
+    if ! grep -qE "(jar ready: |not fetched::)$name" "$2"; then
+      last=$(grep "refused: $name" "$2" | tail -n 1)
+      echo "::warning title=Robolectric jar still being fetched::$name was not ready when Gradle ended. ${last:-No answer from the first source yet.}"
+    fi
+  done <<< "$JARS"
+  exit 0 # the step keeps Gradle's exit code
+fi
 
 while read -r version sha256; do fetch "$version" "$sha256" & done <<< "$JARS"
 wait

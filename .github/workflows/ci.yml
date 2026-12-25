@@ -64,7 +64,7 @@ jobs:
         run: |
           log=$RUNNER_TEMP/robolectric-jars.log
           .github/scripts/fetch-robolectric-jars.sh > "$log" 2>&1 &
-          trap 'cat "$log"' EXIT
+          trap '.github/scripts/fetch-robolectric-jars.sh --report "$log"' EXIT
           ./gradlew test
 
       - name: Assemble debug APK (includes license report via Gradle dependency)
