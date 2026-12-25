@@ -48,9 +48,7 @@ jobs:
   assemble:
     name: Debug Build
     runs-on: ubuntu-latest
-    timeout-minutes: 1 # TEMPORARY: a cancelled job must turn the final check red
     steps:
-      - run: sleep 120
       - uses: actions/checkout@v4
         with:
           submodules: recursive
