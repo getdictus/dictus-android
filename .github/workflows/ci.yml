@@ -24,7 +24,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Run lint
-        run: ./gradlew lint --build-cache
+        run: ./gradlew lint --build-cache --parallel -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
 
   test:
     name: Unit Tests (${{ matrix.shard }})
@@ -55,7 +55,7 @@ jobs:
           SHARD: ${{ matrix.shard }}
         run: |
           .github/scripts/fetch-robolectric-jars.sh &
-          .github/scripts/unit-test-shard.sh "$SHARD" --build-cache
+          .github/scripts/unit-test-shard.sh "$SHARD" --build-cache --parallel -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
 
       # TEMPORARY: test counts from the XML reports.
       - run: |
@@ -91,7 +91,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Assemble debug APK (includes license report via Gradle dependency)
-        run: ./gradlew assembleDebug --build-cache
+        run: ./gradlew assembleDebug --build-cache --parallel -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8"
 
       # The default arm64 Whisper library runs on CPUs without FP16 (#321): it and the
       # ggml libraries it loads must hold no ARMv8.1+ instruction (#322).
