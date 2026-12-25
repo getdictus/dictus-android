@@ -24,8 +24,8 @@ import org.robolectric.RobolectricTestRunner
  * letter page has no key for them. Each sentence is typed two ways: one tap after another, as the
  * bench replays it, and as an overlapping roll, each finger landing before the previous one lifts.
  *
- * Writes `build/reports/443/two-thumb-corpus.tsv`: for each sentence and way, the words typed
- * wrong with the switch off and on.
+ * Writes `build/reports/443/<test task>/two-thumb-corpus.tsv` (path set by build.gradle.kts): for
+ * each sentence and way, the words typed wrong with the switch off and on.
  */
 @RunWith(RobolectricTestRunner::class)
 class TwoThumbCorpusTest {
@@ -98,7 +98,8 @@ class TwoThumbCorpusTest {
         rows += ""
         rows += "lang\tway\twords\twrong_words_off\twrong_words_on"
         totals.toSortedMap().forEach { (key, c) -> rows += "$key\t${c[2]}\t${c[0]}\t${c[1]}" }
-        File("build/reports/443").apply { mkdirs() }.resolve("two-thumb-corpus.tsv").writeText(rows.joinToString("\n") + "\n")
+        val report = File(System.getProperty("dictus.twoThumbReport")!!).apply { parentFile.mkdirs() }
+        report.writeText(rows.joinToString("\n") + "\n")
 
         // With the switch on, every way types every sentence exactly; taps type the same either way.
         for ((key, c) in totals) {
