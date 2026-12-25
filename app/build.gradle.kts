@@ -1,4 +1,5 @@
 import com.android.build.api.artifact.SingleArtifact
+import com.android.build.api.variant.BuildConfigField
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -6,31 +7,54 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import javax.inject.Inject
 
-/**
- * The git revision the binary was built from, resolved at configuration time.
- *
- * WHY inject it rather than read git at runtime: the APK has no repository to ask, and a
- * field report has to state which commit produced it. Every log export then carries the
- * revision with no manual discipline, which is what makes "are you on the right build?"
- * answerable from the file alone (#112).
- *
- * Returns "unknown" outside a working tree (a source archive, a CI checkout without git).
- * A build with no revision information has to keep saying so rather than guess.
- */
 // The feedback route (#373), on the www host: the apex answers 308, a redirect a POST should
 // not depend on.
 val FEEDBACK_PRODUCTION = "https://www.getdictus.com/api/feedback"
 
-fun gitOutput(vararg command: String): String = try {
-    val output = ByteArrayOutputStream()
-    val result = providers.exec {
-        commandLine(*command)
-        isIgnoreExitValue = true
+/**
+ * The output of a git command, used to name the revision the binary was built from.
+ *
+ * WHY inject the revision rather than read git at runtime: the APK has no repository to ask, and
+ * a field report has to state which commit produced it. Every log export then carries the
+ * revision with no manual discipline, which is what makes "are you on the right build?"
+ * answerable from the file alone (#112).
+ *
+ * WHY a ValueSource: Gradle runs it again on every build, when the task that needs the value
+ * starts. The configuration cache is therefore reused after a commit, and still never gives an
+ * old revision.
+ *
+ * Returns "unknown" outside a working tree (a source archive, a CI checkout without git).
+ * A build with no revision information has to keep saying so rather than guess.
+ */
+abstract class GitOutput : ValueSource<String, GitOutput.Params> {
+    interface Params : ValueSourceParameters {
+        val command: ListProperty<String>
+        val repoDir: DirectoryProperty
     }
-    result.result.get().exitValue.let { if (it != 0) "unknown" else result.standardOutput.asText.get().trim() }
-        .ifEmpty { "unknown" }
-} catch (_: Exception) {
-    "unknown"
+
+    @get:Inject
+    abstract val execOperations: ExecOperations
+
+    override fun obtain(): String = try {
+        val output = ByteArrayOutputStream()
+        val result = execOperations.exec {
+            commandLine(parameters.command.get())
+            workingDir = parameters.repoDir.get().asFile
+            standardOutput = output
+            errorOutput = ByteArrayOutputStream()
+            isIgnoreExitValue = true
+        }
+        output.toString().trim().takeIf { result.exitValue == 0 && it.isNotEmpty() } ?: "unknown"
+    } catch (_: Exception) {
+        "unknown"
+    }
+}
+
+fun gitOutput(vararg command: String): Provider<String> = providers.of(GitOutput::class) {
+    parameters {
+        this.command.set(command.toList())
+        repoDir.set(rootProject.layout.projectDirectory)
+    }
 }
 
 /**
@@ -230,14 +254,6 @@ android {
         minSdk = 29
         targetSdk = 36
         // versionCode and versionName come from git tags, see appVersionName above (#165).
-        // Injected into BuildConfig so every log export names the exact commit (#112).
-        buildConfigField("String", "GIT_SHA", "\"${gitOutput("git", "rev-parse", "--short=12", "HEAD")}\"")
-        buildConfigField("String", "GIT_BRANCH", "\"${gitOutput("git", "rev-parse", "--abbrev-ref", "HEAD")}\"")
-        buildConfigField(
-            "boolean",
-            "GIT_DIRTY",
-            (gitOutput("git", "status", "--porcelain").let { it != "unknown" && it.isNotEmpty() }).toString(),
-        )
     }
 
     // Two distribution channels with their own purchase channel, the rest shared (#2): libre
@@ -369,16 +385,25 @@ androidComponents {
             output.versionCode.set(appVersionCode)
         }
 
+        // Injected into BuildConfig so every log export names the exact commit (#112).
+        fun field(type: String, value: Provider<String>) = value.map { BuildConfigField(type, it, null) }
+        variant.buildConfigFields?.apply {
+            put("GIT_SHA", field("String", gitOutput("git", "rev-parse", "--short=12", "HEAD").map { "\"$it\"" }))
+            put("GIT_BRANCH", field("String", gitOutput("git", "rev-parse", "--abbrev-ref", "HEAD").map { "\"$it\"" }))
+            put("GIT_DIRTY", field("boolean", gitOutput("git", "status", "--porcelain").map { (it != "unknown").toString() }))
+        }
+
         val variantName = variant.name
         val capitalizedVariant = variantName.replaceFirstChar { it.uppercase() }
         val outputDir = layout.buildDirectory.dir("generated/licensee_assets/$variantName")
 
+        val licenseeReport = layout.buildDirectory.file("reports/licensee/android$capitalizedVariant/artifacts.json")
         val copyTask = tasks.register("copyLicenseeAssets$capitalizedVariant") {
             dependsOn("licenseeAndroid$capitalizedVariant")
-            inputs.file(layout.buildDirectory.file("reports/licensee/android$capitalizedVariant/artifacts.json"))
+            inputs.file(licenseeReport)
             outputs.dir(outputDir)
             doLast {
-                val src = layout.buildDirectory.file("reports/licensee/android$capitalizedVariant/artifacts.json").get().asFile
+                val src = licenseeReport.get().asFile
                 val dest = outputDir.get().asFile.resolve("app/cash/licensee/artifacts.json")
                 dest.parentFile.mkdirs()
                 src.copyTo(dest, overwrite = true)
