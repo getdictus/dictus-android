@@ -33,7 +33,7 @@ Native libraries must support 16 KB memory pages (Google Play, Android 15+). `:w
 ## Testing
 
 - Run unit tests: `./gradlew test` (debug and release variants; `:app` runs debug only)
-- CI runs lint, the unit tests and a debug build on every PR. A new push cancels the PR's previous run: re-run it from the Actions tab if you need the result of an older commit
+- CI runs lint, the unit tests and a debug build on every PR. A new push cancels the PR's previous run: re-run it from the Actions tab if you need the result of an older commit, this does not stop the run of the current one
 - To test the keyboard on a device: enable Dictus in **Settings > System > Languages & input > On-screen keyboard > Manage on-screen keyboards**, then switch to it in any text field
 
 ## Contributing Guidelines
