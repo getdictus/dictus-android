@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs one part of `./gradlew test`, so that CI plays the parts side by side.
 #
-# Usage: unit-test-shard.sh <shard> [gradle arguments]
+# Usage: unit-test-shard.sh <shard>
 #        unit-test-shard.sh --check <workflow file>
 #
 # The parts always add up to `./gradlew test`: `others` is `test` minus the tasks named below,
@@ -30,7 +30,6 @@ if [[ ${1:-} == --check ]]; then
 fi
 
 shard=${1:?shard name}
-shift
 if [[ $shard == others ]]; then
   tasks=(test)
   for task in "${SHARDS[@]}"; do tasks+=(-x "$task"); done
@@ -38,4 +37,4 @@ else
   tasks=("${SHARDS[$shard]:?unknown shard $shard}")
 fi
 set -x
-./gradlew "${tasks[@]}" "$@"
+./gradlew "${tasks[@]}"

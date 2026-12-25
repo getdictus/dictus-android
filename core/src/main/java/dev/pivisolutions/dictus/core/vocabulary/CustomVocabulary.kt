@@ -23,20 +23,20 @@ class CustomVocabulary(
 ) {
 
     /**
-     * Rewrite the engine's variants into the user's spellings.
+     * Rewrite the engine's variants into the user's spellings, and say where they are.
      *
-     * Returns its input unchanged, without reading the store, when the feature is off;
+     * The text is its input unchanged, without reading the store, when the feature is off;
      * unchanged too when nothing is stored or nothing matches.
      *
      * Writes one line to the log, always, with counters and no text — see
      * [PrivacySafeLog.vocabularyApplied].
      */
-    suspend fun corrected(text: String): String {
+    suspend fun outcome(text: String): VocabularyReplacer.Outcome {
         val enabled = isEnabled()
         val entries = if (enabled) store.loadEntries().filter { it.isEnabled } else emptyList()
         val outcome = VocabularyReplacer.outcome(text, entries)
         Timber.i(PrivacySafeLog.vocabularyApplied(enabled, entries.size, outcome.replacements, text))
-        return outcome.text
+        return outcome
     }
 
     companion object {

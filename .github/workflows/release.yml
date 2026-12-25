@@ -42,7 +42,7 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           VERSION_CODE: ${{ steps.version.outputs.version_code }}
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
-        run: ./gradlew assembleLibreRelease
+        run: ./gradlew assembleLibreRelease --no-build-cache
 
       # The libre flavor is the GitHub build (#2); its asset keeps the name users already know.
       - name: Name the APK app-release.apk
@@ -93,7 +93,7 @@ jobs:
           UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
           VERSION_CODE: ${{ steps.version.outputs.version_code }}
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
-        run: ./gradlew bundlePlaystoreRelease
+        run: ./gradlew bundlePlaystoreRelease --no-build-cache
 
       # actions/checkout turns an annotated tag into a lightweight one, losing its message.
       - name: Write the Play release notes

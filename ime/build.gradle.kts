@@ -38,6 +38,32 @@ android {
     }
 }
 
+// Files the tests read from the source tree, in this module and outside it. Declared so that a
+// change to one reruns the tests instead of reusing a cached result.
+tasks.withType<Test>().configureEach {
+    inputs.files(
+        "src/main/AndroidManifest.xml",
+        fileTree("src/main/assets"),
+        fileTree("src/main/res"),
+        rootProject.fileTree("core/src/main/res") { include("values*/strings.xml") },
+        rootProject.fileTree("tools/keyboard-bench/corpus"),
+    ).withPathSensitivity(PathSensitivity.RELATIVE)
+    // ImeDeclarationTest fails if any code under `*/src/main` names InputMethodSubtype, module or
+    // not. Only the files that do are inputs, so another change in :app does not rerun the tests
+    // of this module. Gradle stops at the directories the pattern cannot match.
+    inputs.files(
+        rootProject.fileTree(rootProject.projectDir) { include("*/src/main/**/*.kt") }
+            .filter { it.readText().contains("InputMethodSubtype") },
+    ).withPathSensitivity(PathSensitivity.RELATIVE)
+
+    // TwoThumbCorpusTest's report, one per variant. An output, so a cached result brings it back.
+    // Deleted first: a run that filters that test out must not cache an older report as its own.
+    val report = layout.buildDirectory.file("reports/443/$name/two-thumb-corpus.tsv")
+    outputs.file(report).withPropertyName("twoThumbReport")
+    systemProperty("dictus.twoThumbReport", report.get().asFile.relativeTo(projectDir).path)
+    doFirst { report.get().asFile.delete() }
+}
+
 dependencies {
     implementation(project(":core"))
     implementation(project(":trie"))
