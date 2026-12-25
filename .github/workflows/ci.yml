@@ -27,8 +27,13 @@ jobs:
         run: ./gradlew lint --build-cache
 
   test:
-    name: Unit Tests
+    name: Unit Tests (${{ matrix.shard }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Same list as in unit-test-shard.sh, checked below.
+        shard: [ app-libre, app-playstore, ime-debug, ime-release, others ]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,10 +45,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # One shard writes the cache, on develop only: five would fill GitHub's 10 GB in days.
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/develop' || matrix.shard != 'others' }}
 
       - name: Run unit tests
-        run: ./gradlew test --build-cache
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: .github/scripts/unit-test-shard.sh "$SHARD" --build-cache
+
+      - name: Check that the shards cover every test
+        if: matrix.shard == 'others'
+        run: .github/scripts/unit-test-shard.sh --check .github/workflows/ci.yml
 
   assemble:
     name: Debug Build
@@ -77,6 +91,7 @@ jobs:
           name: debug-apk
           path: app/build/outputs/apk/libre/debug/app-libre-debug.apk
 
+  # `needs.test.result` is `success` only when every shard succeeded.
   # Required check of develop, kept under its old name. `always()` matters: without it this job
   # is skipped when one it needs fails, and GitHub counts a skipped required check as a success.
   tests-and-build:
@@ -86,7 +101,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check that both jobs succeeded
+      - name: Check that every job succeeded
         env:
           TEST: ${{ needs.test.result }}
           ASSEMBLE: ${{ needs.assemble.result }}

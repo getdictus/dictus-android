@@ -32,7 +32,7 @@ Native libraries must support 16 KB memory pages (Google Play, Android 15+). `:w
 
 ## Testing
 
-- Run unit tests: `./gradlew test` (debug and release variants; `:app` runs debug only)
+- Run unit tests: `./gradlew test` (debug and release variants; `:app` runs debug only). CI splits it into the parts of `.github/scripts/unit-test-shard.sh`
 - To test the keyboard on a device: enable Dictus in **Settings > System > Languages & input > On-screen keyboard > Manage on-screen keyboards**, then switch to it in any text field
 
 ## Contributing Guidelines
