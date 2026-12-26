@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.dp
 import dev.pivisolutions.dictus.ime.input.ReturnKeyRole
 import dev.pivisolutions.dictus.ime.model.KeyDefinition
 import dev.pivisolutions.dictus.ime.model.KeyType
@@ -23,8 +25,8 @@ import dev.pivisolutions.dictus.ime.model.FrenchAdaptiveKey
  * wider keys (shift, space, delete) take up more horizontal space. A [KeyType.SPACER] only
  * takes its share of the width: nothing is drawn there and a touch on it does nothing.
  *
- * [rowIndex] of [rowCount] places the row in the grid, for the keys' touch areas
- * ([keyTouchArea]); a row alone is the whole grid.
+ * [cell] is the row's place in the grid ([KeyboardSizing.rowCells]); null for a row alone, which
+ * gets an even row.
  */
 @Composable
 fun KeyRow(
@@ -44,19 +46,30 @@ fun KeyRow(
     onTrackpadMoveRows: (Int) -> Unit = {},
     frenchAdaptiveKeyState: FrenchAdaptiveKey.State = FrenchAdaptiveKey.DEFAULT,
     onFrenchAdaptiveVariant: (String) -> Unit = {},
-    rowIndex: Int = 0,
-    rowCount: Int = 1,
+    cell: KeyCell? = null,
     returnKeyRole: ReturnKeyRole = ReturnKeyRole.NEWLINE,
     onSwipedWord: (readings: List<String>) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
-    val keyMargin = LocalKeyboardSizing.current.keyVerticalMargin
+    val layoutDirection = LocalLayoutDirection.current
+    val sizing = LocalKeyboardSizing.current
+    val rowCell = cell ?: with(density) {
+        KeyCell.even(sizing.rowHeight.roundToPx(), sizing.keyVerticalMargin.roundToPx())
+    }
+    // On the key plane the row's width is shared between key slots, each half a gap wider than its
+    // key on both sides, as iOS: keys of the same width are then in the same column on every row.
+    // The even grid shares what its gaps leave. The gap is split in whole px, as [keyTouchArea].
+    val onPlane = sizing.plane != null
+    val gapPx = if (onPlane) with(density) { sizing.keyGap.roundToPx() } else 0
+    val slotStart = with(density) { (gapPx / 2).toDp() }
+    val slotEnd = with(density) { (gapPx - gapPx / 2).toDp() }
+    val side = with(density) { sizing.sideInset.roundToPx().toDp() }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = ROW_EDGE_PADDING),
-        horizontalArrangement = Arrangement.spacedBy(KEY_GAP),
+            .padding(start = side - slotStart, end = side - slotEnd),
+        horizontalArrangement = Arrangement.spacedBy(if (onPlane) 0.dp else sizing.keyGap),
     ) {
         keys.forEachIndexed { keyIndex, key ->
             if (key.type == KeyType.SPACER) {
@@ -108,11 +121,14 @@ fun KeyRow(
                 onTrackpadActiveChange = onTrackpadActiveChange,
                 onTrackpadMove = onTrackpadMove,
                 onTrackpadMoveRows = onTrackpadMoveRows,
-                touchArea = keyTouchArea(density, keyIndex, keys.size, rowIndex, rowCount, keyMargin),
-                verticalMargin = keyMargin,
+                touchArea = keyTouchArea(
+                    density, keyIndex, keys.size, rowCell, sizing.sideInset, sizing.keyGap, layoutDirection,
+                ),
+                cell = rowCell,
+                keyGap = sizing.keyGap,
                 returnKeyRole = returnKeyRole,
                 onSwipedWord = onSwipedWord,
-                modifier = Modifier.weight(key.widthMultiplier),
+                modifier = Modifier.weight(key.widthMultiplier).padding(start = slotStart, end = slotEnd),
             )
         }
     }

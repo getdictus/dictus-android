@@ -2,6 +2,9 @@ package dev.pivisolutions.dictus.ime.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -17,11 +20,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The keyboard's total height never changes (#139), as iOS: grid + 52 (KeyboardViewController
@@ -52,11 +55,11 @@ class KeyboardHeightTest {
         assertDp("keyboard", 52.dp + sizing.keyAreaHeight, rootHeight())
         // The bottom row's labels sit in the middle of the fourth row.
         val label = composeRule.onNodeWithText("123").getUnclippedBoundsInRoot()
-        assertDp("fourth row centre", 52.dp + 2.dp + sizing.rowHeight * 3.5f, (label.top + label.bottom) / 2)
+        assertDp("fourth row centre", expected - 3.dp - sizing.plane!!.keyHeightDp.dp / 2, (label.top + label.bottom) / 2)
     }
 
     // #346: the old 264 dp key area held 196 dp of keys and left 68 dp of blank band under the
-    // space row. Only the grid's 2 dp and the key's margin may sit below it; the IME adds the
+    // space row. Only the last row's bottom gap may sit below it (#557); the IME adds the
     // navigation bar inset under the keyboard.
     @Test fun `the space row ends the keyboard`() {
         assertNoBandUnderSpaceRow()
@@ -112,6 +115,30 @@ class KeyboardHeightTest {
         assertDp("transcribing", expected, rootHeight())
     }
 
+    // A 51.84 dp row is 103.68 px here, so five rows rounded one by one come to 2 px more than the
+    // grid rounded once. The keyboard must not move by them when the page changes.
+    @Test
+    @Config(qualifiers = "w384dp-h800dp-xhdpi")
+    fun `with the number row every page has the same height to the px`() {
+        sizing = keyboardSizing(screenWidthDp = 384f, screenHeightDp = 800f, fontScale = 1f, numberRow = true)
+        var emoji by mutableStateOf(false)
+        content { KeyboardScreen({}, {}, onSendReturn = {}, isEmojiPickerOpen = emoji) }
+        fun rootPx() = composeRule.onRoot().fetchSemanticsNode().size.height
+
+        val letters = rootPx()
+        composeRule.onNodeWithText("123").performTouchInput { click() }
+        composeRule.onNodeWithText("#+=").assertExists()
+        val numbers = rootPx()
+        composeRule.onNodeWithText("#+=").performTouchInput { click() }
+        val symbols = rootPx()
+        emoji = true
+        composeRule.waitForIdle()
+        val picker = rootPx()
+
+        val expectedPx = with(composeRule.density) { 52.dp.roundToPx() + sizing.keyAreaHeight.roundToPx() }
+        assertEquals(List(4) { expectedPx }, listOf(letters, numbers, symbols, picker))
+    }
+
     // iOS RecordingOverlay.topBar: 10 + 36 + 6, so the pills do not move when recording starts.
     // Both bars put their pills 10dp from the top and 8dp from the sides, the mic's halo
     // counted on the right (#358).
@@ -152,10 +179,10 @@ class KeyboardHeightTest {
         assertDp("digits in the first row", 52.dp + 2.dp + sizing.rowHeight * 0.5f, (one.top + one.bottom) / 2)
         val a = composeRule.onNodeWithText("a").getUnclippedBoundsInRoot()
         assertDp("letters one row lower", 52.dp + 2.dp + sizing.rowHeight * 1.5f, (a.top + a.bottom) / 2)
-        assertNoBandUnderSpaceRow(alreadySet = true)
+        assertNoBandUnderSpaceRow(alreadySet = true, pageRows = 5)
     }
 
-    // iOS keeps the keyboard's height on 123: its four rows fill the five-row grid.
+    // iOS keeps the keyboard's height on 123: its four rows sit at the five-row grid's bottom (#557).
     @Test fun `with the number row the 123 page keeps the keyboard's height`() {
         sizing = keyboardSizing(screenWidthDp = 393f, screenHeightDp = 830f, fontScale = 1f, numberRow = true)
         content { KeyboardScreen({}, {}, onSendReturn = {}) }
@@ -164,13 +191,7 @@ class KeyboardHeightTest {
 
         assertDp("keyboard", expected, rootHeight())
         composeRule.onNodeWithText("#+=").assertExists()
-        // Four rows of 66.25 dp each round to whole pixels, and so does the 5.5 dp key margin (6 px):
-        // at this test's density of 1, up to 1.5 dp more under the space row than the grid's 2 dp
-        // and the margin (under a pixel on a phone).
-        val space = composeRule.onNodeWithText("espace").onParent().getUnclippedBoundsInRoot()
-        val band = (rootHeight() - space.bottom).value
-        val margin = 2f + sizing.keyVerticalMarginDp
-        assertTrue("band under the space row $band", band in margin - 0.01f..margin + 1.5f + 0.01f)
+        assertNoBandUnderSpaceRow(alreadySet = true)
     }
 
     @Test fun `in landscape the number row is not drawn`() {
@@ -200,12 +221,13 @@ class KeyboardHeightTest {
         }
     }
 
-    private fun assertNoBandUnderSpaceRow(alreadySet: Boolean = false) {
+    private fun assertNoBandUnderSpaceRow(alreadySet: Boolean = false, pageRows: Int = 4) {
         if (!alreadySet) content { KeyboardScreen({}, {}, onSendReturn = {}) }
 
         // The label's parent is the key's visible capsule, inside its vertical margin (#552).
         val space = composeRule.onNodeWithText("espace").onParent().getUnclippedBoundsInRoot()
-        assertDp("band under the space row", 2.dp + sizing.keyVerticalMargin, rootHeight() - space.bottom)
+        val band = with(composeRule.density) { sizing.rowCells(pageRows, this).last().bottomPx.toDp() }
+        assertDp("band under the space row", band, rootHeight() - space.bottom)
     }
 
     private fun bounds(description: String): DpRect =

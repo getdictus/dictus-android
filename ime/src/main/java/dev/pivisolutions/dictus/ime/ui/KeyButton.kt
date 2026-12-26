@@ -149,8 +149,8 @@ internal fun defaultAccentIndex(
 
 /**
  * Places a key popup from its measured size (#554), the preview and the accent strip alike: over
- * its key by [keyPopupLeftPx], its bottom [gapPx] (the two key margins, #552: 11 dp upright,
- * 8 dp turned) above the key's top (#311 row 13). iOS draws its key popup there: the overlay's bottom is the key's bottom and it is
+ * its key by [keyPopupLeftPx], its bottom [gapPx] (the gap between two rows' keys, #552: 11 dp
+ * upright, 8 dp turned) above the key's top (#311 row 13). iOS draws its key popup there: the overlay's bottom is the key's bottom and it is
  * a whole key cell taller than its bubble (getdictus/dictus-ios develop, KeyboardView.swift
  * `applyOverlayConstraints`, KeyOverlayView.swift `init`). The anchor is the drawn key, in window
  * px, whatever the layout direction. Its content runs [tailPx] below its bubble or strip, the tail
@@ -176,7 +176,7 @@ private class KeyPopupPositionProvider(
 /**
  * Places the accent strip's outline window (#560), which spans the strip and the held key: its left
  * is the strip's ([keyPopupLeftPx]) or the key's, whichever is further left, its top the strip's,
- * [stripHeightPx] above the two key margins ([gapPx]) over the key.
+ * [stripHeightPx] above the gap between two rows' keys ([gapPx]) over the key.
  */
 private class AccentOutlinePositionProvider(
     private val screenWidthPx: Int,
@@ -279,8 +279,9 @@ private suspend fun AwaitPointerEventScope.followDeleteGesture(
  *   stopped by release, pointer cancel, sliding off the key or disposal
  *
  * The gestures run on [touchArea], the drawn key grown into the gaps around it (#400); "the key"
- * above is that area. The drawing, the popups and their anchors stay on the drawn key, drawn
- * [verticalMargin] in from the top and bottom of the height it is given.
+ * above is that area. The drawing, the popups and their anchors stay on the drawn key, which sits
+ * in [cell]; null for a key outside the key grid, [KEY_VERTICAL_MARGIN] in from the top and bottom
+ * of the height it is given. [keyGap] is the gap to the key beside it.
  */
 // `historical`: a swipe keeps every sample the screen took between two pointer events (#432).
 @OptIn(ExperimentalComposeUiApi::class)
@@ -303,7 +304,8 @@ fun KeyButton(
     touchArea: KeyTouchArea = KeyTouchArea.NONE,
     returnKeyRole: ReturnKeyRole = ReturnKeyRole.NEWLINE,
     onSwipedWord: (readings: List<String>) -> Unit = {},
-    verticalMargin: Dp = KEY_VERTICAL_MARGIN,
+    cell: KeyCell? = null,
+    keyGap: Dp = KEY_GAP,
     modifier: Modifier = Modifier,
 ) {
     val view = LocalView.current
@@ -352,8 +354,8 @@ fun KeyButton(
     val accentStripWidthPx = (accentChars?.size ?: 0) * accentCellWidthPx + 2 * popupInsetPx
     // As the strip lays out its cells: each length rounded on its own.
     val accentStripHeightPx = with(density) { popupOptionHeight.roundToPx() } + 2 * popupInsetPx
-    // Each margin rounded on its own, as the key's padding is drawn (#552).
-    val popupGapPx = with(density) { 2 * verticalMargin.roundToPx() }
+    val keyCell = cell ?: with(density) { KeyCell.even(rowHeight.roundToPx(), KEY_VERTICAL_MARGIN.roundToPx()) }
+    val popupGapPx = keyCell.rowGapPx
     // The preview (#553) and the accent strip (#560) run down onto the key's bottom, as iOS's overlay.
     val popupTailPx = popupGapPx + keyHeightPx
     val previewPosition = remember(screenWidthPx, popupGapPx, popupTailPx) {
@@ -375,7 +377,7 @@ fun KeyButton(
         keyPopupLeftPx(keyLeftPx, keyWidthPx, accentStripWidthPx, view.rootView.width, screenInsetPx) -
             (keyLeftPx + (keyWidthPx - accentStripWidthPx) / 2)
     }
-    val previewWidth = keyPreviewWidth(with(density) { keyWidthPx.toDp() })
+    val previewWidth = keyPreviewWidth(with(density) { keyWidthPx.toDp() }, keyGap)
     val previewShape = remember(keyWidthPx, keyPositionXPx, previewWidth, popupHeight, screenWidthPx, density) {
         with(density) {
             val keyLeftPx = previewKeyLeftPx(keyPositionXPx.roundToInt(), keyWidthPx, previewWidth.roundToPx(), screenWidthPx)
@@ -405,7 +407,7 @@ fun KeyButton(
     val accentOutlineWidthPx = maxOf(accentStripLeftPx + accentStripWidthPx, heldKeyLeftPx + keyWidthPx) - accentOutlineLeftPx
     val accentShape = remember(keyWidthPx, keyHeightPx, heldKeyLeftPx, accentStripLeftPx, accentOutlineLeftPx, accentStripWidthPx, popupTailPx, density) {
         with(density) {
-            val wide = isWideAccentStrip(accentStripWidthPx.toFloat(), (keyWidthPx + KEY_GAP.roundToPx()).toFloat())
+            val wide = isWideAccentStrip(accentStripWidthPx.toFloat(), (keyWidthPx + keyGap.roundToPx()).toFloat())
             val stripRadiusPx = ACCENT_STRIP_RADIUS.toPx()
             val tailRadiusPx = KEY_POPUP_INSET.toPx()
             val keyRadiusPx = KEY_CORNER_RADIUS.toPx()
@@ -473,7 +475,7 @@ fun KeyButton(
     // Return asks the apostrophe above it whether a tap at their border is its (#443).
     val apostropheReturnTaps = LocalApostropheReturnTaps.current
     val currentApostropheReturnTaps = rememberUpdatedState(apostropheReturnTaps.takeIf { key.type == KeyType.RETURN })
-    val currentRowPitchPx = rememberUpdatedState(with(density) { LocalKeyboardSizing.current.rowHeight.toPx() })
+    val currentRowPitchPx = rememberUpdatedState(keyCell.rowPitchPx.toFloat())
     if (apostropheReturnTaps != null && key.type == KeyType.ACCENT_ADAPTIVE && key.output == "'") {
         DisposableEffect(apostropheReturnTaps, touchArea) {
             apostropheReturnTaps.register(placement, touchArea) { currentOnPress.value() }
@@ -840,8 +842,8 @@ fun KeyButton(
 
     Box(
         modifier = modifier
-            .height(rowHeight)
-            .padding(vertical = verticalMargin)
+            .height(with(density) { keyCell.heightPx.toDp() })
+            .padding(top = with(density) { keyCell.topPx.toDp() }, bottom = with(density) { keyCell.bottomPx.toDp() })
             .touchArea(touchArea, realSamples.then(gestureModifier))
             .onSizeChanged {
                 keyWidthPx = it.width

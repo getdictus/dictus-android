@@ -13,7 +13,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.ime.model.KeyboardLayer
 import dev.pivisolutions.dictus.ime.spatial.KeyTouches
@@ -68,10 +67,11 @@ class KeyTouchPointTest {
         // The middle of `s`, the second row's second key: its touch area reaches past the drawn key
         // on the left and at the top, by half a gap and by half the gap between two rows.
         val px = density.density
-        val unit = (gridWidth - 2 * ROW_EDGE_PADDING.value * px - 9 * KEY_GAP.value * px) / 10f
+        val slots = 3.5f * px
+        val unit = (gridWidth - 2 * slots) / 10f
         val tap = Offset(
-            x = ROW_EDGE_PADDING.value * px + KEY_GAP.value * px + 1.5f * unit,
-            y = 2.dp.value * px + keyboardSizing(393f, 829f, 1f).rowHeight.value * px * 1.5f,
+            x = slots + 1.5f * unit,
+            y = keyboardSizing(393f, 829f, 1f).keyAreaHeight.value * px * 0.375f,
         )
         composeRule.onNodeWithTag(GRID).performTouchInput { click(tap) }
         composeRule.waitForIdle()
