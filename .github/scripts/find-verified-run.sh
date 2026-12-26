@@ -20,9 +20,14 @@ WORKFLOW=.github/workflows/ci.yml
 # renamed means a full run, so a run that was itself shortened is never a proof.
 REQUIRED_STEPS="\
 Lint	Run lint
-Unit Tests + Debug Build	Run unit tests
-Unit Tests + Debug Build	Assemble debug APK (includes license report via Gradle dependency)
-Unit Tests + Debug Build	Check default Whisper library is ARMv8.0 only"
+Unit Tests (app-libre)	Run unit tests
+Unit Tests (app-playstore)	Run unit tests
+Unit Tests (ime-debug)	Run unit tests
+Unit Tests (ime-release)	Run unit tests
+Unit Tests (others)	Run unit tests
+Debug Build	Assemble debug APK (includes license report via Gradle dependency)
+Debug Build	Check default Whisper library is ARMv8.0 only
+Unit Tests + Debug Build	Check that every job succeeded"
 
 # Files that change the build itself or the content of the Gradle cache. Only a run on develop
 # writes that cache, so these always get one.

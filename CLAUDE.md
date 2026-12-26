@@ -81,6 +81,10 @@ Four test tiers, detailed in the skill's `SKILL.md` → Test tiers:
 3. Pixel 4 with Pierre: real voice, text quality, keyboard feel. Label `needs-physical-test` and a batch device test.
 4. Out of reach: Whisper models larger than Small Q5 (`small`, `medium-q5_0`). The PR says "not tested on a recent phone".
 
+### Waiting
+
+A long task (build, CI, emulator boot, another session's lock) goes to the background, and you work on something else until it ends. No `sleep` loop. To wait for one event, run `python3 -I tools/agent_wait.py log|boot|ci|lock …` in the background: it returns as soon as the event happens, stops when the watched process dies (`--pid`), and has a time limit. Its exit code says which (top of the file). For CI, give the commit you pushed.
+
 ### pstack
 
 pstack (<https://github.com/cursor/plugins/tree/main/pstack>) is the reference toolbox for agent workflows. It provides `create-verification-skill` and `maintain-verification-skill` (both user-invoked only), `unslop` for prose, `tdd`, `poteto-mode` and a set of engineering principle skills. It is enabled for this repo through `.claude/settings.json`; Claude Code asks you to trust the `cursor-plugins` marketplace on first use.

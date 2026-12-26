@@ -14,7 +14,7 @@
 #   emulator-mic.sh status           lock owner, then per instance: pids, serial, PipeWire nodes
 # N defaults to 1; the serial is emulator-<5552+2N> (N=1 -> emulator-5554). One emulator at a
 # time on this machine (12 GB): start waits while another session holds the emulator lock, or
-# while any qemu-system or Gradle daemon runs (retry every 2 min, up to 30 min). A lock older than
+# while any qemu-system or Gradle daemon runs (looks every 2 s, up to 30 min). A lock older than
 # 45 min with no qemu-system and no pw-loopback running is stale: lock.sh acquire removes it under
 # the lock's flock and says so.
 # Overrides: DICTUS_AVD (dictus_api35), DICTUS_EMU_MEMORY (2048), DICTUS_EMU_WAIT_MIN (30, 0 =
@@ -31,7 +31,7 @@ STATE_ROOT="$DICTUS_PROOFS/emulator-mic"
 running_emulators() { pgrep -a '^qemu-system' || true; }
 running_gradle() { pgrep -af '^[^ ]*java .*GradleDaemon' || true; }
 running_loopbacks() { pgrep -ax pw-loopback || true; }
-WAIT_MIN="${DICTUS_EMU_WAIT_MIN:-30}"; RETRY_SEC=120; STALE_MIN="${DICTUS_EMU_STALE_MIN:-45}"
+WAIT_MIN="${DICTUS_EMU_WAIT_MIN:-30}"; POLL_SEC=2; STALE_MIN="${DICTUS_EMU_STALE_MIN:-45}"
 
 cmd="${1:-status}"
 die() { echo "error: $*" >&2; exit 1; }
@@ -48,9 +48,30 @@ live_pid() {
   [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -- "$pattern" >/dev/null && echo "$pid"
   return 0
 }
+# Send signal $1 to the pid in file $2, only if it still runs $3: the pid may be someone else's by now.
+signal_live() { local pid; pid="$(live_pid "$2" "$3")"; [ -z "$pid" ] || kill "-$1" "$pid" 2>/dev/null || true; }
 # grep without -q in pipes: under pipefail an early grep exit fails the pipeline (SIGPIPE).
 node_exists() { pw-cli ls Node 2>/dev/null | grep "node.name = \"$1\"" >/dev/null; }
-booted() { [ "$(adb -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }
+# adb to this instance, at most $1 seconds: a stalled adb must not keep the emulator lock.
+# --foreground: only this adb client is signalled, never the shared adb server it may have started.
+adb_within() { local secs="$1"; shift; timeout --foreground -k 2 "$secs" adb -s "$SERIAL" "$@"; }
+booted() {
+  local answer
+  answer="$(adb_within "${1:-10}" shell getprop sys.boot_completed 2>/dev/null)" || return 1
+  [ "${answer%$'\r'}" = 1 ]
+}
+# Look every second until the emulator has booted: 0 booted, 1 at the time limit, 2 emulator gone.
+# Looks before it gives up, so a boot that ends during the last pause counts.
+wait_booted() {
+  local limit="${DICTUS_EMU_BOOT_TIMEOUT:-300}" begun=$SECONDS left
+  while :; do
+    left=$((limit - (SECONDS - begun)))
+    if booted "$((left < 1 ? 1 : left < 10 ? left : 10))"; then return 0; fi
+    [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ] || return 2
+    [ "$left" -gt 0 ] || return 1
+    sleep 1
+  done
+}
 # 0 when an instance other than N runs (state dirs are per machine); its number in OTHER.
 other_instances_running() {
   local d; OTHER=""
@@ -62,14 +83,18 @@ other_instances_running() {
   return 1
 }
 
-# Wait (RETRY_SEC, up to WAIT_MIN) until no emulator and no Gradle daemon runs on this machine.
+# Wait (up to WAIT_MIN) until no emulator and no Gradle daemon runs on this machine. Looks every
+# POLL_SEC, prints only when what it waits for changes.
 wait_machine_idle() {
-  local deadline=$(( $(date +%s) + WAIT_MIN * 60 )) busy
+  local deadline=$(( $(date +%s) + WAIT_MIN * 60 )) busy said=""
   while busy="$(running_emulators; running_gradle)"; [ -n "$busy" ]; do
-    [ -d "$DICTUS_LOCK" ] && echo "emulator lock held by: $(lock_owner_line)"
-    [ "$(( $(date +%s) + RETRY_SEC ))" -gt "$deadline" ] && die "machine still busy after $WAIT_MIN min: $(echo "$busy" | cut -c1-160)"
-    echo "busy (an emulator or a Gradle build runs), retry in $RETRY_SEC s:"; echo "$busy" | cut -c1-160
-    sleep "$RETRY_SEC"
+    [ "$(date +%s)" -ge "$deadline" ] && die "machine still busy after $WAIT_MIN min: $(echo "$busy" | cut -c1-160)"
+    if [ "$busy" != "$said" ]; then
+      [ -d "$DICTUS_LOCK" ] && echo "emulator lock held by: $(lock_owner_line)"
+      echo "busy (an emulator or a Gradle build runs), waiting:"; echo "$busy" | cut -c1-160
+      said="$busy"
+    fi
+    sleep "$POLL_SEC"
   done
 }
 
@@ -101,7 +126,9 @@ start() {
     || echo "warn: $AVD has no 'hw.audioInput = yes' in config.ini: Android may not see a microphone" >&2
 
   # Already up (idempotent start): print the serial and leave everything as it is.
-  if lock_is_mine && [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ] && booted; then
+  # A slow adb is asked again: waiting for the machine would be waiting for our own emulator to stop.
+  if lock_is_mine && [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ]; then
+    wait_booted || die "instance $N runs but does not answer as booted: run 'emulator-mic.sh stop $N', then start again"
     echo "already running: serial=$SERIAL mic=$MIC feed=$FEED"; echo "SERIAL $SERIAL"; return 0
   fi
   if other_instances_running; then
@@ -111,7 +138,7 @@ start() {
   # Wait for the machine before taking the lock, so a build elsewhere is not blocked by an idle
   # holder; check again once the lock is ours.
   wait_machine_idle
-  DICTUS_LOCK_STALE_MIN="$STALE_MIN" DICTUS_LOCK_WAIT_MIN="$WAIT_MIN" DICTUS_LOCK_RETRY_SEC="$RETRY_SEC" \
+  DICTUS_LOCK_STALE_MIN="$STALE_MIN" DICTUS_LOCK_WAIT_MIN="$WAIT_MIN" \
     "$H/lock.sh" acquire "emulator-mic $N" \
     || die "emulator lock not acquired (see the owner above); nothing started"
   # From here a failure undoes this start (emulator, virtual mic, lock): nothing is left half up.
@@ -161,21 +188,19 @@ start() {
   echo "$qpid" > "$STATE/emulator.pid"
   echo "emulator: avd=$AVD serial=$SERIAL pid=$(cat "$STATE/emulator.pid") source=$MIC sink=$SPK (log $STATE/emulator.log)"
 
-  local timeout="${DICTUS_EMU_BOOT_TIMEOUT:-300}" t=0
-  until booted; do
-    [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ] || die "emulator exited during boot (see $STATE/emulator.log)"
-    [ "$t" -ge "$timeout" ] && die "no boot_completed after ${timeout}s"
-    sleep 5; t=$((t + 5))
-  done
+  local boot_start=$SECONDS result=0
+  wait_booted || result=$?
+  [ "$result" != 1 ] || die "no boot_completed after ${DICTUS_EMU_BOOT_TIMEOUT:-300}s"
+  [ "$result" != 2 ] || die "emulator exited during boot (see $STATE/emulator.log)"
   if grep -F "Could not init \`pa' audio driver" "$STATE/emulator.log" >/dev/null; then
     die "the emulator has no PulseAudio input, the virtual mic would be silent (see $STATE/emulator.log)"
   fi
   # -allow-host-audio alone still hands the guest zeroes: switch the host microphone on.
-  [ "$(adb -s "$SERIAL" emu avd hostmicon 2>/dev/null | tr -d '\r' | sed -n 1p)" = OK ] \
+  [ "$(adb_within 10 emu avd hostmicon 2>/dev/null | tr -d '\r' | sed -n 1p)" = OK ] \
     || die "'adb emu avd hostmicon' failed: the guest would record silence"
   echo "$SERIAL" > "$STATE/serial"
   trap - EXIT
-  echo "booted in ~${t}s"
+  echo "booted in ~$((SECONDS - boot_start))s"
   echo "SERIAL $SERIAL"
 }
 
@@ -198,26 +223,36 @@ stop() {
   fi
   pid="$(live_pid "$STATE/emulator.pid" qemu-system)"
   if [ -n "$pid" ]; then
-    adb -s "$SERIAL" emu kill >/dev/null 2>&1 || true
-    for _ in $(seq 1 30); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
-    if kill -0 "$pid" 2>/dev/null; then kill "$pid" 2>/dev/null || true; sleep 2; kill -9 "$pid" 2>/dev/null || true; fi
-    echo "emulator $SERIAL stopped (pid $pid)"
+    # adb failed or stalled: ask the process itself, then give it the same 30 s.
+    adb_within 10 emu kill >/dev/null 2>&1 || signal_live TERM "$STATE/emulator.pid" qemu-system
+    for _ in $(seq 1 30); do [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ] || break; sleep 1; done
+    if [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ]; then
+      signal_live TERM "$STATE/emulator.pid" qemu-system; sleep 2
+      signal_live KILL "$STATE/emulator.pid" qemu-system; sleep 1
+    fi
+    [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ] || echo "emulator $SERIAL stopped (pid $pid)"
   else
     echo "emulator $N: not running"
   fi
   pid="$(live_pid "$STATE/loopback.pid" pw-loopback)"
   if [ -n "$pid" ]; then
-    kill "$pid" 2>/dev/null || true
-    for _ in $(seq 1 10); do kill -0 "$pid" 2>/dev/null || break; sleep 0.3; done
-    echo "virtual mic $MIC removed (pw-loopback pid $pid)"
+    signal_live TERM "$STATE/loopback.pid" pw-loopback
+    for _ in $(seq 1 10); do [ -n "$(live_pid "$STATE/loopback.pid" pw-loopback)" ] || break; sleep 0.3; done
+    [ -n "$(live_pid "$STATE/loopback.pid" pw-loopback)" ] || echo "virtual mic $MIC removed (pw-loopback pid $pid)"
   else
     echo "virtual mic $N: not running"
   fi
   pid="$(live_pid "$STATE/speaker.pid" pw-loopback)"
   if [ -n "$pid" ]; then
-    kill "$pid" 2>/dev/null || true
-    for _ in $(seq 1 10); do kill -0 "$pid" 2>/dev/null || break; sleep 0.3; done
-    echo "virtual speaker $SPK removed (pw-loopback pid $pid)"
+    signal_live TERM "$STATE/speaker.pid" pw-loopback
+    for _ in $(seq 1 10); do [ -n "$(live_pid "$STATE/speaker.pid" pw-loopback)" ] || break; sleep 0.3; done
+    [ -n "$(live_pid "$STATE/speaker.pid" pw-loopback)" ] || echo "virtual speaker $SPK removed (pw-loopback pid $pid)"
+  fi
+  # Something survived: keep the pids and the lock, so that a second stop can finish the job.
+  pid="$(live_pid "$STATE/emulator.pid" qemu-system) $(live_pid "$STATE/loopback.pid" pw-loopback) $(live_pid "$STATE/speaker.pid" pw-loopback)"
+  if [ -n "${pid// /}" ]; then
+    echo "error: instance $N is not fully stopped, still running: pid $pid; its state and the lock are kept, run stop again" >&2
+    return 1
   fi
   rm -f "$STATE/emulator.pid" "$STATE/loopback.pid" "$STATE/speaker.pid" "$STATE/serial"
   if other_instances_running; then

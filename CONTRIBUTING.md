@@ -33,6 +33,8 @@ Native libraries must support 16 KB memory pages (Google Play, Android 15+). `:w
 ## Testing
 
 - Run unit tests: `./gradlew test` (debug and release variants; `:app` runs debug only)
+- CI runs lint, the unit tests and a debug build on every PR. A new push cancels the PR's previous run: re-run it from the Actions tab if you need the result of an older commit, this does not stop the run of the current one
+- When you change the Robolectric version or the Android version of a test (`sdk =` in a `@Config` or a `robolectric.properties`), update the list of jars in `.github/scripts/fetch-robolectric-jars.sh`. After a local test run, the jars Robolectric used are in `~/.m2/repository/org/robolectric/android-all-instrumented`; take each SHA-256 from the jar on Maven Central
 - To test the keyboard on a device: enable Dictus in **Settings > System > Languages & input > On-screen keyboard > Manage on-screen keyboards**, then switch to it in any text field
 
 ## Contributing Guidelines

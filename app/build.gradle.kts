@@ -331,6 +331,15 @@ android {
     }
 }
 
+// Files outside this module that its tests read (VersionDerivationScriptTest, FrenchStringsAccentTest).
+// Declared so that a change to one reruns the tests instead of reusing a cached result.
+tasks.withType<Test>().configureEach {
+    inputs.dir(rootProject.file(".github/scripts")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(
+        rootProject.fileTree(rootProject.projectDir) { include("*/src/main/res/values-fr*/*.xml") },
+    ).withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
