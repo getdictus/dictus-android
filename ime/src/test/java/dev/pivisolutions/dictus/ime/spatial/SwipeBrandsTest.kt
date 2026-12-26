@@ -9,10 +9,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Swipe typing reads well-known brand names in their casing (#432), the English and French cases of
- * iOS `SwipeBrandsTests` (getdictus/dictus-ios develop 48acfa2c,
- * DictusCore/Tests/DictusCoreTests/SwipeBrandsTests.swift, #1090). Spanish and German come with
- * their models.
+ * Swipe typing reads well-known brand names in their casing (#432), the cases of iOS
+ * `SwipeBrandsTests` (getdictus/dictus-ios develop 48acfa2c,
+ * DictusCore/Tests/DictusCoreTests/SwipeBrandsTests.swift, #1090).
  */
 class SwipeBrandsTest {
     private fun model(language: String) = TypingModel.file(File("src/main/assets/spatial/$language.hextm"), language)
@@ -22,6 +21,8 @@ class SwipeBrandsTest {
     fun `each language ships the list rule v3 kept`() {
         assertEquals(74, SwipeBrands.names("fr").size)
         assertEquals(61, SwipeBrands.names("en").size)
+        assertEquals(77, SwipeBrands.names("es").size)
+        assertEquals(65, SwipeBrands.names("de").size)
         assertEquals("a language with no list reads no brand", emptyList<String>(), SwipeBrands.names("it"))
     }
 
@@ -31,7 +32,9 @@ class SwipeBrandsTest {
         val french = SwipeBrands.names("fr")
         for (name in listOf("Apple", "Google", "Samsung", "Microsoft", "Amazon")) assertTrue(name, name in french)
         assertFalse("rule v3: Android takes « androïde »'s swipes in French", "Android" in french)
+        assertFalse("and « androide »'s in Spanish", "Android" in SwipeBrands.names("es"))
         for (name in listOf("Ford", "Intel", "PayPal", "Barbie", "Reuters", "Kia")) assertFalse(name, name in french)
+        assertFalse("Nike" in SwipeBrands.names("de"))
         assertFalse("Sony" in SwipeBrands.names("en"))
         assertTrue("Samsung" in SwipeBrands.names("en"))
     }
@@ -40,7 +43,7 @@ class SwipeBrandsTest {
     @Test
     fun `every name is a word the model lacks`() {
         val curated = CuratedNames.recased.mapTo(HashSet()) { it.lowercase() }
-        for (language in listOf("fr", "en")) {
+        for (language in listOf("fr", "en", "es", "de")) {
             val model = model(language)
             val names = SwipeBrands.names(language)
             assertEquals("$language: once each", names.size, names.mapTo(HashSet()) { it.lowercase() }.size)

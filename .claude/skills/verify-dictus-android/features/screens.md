@@ -87,4 +87,6 @@ Captures are in [`../screens/`](../screens/), one `<screen-id>.png` each: Pixel 
 | `sys.notification.voice-note` | « Transcription d’un message vocal… » with an indeterminate bar, silent, ongoing; removed when the run ends (success, failure, cancel) (#428) | share an audio file, pull down the shade while it is transcribed | voice-notes | — | no — emulator video of the #428 PR; absent when notifications are denied |
 | `sys.notification.recording` | « Dictus – Enregistrement » notification + « Arrêter » | pull down the shade during a recording | dictation.keyboard | — | no — notifications denied for Dictus on the Pixel (Pierre's setting): the notification does not appear; only « 1 appli est active » in quick settings. A fresh install on Android 13+ asks once, at the onboarding download dialog (#308) |
 
+On `kbd.keys`, `typing.swipe` supports FR, EN, ES and DE. Swipe through n for ñ and s for ß. German nouns keep their initial capital.
+
 14 of the 25 screens that exist on Android are captured (the 33 others are absent on Android, iOS-only or retired, marked "—"). Each "no" gives its reason: a step that needs a fresh install or a data wipe, a model download, deletion or switch, a permission Pierre refused, or a state too brief to capture reliably.
