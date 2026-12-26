@@ -4,8 +4,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
-import androidx.datastore.preferences.core.mutablePreferencesOf
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -138,14 +136,17 @@ class WhatsNewTest {
         assertFalse(WhatsNew.mayAppear(displayIsFree = false, activationOpenedByIntent = false))
     }
 
-    // --- The debug switch ---
+    // --- A downgrade ---
 
     @Test
-    fun `what's new exists only with the debug switch in a debuggable build`() {
-        val on = mutablePreferencesOf(PreferenceKeys.DEBUG_WHATS_NEW_VISIBLE to true)
-        assertTrue(WhatsNew.visible(on, debuggable = true))
-        assertFalse(WhatsNew.visible(on, debuggable = false))
-        assertFalse(WhatsNew.visible(emptyPreferences(), debuggable = true))
+    fun `a downgrade shows nothing and coming back up shows nothing again`() {
+        set(onboarded = true, lastVersionSeen = "1.7.0")
+
+        assertFalse(launch("1.6.0"))
+        assertEquals("1.7.0", lastVersionSeen())
+
+        assertFalse(launch("1.7.0"))
+        assertTrue(launch("1.8.0"))
     }
 
     // --- Versions ---

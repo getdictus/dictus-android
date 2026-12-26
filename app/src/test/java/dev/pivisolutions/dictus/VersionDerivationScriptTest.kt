@@ -8,7 +8,7 @@ import org.junit.Test
 
 /**
  * Runs the shell tests of derive-android-version.sh, the single source of the app version
- * for release and dev builds (#165). Living here puts them in testDebugUnitTest, the task
+ * for release and dev builds (#165), and of play-release-notes.sh (#442). Living here puts them in testDebugUnitTest, the task
  * CI already runs.
  */
 class VersionDerivationScriptTest {
@@ -20,6 +20,12 @@ class VersionDerivationScriptTest {
     @Test
     fun `release and dev version derivation tests pass`() {
         val result = run(60, "bash", scripts.resolve("test-derive-android-version.sh").path, mergeStderr = true)
+        assertEquals(result.output, 0, result.exitCode)
+    }
+
+    @Test
+    fun `Play release notes tests pass`() {
+        val result = run(60, "bash", scripts.resolve("test-play-release-notes.sh").path, mergeStderr = true)
         assertEquals(result.output, 0, result.exitCode)
     }
 
