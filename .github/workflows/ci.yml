@@ -107,6 +107,18 @@ jobs:
             echo "::warning title=Robolectric jars not fetched::The script ended with code $?. Robolectric will try by itself."
           .github/scripts/unit-test-shard.sh "$SHARD"
 
+      - name: Count (measuring only)
+        if: always()
+        run: |
+          python3 -I - <<'E'
+          import glob, collections, xml.etree.ElementTree as X
+          c = collections.defaultdict(lambda: [0, 0, 0])
+          for f in glob.glob('*/build/test-results/*/TEST-*.xml'):
+              r = X.parse(f).getroot(); p = f.split('/')
+              for i, a in enumerate(('tests', 'skipped', 'failures')): c[p[0], p[3]][i] += int(r.get(a))
+          for k, v in sorted(c.items()): print('COUNT', *k, *v)
+          E
+
       # In every shard, so that no shard can be removed together with the check.
       - name: Check that the shards cover every test
         run: .github/scripts/unit-test-shard.sh --check .github/workflows/ci.yml

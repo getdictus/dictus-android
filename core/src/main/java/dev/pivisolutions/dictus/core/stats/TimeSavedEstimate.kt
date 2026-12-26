@@ -23,3 +23,5 @@ object TimeSavedEstimate {
         return floor(typingSeconds - audioSeconds.coerceAtLeast(0)).toInt().coerceAtLeast(0)
     }
 }
+
+private const val MEASURING_586 = 586000
