@@ -22,6 +22,7 @@ numbers, what each run can and cannot show) is
 | `harness/` | A Gradle build of its own: an app with one text field, and the instrumentation test `KeyboardReplay` that replays a run on whichever keyboard the emulator has selected. |
 | `run.sh` | One command: installs the harness, selects the keyboard and checks it stayed selected, replays each language, pulls the files, prints the report. |
 | `dictus_prefs.py` | Sets the Dictus keyboard language in the debug build's DataStore, keeping every other setting. |
+| `baseline_cache.py` | Keeps the rows of a develop baseline outside git and finds them again (`run.sh --baseline`, below). |
 | `score.py` | The report, for every source: a replay, or text typed by hand on a device. Same counts as the iOS scorer. |
 
 ## Run
@@ -37,6 +38,36 @@ tools/keyboard-bench/run.sh --serial emulator-5554 --keyboard gboard --langs en 
 About 5 minutes per language and keyboard. `--mode probe` sweeps taps across the key
 boundaries instead. Writes `taps.tsv`, `commits.tsv`, `texts.tsv`
 and `keys.tsv` to `build/keyboard-bench/<keyboard>-<lang>/`.
+
+### The develop baseline
+
+A before/after replays develop, then the branch. The develop side can be reused:
+
+```bash
+tools/keyboard-bench/run.sh --serial emulator-5554 --keyboard dictus --baseline > develop.md  # develop's APK installed
+tools/keyboard-bench/run.sh --serial emulator-5554 --keyboard dictus > branch.md              # the branch's: always replayed
+```
+
+- `--baseline` keeps each language's rows in `~/.cache/dictus-keyboard-bench` (or
+  `$DICTUS_BENCH_CACHE`), and reuses them when nothing that can change a score has changed:
+  the develop commit and the installed APK's content, the run and its options, the corpus, the
+  bench and the harness APKs, the Android build, screen, language and system settings, and every
+  Dictus setting, **learned words included**. When a kept result does not apply, stderr names
+  what changed.
+- The report says **reused, not replayed** with the date. Its times are left out if the emulator
+  has restarted since: they compare within one session only.
+- `--baseline --fresh` replays anyway and replaces the kept rows. Use it for a time comparison.
+- Without `--baseline`, nothing is reused or kept. `--baseline` refuses an APK that is not a clean
+  build of a develop commit, and Gboard.
+- A failed, cut or interrupted replay is never kept, nor one during which the APK, a setting or
+  the device changed.
+- A replay teaches Dictus the words it types twice. The next baseline then starts from another
+  state and is replayed once more, until the replay teaches nothing new.
+- Not seen by the key: the system's personal dictionary (text shortcuts) and the clipboard.
+  Use `--fresh` after changing either.
+- The directory only holds copies and nothing empties it: delete it whenever you like.
+
+`python3 -m unittest tools/tests/test_keyboard_bench_baseline.py` checks all this on a fake device.
 
 Everyday French words (#435, iOS #1078: slang the French list lacks is kept, `kiffe` stays
 `kiffe`, and an unknown word of 5 letters or more is not replaced by a trie correction costing
