@@ -42,12 +42,12 @@ fixtures() {
     '{parents: [{sha: $p}, {sha: $h}], commit: {tree: {sha: $t}, message: "Merge pull request #7 from o/feat/x\n\nbody"}}' > "$COMMIT"
   jq -n --arg t "$TREE" '{commit: {tree: {sha: $t}}}' > "$HEAD_COMMIT"
   jq -n --arg m "$MERGE" --arg h "$HEAD" \
-    '{merged: true, merge_commit_sha: $m, base: {ref: "develop"}, head: {sha: $h, ref: "feat/x", repo: {owner: {login: "o"}}}}' > "$PULL"
+    '{merged: true, merge_commit_sha: $m, base: {ref: "develop"}, head: {sha: $h, ref: "feat/x", repo: {full_name: "o/r", owner: {login: "o"}}}}' > "$PULL"
   jq -n --arg b "$BEFORE" '{merge_base_commit: {sha: $b}, files: [{filename: "app/src/main/A.kt"}]}' > "$COMPARE"
   echo '[{"event": "merged"}]' > "$EVENTS"
   echo '[{"base": {"ref": "develop"}}]' > "$SIBLINGS"
   jq -n --arg h "$HEAD" '{workflow_runs: [{id: 9, path: ".github/workflows/ci.yml", event: "pull_request",
-    head_sha: $h, head_branch: "feat/x", status: "completed", conclusion: "success", run_attempt: 1}]}' > "$RUNS"
+    head_sha: $h, head_branch: "feat/x", head_repository: {full_name: "o/r"}, status: "completed", conclusion: "success", run_attempt: 1}]}' > "$RUNS"
   jq -n --arg h "$HEAD" '
     def job($name; $steps): {name: $name, conclusion: "success", head_sha: $h, run_attempt: 1,
       steps: ($steps | map({name: ., conclusion: "success"}))};
@@ -122,13 +122,15 @@ for file in build.gradle.kts app/build.gradle.kts settings.gradle.kts gradle.pro
 done
 case_full "changes the build" "build file renamed" "$COMPARE" '.files[0].previous_filename = "ime/build.gradle.kts"'
 case_full "base of PR #7 was changed" "PR retargeted" "$EVENTS" '. + [{event: "base_ref_changed"}]'
-case_full "PR to another base" "second PR to main" "$SIBLINGS" '. + [{base: {ref: "main"}}]'
+case_full "has had another PR" "second PR to main" "$SIBLINGS" '. + [{base: {ref: "main"}}]'
+case_full "has had another PR" "second PR, maybe retargeted" "$SIBLINGS" '. + .'
 none="no complete green"
 case_full "$none" "no run" "$RUNS" '.workflow_runs = []'
 case_full "$none" "another workflow" "$RUNS" '.workflow_runs[0].path = ".github/workflows/x.yml"'
 case_full "$none" "another event" "$RUNS" '.workflow_runs[0].event = "push"'
 case_full "$none" "another commit" "$RUNS" '.workflow_runs[0].head_sha = "x"'
 case_full "$none" "another branch" "$RUNS" '.workflow_runs[0].head_branch = "x"'
+case_full "$none" "another repository" "$RUNS" '.workflow_runs[0].head_repository.full_name = "fork/r"'
 case_full "$none" "red run" "$RUNS" '.workflow_runs[0].conclusion = "failure"'
 case_full "$none" "run in progress" "$RUNS" '.workflow_runs[0].status = "in_progress"'
 case_full "$none" "re-run" "$RUNS" '.workflow_runs[0].run_attempt = 2'

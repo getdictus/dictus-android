@@ -62,6 +62,7 @@ jq -e --arg sha "$SHA" '.merged and .merge_commit_sha == $sha and .base.ref == "
 head=$(jq -er '.head.sha' <<< "$pull") || full "cannot read the head of PR #$pr"
 branch=$(jq -er '.head.ref' <<< "$pull") || full "cannot read the branch of PR #$pr"
 owner=$(jq -er '.head.repo.owner.login' <<< "$pull") || full "the head repository of PR #$pr is gone"
+repo=$(jq -er '.head.repo.full_name' <<< "$pull") || full "the head repository of PR #$pr is gone"
 
 head_commit=$(api "commits/$head") || full "cannot read the head of PR #$pr"
 [[ $(jq -r '.commit.tree.sha' <<< "$head_commit") == "$tree" ]] || full "develop's tree is not the tree of PR #$pr's head"
@@ -76,19 +77,19 @@ if build_file=$(grep -m1 -E "$BUILD_FILES" <<< "$files"); then
   full "$build_file changes the build or its cache"
 fi
 
-# A run started while the PR, or a second PR from the same branch, had another base tested
-# another merge.
+# A run started while the PR had another base tested another merge. A run does not say which PR it
+# belongs to, so the branch must never have had a second PR.
 events=$(gh api --paginate "repos/$REPO/issues/$pr/events?per_page=100" --jq '.[].event') || full "cannot read the events of PR #$pr"
 ! grep -qx base_ref_changed <<< "$events" || full "the base of PR #$pr was changed"
 query=$(jq -rn --arg head "$owner:$branch" '"state=all&per_page=100&head=" + ($head | @uri)')
 siblings=$(api "pulls?$query") || full "cannot list the PRs of the same branch"
-jq -e 'length > 0 and length < 100 and all(.[]; .base.ref == "develop")' <<< "$siblings" > /dev/null ||
-  full "the branch of PR #$pr also has a PR to another base"
+jq -e 'type == "array" and length == 1 and .[0].base.ref == "develop"' <<< "$siblings" > /dev/null ||
+  full "the branch of PR #$pr has had another PR"
 
 runs=$(api "actions/workflows/${WORKFLOW##*/}/runs?event=pull_request&head_sha=$head&per_page=100") || full "cannot list the runs of PR #$pr"
-ids=$(jq -r --arg head "$head" --arg branch "$branch" --arg path "$WORKFLOW" '
+ids=$(jq -r --arg head "$head" --arg branch "$branch" --arg repo "$repo" --arg path "$WORKFLOW" '
   .workflow_runs[]
-  | select(.path == $path and .event == "pull_request" and .head_sha == $head and .head_branch == $branch)
+  | select(.path == $path and .event == "pull_request" and .head_sha == $head and .head_branch == $branch and .head_repository.full_name == $repo)
   | select(.status == "completed" and .conclusion == "success" and .run_attempt == 1)
   | .id' <<< "$runs") || full "cannot read the runs of PR #$pr"
 
