@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Check out the submodules (third_party/whisper.cpp) of this worktree: the same result as
+# `git submodule update --init`, faster in a fresh worktree.
+#
+#   tools/init-submodules.sh
+#
+# git keeps one submodule repository per worktree, so each new worktree downloads whisper.cpp's
+# whole history again. When the main clone already has the commit, its objects are copied from
+# there (--reference) and only what it lacks is downloaded. --dissociate makes the copy complete:
+# the worktree keeps working when the main clone's submodule is gone. In any other case (no such
+# commit, main clone itself, submodule already here) this is the normal command.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+common="$(git rev-parse --path-format=absolute --git-common-dir)"
+own="$(git rev-parse --absolute-git-dir)"
+
+while read -r -u 3 key path; do
+  name="${key#submodule.}"
+  name="${name%.path}"
+  commit="$(git rev-parse ":$path")"
+  reference="$common/modules/$name"
+  module="$own/modules/$name"
+  # Names the reference while this script uses one, so a killed run can be told from an
+  # alternate someone configured on purpose.
+  marker="$own/init-submodules.${name//\//-}"
+
+  if [[ ! -e "$module" ]] && git --git-dir="$reference" cat-file -e "$commit^{commit}" 2> /dev/null; then
+    echo "$path: reusing the objects of $reference"
+    echo "$(cd "$reference" && pwd -P)/objects" > "$marker"   # as git writes it in alternates
+    git submodule update --init --reference "$reference" --dissociate -- "$path" \
+      || { echo "$path: could not reuse them, normal fetch" >&2; git submodule update --init -- "$path"; }
+  else
+    git submodule update --init -- "$path"
+  fi
+
+  # A run of this script was killed before --dissociate ended: finish its work. Any other
+  # alternates file is not ours and stays.
+  alternates="$module/objects/info/alternates"
+  if [[ -e "$marker" && -e "$alternates" && "$(< "$alternates")" == "$(< "$marker")" ]]; then
+    git --git-dir="$module" repack -a -d -q
+    rm -f "$alternates"
+  fi
+  rm -f "$marker"
+done 3< <(git config -f .gitmodules --get-regexp '^submodule\..*\.path$')
+
+git submodule status

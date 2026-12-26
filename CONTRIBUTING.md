@@ -13,8 +13,11 @@ Thanks for your interest in contributing! This guide covers everything you need 
 ```bash
 git clone https://github.com/getdictus/dictus-android.git
 cd dictus-android
+tools/init-submodules.sh
 ./gradlew assembleDebug
 ```
+
+`tools/init-submodules.sh` checks out whisper.cpp, like `git submodule update --init`. Run it in every new git worktree too: it copies the objects the main clone already has instead of downloading them again, and the worktree does not depend on the main clone's copy afterwards.
 
 Debug builds target ARM devices (arm64-v8a, armeabi-v7a). To run the app on an x86_64 emulator, add `-Pdictus.emulatorAbi=true`: whisper.cpp and the keyboard trie are then also built for x86_64, and sherpa-onnx's x86_64 libraries are packaged if `tools/fetch-sherpa-onnx-x86_64.sh` has downloaded them, so Parakeet runs too (debug only). The sherpa-onnx libraries and Kotlin API come from an upstream release, see [`docs/sherpa-onnx-provenance.md`](docs/sherpa-onnx-provenance.md).
 
