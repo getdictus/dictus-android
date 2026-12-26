@@ -24,8 +24,9 @@ number row setting in Réglages and lets it act (#135, `keyboard_number_row`, of
 `debug_number_row_visible`, other apps' audio lowered during a dictation (#25),
 `debug_dictation_audio_focus`, the keyboard panel that a tap on ☰ opens (#191),
 `debug_keyboard_panel`, phone calls during a dictation (#523),
-`debug_dictation_call_guard`, and the accent strip's hit test (#311),
-`debug_accent_strip_hit_test`.
+`debug_dictation_call_guard`, the accent strip's hit test (#311),
+`debug_accent_strip_hit_test`, and Google Play Billing with its paywall in the playstore flavor
+(#5), `debug_play_billing_enabled`.
 
 Usage:
     python3 -I tools/keyboard-bench/dictus_prefs.py --serial emulator-5554 get keyboard_language

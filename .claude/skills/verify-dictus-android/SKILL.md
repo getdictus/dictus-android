@@ -58,6 +58,7 @@ $H/lock.sh acquire                # waits (takes it 1 to 2 s after its release, 
 $H/lock.sh status                 # free / held by this session / held by another session: token=… session=…
 $H/launch.sh                      # build + install -r + IME + launch
 $H/launch.sh --no-build           # same, reusing app/build/outputs/apk/libre/debug/app-libre-debug.apk
+DICTUS_FLAVOR=playstore $H/launch.sh   # the Play build (Play Billing, paywall #5) in place of libre
 ```
 
 **A lock left by an interrupted acquire.** `acquire` gives the lock back when it cannot write its owner or its token. Killed between `mkdir` and those writes, it leaves a lock no session can release. An emulator lock is then taken over by the stale rule. A Pixel lock is never removed automatically: do it by hand, only when all of this holds.

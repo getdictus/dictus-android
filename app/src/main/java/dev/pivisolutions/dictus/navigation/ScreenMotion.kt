@@ -27,6 +27,7 @@ private val TAB_ROUTES = setOf(
 private val SHEET_ROUTES = setOf(
     AppDestination.History.route,
     AppDestination.ProHub.route,
+    AppDestination.Paywall.route,
 )
 
 /**

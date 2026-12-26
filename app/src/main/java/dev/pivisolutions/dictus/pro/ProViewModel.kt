@@ -12,6 +12,7 @@ import dev.pivisolutions.dictus.core.premium.ProHomeCard
 import dev.pivisolutions.dictus.core.premium.ProHomeCardContent
 import dev.pivisolutions.dictus.core.premium.ProHub
 import dev.pivisolutions.dictus.core.premium.ProStatus
+import dev.pivisolutions.dictus.core.premium.ProUnlocker
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -28,6 +29,7 @@ import javax.inject.Inject
 class ProViewModel @Inject constructor(
     proStatus: ProStatus,
     private val switches: ProFeatureSwitches,
+    unlocker: ProUnlocker,
 ) : ViewModel() {
 
     data class State(
@@ -35,6 +37,8 @@ class ProViewModel @Inject constructor(
         val isPaid: Boolean = false,
         val debugForced: Boolean = false,
         val switches: Map<ProFeature, Boolean> = emptyMap(),
+        /** The flavor's channel sells Pro (#5): playstore with its debug switch on, for now. */
+        val salesOpen: Boolean = false,
     ) {
         /** iOS `FeatureGate.isAvailable`: Pro, and the feature's switch on. */
         fun isAvailable(feature: ProFeature): Boolean = isPro && switches[feature] ?: true
@@ -50,7 +54,13 @@ class ProViewModel @Inject constructor(
          * when Pro is on sale, or in a Debug build under the override, which grants Pro without
          * opening the paywall.
          */
-        val settingsRowVisible: Boolean get() = PremiumFlags.PAYWALL_VISIBLE || debugForced
+        val settingsRowVisible: Boolean get() = PremiumFlags.PAYWALL_VISIBLE || debugForced || salesOpen
+
+        /**
+         * Whether that row opens the paywall rather than the hub, iOS `PaywallView.showsSales`:
+         * a user without Pro, while something is for sale. Pro opens the hub.
+         */
+        val settingsRowOpensPaywall: Boolean get() = salesOpen && !isPro
 
         val showsDebugForcedNotice: Boolean get() = ProHub.showsDebugForcedNotice(isPro, isPaid)
 
@@ -64,7 +74,8 @@ class ProViewModel @Inject constructor(
         proStatus.isPaid,
         proStatus.debugProEntitlementForced,
         switches.values,
-    ) { isPro, isPaid, debugForced, values -> State(isPro, isPaid, debugForced, values) }
+        unlocker.salesOpen,
+    ) { isPro, isPaid, debugForced, values, salesOpen -> State(isPro, isPaid, debugForced, values, salesOpen) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, State())
 
     fun setSwitch(feature: ProFeature, isOn: Boolean) {

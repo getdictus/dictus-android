@@ -133,9 +133,12 @@ fun ProHubScreen(
     }
 }
 
-/** iOS `ProHubHero`: the app icon tile with a blue glow, the gradient title, the tagline. */
+/**
+ * iOS `ProHubHero`: the app icon tile with a blue glow, the gradient title, the tagline. The
+ * paywall draws it without the tagline, as iOS (`showsTagline: false`).
+ */
 @Composable
-private fun ProHubHero() {
+internal fun ProHubHero(showsTagline: Boolean = true) {
     val tileShape = RoundedCornerShape(22.dp)
     Column(
         modifier = Modifier
@@ -162,11 +165,13 @@ private fun ProHubHero() {
                 fontWeight = FontWeight.Bold,
             ),
         )
-        Text(
-            text = stringResource(R.string.pro_hub_tagline),
-            color = LocalDictusColors.current.textSecondary,
-            fontSize = 17.sp,
-        )
+        if (showsTagline) {
+            Text(
+                text = stringResource(R.string.pro_hub_tagline),
+                color = LocalDictusColors.current.textSecondary,
+                fontSize = 17.sp,
+            )
+        }
     }
 }
 
@@ -243,7 +248,7 @@ private fun DebugForcedNotice() {
 
 /** « Conditions d'utilisation · Confidentialité », iOS `PaywallView.legalLinksRow`. */
 @Composable
-private fun LegalLinks(onTerms: () -> Unit, onPrivacy: () -> Unit, modifier: Modifier = Modifier) {
+internal fun LegalLinks(onTerms: () -> Unit, onPrivacy: () -> Unit, modifier: Modifier = Modifier) {
     val color = LocalDictusColors.current.textSecondary
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -264,7 +269,7 @@ private fun LegalLinks(onTerms: () -> Unit, onPrivacy: () -> Unit, modifier: Mod
 
 /** iOS `floatingCloseButton`: a 44 dp glass circle with an accent cross. */
 @Composable
-private fun CloseButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun CloseButton(onClick: () -> Unit, modifier: Modifier = Modifier, testTag: String = "pro_hub_close") {
     val description = stringResource(R.string.pro_hub_close_cd)
     Box(
         modifier = modifier
@@ -274,7 +279,7 @@ private fun CloseButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .border(1.dp, DictusColors.GlassBorder, CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description }
-            .testTag("pro_hub_close"),
+            .testTag(testTag),
         contentAlignment = Alignment.Center,
     ) {
         Icon(imageVector = Icons.Default.Close, contentDescription = null, tint = DictusColors.Accent)
