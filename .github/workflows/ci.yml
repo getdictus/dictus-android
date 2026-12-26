@@ -43,7 +43,45 @@ jobs:
             -x ':trie:configureCMakeRelease[armeabi-v7a]' -x ':trie:buildCMakeRelease[armeabi-v7a]'
 
   test:
-    name: Unit Tests + Debug Build
+    name: Unit Tests (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Same list as in unit-test-shard.sh, checked below.
+        shard: [ app-libre, app-playstore, ime-debug, ime-release, others ]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # One shard writes the cache, on develop only: five would fill GitHub's 10 GB in days.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/develop' || matrix.shard != 'others' }}
+
+      # The jars first, not beside Gradle: see the script. It stops by itself after 60 s; `timeout`
+      # is there so that Gradle starts whatever happens to it.
+      - name: Run unit tests
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          timeout -k 5 75 .github/scripts/fetch-robolectric-jars.sh ||
+            echo "::warning title=Robolectric jars not fetched::The script ended with code $?. Robolectric will try by itself."
+          .github/scripts/unit-test-shard.sh "$SHARD"
+
+      # In every shard, so that no shard can be removed together with the check.
+      - name: Check that the shards cover every test
+        run: .github/scripts/unit-test-shard.sh --check .github/workflows/ci.yml
+
+  assemble:
+    name: Debug Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -57,14 +95,6 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
-
-      # The jars first, not beside Gradle: see the script. It stops by itself after 60 s; `timeout`
-      # is there so that Gradle starts whatever happens to it.
-      - name: Run unit tests
-        run: |
-          timeout -k 5 75 .github/scripts/fetch-robolectric-jars.sh ||
-            echo "::warning title=Robolectric jars not fetched::The script ended with code $?. Robolectric will try by itself."
-          ./gradlew test
 
       - name: Assemble debug APK (includes license report via Gradle dependency)
         run: ./gradlew assembleDebug
@@ -81,3 +111,21 @@ jobs:
         with:
           name: debug-apk
           path: app/build/outputs/apk/libre/debug/app-libre-debug.apk
+
+  # `needs.test.result` is `success` only when every shard succeeded.
+  # Required check of develop, kept under its old name. `always()` matters: without it this job
+  # is skipped when one it needs fails, and GitHub counts a skipped required check as a success.
+  tests-and-build:
+    name: Unit Tests + Debug Build
+    needs: [ test, assemble ]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check that every job succeeded
+        env:
+          TEST: ${{ needs.test.result }}
+          ASSEMBLE: ${{ needs.assemble.result }}
+        run: |
+          echo "Unit Tests: $TEST, Debug Build: $ASSEMBLE"
+          [[ $TEST == success && $ASSEMBLE == success ]]
