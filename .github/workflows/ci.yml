@@ -76,8 +76,8 @@ jobs:
             echo "::warning title=Robolectric jars not fetched::The script ended with code $?. Robolectric will try by itself."
           .github/scripts/unit-test-shard.sh "$SHARD"
 
+      # In every shard, so that no shard can be removed together with the check.
       - name: Check that the shards cover every test
-        if: matrix.shard == 'others'
         run: .github/scripts/unit-test-shard.sh --check .github/workflows/ci.yml
 
   assemble:
