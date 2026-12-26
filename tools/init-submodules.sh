@@ -27,7 +27,7 @@ while read -r -u 3 key path; do
 
   if [[ ! -e "$module" ]] && git --git-dir="$reference" cat-file -e "$commit^{commit}" 2> /dev/null; then
     echo "$path: reusing the objects of $reference"
-    echo "$reference/objects" > "$marker"
+    echo "$(cd "$reference" && pwd -P)/objects" > "$marker"   # as git writes it in alternates
     git submodule update --init --reference "$reference" --dissociate -- "$path" \
       || { echo "$path: could not reuse them, normal fetch" >&2; git submodule update --init -- "$path"; }
   else

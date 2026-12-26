@@ -7,6 +7,9 @@
 set -euo pipefail
 
 script="$(cd "$(dirname "$0")/.." && pwd)/init-submodules.sh"
+# An inherited GIT_DIR (a hook, for instance) would point every git command here at that repository.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR
+command -v setsid > /dev/null || { echo "setsid is required (util-linux)" >&2; exit 1; }
 work="$(mktemp -d)"
 trap 'rm -rf "${work:?}"' EXIT
 # The submodule's URL is a local path here, which git refuses for a submodule by default.
@@ -61,7 +64,6 @@ run main; check main fetched                                   # the main clone 
 
 # The script is really killed (SIGKILL, its whole process group) when git starts the repack of
 # --dissociate: git runs its own commands from GIT_EXEC_PATH, where `git` is a trap here.
-new_worktree interrupted
 mkdir "$work/exec"
 ln -s "$(git --exec-path)"/* "$work/exec/"
 rm "$work/exec/git"
@@ -71,12 +73,25 @@ cat > "$work/exec/git" <<TRAP
 exec "$(git --exec-path)/git" "\$@"
 TRAP
 chmod +x "$work/exec/git"
-GIT_EXEC_PATH="$work/exec" setsid --wait "$work/interrupted/tools/init-submodules.sh" > "$work/out" 2>&1 \
-  && fail "interrupted: not killed"
-[[ -n "$(markers interrupted)" ]] || fail "interrupted: no marker"
-module="$(git -C "$work/interrupted" rev-parse --absolute-git-dir)/modules/third_party/lib"
-[[ "$(cat "$module/objects/info/alternates")" == "$modules/objects" ]] || fail "interrupted: no alternates"
+interrupt() { # worktree, the reference as git records it
+  new_worktree "$1"
+  GIT_EXEC_PATH="$work/exec" setsid --wait "$work/$1/tools/init-submodules.sh" > "$work/out" 2>&1 \
+    && fail "$1: not killed"
+  [[ -n "$(markers "$1")" ]] || fail "$1: no marker"
+  local module; module="$(git -C "$work/$1" rev-parse --absolute-git-dir)/modules/third_party/lib"
+  [[ "$(cat "$module/objects/info/alternates")" == "$2/objects" ]] || fail "$1: no alternates"
+}
+interrupt interrupted "$modules"
 run interrupted; check interrupted fetched
+
+# The same when the main clone's module directory is a symlink: git records where it leads.
+git -C "$modules" config core.worktree "$work/main/third_party/lib"   # relative until here
+mv "$modules" "$work/elsewhere"
+ln -s "$work/elsewhere" "$modules"
+interrupt symlink "$work/elsewhere"
+run symlink; check symlink fetched
+rm "$modules"
+mv "$work/elsewhere" "$modules"
 
 # An alternate configured on purpose is not ours: it stays, with or without a leftover marker.
 git clone -q --bare "$work/lib" "$work/own.git"
@@ -98,7 +113,7 @@ rm "$modules/shallow"
 
 # The reference disappears: the worktrees made from it still work, a new one fetches.
 mv "$modules" "$work/gone"
-for tree in fresh interrupted; do
+for tree in fresh interrupted symlink; do
   git -C "$work/$tree/third_party/lib" fsck --full > /dev/null 2>&1 || fail "$tree: depends on the reference"
   git -C "$work/$tree/third_party/lib" log --oneline > /dev/null || fail "$tree: history lost"
 done
