@@ -35,14 +35,19 @@ git -C "$work/main" add . && git -C "$work/main" commit -qm init
 modules="$work/main/.git/modules/third_party/lib"
 
 new_worktree() { git -C "$work/main" worktree add -q --detach "$work/$1"; }
-run() { "$work/$1/tools/init-submodules.sh" > "$work/out" 2>&1 || fail "$1: exit $?"; }
-check() { # worktree, reused|fetched
+run() {
+  "$work/$1/tools/init-submodules.sh" > "$work/out" 2>&1 || fail "$1: exit $?"
+  [[ -z "$(markers "$1")" ]] || fail "$1: marker left"
+}
+markers() { ls "$(git -C "$work/$1" rev-parse --absolute-git-dir)" | grep '^init-submodules' || true; }
+alternates() { echo "$(git -C "$work/$1/third_party/lib" rev-parse --absolute-git-dir)/objects/info/alternates"; }
+check() { # worktree, reused|fetched, optional alternates file content (none when absent)
   local tree="$work/$1" module
   module="$(git -C "$tree/third_party/lib" rev-parse --absolute-git-dir)"
   [[ "$(git -C "$tree/third_party/lib" rev-parse HEAD)" == "$wanted" ]] || fail "$1: wrong commit"
   [[ "$(git -C "$tree" submodule status)" == " $wanted third_party/lib"* ]] || fail "$1: status not clean"
   [[ -z "$(git -C "$tree" status --porcelain)" ]] || fail "$1: worktree not clean"
-  [[ ! -e "$module/objects/info/alternates" ]] || fail "$1: alternates left"
+  [[ "$(cat "$module/objects/info/alternates" 2> /dev/null)" == "${3:-}" ]] || fail "$1: alternates: expected '${3:-none}'"
   git -C "$tree/third_party/lib" fsck --full > /dev/null 2>&1 || fail "$1: fsck"
   local got=fetched
   ! grep -q "reusing the objects" "$work/out" || got=reused
@@ -52,15 +57,37 @@ check() { # worktree, reused|fetched
 
 new_worktree fresh; run fresh; check fresh reused
 run fresh; check fresh fetched                       # second run: nothing to do
-"$work/main/tools/init-submodules.sh" > "$work/out" 2>&1 || fail main
-check main fetched                                   # the main clone never references itself
+run main; check main fetched                                   # the main clone never references itself
 
-# A run killed between the clone and --dissociate leaves an alternates file.
+# The script is really killed (SIGKILL, its whole process group) when git starts the repack of
+# --dissociate: git runs its own commands from GIT_EXEC_PATH, where `git` is a trap here.
 new_worktree interrupted
-git -C "$work/interrupted" submodule --quiet update --init --reference "$modules"
-[[ -e "$(git -C "$work/interrupted/third_party/lib" rev-parse --absolute-git-dir)/objects/info/alternates" ]] \
-  || fail "interrupted: the case is not set up"
+mkdir "$work/exec"
+ln -s "$(git --exec-path)"/* "$work/exec/"
+rm "$work/exec/git"
+cat > "$work/exec/git" <<TRAP
+#!/usr/bin/env bash
+[[ "\$1" != repack ]] || kill -KILL 0
+exec "$(git --exec-path)/git" "\$@"
+TRAP
+chmod +x "$work/exec/git"
+GIT_EXEC_PATH="$work/exec" setsid --wait "$work/interrupted/tools/init-submodules.sh" > "$work/out" 2>&1 \
+  && fail "interrupted: not killed"
+[[ -n "$(markers interrupted)" ]] || fail "interrupted: no marker"
+module="$(git -C "$work/interrupted" rev-parse --absolute-git-dir)/modules/third_party/lib"
+[[ "$(cat "$module/objects/info/alternates")" == "$modules/objects" ]] || fail "interrupted: no alternates"
 run interrupted; check interrupted fetched
+
+# An alternate configured on purpose is not ours: it stays, with or without a leftover marker.
+git clone -q --bare "$work/lib" "$work/own.git"
+for tree in on-purpose other-marker; do
+  new_worktree "$tree"
+  git -C "$work/$tree" submodule --quiet update --init --reference "$work/own.git"
+  [[ "$(cat "$(alternates "$tree")")" == "$work/own.git/objects" ]] || fail "$tree: the case is not set up"
+done
+run on-purpose; check on-purpose fetched "$work/own.git/objects"
+echo "$modules/objects" > "$(git -C "$work/other-marker" rev-parse --absolute-git-dir)/init-submodules.third_party-lib"
+run other-marker; check other-marker fetched "$work/own.git/objects"
 
 # A reference git refuses (shallow) falls back to the normal fetch.
 git -C "$modules" rev-parse HEAD > "$modules/shallow"

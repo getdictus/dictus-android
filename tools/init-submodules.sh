@@ -21,20 +21,27 @@ while read -r -u 3 key path; do
   commit="$(git rev-parse ":$path")"
   reference="$common/modules/$name"
   module="$own/modules/$name"
+  # Names the reference while this script uses one, so a killed run can be told from an
+  # alternate someone configured on purpose.
+  marker="$own/init-submodules.${name//\//-}"
 
   if [[ ! -e "$module" ]] && git --git-dir="$reference" cat-file -e "$commit^{commit}" 2> /dev/null; then
     echo "$path: reusing the objects of $reference"
+    echo "$reference/objects" > "$marker"
     git submodule update --init --reference "$reference" --dissociate -- "$path" \
       || { echo "$path: could not reuse them, normal fetch" >&2; git submodule update --init -- "$path"; }
   else
     git submodule update --init -- "$path"
   fi
 
-  # Left behind only if an earlier run was killed before --dissociate: finish its work.
-  if [[ -e "$module/objects/info/alternates" ]]; then
+  # A run of this script was killed before --dissociate ended: finish its work. Any other
+  # alternates file is not ours and stays.
+  alternates="$module/objects/info/alternates"
+  if [[ -e "$marker" && -e "$alternates" && "$(< "$alternates")" == "$(< "$marker")" ]]; then
     git --git-dir="$module" repack -a -d -q
-    rm -f "$module/objects/info/alternates"
+    rm -f "$alternates"
   fi
+  rm -f "$marker"
 done 3< <(git config -f .gitmodules --get-regexp '^submodule\..*\.path$')
 
 git submodule status
