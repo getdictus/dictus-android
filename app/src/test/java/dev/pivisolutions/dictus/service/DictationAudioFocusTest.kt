@@ -1,8 +1,6 @@
 package dev.pivisolutions.dictus.service
 
-import androidx.datastore.preferences.core.emptyPreferences
-import androidx.datastore.preferences.core.preferencesOf
-import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
+import android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -15,8 +13,8 @@ class DictationAudioFocusTest {
         val backend = FakeAudioFocusBackend(grants = true)
         val focus = DictationAudioFocus(backend)
 
-        assertTrue(focus.acquire())
-        assertTrue(focus.acquire())
+        assertTrue(focus.acquire(AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK))
+        assertTrue(focus.acquire(AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK))
         focus.release()
         focus.release()
 
@@ -28,7 +26,7 @@ class DictationAudioFocusTest {
         val backend = FakeAudioFocusBackend(grants = false)
         val focus = DictationAudioFocus(backend)
 
-        assertFalse(focus.acquire())
+        assertFalse(focus.acquire(AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK))
         focus.release()
 
         assertEquals(listOf("request"), backend.calls)
@@ -48,9 +46,9 @@ class DictationAudioFocusTest {
         val backend = FakeAudioFocusBackend(grants = true)
         val focus = DictationAudioFocus(backend)
 
-        focus.acquire()
+        focus.acquire(AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
         focus.release()
-        focus.acquire()
+        focus.acquire(AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
 
         assertEquals(listOf("request", "abandon", "request"), backend.calls)
     }
@@ -62,7 +60,7 @@ class DictationAudioFocusTest {
         val backend = FakeAudioFocusBackend(grants = true)
         val focus = DictationAudioFocus(backend)
         val capture = AudioCaptureManager(audioFocus = focus)
-        focus.acquire()
+        focus.acquire(AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
 
         capture.stop()
 
@@ -74,30 +72,17 @@ class DictationAudioFocusTest {
         val backend = FakeAudioFocusBackend(grants = true)
         val focus = DictationAudioFocus(backend)
         val capture = AudioCaptureManager(audioFocus = focus)
-        focus.acquire()
+        focus.acquire(AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
 
         capture.cancel()
 
         assertEquals(listOf("request", "abandon"), backend.calls)
     }
 
-    @Test
-    fun `the switch is off when unset`() {
-        assertFalse(DictationAudioFocus.isEnabled(debuggable = true, prefs = emptyPreferences()))
-    }
-
-    @Test
-    fun `the switch acts in a debuggable build only`() {
-        val on = preferencesOf(PreferenceKeys.DEBUG_DICTATION_AUDIO_FOCUS to true)
-
-        assertTrue(DictationAudioFocus.isEnabled(debuggable = true, prefs = on))
-        assertFalse(DictationAudioFocus.isEnabled(debuggable = false, prefs = on))
-    }
-
     private class FakeAudioFocusBackend(private val grants: Boolean) : AudioFocusBackend {
         val calls = mutableListOf<String>()
 
-        override fun request(): Boolean {
+        override fun request(gain: Int): Boolean {
             calls += "request"
             return grants
         }

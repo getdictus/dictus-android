@@ -295,15 +295,6 @@ object PreferenceKeys {
     val DEBUG_LIGHT_KEYBOARD_IOS_COLORS = booleanPreferencesKey("debug_light_keyboard_ios_colors")
 
     /**
-     * Other apps' audio lowered while a dictation records (#25), as iOS `.duckOthers` does: transient
-     * audio focus that allows ducking, taken when the capture starts and abandoned when it stops or is
-     * cancelled. A player that pauses rather than ducks resumes then. Read in debuggable builds only,
-     * shown in no settings screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset:
-     * music keeps its volume, as before.
-     */
-    val DEBUG_DICTATION_AUDIO_FOCUS = booleanPreferencesKey("debug_dictation_audio_focus")
-
-    /**
      * Phone calls during a dictation (#523), as iOS does: a start is refused while a call holds the
      * microphone, and a call arriving while recording stops the dictation as ✓ would, without the stop
      * sound. Read in debuggable builds only, shown in no settings screen, set with

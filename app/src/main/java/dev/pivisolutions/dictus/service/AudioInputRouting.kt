@@ -25,22 +25,39 @@ internal enum class AudioInputRouteResult {
 }
 
 /**
- * Requests the phone microphone without changing output or communication routing.
+ * What one dictation asks Android for (#25).
  *
- * Dictus intentionally does not start Bluetooth SCO: headset output and media
- * controls remain owned by Android, while capture quality stays tied to the
- * built-in microphone whenever the platform exposes one.
+ * @property inputDeviceId the microphone to record from; null leaves the choice to Android.
+ * @property focusGain the `AudioManager.AUDIOFOCUS_*` gain to request while recording.
  */
-internal fun preferBuiltInMicrophone(backend: AudioInputRouteBackend): AudioInputRouteResult {
-    val builtInMic = backend.availableInputs()
-        .firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_MIC }
-        ?: return AudioInputRouteResult.NoBuiltInMic
+internal data class DictationAudioRoute(
+    val inputDeviceId: Int?,
+    val focusGain: Int,
+)
 
-    return if (backend.preferInput(builtInMic.id)) {
-        AudioInputRouteResult.BuiltInMicPreferenceAccepted
-    } else {
-        AudioInputRouteResult.PreferenceRejected
-    }
+/**
+ * The route of a dictation, given the connected [inputs]. It depends on nothing else.
+ *
+ * The phone's microphone is chosen whatever is connected. Recording from Bluetooth earphones needs
+ * SCO, which drops their music to call quality and hands their buttons to the call (dictus-ios #85).
+ * A wired headset's microphone is skipped too, unlike iOS Automatic: the text must not depend on the
+ * accessory (Pierre, 2026-12-09, #494).
+ *
+ * Other apps are asked to play quieter, not to stop: iOS `.duckOthers`.
+ */
+internal fun dictationAudioRoute(inputs: List<AudioInputDescriptor>) = DictationAudioRoute(
+    inputDeviceId = inputs.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_MIC }?.id,
+    focusGain = AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK,
+)
+
+/**
+ * Asks [backend] for the microphone of [route]. The preference belongs to the recorder and goes away
+ * with it, so there is nothing to restore after the dictation.
+ */
+internal fun requestInput(backend: AudioInputRouteBackend, route: DictationAudioRoute): AudioInputRouteResult = when {
+    route.inputDeviceId == null -> AudioInputRouteResult.NoBuiltInMic
+    backend.preferInput(route.inputDeviceId) -> AudioInputRouteResult.BuiltInMicPreferenceAccepted
+    else -> AudioInputRouteResult.PreferenceRejected
 }
 
 internal class AndroidAudioInputRouteBackend(
