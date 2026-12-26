@@ -12,9 +12,8 @@ the old file in memory.
 A value is written as a string, or as a boolean with --bool: the spatial autocorrect switch
 (#385), `debug_spatial_autocorrect`, is one, and so are the word before in spatial autocorrect
 (#438), `debug_spatial_context`, the system spell checker (#456), `debug_system_spellchecker`,
-the capsule suggestion bar (#434), `debug_suggestion_capsules`, bilingual autocorrect (#433),
-`debug_bilingual_autocorrect`, and the switch that shows its setting (#433 part 5),
-`debug_bilingual_setting_visible`, swipe typing (#432), `debug_swipe_typing`, and its trail,
+the capsule suggestion bar (#434), `debug_suggestion_capsules`, the bilingual autocorrect
+setting (#433), `keyboard_bilingual_autocorrect`, on when unset, swipe typing (#432), `debug_swipe_typing`, and its trail,
 `debug_swipe_trail`, and the switch that shows swipe typing's rows in Réglages and hands the
 choice to them (`keyboard_swipe_typing`, `keyboard_swipe_trail`, on when unset),
 `debug_swipe_setting_visible`, the iOS light keyboard colors (#498), `debug_light_keyboard_ios_colors`,

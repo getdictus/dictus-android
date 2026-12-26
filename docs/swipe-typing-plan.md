@@ -101,7 +101,7 @@ and 99.6 % / 99.3 % top 4. The verification map is
 | Key geometry | `KeyTouches.grid()` (`KeyTouches.kt:59-71`): letter centres in window px and the pitch (e→r across, e→d down), the same pitch iOS uses. Letter keys register a `KeyPlacement` (`KeyButton.kt:165-173`). |
 | Letter touch | The letter key's own pointer handler (`KeyButton.kt:412-504`) already follows its finger off the key until lift, and types the key at touch-down. That is where a swipe can start. |
 | Previous word | `SpatialAutocorrect.previousWord` (`:110-111`), Hex's rule, same as iOS `previousWord`. |
-| Debug switches | `PreferenceKeys.DEBUG_*` (`core/.../PreferenceKeys.kt`), read in debuggable builds only, collected in `DictusImeService` (for example `debug_bilingual_autocorrect`, `:539-550`) and set with `tools/keyboard-bench/dictus_prefs.py`. |
+| Debug switches | `PreferenceKeys.DEBUG_*` (`core/.../PreferenceKeys.kt`), read in debuggable builds only, collected in `DictusImeService` (for example `debug_paste_transcription`) and set with `tools/keyboard-bench/dictus_prefs.py`. |
 | Regression bench | `tools/keyboard-bench` (taps, fr and en): with the switch off, its output must not change. |
 | Learned words, replacements | `PersonalDictionary`, `TextReplacements`, `UserDictionaryShortcuts`, `CuratedNames`. There is no contact lexicon on Android. |
 | n-grams of the trie | Not used by the swipe: iOS weighs readings with the HXTM bigrams only, and so will Android. |

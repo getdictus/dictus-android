@@ -425,8 +425,8 @@ class DictusImeService : LifecycleInputMethodService() {
             revisionAnchorAfterSpace = { englishRules()?.pairs?.let { englishContextBeforeCursor() } }
         }
     }
-    // Bilingual autocorrect from iOS 2.1 (#433): on while it is asked for in a debuggable build and
-    // the keyboard language has a partner (`BilingualAutocorrectSetting`).
+    // Bilingual autocorrect from iOS 2.1 (#433): on while the setting is on and the keyboard
+    // language has a partner (`BilingualAutocorrectSetting`).
     @Volatile private var bilingualEnabled = false
     // The bilingual path of the last word whose suggestions were published, and that word, for the
     // debug line at its Space (#433). Main thread.
@@ -618,6 +618,7 @@ class DictusImeService : LifecycleInputMethodService() {
                 .map { it[PreferenceKeys.SUGGESTIONS_ENABLED] ?: true }
                 .collect { enabled ->
                     _suggestionsEnabled.value = enabled
+                    dropBilingualWordsIfUnread()
                     configurePredictionCoordinator()
                     if (shouldRequestSuggestions() && _currentWord.value.isNotEmpty()) {
                         requestSuggestionsForCurrentWord()
@@ -733,15 +734,12 @@ class DictusImeService : LifecycleInputMethodService() {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
             entryPoint.dataStore().data
                 .map { preferences ->
-                    val requested = BilingualAutocorrectSetting.isRequested(preferences, debuggable)
                     val language = KeyboardPreferenceResolver.language(preferences[PreferenceKeys.KEYBOARD_LANGUAGE])
-                    // The engine applies the partner rule itself, on the language it activates.
-                    requested to (requested && BilingualAutocorrectSetting.partnerLanguage(preferences, language) != null)
+                    BilingualAutocorrectSetting.isEffective(preferences, language)
                 }
                 .distinctUntilChanged()
-                .collect { (requested, enabled) ->
+                .collect { enabled ->
                     bilingualEnabled = enabled
-                    dictionaryEngine.setBilingualAutocorrect(requested)
                     if (debuggable) Timber.d("Bilingual autocorrect: %s", if (enabled) "on" else "off")
                 }
         }
@@ -1107,16 +1105,22 @@ class DictusImeService : LifecycleInputMethodService() {
 
     /**
      * The word Space, a punctuation mark or Return is about to end, as typed, and the word before it,
-     * for the bilingual language window (#433); null while the check is off or no word ends here.
+     * for the bilingual language window (#433); null while the check is off, while neither suggestions
+     * nor autocorrect look words up, or when no word ends here.
      * Read before the commit, within the suggestion privacy policy.
      */
     private fun bilingualWordEnding(): Pair<String, String?>? {
-        if (!bilingualEnabled) return null
+        if (!bilingualEnabled || !shouldRequestSuggestions()) return null
         val word = _currentWord.value.takeIf { it.isNotBlank() } ?: return null
         val before = ImeServicePrivacyPolicy.readEditorContextIfEligible(isCurrentEditorSuggestionEligible, null) {
             currentInputConnection?.getTextBeforeCursor(SPATIAL_CONTEXT_CHARS, 0)?.toString()
         }?.takeIf { it.endsWith(word) } ?: return null
         return word to WordLanguageVote.previousWord(before.dropLast(word.length))
+    }
+
+    /** With suggestions and autocorrect both off, no lookup reads the words still pending (#433). */
+    private fun dropBilingualWordsIfUnread() {
+        if (!_suggestionsEnabled.value && !_autocorrectEnabled.value) dictionaryEngine.dropCommittedWords()
     }
 
     /**
@@ -1131,7 +1135,8 @@ class DictusImeService : LifecycleInputMethodService() {
 
     /**
      * The word [ending] read was committed: it votes in the language window before the next lookup.
-     * The debug log says which language read it and which bilingual rule decided, never the word.
+     * A debuggable build logs which language read it and which bilingual rule decided, never the
+     * word. A release build logs nothing: its log file is kept and can be exported.
      */
     private fun bilingualWordEnded(ending: Pair<String, String?>?) {
         val (word, typedPrevious) = ending ?: return
@@ -1139,11 +1144,13 @@ class DictusImeService : LifecycleInputMethodService() {
         // `commitAcrossSpace` (`BilingualAutocorrect.swift:283-293`).
         val repaired = lastAcrossSpaceRepair?.takeIf { autocorrectCoordinator.lastSpaceRepairedAcrossSpace }
         val previous = repaired?.let { WordLanguageVote.previousWord(it.dropLast(word.length)) } ?: typedPrevious
-        if (repaired != null) {
-            Timber.d("Bilingual Space: contraction across the space")
-        } else {
-            bilingualTrace?.takeIf { it.first == word }?.second?.let {
-                Timber.d("Bilingual Space: read in %s, rule %s", it.language.code, it.rule?.name ?: "none")
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            if (repaired != null) {
+                Timber.d("Bilingual Space: contraction across the space")
+            } else {
+                bilingualTrace?.takeIf { it.first == word }?.second?.let {
+                    Timber.d("Bilingual Space: read in %s, rule %s", it.language.code, it.rule?.name ?: "none")
+                }
             }
         }
         dictionaryEngine.wordCommitted(word, previous)
@@ -1293,6 +1300,7 @@ class DictusImeService : LifecycleInputMethodService() {
             )
         }
         _autocorrectEnabled.value = enabled
+        dropBilingualWordsIfUnread()
         // A false transition synchronously drops pending correction evidence and undo state.
         autocorrectCoordinator.setRuntimeEnabled(enabled)
     }
