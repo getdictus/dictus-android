@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+# A release always runs its own configuration phase.
+env:
+  GRADLE_OPTS: -Dorg.gradle.configuration-cache=false
+
 jobs:
   release:
     name: Build & Release Signed APK
