@@ -64,6 +64,16 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 
 `needs-physical-test` marks PRs touching audio/mic/transcription: test on a physical device with Pierre before merge. Auto-applied from `.github/labeler.yml`; only Titus removes it, after Pierre validates. See `docs/agents/physical-test-label.md`.
 
+### One heavy job at a time
+
+Several agents share one Linux machine (13.5 GB of RAM). Start every Gradle command or native build with `scripts/heavy.sh <command>`, for example `scripts/heavy.sh ./gradlew test`. It takes `/tmp/dictus-gradle.lock`, waits until 4 GB are available, and gives the command's exit code back. Exit 75 with the message `heavy.sh: gave up … NOT RUN` means the wait ran out and nothing ran: do something else, then try again. The command may exit 75 too, so without that message it did run.
+
+- Wrap the real command only. Never hold the lock in order to wait.
+- An emulator session never goes under `heavy.sh`: it has its own lock. Order: the build under `heavy.sh`, `./gradlew --stop` in the same call, and only then the emulator lock. Never build while the emulator runs. `emulator-mic.sh build` is a build, so it goes under `heavy.sh`; `emulator-mic.sh start` never does.
+- For a build in the background on a busy machine, set a longer wait on the call (default 1800 s): `HEAVY_WAIT_SECS=9000 scripts/heavy.sh ./gradlew test`.
+- Never bypass it with a bare `./gradlew`. A plain `flock /tmp/dictus-gradle.lock <command>` still excludes it.
+- Settings (`HEAVY_LOCK_FILE`, `HEAVY_MIN_FREE_MB`, `HEAVY_WAIT_SECS`): top of `scripts/heavy.sh`. Test: `scripts/test-heavy.sh`.
+
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
@@ -80,6 +90,10 @@ Four test tiers, detailed in the skill's `SKILL.md` → Test tiers:
 2. Pixel 4 driven by Andy: real microphone, permissions, transcription time with Tiny, Base (the onboarding model below 6 GB of RAM, Tiny on a CPU older than ARMv8.2, #309), Small Q5 and Parakeet 0.6B v3 (the onboarding model from 6 GB, so on the 6 GB Pixel 4, #152).
 3. Pixel 4 with Pierre: real voice, text quality, keyboard feel. Label `needs-physical-test` and a batch device test.
 4. Out of reach: Whisper models larger than Small Q5 (`small`, `medium-q5_0`). The PR says "not tested on a recent phone".
+
+### Waiting
+
+A long task (build, CI, emulator boot, another session's lock) goes to the background, and you work on something else until it ends. No `sleep` loop. To wait for one event, run `python3 -I tools/agent_wait.py log|boot|ci|lock …` in the background: it returns as soon as the event happens, stops when the watched process dies (`--pid`), and has a time limit. Its exit code says which (top of the file). For CI, give the commit you pushed.
 
 ### pstack
 

@@ -6,6 +6,8 @@ import dev.pivisolutions.dictus.core.service.TranscriptionOutcome
 import dev.pivisolutions.dictus.core.stats.DictationTally
 import dev.pivisolutions.dictus.core.stt.SttProvider
 import dev.pivisolutions.dictus.core.stt.SttTranscript
+import dev.pivisolutions.dictus.core.vocabulary.VocabularyEntry
+import dev.pivisolutions.dictus.core.vocabulary.VocabularyReplacer
 import dev.pivisolutions.dictus.debug.LanguageResolution
 import dev.pivisolutions.dictus.debug.TranscriptionDebugEntry
 import dev.pivisolutions.dictus.recording.LastTranscriptionStore
@@ -47,7 +49,7 @@ class DictationTranscriberTest {
         // What a segmented engine (Whisper) has decoded when the timeout fires; null: plain engine.
         atTimeout: SttTranscript? = null,
         providerId: String = "fake",
-        correctVocabulary: suspend (String) -> String = { it },
+        correctVocabulary: suspend (String) -> VocabularyReplacer.Outcome = { VocabularyReplacer.Outcome(it) },
     ) = DictationTranscriber(
         ensureModel = { modelPath },
         withProvider = { _, _, use ->
@@ -104,7 +106,7 @@ class DictationTranscriberTest {
             engine = { _, _ -> " on passe sur cubernetes [Musique]" },
             correctVocabulary = { text ->
                 seen = text
-                text.replace("cubernetes", "Kubernetes")
+                VocabularyReplacer.Outcome(text.replace("cubernetes", "Kubernetes"))
             },
         ).transcribe(halfSecond, "tiny", fixed("fr"))
 
@@ -124,7 +126,7 @@ class DictationTranscriberTest {
             engine = { _, _ -> " on passe sur cubernetes virgule [Musique] est-ce que ça marche?" },
             correctVocabulary = { text ->
                 seenByVocab = text
-                text.replace("cubernetes", "Kubernetes")
+                VocabularyReplacer.Outcome(text.replace("cubernetes", "Kubernetes"))
             },
         ).transcribe(halfSecond, "tiny", fixed("fr"))
 
@@ -199,6 +201,82 @@ class DictationTranscriberTest {
             engine = { _, _ -> "à la ligne" },
         ).transcribe(halfSecond, "tiny", fixed("fr"))
         assertEquals(TranscriptionOutcome.NoWordsDetected, cueOnly)
+    }
+
+    // --- Hesitation sounds (#582) ---
+
+    /** iOS `testTheTranscriptKeepsTheEngineText`. */
+    @Test
+    fun `hesitation sounds go everywhere but in the debug log`() = runTest {
+        val outcome = transcriber(engine = { _, _ -> " Euh, vingt-trois euros, euh, chez moi." })
+            .transcribe(halfSecond, "tiny", fixed("fr"))
+
+        assertEquals(TranscriptionOutcome.Text("Vingt-trois euros, chez moi. "), outcome)
+        assertEquals("Vingt-trois euros, chez moi. ", lastTranscription.text.value)
+        assertEquals(listOf("Vingt-trois euros, chez moi. " to 1), tallied)
+        assertEquals(" Euh, vingt-trois euros, euh, chez moi.", debugEntries.single().raw)
+    }
+
+    /** iOS `testTheCoordinatorRunsItOnceBetweenTheNumbersAndTheSplit`, by what the order changes. */
+    @Test
+    fun `hesitation sounds go after the vocabulary and before spoken punctuation`() = runTest {
+        val hum = requireNotNull(VocabularyEntry.create("Hum", listOf("home app")))
+        val outcome = transcriber(
+            engine = { _, _ -> " [Musique] Euh, le home app, hum, marche euh virgule tu viens euh ?" },
+            correctVocabulary = { text -> VocabularyReplacer.outcome(text, listOf(hum)) },
+        ).transcribe(halfSecond, "tiny", fixed("fr"))
+
+        assertEquals(TranscriptionOutcome.Text("Le Hum, marche, tu viens ? "), outcome)
+    }
+
+    @Test
+    fun `only hesitation sounds is no words and leaves nothing behind`() = runTest {
+        for (text in listOf(" Euh.", "euh", " Euh, hum...", " [Musique] Euh.")) {
+            val outcome = transcriber(engine = { _, _ -> text }).transcribe(halfSecond, "tiny", fixed("fr"))
+            assertEquals(text, TranscriptionOutcome.NoWordsDetected, outcome)
+        }
+
+        assertNull(lastTranscription.text.value)
+        assertTrue(tallied.isEmpty())
+        assertEquals(4, debugEntries.size)
+    }
+
+    @Test
+    fun `a partial take loses its hesitation sounds too`() = runTest {
+        suspend fun partial(text: String) = transcriber(
+            engine = { _, _ -> awaitCancellation() },
+            atTimeout = SttTranscript(text, segmentCount = 1, complete = false),
+        ).transcribe(halfSecond, "small", fixed("fr"))
+
+        assertEquals(TranscriptionOutcome.Partial("Bonjour, à tous. "), partial(" Euh, bonjour, euh, à tous"))
+        // Like a partial made of tags: the end of the dictation is missing, so not « no words ».
+        assertEquals(TranscriptionOutcome.Failed, partial(" Euh."))
+    }
+
+    /** iOS `spokenNumbersLanguageCode`: the forced language, else the transcript's, else the keyboard's. */
+    @Test
+    fun `the sounds removed are those of the language spoken`() = runTest {
+        suspend fun text(engine: String, provider: String, code: String, keyboard: String): String {
+            val dictation = DictationContext(code, code, keyboard, DictationSource.KEYBOARD)
+            val outcome = transcriber(engine = { _, _ -> engine }, providerId = provider)
+                .transcribe(halfSecond, "tiny", dictation)
+            return (outcome as TranscriptionOutcome.Text).text
+        }
+        // Whisper honours the code.
+        assertEquals("Wir treffen uns um neun. ", text("Wir treffen uns um neun.", "whisper", "de", "en"))
+        assertEquals("I think, um, yes. ", text("I think, um, yes.", "whisper", "fr", "en"))
+        // Parakeet does not, and on Automatic no code is forced: the transcript decides.
+        for ((provider, code) in listOf("parakeet" to "en", "parakeet" to "fr", "whisper" to "auto")) {
+            for (keyboard in listOf("fr", "en", "de")) {
+                assertEquals("Wir treffen uns um neun. ", text("Wir treffen uns um neun.", provider, code, keyboard))
+                assertEquals("I think it is, fine. ", text("I think it is, um, fine.", provider, code, keyboard))
+                assertEquals("Je pense, oui. ", text("Je pense, euh, oui.", provider, code, keyboard))
+            }
+        }
+        // Too short to tell: the keyboard's language.
+        assertEquals("Demain. ", text("Euh, demain.", "parakeet", "auto", "fr"))
+        assertEquals("Tomorrow. ", text("Um, tomorrow.", "parakeet", "auto", "en"))
+        assertEquals("Um, morgen. ", text("Um, morgen.", "parakeet", "auto", "de"))
     }
 
     // --- Dictation tally (#201) ---
@@ -452,7 +530,7 @@ class DictationTranscriberTest {
             lastTranscription = lastTranscription,
             recordTally = { _, _ -> null },
             recordDebugEntry = {},
-            correctVocabulary = { it },
+            correctVocabulary = { VocabularyReplacer.Outcome(it) },
         ).transcribe(threeMinutes, "small", fixed("fr"))
 
         assertEquals(324_000L, seenTimeoutMs)

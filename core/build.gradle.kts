@@ -46,6 +46,12 @@ android {
     }
 }
 
+// ReleaseNotesTest reads the notes at the root of the repository: declared so that a change to
+// them reruns the tests instead of reusing a cached result.
+tasks.withType<Test>().configureEach {
+    inputs.dir(rootProject.file("ReleaseNotes")).withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

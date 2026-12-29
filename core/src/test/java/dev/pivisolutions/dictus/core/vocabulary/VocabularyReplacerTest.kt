@@ -252,4 +252,34 @@ class VocabularyReplacerTest {
         val entries = listOf(entry("Kafe", listOf("cafe")))
         assertEquals(decomposed, apply(decomposed, entries))
     }
+
+    // --- Where the pass wrote (#582) ---
+
+    private fun written(text: String, entries: List<VocabularyEntry>): List<String> {
+        val outcome = VocabularyReplacer.outcome(text, entries)
+        return outcome.writtenRanges.map { outcome.text.substring(it) }
+    }
+
+    @Test
+    fun `the written ranges cover what the pass wrote and nothing else`() {
+        val entries = listOf(entry("Kubernetes", listOf("cubernetes")))
+        assertEquals(listOf("Kubernetes", "Kubernetes"), written("é 😀 cubernetes 👩‍👩‍👧 et cubernetes.", entries))
+        assertEquals(emptyList<String>(), written("rien à voir", entries))
+    }
+
+    @Test
+    fun `a term the engine already spelled as saved is the user's too`() {
+        assertEquals(listOf("Ampli"), written("un Ampli neuf", listOf(entry("Ampli", listOf("ampli")))))
+    }
+
+    @Test
+    fun `the ranges follow a term through chained rules`() {
+        val entries = listOf(entry("foo", listOf("fuu")), entry("baz", listOf("foo bar")), entry("long term", listOf("x")))
+        assertEquals(listOf("long term", "baz", "foo"), written("x fuu bar fuu", entries))
+    }
+
+    @Test
+    fun `two terms side by side are one range`() {
+        assertEquals(listOf("東京都大阪"), written("とう大さか", listOf(entry("東京都", listOf("とう")), entry("大阪", listOf("大さか")))))
+    }
 }

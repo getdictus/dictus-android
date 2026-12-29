@@ -22,8 +22,17 @@ import java.util.UUID
  */
 object VocabularyReplacer {
 
-    /** What one run of the pass did. The count exists for the log, which never carries text. */
-    data class Outcome(val text: String, val replacements: Int)
+    /**
+     * What one run of the pass did. The count exists for the log, which never carries text.
+     *
+     * @param writtenRanges the parts of [text] a rule wrote, as UTF-16 ranges in ascending order:
+     *   the user's own spellings, which no later pass may rewrite (`HesitationSounds`, #582).
+     */
+    data class Outcome(
+        val text: String,
+        val replacements: Int = 0,
+        val writtenRanges: List<IntRange> = emptyList(),
+    )
 
     /**
      * How many scans one call may make before it gives up. Reached only by rules that
@@ -48,19 +57,23 @@ object VocabularyReplacer {
      * idempotence total.
      */
     fun outcome(text: String, entries: List<VocabularyEntry>): Outcome {
-        if (text.isEmpty()) return Outcome(text, 0)
+        if (text.isEmpty()) return Outcome(text)
         val rules = rules(entries)
-        if (rules.isEmpty()) return Outcome(text, 0)
+        if (rules.isEmpty()) return Outcome(text)
 
         var current = text
+        var written = emptyList<IntRange>()
         var replacements = 0
         repeat(MAXIMUM_PASSES) {
-            val pass = scan(current, rules)
-            if (pass.text == current) return Outcome(current, replacements)
+            val pass = scan(current, rules, written)
+            // The last scan's ranges, although it changed nothing: a term the engine already
+            // spelled as saved matches its own variant and is the user's spelling too.
+            written = pass.writtenRanges
+            if (pass.text == current) return Outcome(current, replacements, written)
             current = pass.text
             replacements += pass.replacements
         }
-        return Outcome(text, 0)
+        return Outcome(text)
     }
 
     // --- Rules ---
@@ -149,8 +162,11 @@ object VocabularyReplacer {
     /**
      * One left-to-right pass. On a hit the canonical term is emitted and the cursor
      * advances past the variant, so text this pass wrote is never re-examined by it.
+     *
+     * @param written the ranges of [text] an earlier scan wrote, carried over to the output
+     *   wherever this scan copies them.
      */
-    private fun scan(text: String, rules: List<Rule>): Outcome {
+    private fun scan(text: String, rules: List<Rule>, written: List<IntRange>): Outcome {
         val characters = graphemes(text)
         val lowered = characters.map { it.lowercase() }
 
@@ -160,18 +176,35 @@ object VocabularyReplacer {
         val output = StringBuilder(text.length)
         var replacements = 0
         var index = 0
+        var inputOffset = 0
+        var nextWritten = 0
+        val ranges = ArrayList<IntRange>()
+        fun append(piece: String, isWritten: Boolean) {
+            val start = output.length
+            output.append(piece)
+            if (!isWritten) return
+            val last = ranges.lastOrNull()
+            if (last != null && last.last + 1 == start) {
+                ranges[ranges.lastIndex] = last.first until output.length
+            } else {
+                ranges += start until output.length
+            }
+        }
         while (index < characters.size) {
             val rule = buckets[lowered[index]]?.firstOrNull { matches(it, characters, lowered, index) }
             if (rule != null) {
-                output.append(rule.replacement)
-                index += rule.needle.size
+                append(rule.replacement, isWritten = true)
+                repeat(rule.needle.size) { inputOffset += characters[index++].length }
                 replacements++
             } else {
-                output.append(characters[index])
-                index++
+                val piece = characters[index++]
+                while (nextWritten < written.size && written[nextWritten].last < inputOffset) nextWritten++
+                val end = inputOffset + piece.length
+                append(piece, isWritten = nextWritten < written.size && written[nextWritten].first < end)
+                inputOffset = end
             }
         }
-        return Outcome(output.toString(), replacements)
+        return Outcome(output.toString(), replacements, ranges)
     }
 
     /** Whether [rule] matches at [index], boundaries included. */

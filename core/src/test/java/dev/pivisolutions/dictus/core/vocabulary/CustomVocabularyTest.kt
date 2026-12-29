@@ -77,7 +77,7 @@ class CustomVocabularyTest {
     @Test
     fun `without Pro the text is unchanged even with entries stored`() = runTest {
         storeKubernetes()
-        assertEquals(raw, gated.corrected(raw))
+        assertEquals(raw, gated.outcome(raw).text)
         assertEquals(listOf("vocabularyApplied: enabled=no entries=0 replacements=0 chars=${raw.length}"), logs)
     }
 
@@ -86,7 +86,7 @@ class CustomVocabularyTest {
         storeKubernetes()
         forcePro()
         setSwitch(false)
-        assertEquals(raw, gated.corrected(raw))
+        assertEquals(raw, gated.outcome(raw).text)
         assertEquals(listOf("Kubernetes"), store.loadEntries().map { it.term })
         assertEquals(listOf("vocabularyApplied: enabled=no entries=0 replacements=0 chars=${raw.length}"), logs)
     }
@@ -95,7 +95,7 @@ class CustomVocabularyTest {
     fun `with Pro and the switch on, never written, the stored vocabulary is applied`() = runTest {
         storeKubernetes()
         forcePro()
-        assertEquals("on passe sur Kubernetes demain", gated.corrected(raw))
+        assertEquals("on passe sur Kubernetes demain", gated.outcome(raw).text)
     }
 
     @Test
@@ -103,21 +103,21 @@ class CustomVocabularyTest {
         storeKubernetes()
         forcePro()
         setSwitch(false)
-        assertEquals(raw, gated.corrected(raw))
+        assertEquals(raw, gated.outcome(raw).text)
         setSwitch(true)
-        assertEquals("on passe sur Kubernetes demain", gated.corrected(raw))
+        assertEquals("on passe sur Kubernetes demain", gated.outcome(raw).text)
     }
 
     @Test
     fun `with the flag on and nothing stored the text is unchanged`() = runTest {
-        assertEquals(raw, CustomVocabulary(store, isEnabled = { true }).corrected(raw))
+        assertEquals(raw, CustomVocabulary(store, isEnabled = { true }).outcome(raw).text)
         assertEquals(listOf("vocabularyApplied: enabled=yes entries=0 replacements=0 chars=${raw.length}"), logs)
     }
 
     @Test
     fun `with the flag on the stored vocabulary is applied and only counts are logged`() = runTest {
         storeKubernetes()
-        assertEquals("on passe sur Kubernetes demain", CustomVocabulary(store, isEnabled = { true }).corrected(raw))
+        assertEquals("on passe sur Kubernetes demain", CustomVocabulary(store, isEnabled = { true }).outcome(raw).text)
         assertEquals(listOf("vocabularyApplied: enabled=yes entries=1 replacements=1 chars=${raw.length}"), logs)
         for (word in listOf("cubernetes", "Kubernetes", "passe", "demain")) {
             assertFalse("the log must not carry '$word'", logs.single().contains(word, ignoreCase = true))
@@ -128,7 +128,7 @@ class CustomVocabularyTest {
     fun `an entry switched off does not count and does not replace`() = runTest {
         storeKubernetes()
         store.update(store.loadEntries().single().withEnabled(false))
-        assertEquals(raw, CustomVocabulary(store, isEnabled = { true }).corrected(raw))
+        assertEquals(raw, CustomVocabulary(store, isEnabled = { true }).outcome(raw).text)
         assertEquals(listOf("vocabularyApplied: enabled=yes entries=0 replacements=0 chars=${raw.length}"), logs)
     }
 

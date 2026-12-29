@@ -54,10 +54,27 @@ Take the Pixel lock first. Other threads install APKs on the same phone; the loc
 
 ```bash
 H=.claude/skills/verify-dictus-android/helpers
-$H/lock.sh acquire                # waits (retry every 60 s, max 30 min) while another session holds it
+$H/lock.sh acquire                # waits (takes it 1 to 2 s after its release, max 30 min) while another session holds it
 $H/lock.sh status                 # free / held by this session / held by another session: token=… session=…
 $H/launch.sh                      # build + install -r + IME + launch
 $H/launch.sh --no-build           # same, reusing app/build/outputs/apk/libre/debug/app-libre-debug.apk
+```
+
+**A lock left by an interrupted acquire.** `acquire` gives the lock back when it cannot write its owner or its token. Killed between `mkdir` and those writes, it leaves a lock no session can release. An emulator lock is then taken over by the stale rule. A Pixel lock is never removed automatically: do it by hand, only when all of this holds.
+
+1. The lock is orphaned: `owner` is missing or empty, or the `token` file of the session it names (`…/verify-dictus-android/sessions/<session>/token`) does not hold its token. Any other lock belongs to a live session: leave it.
+2. That state has lasted for several minutes (`ls -la --time-style=full-iso /home/pierre/Dev/dictus-proofs/.pixel-lock`) and note which folder you are looking at: `stat -c %i:%Y /home/pierre/Dev/dictus-proofs/.pixel-lock`. Nobody is inside the guard: `flock -n /home/pierre/Dev/dictus-proofs/.pixel-lock.flock true` succeeds.
+3. The owning session is idle. With an owner line, ask that session. Without one, ask the sessions whose folder under `sessions/` changed at about the lock's time, and Pierre.
+4. The phone is idle: twice, one minute apart, `adb -s 99071FFAZ00EBN shell dumpsys activity activities | grep topResumedActivity` shows the same screen, and `adb -s 99071FFAZ00EBN shell dumpsys package dev.pivisolutions.dictus | grep lastUpdateTime` is older than the lock.
+
+Then remove it under the guard. The command looks again: it only removes the state you checked, never a lock taken meanwhile.
+
+```bash
+cd /home/pierre/Dev/dictus-proofs
+# no owner, or an empty one (put the inode:time you noted in step 2):
+flock -w 30 .pixel-lock.flock sh -c '[ "$(stat -c %i:%Y .pixel-lock)" = "$1" ] && [ ! -s .pixel-lock/owner ] && rm -f .pixel-lock/owner && rmdir .pixel-lock' _ '<inode:time>'
+# an owner whose session never got its token (put the token you read in step 1):
+flock -w 30 .pixel-lock.flock sh -c 'grep -qx "token=$1" .pixel-lock/owner && rm .pixel-lock/owner && rmdir .pixel-lock' _ '<token>'
 ```
 
 `launch.sh`, in order:
@@ -213,14 +230,15 @@ With a run of this session, `cleanup.sh` copies `files/dictus.log` into it, writ
 
 ## Emulator tier (x86_64 AVD)
 
-For checks that do not need the real phone: the AVD `dictus_api35` (x86_64, API 35). The helpers above target the Pixel; on the emulator pass `-s emulator-5554` yourself. One emulator at a time on this 12 GB machine: take `/home/pierre/Dev/dictus-proofs/.emulator-lock` with `DICTUS_LOCK_NAME=emulator helpers/lock.sh acquire <label>` (or let `emulator-mic.sh start` take it; wait while another thread holds it, never kill its emulator), run `./gradlew --stop` before booting, and never build while the emulator runs.
+For checks that do not need the real phone: the AVD `dictus_api35` (x86_64, API 35). The helpers above target the Pixel; on the emulator pass `-s emulator-5554` yourself. One emulator at a time on this 12 GB machine, always in this order: build under `scripts/heavy.sh`, with `./gradlew --stop` in the same call so that it cannot stop another session's build; then take `/home/pierre/Dev/dictus-proofs/.emulator-lock` with `DICTUS_LOCK_NAME=emulator helpers/lock.sh acquire <label>` (or let `emulator-mic.sh start` take it; wait while another thread holds it, never kill its emulator); then boot. Never build while the emulator runs or while you hold its lock, and never put the lock or the boot under `heavy.sh`: two sessions could block each other. To rebuild, stop the emulator and release its lock first.
 
 The default debug build has **no x86_64 whisper/trie libs** (it compiles ARM only, like CI): the emulator installs it as x86_64 because AndroidX ships x86_64 libs, then whisper fails to load. Build the emulator APK with the opt-in property:
 
 ```bash
 tools/init-submodules.sh                                  # fresh worktree: whisper.cpp, without downloading it again
-./gradlew assembleLibreDebug -Pdictus.emulatorAbi=true    # adds lib/x86_64/libwhisper.so, libggml*.so, libdictus_trie.so
-./gradlew --stop
+# adds lib/x86_64/libwhisper.so, libggml*.so, libdictus_trie.so; stops Gradle also after a failed build
+scripts/heavy.sh bash -c './gradlew assembleLibreDebug -Pdictus.emulatorAbi=true; rc=$?; ./gradlew --stop; exit $rc'
+DICTUS_LOCK_NAME=emulator helpers/lock.sh acquire <label>   # only now, and not under heavy.sh
 # -no-window gives a silent microphone (the headless binary has no PulseAudio input: the guest
 # records zeroes). Fine for UI checks; for a dictation use emulator-mic.sh start, which runs the
 # GUI binary with a hidden window instead.
@@ -246,7 +264,7 @@ A dictation can be checked on the emulator without the Pixel and without anyone 
 ```bash
 H=.claude/skills/verify-dictus-android/helpers
 A=.claude/skills/verify-dictus-android/fixtures/audio
-$H/emulator-mic.sh build                       # ./gradlew assembleLibreDebug -Pdictus.emulatorAbi=true, then --stop
+scripts/heavy.sh $H/emulator-mic.sh build      # ./gradlew assembleLibreDebug -Pdictus.emulatorAbi=true, then --stop
 $H/emulator-mic.sh start 1                     # lock, virtual mic, boot; last line: SERIAL emulator-5554
 $H/emulator-mic.sh install 1                   # install -r, Dictus as IME, RECORD_AUDIO granted
 # Argent on emulator-5554: Home → « Nouvelle dictée » (recording starts), then AT ONCE (< 1 s):
@@ -294,8 +312,9 @@ Without access to that repo (no `gh` login, offline), use the espeak clips above
 
 **The emulator lock** is the Pixel lock's code (`lock.sh` with `DICTUS_LOCK_NAME=emulator`): atomic `mkdir`, a token unique to the session in `owner` and in the session's `token.emulator`, release by the owner only; `DICTUS_LOCK_NAME=emulator $H/lock.sh status` shows the owner. `start` adds three rules:
 
-- It waits while another session holds the lock, or while any `qemu-system` or Gradle daemon runs (retry every 2 min, give up after 30 min; `DICTUS_EMU_WAIT_MIN=0` refuses at once). It waits for a free machine before taking the lock, so a waiting session never blocks a build.
+- It waits while another session holds the lock, or while any `qemu-system` or Gradle daemon runs (looks every 2 s, prints only when that changes, gives up after 30 min; `DICTUS_EMU_WAIT_MIN=0` refuses at once). It waits for a free machine before taking the lock, so a waiting session never blocks a build.
 - A lock older than 45 min while no `qemu-system` and no `pw-loopback` runs is stale: `start` passes `DICTUS_LOCK_STALE_MIN=45` to `lock.sh acquire`, which removes it and prints its owner (age from the owner's `since=`, else the directory's mtime). Stale recovery, `mkdir` and the owner write run under one `flock` on `.emulator-lock.flock`, and the owner token is read again just before removal, so two sessions never take the lock at once and none removes a lock just taken. The Pixel lock has no stale rule.
+- Every adb call of the boot loop and of `stop` has a time limit, so a stalled adb cannot keep the lock. When a process survives `stop`, it says so, exits 1 and keeps the lock and the pids: run it again.
 - `stop` refuses while another session holds the lock: it prints the owner and exits 1. `stop N --force` stops the instance anyway (only when that session is gone); the lock stays with its owner until it is stale.
 - A failed `start` undoes itself (emulator, virtual mic, lock). Hold the lock only while the emulator is in use: `stop` as soon as the check is done, then `mcp__argent__stop-all-simulator-servers { devices: ["emulator-5554"] }`.
 

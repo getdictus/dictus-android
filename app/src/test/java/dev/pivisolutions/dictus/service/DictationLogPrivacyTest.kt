@@ -9,6 +9,7 @@ import dev.pivisolutions.dictus.core.logging.TimberSetup
 import dev.pivisolutions.dictus.core.service.TranscriptionOutcome
 import dev.pivisolutions.dictus.core.stats.DictationTally
 import dev.pivisolutions.dictus.core.stt.SttProvider
+import dev.pivisolutions.dictus.core.vocabulary.VocabularyReplacer
 import dev.pivisolutions.dictus.recording.LastTranscriptionStore
 import dev.pivisolutions.dictus.ui.settings.LogExporter
 import kotlinx.coroutines.test.runTest
@@ -68,7 +69,7 @@ class DictationLogPrivacyTest {
                 PreferenceDataStoreFactory.create(produceFile = { folder.newFile("tally.preferences_pb") }),
             )::record,
             recordDebugEntry = {},
-            correctVocabulary = { it },
+            correctVocabulary = { VocabularyReplacer.Outcome(it) },
         )
 
         val outcome = transcriber.transcribe(FloatArray(16_000), "tiny", fixed("fr"))
