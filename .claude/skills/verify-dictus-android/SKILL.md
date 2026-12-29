@@ -230,13 +230,14 @@ With a run of this session, `cleanup.sh` copies `files/dictus.log` into it, writ
 
 ## Emulator tier (x86_64 AVD)
 
-For checks that do not need the real phone: the AVD `dictus_api35` (x86_64, API 35). The helpers above target the Pixel; on the emulator pass `-s emulator-5554` yourself. One emulator at a time on this 12 GB machine: take `/home/pierre/Dev/dictus-proofs/.emulator-lock` with `DICTUS_LOCK_NAME=emulator helpers/lock.sh acquire <label>` (or let `emulator-mic.sh start` take it; wait while another thread holds it, never kill its emulator), run `./gradlew --stop` before booting, and never build while the emulator runs.
+For checks that do not need the real phone: the AVD `dictus_api35` (x86_64, API 35). The helpers above target the Pixel; on the emulator pass `-s emulator-5554` yourself. One emulator at a time on this 12 GB machine, always in this order: build under `scripts/heavy.sh`, with `./gradlew --stop` in the same call so that it cannot stop another session's build; then take `/home/pierre/Dev/dictus-proofs/.emulator-lock` with `DICTUS_LOCK_NAME=emulator helpers/lock.sh acquire <label>` (or let `emulator-mic.sh start` take it; wait while another thread holds it, never kill its emulator); then boot. Never build while the emulator runs or while you hold its lock, and never put the lock or the boot under `heavy.sh`: two sessions could block each other. To rebuild, stop the emulator and release its lock first.
 
 The default debug build has **no x86_64 whisper/trie libs** (it compiles ARM only, like CI): the emulator installs it as x86_64 because AndroidX ships x86_64 libs, then whisper fails to load. Build the emulator APK with the opt-in property:
 
 ```bash
-./gradlew assembleLibreDebug -Pdictus.emulatorAbi=true    # adds lib/x86_64/libwhisper.so, libggml*.so, libdictus_trie.so
-./gradlew --stop
+# adds lib/x86_64/libwhisper.so, libggml*.so, libdictus_trie.so; stops Gradle also after a failed build
+scripts/heavy.sh bash -c './gradlew assembleLibreDebug -Pdictus.emulatorAbi=true; rc=$?; ./gradlew --stop; exit $rc'
+DICTUS_LOCK_NAME=emulator helpers/lock.sh acquire <label>   # only now, and not under heavy.sh
 # -no-window gives a silent microphone (the headless binary has no PulseAudio input: the guest
 # records zeroes). Fine for UI checks; for a dictation use emulator-mic.sh start, which runs the
 # GUI binary with a hidden window instead.
@@ -262,7 +263,7 @@ A dictation can be checked on the emulator without the Pixel and without anyone 
 ```bash
 H=.claude/skills/verify-dictus-android/helpers
 A=.claude/skills/verify-dictus-android/fixtures/audio
-$H/emulator-mic.sh build                       # ./gradlew assembleLibreDebug -Pdictus.emulatorAbi=true, then --stop
+scripts/heavy.sh $H/emulator-mic.sh build      # ./gradlew assembleLibreDebug -Pdictus.emulatorAbi=true, then --stop
 $H/emulator-mic.sh start 1                     # lock, virtual mic, boot; last line: SERIAL emulator-5554
 $H/emulator-mic.sh install 1                   # install -r, Dictus as IME, RECORD_AUDIO granted
 # Argent on emulator-5554: Home → « Nouvelle dictée » (recording starts), then AT ONCE (< 1 s):
