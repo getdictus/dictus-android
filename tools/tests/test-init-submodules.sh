@@ -101,6 +101,7 @@ run interrupted; check interrupted fetched
 kill_at template no-head
 [[ ! -e "$(module_of no-head)/HEAD" && -f "$work/no-head/third_party/lib/.git" ]] || fail "no-head: the case is not set up"
 kill_at rev-list no-commit
+touch "$(module_of no-commit)/refs/heads/main.lock"   # what a kill a little later leaves: not a branch
 [[ -e "$(module_of no-commit)/HEAD" ]] || fail "no-commit: the case is not set up"
 for tree in no-head no-commit; do
   ! git --git-dir="$(module_of "$tree")" rev-parse -q --verify HEAD > /dev/null 2>&1 || fail "$tree: the case is not set up"
@@ -122,6 +123,41 @@ git -C "$work/complete/third_party/lib" branch mine
 echo "$modules/objects" > "$(git -C "$work/complete" rev-parse --absolute-git-dir)/init-submodules.third_party-lib"
 run complete; check complete fetched
 [[ "$(git -C "$work/complete/third_party/lib" log -1 --format=%s mine)" == mine ]] || fail "complete: a local commit was lost"
+
+# Killed before git creates the module, then someone uses the submodule with plain git and leaves
+# HEAD on no commit: the marker is there, but the script must not delete their work.
+for tree in branch packed-branch stash detached no-head-file; do
+  kill_at clone "$tree"
+  git -C "$work/$tree" submodule --quiet update --init
+  lib="$work/$tree/third_party/lib" module="$(module_of "$tree")"
+  commit_on() { echo "$1" > "$lib/file"; git -C "$lib" commit -qam mine; }
+  case "$tree" in
+    stash) echo work > "$lib/file"; git -C "$lib" stash push -q -m mine ;;
+    detached) commit_on detached ;;
+    *) git -C "$lib" switch -q -c mine; commit_on branch ;;
+  esac
+  git -C "$lib" switch -q --orphan empty
+  case "$tree" in
+    packed-branch) git -C "$lib" pack-refs --all; rm "$module/index"
+      [[ -z "$(find "$module/refs/heads" -type f)" ]] || fail "$tree: the case is not set up" ;;
+    stash) git -C "$lib" branch -q -D main; rm "$module/index" ;;      # the stash alone
+    detached) git -C "$lib" branch -q -D main ;;                       # the index alone
+    no-head-file) rm "$module/HEAD" "$module/index" ;;
+  esac
+  echo untracked > "$lib/notes"
+  cp -r "$module" "$work/$tree.before"; cp "$lib/.git" "$work/$tree.gitfile"
+  ! "$work/$tree/tools/init-submodules.sh" > "$work/out" 2>&1 || fail "$tree: expected to stop"
+  diff -r "$work/$tree.before" "$module" >> "$work/out" || fail "$tree: local work touched"
+  cmp "$work/$tree.gitfile" "$lib/.git" >> "$work/out" && [[ -f "$lib/notes" ]] || fail "$tree: submodule files touched"
+  grep -qF "nothing deleted in $module" "$work/out" || fail "$tree: no clear message"
+  # Follow the message to the letter: the next run works and nothing is lost.
+  sed -n 's/^  //p' "$work/out" > "$work/advice"
+  (cd / && bash -e "$work/advice") > "$work/out" 2>&1 || fail "$tree: the advice does not work"
+  run "$tree"; check "$tree" fetched
+  git -C "$lib" log --all --reflog --format=%s -- file | grep -x '\(On (no branch): \)\?mine' > /dev/null \
+    || fail "$tree: a local commit was lost"
+  git -C "$lib" log --all --format= --name-only | grep -x notes > /dev/null || fail "$tree: an untracked file was lost"
+done
 
 # The same when the main clone's module directory is a symlink: git records where it leads.
 git -C "$modules" config core.worktree "$work/main/third_party/lib"   # relative until here
