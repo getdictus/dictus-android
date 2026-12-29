@@ -1,17 +1,16 @@
 #!/usr/bin/env bash
-# Tests of scripts/heavy.sh, about 10 s: scripts/test-heavy.sh
-# The groups run side by side, each with a lock file and a memory file of its own, never
+# Tests of scripts/heavy.sh, about 10 s: scripts/test-heavy.sh [group]
+# The groups run side by side, each in a temporary folder with its own lock and memory file, never
 # /tmp/dictus-gradle.lock. A group that hangs fails after 40 s. Linux only.
 set -u
 SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 HEAVY="$(dirname "$SELF")/heavy.sh"
-groups="pass_through exclusion time_limit memory_low nested false_markers daemons signals terminal no_flock"
+groups="pass_through exclusion time_limit memory_low deadline nested detached no_gap false_markers daemons signals terminal no_flock own_folder"
 
 if [ $# -eq 0 ]; then
-  T="$(mktemp -d)"; trap 'rm -rf "${T:?}"' EXIT
+  T="$(mktemp -d)" || exit 73; trap 'rm -rf "${T:?}"' EXIT
   for group in $groups; do
-    mkdir "$T/$group"
-    ( cd "$T/$group" && timeout 40 "$BASH" "$SELF" "$group" > "$T/$group.log" 2>&1; echo $? > "$T/$group.exit" ) &
+    ( TMPDIR="$T" timeout 40 "$BASH" "$SELF" "$group" > "$T/$group.log" 2>&1; echo $? > "$T/$group.exit" ) &
   done
   wait
   failed=0
@@ -23,8 +22,10 @@ if [ $# -eq 0 ]; then
   exit "$failed"
 fi
 
-# One group, in the empty folder made for it above.
-T="$PWD"
+# One group, in a temporary folder of its own. Nothing is written before the name is known.
+case " $groups " in *" $1 "*) ;; *) echo "unknown group '$1', one of: $groups" >&2; exit 64 ;; esac
+T="$(mktemp -d)" && cd "$T" || exit 73
+trap 'rm -rf "${T:?}"' EXIT
 unset HEAVY_LOCK_HOLDER
 export HEAVY_LOCK_FILE="$T/lock file" HEAVY_MEMINFO_FILE="$T/meminfo" HEAVY_MIN_FREE_MB=4096 HEAVY_WAIT_SECS=10
 L="$HEAVY_LOCK_FILE"
@@ -44,6 +45,7 @@ pass_through() {
   check "silent when nothing is waited for" "" "$("$HEAVY" true 2>&1)"
   "$HEAVY" 2>/dev/null; check "no command" 64 $?
   HEAVY_WAIT_SECS=5m "$HEAVY" true 2>/dev/null; check "bad setting" 64 $?
+  "$HEAVY" bash -c 'exit 75' 2> err; check "75 from the command: no NOT RUN message" "75 0" "$? $(grep -c 'NOT RUN' err)"
 }
 
 exclusion() {
@@ -64,7 +66,25 @@ time_limit() {
   check "command not run" no "$(exists ran)"
   check "message: holder and memory" 2 "$(grep -c -e 'held by: .*(pid' -e 'available: 8000 MB, needed: 4096' err)"
   HEAVY_WAIT_SECS=0 "$HEAVY" touch ran 2>/dev/null; check "0 s tries once" 75 $?
+  # A leading zero is not octal.
+  HEAVY_WAIT_SECS=010 HEAVY_MIN_FREE_MB=010 "$HEAVY" true 2> err & local h=$!
+  until_true grep -q waiting err; check "010 is 10 s" 1 "$(grep -c 'at most 10 s' err)"
+  HEAVY_WAIT_SECS=08 HEAVY_MIN_FREE_MB=08 "$HEAVY" true 2>/dev/null; check "08 waits" 0 $?
+  wait $h; check "010 waits" 0 $?
   wait
+}
+
+# What was missing comes back during the last pause, after the deadline: too late.
+deadline() {
+  memory 1000
+  HEAVY_WAIT_SECS=1 "$HEAVY" touch ran 2> err & local h=$!
+  until_true grep -q waiting err; sleep 1.3; memory 8000
+  wait $h; check "memory back after the deadline" "75 no" "$? $(exists ran)"
+  # flock itself says yes, but late: the lock is free, the time is over.
+  mkdir slow; printf '#!/bin/bash\n[ "$1" != -n ] || exec "%s" "$@"\nsleep 1.2; exit 0\n' "$(command -v flock)" > slow/flock; chmod +x slow/flock
+  flock "$L" bash -c 'touch busy; sleep 0.5' & until_true test -e busy
+  HEAVY_WAIT_SECS=1 PATH="$T/slow:$PATH" "$HEAVY" touch ran 2>/dev/null; check "lock given after the deadline" "75 no" "$? $(exists ran)"
+  wait; HEAVY_WAIT_SECS=0 "$HEAVY" touch now; check "0 s and all is free: runs" "0 yes" "$? $(exists now)"
 }
 
 memory_low() {
@@ -95,6 +115,61 @@ nested() {
   check "detached child, by the marker" 0 "$(cat orphan)"
   memory 1000; flock "$L" "$HEAVY" true 2> err; check "low memory under the lock: does not wait" 0 $?
   check "but says so" 1 "$(grep -c 'warning: 1000 MB' err)"
+}
+
+# A call that outlives the command it came from, like a task of a Gradle daemon.
+# leave <name> <seconds>: from inside heavy.sh, leave such a call behind and end once it runs.
+detached() {
+  cat > leave <<'S'
+#!/bin/bash
+(setsid "$HEAVY" bash -c "echo $1+ >> order; touch $1; sleep $2; echo $1- >> order" 2>> late.err &)
+until [ -e "$1" ]; do sleep 0.05; done
+S
+  chmod +x leave; export HEAVY
+  local outer
+  for outer in "$HEAVY" "flock $L $HEAVY" "flock -o $L $HEAVY"; do
+    rm -f guest order
+    case "$outer" in
+      "$HEAVY") "$HEAVY" ./leave guest 1 2> err & ;;
+      *" -o "*) flock -o "$L" "$HEAVY" ./leave guest 1 2> err & ;;
+      *) flock "$L" "$HEAVY" ./leave guest 1 2> err & ;;
+    esac
+    until_true test -e guest
+    flock "$L" bash -c 'echo other >> order'
+    check "lock kept until a detached call ends (${outer%%/*}heavy.sh)" "guest+ guest- other" "$(paste -sd' ' order)"
+    wait
+  done
+  check "and it says why" 1 "$(grep -c 'keeping the lock' err)"
+
+  # The build waits for its own detached task: queueing here would last until the time limit.
+  HEAVY_WAIT_SECS=3 "$HEAVY" bash -c '(setsid "$HEAVY" bash -c "\"$HEAVY\" touch done" &); for _ in {1..40}; do [ ! -e done ] || exit 0; sleep 0.05; done; exit 1' 2>/dev/null
+  check "a build waiting for its detached task" 0 $?
+
+  # The holder ends first, someone else has the lock: a late call queues.
+  rm -f order
+  "$HEAVY" bash -c '(setsid bash -c "until [ -e taken ]; do sleep 0.05; done; \"$HEAVY\" bash -c \"echo late >> order\"" 2>/dev/null &)'
+  flock "$L" bash -c 'touch taken; sleep 1; echo other >> order'
+  until_true grep -q late order; check "a call after the holder's end queues" "other late" "$(paste -sd' ' order)"
+
+  # A signal ends the wait for a detached call; that call goes on.
+  rm -f guest order
+  "$HEAVY" ./leave guest 1 2> err & local h=$!
+  until_true grep -q 'keeping the lock' err; kill -TERM $h; wait $h; check "TERM while keeping the lock" 143 $?
+  until_true grep -q 'guest-' order; check "the detached call goes on" "guest+ guest-" "$(paste -sd' ' order)"
+}
+
+# Calls that arrive at any moment around the holder's end never meet another command.
+no_gap() {
+  local i
+  printf '#!/bin/bash\necho x >> runs; mkdir solo || echo x >> overlaps; sleep 0.1; rmdir solo\n' > alone; chmod +x alone
+  all_ran() { [ "$(wc -l < runs)" = "$1" ] && free; }
+  export HEAVY
+  for i in 0 1 2 3 4 5 6 7 8 9; do
+    "$HEAVY" bash -c '(setsid bash -c "sleep 0.0$0; \"$HEAVY\" ./alone" &); sleep 0.08' "$i" 2>/dev/null &
+    "$HEAVY" ./alone 2>/dev/null & "$HEAVY" ./alone 2>/dev/null & wait
+    until_true all_ran $(( i * 3 + 3 ))
+  done
+  check "around the holder's end: all run, no overlap" "30 no" "$(wc -l < runs) $(exists overlaps)"
 }
 
 false_markers() {
@@ -142,21 +217,42 @@ signals() {
   check "nothing run after it" no "$(exists ran)"
 }
 
-# Ctrl-C from a real terminal: the command gets it once, and the calling script stops.
+# In the foreground of a real terminal, an INT reaches the command once, by Ctrl-C (the whole group
+# gets it) or sent to heavy.sh alone, twice in a row too. Ctrl-C also stops the
+# calling script; bash goes on after an INT that it did not get itself.
 terminal() {
   python3 -I - "$HEAVY" <<'P'
-import os, pty, sys, time
-pid, tty = pty.fork()
-if pid == 0:
-    os.execvp("bash", ["bash", "-c", '"$0" bash -c \'trap "echo x >> ctrlc; exit 130" INT; touch ready; while :; do sleep 0.1; done\'; touch went_on', sys.argv[1]])
-for _ in range(200):
-    if os.path.exists("ready"): break
-    time.sleep(0.05)
-os.write(tty, b"\x03")
-os.waitpid(pid, 0)
+import os, pty, signal, sys, time
+def until(done):
+    for _ in range(100):
+        if done(): return
+        time.sleep(0.05)
+def lines(name): return len(open(name).readlines()) if os.path.exists(name) else 0
+command = """echo $PPID > heavy.pid; read -r line; echo "$line" > typed
+trap "echo x >> got; [ \\$(wc -l < got) -lt 2 ] || exit 130" INT
+touch ready; for _ in {1..80}; do sleep 0.1; done"""
+for way in "ctrlc", "pid":
+    os.mkdir(way); os.chdir(way)
+    pid, tty = pty.fork()
+    if pid == 0:
+        os.execvp("bash", ["bash", "-c", '"$0" bash -c "$1"; touch went_on', sys.argv[1], command])
+    os.write(tty, b"hello\n")
+    until(lambda: os.path.exists("ready"))
+    for n in 1, 2:
+        if way == "ctrlc": os.write(tty, b"\x03")
+        else: os.kill(int(open("heavy.pid").read()), signal.SIGINT)
+        until(lambda: lines("got") >= n)
+        time.sleep(0.4)   # a second copy of the same signal would land here
+        open("counts", "a").write(f"{lines('got')} ")
+    os.waitpid(pid, 0)
+    os.chdir("..")
 P
-  check "Ctrl-C reaches the command once" 1 "$(wc -l < ctrlc)"
-  check "Ctrl-C stops the calling script" no "$(exists went_on)"
+  local way
+  for way in ctrlc pid; do
+    check "$way: the command reads the terminal" hello "$(cat $way/typed)"
+    check "$way: each INT reaches the command once" "1 2 " "$(cat $way/counts)"
+  done
+  check "ctrlc: the calling script stops" no "$(exists ctrlc/went_on)"
 }
 
 # macOS: one warning, then the command runs.
@@ -165,6 +261,14 @@ no_flock() {
   mkdir bin; for tool in bash uname; do ln -s "$(command -v $tool)" bin/; done
   err="$(PATH="$T/bin" "$HEAVY" bash -c 'exit 11' 2>&1)"; check "exit code" 11 $?
   check "one warning" 1 "$(grep -c 'without the lock' <<<"$err")"
+}
+
+# A group run alone, or a wrong name, leaves the caller's folder as it was.
+own_folder() {
+  mkdir mine; cd mine || exit 1; echo precious | tee meminfo > ready
+  "$SELF" no_flock > ../log; check "a group alone passes" "0 2" "$? $(grep -c '^ok' ../log)"
+  "$SELF" no_such_group 2>/dev/null; check "unknown group" 64 $?
+  check "the caller's folder is untouched" "meminfo ready precious precious" "$(ls | paste -sd' ') $(cat meminfo ready | paste -sd' ')"
 }
 
 "$1"
