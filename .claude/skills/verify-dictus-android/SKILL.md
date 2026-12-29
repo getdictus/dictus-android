@@ -218,8 +218,8 @@ For checks that do not need the real phone: the AVD `dictus_api35` (x86_64, API 
 The default debug build has **no x86_64 whisper/trie libs** (it compiles ARM only, like CI): the emulator installs it as x86_64 because AndroidX ships x86_64 libs, then whisper fails to load. Build the emulator APK with the opt-in property:
 
 ```bash
-# adds lib/x86_64/libwhisper.so, libggml*.so, libdictus_trie.so
-scripts/heavy.sh bash -c './gradlew assembleLibreDebug -Pdictus.emulatorAbi=true && ./gradlew --stop'
+# adds lib/x86_64/libwhisper.so, libggml*.so, libdictus_trie.so; stops Gradle also after a failed build
+scripts/heavy.sh bash -c './gradlew assembleLibreDebug -Pdictus.emulatorAbi=true; rc=$?; ./gradlew --stop; exit $rc'
 DICTUS_LOCK_NAME=emulator helpers/lock.sh acquire <label>   # only now, and not under heavy.sh
 # -no-window gives a silent microphone (the headless binary has no PulseAudio input: the guest
 # records zeroes). Fine for UI checks; for a dictation use emulator-mic.sh start, which runs the

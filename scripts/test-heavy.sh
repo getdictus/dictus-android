@@ -23,7 +23,8 @@ if [ $# -eq 0 ]; then
 fi
 
 # One group, in a temporary folder of its own. Nothing is written before the name is known.
-case " $groups " in *" $1 "*) ;; *) echo "unknown group '$1', one of: $groups" >&2; exit 64 ;; esac
+known=""; for group in $groups; do [ "$*" != "$group" ] || known=1; done
+[ -n "$known" ] || { echo "unknown group '$*', one of: $groups" >&2; exit 64; }
 T="$(mktemp -d)" && cd "$T" || exit 73
 trap 'rm -rf "${T:?}"' EXIT
 unset HEAVY_LOCK_HOLDER
@@ -268,6 +269,7 @@ own_folder() {
   mkdir mine; cd mine || exit 1; echo precious | tee meminfo > ready
   "$SELF" no_flock > ../log; check "a group alone passes" "0 2" "$? $(grep -c '^ok' ../log)"
   "$SELF" no_such_group 2>/dev/null; check "unknown group" 64 $?
+  "$SELF" 'no_flock own_folder' 2>/dev/null; check "two names in one argument" 64 $?
   check "the caller's folder is untouched" "meminfo ready precious precious" "$(ls | paste -sd' ') $(cat meminfo ready | paste -sd' ')"
 }
 

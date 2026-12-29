@@ -76,7 +76,7 @@ wait_machine_idle() {
 build() {
   if [ -n "$(running_emulators)" ]; then die "an emulator runs: stop it before building (12 GB RAM)"; fi
   echo "building: ./gradlew assembleLibreDebug $DICTUS_EMULATOR_GRADLE_PROP"
-  (cd "$REPO_ROOT" && ./gradlew assembleLibreDebug "$DICTUS_EMULATOR_GRADLE_PROP" && ./gradlew --stop)
+  (cd "$REPO_ROOT"; rc=0; ./gradlew assembleLibreDebug "$DICTUS_EMULATOR_GRADLE_PROP" || rc=$?; ./gradlew --stop || true; exit "$rc")
   echo "BUILT $DICTUS_APK"
 }
 
