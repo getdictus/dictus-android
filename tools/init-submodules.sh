@@ -25,6 +25,13 @@ while read -r -u 3 key path; do
   # alternate someone configured on purpose.
   marker="$own/init-submodules.${name//\//-}"
 
+  # A run of this script was killed while git was still creating the module: HEAD leads to no
+  # commit and git cannot go on from there. Start over. A module without the marker is not ours.
+  if [[ -e "$marker" && -e "$module" ]] && ! git --git-dir="$module" rev-parse -q --verify HEAD > /dev/null 2>&1; then
+    rm -f "$path/.git"
+    rm -rf "${module:?}"
+  fi
+
   if [[ ! -e "$module" ]] && git --git-dir="$reference" cat-file -e "$commit^{commit}" 2> /dev/null; then
     echo "$path: reusing the objects of $reference"
     echo "$(cd "$reference" && pwd -P)/objects" > "$marker"   # as git writes it in alternates

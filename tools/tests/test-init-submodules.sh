@@ -62,27 +62,66 @@ new_worktree fresh; run fresh; check fresh reused
 run fresh; check fresh fetched                       # second run: nothing to do
 run main; check main fetched                                   # the main clone never references itself
 
-# The script is really killed (SIGKILL, its whole process group) when git starts the repack of
-# --dissociate: git runs its own commands from GIT_EXEC_PATH, where `git` is a trap here.
+# The script is really killed (SIGKILL, its whole process group) when git reaches $STAGE: one of
+# its own commands, which it runs from GIT_EXEC_PATH, where `git` is a trap here, or `template`,
+# the first files of the new module, before HEAD (a huge template file keeps git there).
 mkdir "$work/exec"
 ln -s "$(git --exec-path)"/* "$work/exec/"
 rm "$work/exec/git"
 cat > "$work/exec/git" <<TRAP
 #!/usr/bin/env bash
-[[ "\$1" != repack ]] || kill -KILL 0
+if [[ "\$STAGE \$1" == "template clone" ]]; then
+  GIT_TEMPLATE_DIR="$work/template" "$(git --exec-path)/git" "\$@" &
+  until compgen -G "\$MODULE/*" > /dev/null; do :; done
+  kill -KILL 0
+fi
+[[ "\$1" != "\$STAGE" ]] || kill -KILL 0
 exec "$(git --exec-path)/git" "\$@"
 TRAP
 chmod +x "$work/exec/git"
+mkdir "$work/template"
+truncate -s 3G "$work/template/huge"   # sparse: takes no room, and the kill comes long before its end
+module_of() { echo "$(git -C "$work/$1" rev-parse --absolute-git-dir)/modules/third_party/lib"; }
+kill_at() { # stage, worktree
+  new_worktree "$2"
+  STAGE="$1" MODULE="$(module_of "$2")" GIT_EXEC_PATH="$work/exec" \
+    setsid --wait "$work/$2/tools/init-submodules.sh" > "$work/out" 2>&1 \
+    && fail "$2: not killed"
+  [[ -n "$(markers "$2")" ]] || fail "$2: no marker"
+}
 interrupt() { # worktree, the reference as git records it
-  new_worktree "$1"
-  GIT_EXEC_PATH="$work/exec" setsid --wait "$work/$1/tools/init-submodules.sh" > "$work/out" 2>&1 \
-    && fail "$1: not killed"
-  [[ -n "$(markers "$1")" ]] || fail "$1: no marker"
-  local module; module="$(git -C "$work/$1" rev-parse --absolute-git-dir)/modules/third_party/lib"
-  [[ "$(cat "$module/objects/info/alternates")" == "$2/objects" ]] || fail "$1: no alternates"
+  kill_at repack "$1"
+  [[ "$(cat "$(module_of "$1")/objects/info/alternates")" == "$2/objects" ]] || fail "$1: no alternates"
 }
 interrupt interrupted "$modules"
 run interrupted; check interrupted fetched
+
+# Killed earlier, the module is not a repository yet (no HEAD) or has no commit yet (HEAD names a
+# branch that does not exist): git cannot go on from there, so the script starts over.
+kill_at template no-head
+[[ ! -e "$(module_of no-head)/HEAD" && -f "$work/no-head/third_party/lib/.git" ]] || fail "no-head: the case is not set up"
+kill_at rev-list no-commit
+[[ -e "$(module_of no-commit)/HEAD" ]] || fail "no-commit: the case is not set up"
+for tree in no-head no-commit; do
+  ! git --git-dir="$(module_of "$tree")" rev-parse -q --verify HEAD > /dev/null 2>&1 || fail "$tree: the case is not set up"
+  cp -r "$(module_of "$tree")" "$work/$tree.before"
+  marker="$(git -C "$work/$tree" rev-parse --absolute-git-dir)/$(markers "$tree")"
+  # Without the marker the same module is not ours: git fails as it always did, nothing is removed.
+  mv "$marker" "$work/marker"
+  ! "$work/$tree/tools/init-submodules.sh" > "$work/out" 2>&1 || fail "$tree: git was expected to fail"
+  diff -r "$work/$tree.before" "$(module_of "$tree")" > "$work/out" || fail "$tree: unmarked module touched"
+  [[ -f "$work/$tree/third_party/lib/.git" ]] || fail "$tree: unmarked worktree touched"
+  mv "$work/marker" "$marker"
+  run "$tree"; check "$tree" reused
+done
+
+# A leftover marker beside a complete module: its own branches and commits stay.
+new_worktree complete; run complete
+git -C "$work/complete/third_party/lib" commit -q --allow-empty -m mine
+git -C "$work/complete/third_party/lib" branch mine
+echo "$modules/objects" > "$(git -C "$work/complete" rev-parse --absolute-git-dir)/init-submodules.third_party-lib"
+run complete; check complete fetched
+[[ "$(git -C "$work/complete/third_party/lib" log -1 --format=%s mine)" == mine ]] || fail "complete: a local commit was lost"
 
 # The same when the main clone's module directory is a symlink: git records where it leads.
 git -C "$modules" config core.worktree "$work/main/third_party/lib"   # relative until here
@@ -113,7 +152,7 @@ rm "$modules/shallow"
 
 # The reference disappears: the worktrees made from it still work, a new one fetches.
 mv "$modules" "$work/gone"
-for tree in fresh interrupted symlink; do
+for tree in fresh interrupted no-head no-commit symlink; do
   git -C "$work/$tree/third_party/lib" fsck --full > /dev/null 2>&1 || fail "$tree: depends on the reference"
   git -C "$work/$tree/third_party/lib" log --oneline > /dev/null || fail "$tree: history lost"
 done
