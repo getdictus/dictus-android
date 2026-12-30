@@ -169,7 +169,10 @@ install_apk() {
 
 undo_start() {
   echo "start failed: undoing" >&2
-  [ -z "$holder" ] || { kill -TERM "$holder" 2>/dev/null; wait "$holder"; } || true
+  [ -n "$holder" ] || return 0
+  kill -TERM "$holder" 2>/dev/null || true
+  # Not `wait`: after a signal bash no longer takes a process substitution for its child.
+  for _ in $(seq 1 450); do running "$holder" || break; sleep 0.2; done
 }
 
 # `emulator-mic.sh session N <pid of start>`, run by heavy.sh for start only: the parent of the

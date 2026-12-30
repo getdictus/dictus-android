@@ -48,6 +48,8 @@ class Helpers(unittest.TestCase):
 
     def start(self, session, *args, script=LOCK_SH, **env):
         process = subprocess.Popen(["bash", str(script), *args], start_new_session=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                # A shell's background job ignores INT, and so would all that these tests start.
+                                preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL),
                                 env={**{k: v for k, v in os.environ.items() if k != "HEAVY_LOCK_HOLDER"},
                                      "HEAVY_LOCK_FILE": str(self.machine), "HEAVY_MIN_FREE_MB": "0", "DICTUS_PROOFS": str(self.dir), "DICTUS_LOCK_NAME": "emulator",
                                      "DICTUS_VERIFY_SESSION": session, "DICTUS_EVIDENCE_ROOT": str(self.dir / "evidence"),
@@ -380,6 +382,9 @@ class MachineLock(MachineFakes):
                 self.until("the machine lock is held", lambda: not self.machine_free())
                 time.sleep(1)
                 os.killpg(start.pid, sig)  # the whole group: Ctrl-C, or the shell killed with it
+                if sig != signal.SIGKILL:
+                    out = start.communicate(timeout=30)[0]
+                    self.assertEqual((True, False), (self.machine_free(), self.lock.exists()), f"start left before the end of its undoing: {out}")
                 self.assert_all_free(sig.name)
 
     def test_a_start_killed_in_the_queue_never_starts_an_emulator(self):
