@@ -15,6 +15,7 @@ import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteQueueStore
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteState
 import dev.pivisolutions.dictus.debug.TranscriptionDebugStore
 import dev.pivisolutions.dictus.history.HistoryClearViewModel
+import dev.pivisolutions.dictus.history.HistoryViewModel
 import dev.pivisolutions.dictus.history.RoomTranscriptionHistoryRepository
 import dev.pivisolutions.dictus.history.TranscriptionHistoryDatabase
 import dev.pivisolutions.dictus.history.VoiceNoteHistoryLock
@@ -46,6 +47,7 @@ import org.robolectric.RobolectricTestRunner
 import timber.log.Timber
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
+import javax.inject.Inject
 
 /**
  * #598: a shared voice note whose transcription failed keeps its audio 7 days at most, and
@@ -74,9 +76,10 @@ class FailedVoiceNoteRetentionTest {
         TranscriptionHistoryDatabase::class.java,
     ).allowMainThreadQueries().build()
     private val repository = RoomTranscriptionHistoryRepository(database.transcriptionHistoryDao())
+    private var historyOn = true
     private val recorder = VoiceNoteHistoryRecorder(
         repository,
-        preferences = { mutablePreferencesOf(PreferenceKeys.PRO_PAID to true, PreferenceKeys.PRO_HISTORY_ENABLED to true) },
+        preferences = { mutablePreferencesOf(PreferenceKeys.PRO_PAID to true, PreferenceKeys.PRO_HISTORY_ENABLED to historyOn) },
         debugBuild = true,
     )
 
@@ -117,7 +120,18 @@ class FailedVoiceNoteRetentionTest {
         scope = scope, now = { now }, historyLock = historyLock.mutex,
     )
 
-    private fun clearRow(store: VoiceNoteQueueStore) = HistoryClearViewModel(repository, debugStore, store, historyLock)
+    /**
+     * Built through its `@Inject` constructor with the real stores, by type as Hilt does, so that
+     * the same test runs on develop, whose constructor does not ask for the keyboard's store.
+     */
+    private inline fun <reified T> injected(store: VoiceNoteQueueStore): T {
+        val graph = listOf(repository, debugStore, store, keyboard, historyLock)
+        val constructor = T::class.java.constructors.single { it.isAnnotationPresent(Inject::class.java) }
+        val arguments = constructor.parameterTypes.map { type -> graph.single { type.isInstance(it) } }
+        return constructor.newInstance(*arguments.toTypedArray()) as T
+    }
+
+    private fun clearRow(store: VoiceNoteQueueStore) = injected<HistoryClearViewModel>(store)
 
     private fun share(store: VoiceNoteQueueStore, ageMs: Long = 0): VoiceNote {
         val incoming = store.incomingFile().apply { writeText("ogg") }
@@ -345,6 +359,82 @@ class FailedVoiceNoteRetentionTest {
 
         assertTextNowhere()
         assertEquals(emptyList<String>(), audioFiles())
+    }
+
+    // --- Clear history and the keyboard ------------------------------------------------------
+
+    /** A shared note transcribed for good: its text is offered to the keyboard for 15 minutes. */
+    private suspend fun transcribed(store: VoiceNoteQueueStore) {
+        share(store)
+        answer = { TEXT }
+        processor(store).kick().join()
+        assertEquals("offered before the clear", listOf(TEXT), keyboard.pending().map { it.transcript })
+    }
+
+    private suspend fun assertKeyboardOffersNothing() {
+        // The clear runs on real dispatchers; on develop this waits its 5 s, then fails.
+        eventually { keyboard.pending().isEmpty() }
+        // Another process: what the keyboard reads from the disk. Compared together, so that a
+        // failure says both.
+        val restarted = KeyboardVoiceNoteStore(queueDirectory, now = { now })
+        assertEquals(
+            "offered after the clear, then after a restart",
+            emptyList<String>() to emptyList<String>(),
+            keyboard.pending().map { it.transcript } to restarted.pending().map { it.transcript },
+        )
+    }
+
+    /** RED on develop: the row goes, the keyboard goes on offering the text. */
+    @Test
+    fun `Clear history in Settings takes a transcribed note out of the keyboard, a restart included`() = runBlocking {
+        val store = VoiceNoteQueueStore(queueDirectory)
+        transcribed(store)
+
+        clearRow(store).clear()
+
+        assertTrue("the history is not empty", eventually { repository.observeAll().first().isEmpty() })
+        assertKeyboardOffersNothing()
+        assertTextNowhere()
+    }
+
+    /** RED on develop: the History screen's own « Effacer l'historique » does the same. */
+    @Test
+    fun `Clear history in the History screen takes a transcribed note out of the keyboard too`() = runBlocking {
+        val store = VoiceNoteQueueStore(queueDirectory)
+        transcribed(store)
+        val screen = injected<HistoryViewModel>(store)
+        assertTrue(eventually { screen.uiState.value.entries.isNotEmpty() })
+
+        screen.requestClear()
+        screen.confirmClear()
+
+        assertTrue("the history is not empty", eventually { repository.observeAll().first().isEmpty() })
+        assertKeyboardOffersNothing()
+        assertTextNowhere()
+    }
+
+    /** RED on develop. With the history off, the text is in the keyboard and in the queue, with no row to lead to it. */
+    @Test
+    fun `Clear history takes a note transcribed with the history off out of the keyboard`() = runBlocking {
+        historyOn = false
+        val store = VoiceNoteQueueStore(queueDirectory)
+        transcribed(store)
+        assertEquals(emptyList<String>(), repository.observeAll().first().map { it.text })
+
+        clearRow(store).clear()
+
+        assertKeyboardOffersNothing()
+        assertTextNowhere()
+    }
+
+    /** RED on develop: without the row, the history off leaves no way to take that text back. */
+    @Test
+    fun `the Settings clear row is available while the keyboard offers a note the history did not take`() = runBlocking {
+        historyOn = false
+        val store = VoiceNoteQueueStore(queueDirectory)
+        transcribed(store)
+        val row = clearRow(store)
+        assertTrue("the row is not available", eventually { row.hasSomethingToDelete.value })
     }
 
     private companion object {
