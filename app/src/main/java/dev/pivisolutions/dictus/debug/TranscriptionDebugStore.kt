@@ -4,6 +4,7 @@ import org.json.JSONObject
 import timber.log.Timber
 import java.io.File
 import java.io.IOException
+import java.io.RandomAccessFile
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
@@ -18,9 +19,9 @@ import java.nio.file.StandardCopyOption
  * the app share one process and one [DictationService][dev.pivisolutions.dictus.service.DictationService],
  * so every read and write goes through this one instance.
  *
- * WHEN older entries go (#597): at every process start, at every append and at every read. iOS prunes
- * each time the app is opened, but here the process can live for days behind the keyboard without the
- * app being opened. Nothing is scheduled: with no dictation and no process start, an entry stays on
+ * WHEN older entries go (#597): at every process start, right after every dictation's entry
+ * ([TranscriptionDebugRecorder]) and at every read. iOS prunes each time the app is opened, but here the
+ * process can live for days behind the keyboard without the app being opened. Nothing is scheduled: with no dictation and no process start, an entry stays on
  * the device until the next one.
  *
  * @param exportDirectory where « Export JSON… » leaves its copy of the log. The copy follows the same
@@ -36,16 +37,25 @@ class TranscriptionDebugStore(
     // What a rewrite fills before it takes the log's name. Only a process killed in between leaves one.
     private val rewriteFile = File(file.path + ".tmp")
 
-    /** Appends one entry, after dropping the expired ones. Call off the main thread. */
+    /**
+     * Appends one entry and reads none, as iOS: the dictated text waits for this. Call off the main
+     * thread. A last line cut short by a kill is closed first, so the entry is not glued to it.
+     */
     fun append(entry: TranscriptionDebugEntry) = synchronized(lock) {
-        purge()
-        file.appendText(entry.toJson().toString() + "\n")
+        val separator = if (endsMidLine()) "\n" else ""
+        file.appendText(separator + entry.toJson().toString() + "\n")
     }
 
-    /** For a process start: drops what expired while no process ran. Call off the main thread. */
-    fun purgeExpired() = synchronized(lock) {
-        purge()
-        Unit
+    /**
+     * Drops the expired entries and the expired export. Call off the main thread. Never throws: it runs
+     * on its own in the process of the keyboard, which a diagnostic log must not take down.
+     */
+    fun purgeExpired() {
+        try {
+            synchronized(lock) { purge() }
+        } catch (e: Exception) {
+            Timber.e(e, "Transcription debug log not purged")
+        }
     }
 
     /** Every entry of the last 7 days, oldest first, after dropping the older ones from the file. */
@@ -71,18 +81,23 @@ class TranscriptionDebugStore(
         TranscriptionDebugExporter.deleteExpiredExports(exportDirectory, nowMs)
         if (!file.exists()) return emptyList()
         val cutoff = nowMs - RETENTION_MS
-        val text = file.readText()
-        val lines = text.lines().filter { it.isNotBlank() }
+        val lines = file.readLines().filter { it.isNotBlank() }
         val kept = lines.mapNotNull { line ->
             val entry = runCatching { JSONObject(line) }.getOrNull()?.let(TranscriptionDebugEntry::fromJson)
             if (entry != null && entry.timestampMs >= cutoff) line to entry else null
         }
-        // A last line cut short by a kill has no newline: the next append would be glued to it.
-        val endsCleanly = text.isEmpty() || text.endsWith("\n")
-        if (kept.size != lines.size || !endsCleanly) {
+        if (kept.size != lines.size) {
             rewrite(kept.joinToString("") { (line, _) -> line + "\n" })
         }
         return kept.map { (_, entry) -> entry }
+    }
+
+    private fun endsMidLine(): Boolean {
+        if (file.length() == 0L) return false
+        return RandomAccessFile(file, "r").use { log ->
+            log.seek(log.length() - 1)
+            log.read() != '\n'.code
+        }
     }
 
     /**

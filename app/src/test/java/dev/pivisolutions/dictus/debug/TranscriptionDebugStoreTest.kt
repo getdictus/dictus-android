@@ -27,6 +27,12 @@ class TranscriptionDebugStoreTest {
     private val exports by lazy { folder.newFolder("cache") }
     private fun store() = TranscriptionDebugStore(file, exports, now = { nowMs })
 
+    /** What a dictation does, in [TranscriptionDebugRecorder]'s order. */
+    private fun TranscriptionDebugStore.record(entry: TranscriptionDebugEntry) {
+        append(entry)
+        purgeExpired()
+    }
+
     @Test
     fun `an appended entry reads back whole, one JSON line each`() {
         val store = store()
@@ -40,31 +46,31 @@ class TranscriptionDebugStoreTest {
     }
 
     @Test
-    fun `entries older than 7 days are purged from the file at the first append`() {
+    fun `entries older than 7 days are purged from the file at the first dictation`() {
         store().apply {
             append(entry("old", ageMs = TranscriptionDebugStore.RETENTION_MS + 1_000))
             append(entry("recent", ageMs = TranscriptionDebugStore.RETENTION_MS - 10_000))
         }
 
-        // A new process: its first append purges what aged out.
+        // A new process: its first dictation purges what aged out.
         nowMs += 2_000
-        store().append(entry("new", ageMs = 0))
+        store().record(entry("new", ageMs = 0))
 
         assertFalse(file.readText().contains("\"old\""))
         assertEquals(listOf("recent", "new"), store().readAll().map { it.id })
     }
 
-    /** #597: the process behind the keyboard can live for days, so its later appends purge too. */
+    /** #597: the process behind the keyboard can live for days, so its later dictations purge too. */
     @Test
-    fun `entries that expire while the process runs are purged at its next append`() {
+    fun `entries that expire while the process runs are purged at its next dictation`() {
         val store = store()
-        store.append(entry("old", ageMs = 0))
+        store.record(entry("old", ageMs = 0))
         nowMs += TranscriptionDebugStore.RETENTION_MS - 60_000
-        store.append(entry("recent", ageMs = 0))
+        store.record(entry("recent", ageMs = 0))
         assertEquals(listOf("old", "recent"), idsInFile())
 
         nowMs += 120_000
-        store.append(entry("new", ageMs = 0))
+        store.record(entry("new", ageMs = 0))
 
         assertEquals(listOf("recent", "new"), idsInFile())
     }
@@ -95,7 +101,7 @@ class TranscriptionDebugStoreTest {
         store.readAll()
         assertEquals("no write at all", 1_000_000L, file.lastModified())
 
-        store.append(entry("C", ageMs = 0))
+        store.record(entry("C", ageMs = 0))
         assertTrue(file.readText().startsWith(before))
         assertEquals("same file, not a replacement", inode, Files.getAttribute(file.toPath(), "unix:ino"))
         assertEquals(listOf("A", "B", "C"), idsInFile())
@@ -140,29 +146,43 @@ class TranscriptionDebugStoreTest {
         // A folder in the way of the rewrite stands in for a full storage.
         val obstacle = File(folder.root, file.name + ".tmp/x").apply { mkdirs() }
         nowMs += 5_000
-        store.append(entry("recent", ageMs = 0))
+        store.record(entry("recent", ageMs = 0))
         assertEquals(listOf("old", "recent"), idsInFile())
 
         obstacle.parentFile!!.deleteRecursively()
-        store.append(entry("new", ageMs = 0))
+        store.record(entry("new", ageMs = 0))
         assertEquals(listOf("recent", "new"), idsInFile())
     }
 
     @Test
-    fun `a line without its newline does not swallow the next entry`() {
+    fun `an entry is not glued to a last line cut short by a kill`() {
+        val store = store()
+        store.append(entry("A", ageMs = 0))
+        val whole = file.readText()
+        file.appendText(whole.dropLast(20))
+
+        store.append(entry("B", ageMs = 0))
+        assertEquals("the cut line stays a line of its own", 3, file.readLines().size)
+
+        store.purgeExpired()
+        assertEquals(listOf("A", "B"), idsInFile())
+    }
+
+    @Test
+    fun `a whole last line that only lost its newline is kept`() {
         val store = store()
         store.append(entry("A", ageMs = 0))
         file.writeText(file.readText().trimEnd())
 
-        store.append(entry("B", ageMs = 0))
+        store.record(entry("B", ageMs = 0))
 
         assertEquals(listOf("A", "B"), idsInFile())
     }
 
     @Test
-    fun `the exported copy goes an hour after it was written, at an append or a start`() {
+    fun `the exported copy goes an hour after it was written, at a dictation or a start`() {
         val moments = listOf<(TranscriptionDebugStore) -> Unit>(
-            { it.append(entry("A", ageMs = 0)) },
+            { it.record(entry("A", ageMs = 0)) },
             { it.purgeExpired() },
         )
         moments.forEach { moment ->

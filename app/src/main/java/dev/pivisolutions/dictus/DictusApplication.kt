@@ -82,13 +82,7 @@ class DictusApplication : Application() {
         scope.launch { RetiredPreferences.remove(dataStore) }
         // Dictated text past its 7 days goes even if nobody dictates again (#597). The IME runs in
         // this process, so a start by the keyboard alone counts too.
-        scope.launch {
-            try {
-                transcriptionDebugStore.purgeExpired()
-            } catch (e: Exception) {
-                Timber.e(e, "Transcription debug log not purged at start")
-            }
-        }
+        scope.launch { transcriptionDebugStore.purgeExpired() }
         // Dictus is in the share sheet for audio only while the user has Pro (#204).
         scope.launch {
             proStatus.isPro.collect { VoiceNoteShareTarget.setVisible(this@DictusApplication, it) }

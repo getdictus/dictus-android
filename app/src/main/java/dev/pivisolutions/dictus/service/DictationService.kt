@@ -39,7 +39,7 @@ import dev.pivisolutions.dictus.core.service.TranscriptionRetention
 import dev.pivisolutions.dictus.core.stats.DictationTally
 import dev.pivisolutions.dictus.core.vocabulary.CustomVocabulary
 import dev.pivisolutions.dictus.core.stt.SttProvider
-import dev.pivisolutions.dictus.debug.TranscriptionDebugEntry
+import dev.pivisolutions.dictus.debug.TranscriptionDebugRecorder
 import dev.pivisolutions.dictus.debug.TranscriptionDebugStore
 import dev.pivisolutions.dictus.model.ModelCatalog
 import dev.pivisolutions.dictus.core.premium.HistoryAvailability
@@ -158,29 +158,17 @@ class DictationService : Service(), DictationController {
             wakeLock = transcriptionWakeLock,
             lastTranscription = LastTranscriptionStore.instance,
             recordTally = DictationTally(dataStore)::record,
-            recordDebugEntry = { entry -> writeToDebugLog(entry) },
+            recordDebugEntry = transcriptionDebugRecorder::record,
             correctVocabulary = customVocabulary::outcome,
         )
     }
-    /**
-     * Writes to the debug log without holding the dictation back: an append reads the 7 days kept to
-     * drop the expired ones (#597), and the user's text must not wait for that.
-     */
-    private fun writeToDebugLog(entry: TranscriptionDebugEntry) {
-        debugLogScope.launch {
-            try {
-                transcriptionDebugStore.append(entry)
-            } catch (e: Exception) {
-                Timber.e(e, "Transcription debug entry not written")
-            }
-        }
-    }
-
-    private val transcriptionDebugStore: TranscriptionDebugStore by lazy {
-        EntryPointAccessors.fromApplication(
+    private val transcriptionDebugRecorder by lazy {
+        val store = EntryPointAccessors.fromApplication(
             applicationContext,
             DictationServiceEntryPoint::class.java,
         ).transcriptionDebugStore()
+        // A scope of its own, never cancelled: a purge takes milliseconds and holds nothing of the service.
+        TranscriptionDebugRecorder(store, purgeScope = CoroutineScope(SupervisorJob()))
     }
     private val customVocabulary: CustomVocabulary by lazy {
         EntryPointAccessors.fromApplication(
@@ -206,9 +194,6 @@ class DictationService : Service(), DictationController {
     // SupervisorJob ensures one child failure doesn't cancel others.
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-
-    // Never cancelled: a write takes milliseconds and holds nothing of the service.
-    private val debugLogScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private var prewarmJob: Job? = null
 
