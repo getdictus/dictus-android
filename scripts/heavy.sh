@@ -4,8 +4,9 @@
 #
 #   scripts/heavy.sh ./gradlew assembleLibreDebug
 #
-# Not for an emulator session: that has its own lock, taken after the build. Waiting for one lock
-# while holding the other can block two sessions on each other (CLAUDE.md, "One heavy job at a time").
+# An emulator session holds this lock too, for as long as the emulator runs, but takes it itself:
+# `emulator-mic.sh start` (verify-dictus-android skill) is never called under this script, and
+# refuses to be. Order: this lock, then the emulator lock (CLAUDE.md, "One heavy job at a time").
 #
 #   HEAVY_LOCK_FILE     lock file, default /tmp/dictus-gradle.lock. It is a plain flock on that file,
 #                       so `flock /tmp/dictus-gradle.lock <command>` and this script exclude each other.
@@ -23,7 +24,8 @@
 # - A call that outlives the command it came from (a task of a Gradle daemon) registers with the
 #   heavy.sh above it, which keeps the lock until that call ends. Too late to register: it queues.
 # - The command does not inherit the lock's descriptor: a daemon it leaves behind (adb, qemu) cannot
-#   keep the lock. So the lock covers the command, not what it leaves in the background.
+#   keep the lock. So the lock covers the command, not what it leaves in the background. That is why
+#   the session of `emulator-mic.sh` stays in the foreground, under this script, with its emulator.
 # - INT, TERM and HUP reach the command; once it has ended, they end the wait for registered calls.
 #   Nothing else is ever killed; the lock file is never deleted.
 # - Without flock or /proc (macOS, Windows) there is no guard: one warning, then the command runs.
@@ -246,6 +248,8 @@ done
 [ -z "$said" ] || say "waited $(( ($(now) - started) / 100 )) s, running $command_name"
 
 lead
+# What holders() shows for this process: "gradlew" or "emulator-mic.sh" says more than "bash".
+{ echo "${command_name##*/}" > "/proc/$$/comm"; } 2>/dev/null
 # Last look at the clock, right before the start. 0 s has no deadline to miss: it tries once.
 [ "$WAIT_SECS" -eq 0 ] || [ "$(left)" -gt 0 ] || give_up "${said:-lock}"
 run "$@"

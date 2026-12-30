@@ -1,10 +1,12 @@
-"""python3 -m unittest tools/tests/test_device_lock.py (about 60 s). Linux only, no device.
+"""python3 -m unittest tools/tests/test_device_lock.py (about 2 min). Linux only, no device.
 
-Tests helpers/lock.sh and helpers/emulator-mic.sh with a lock folder of their own (DICTUS_PROOFS),
-never the real locks, and fake pgrep, adb, emulator and PipeWire tools, so that an emulator running
+Tests helpers/lock.sh, emulator-mic.sh and launch.sh with a lock folder (DICTUS_PROOFS) and a machine
+lock (HEAVY_LOCK_FILE) of their own, never the real locks, and fake gradlew, pgrep, adb, emulator and PipeWire tools, so that an emulator running
 on the machine changes nothing."""
+import contextlib
 import fcntl
 import os
+import shutil
 import signal
 import subprocess
 import tempfile
@@ -15,6 +17,7 @@ from pathlib import Path
 HELPERS = Path(__file__).parents[2] / ".claude/skills/verify-dictus-android/helpers"
 LOCK_SH = HELPERS / "lock.sh"
 MIC_SH = HELPERS / "emulator-mic.sh"
+HEAVY_SH = Path(__file__).parents[2] / "scripts/heavy.sh"
 
 
 class Helpers(unittest.TestCase):
@@ -23,6 +26,7 @@ class Helpers(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.dir = Path(folder.name)
         self.lock = self.dir / ".emulator-lock"
+        self.machine = self.dir / "machine.lock"
         # env.sh puts $JAVA_HOME/bin first in PATH.
         self.tool("jdk/bin/pgrep", 'case "$*" in *qemu*) cat "$D/qemu" 2>/dev/null ;; esac; true')
 
@@ -44,7 +48,8 @@ class Helpers(unittest.TestCase):
 
     def start(self, session, *args, script=LOCK_SH, **env):
         process = subprocess.Popen(["bash", str(script), *args], start_new_session=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                                env={**os.environ, "DICTUS_PROOFS": str(self.dir), "DICTUS_LOCK_NAME": "emulator",
+                                env={**{k: v for k, v in os.environ.items() if k != "HEAVY_LOCK_HOLDER"},
+                                     "HEAVY_LOCK_FILE": str(self.machine), "HEAVY_MIN_FREE_MB": "0", "DICTUS_PROOFS": str(self.dir), "DICTUS_LOCK_NAME": "emulator",
                                      "DICTUS_VERIFY_SESSION": session, "DICTUS_EVIDENCE_ROOT": str(self.dir / "evidence"),
                                      "JAVA_HOME": str(self.dir / "jdk"), **env})
         self.addCleanup(self.reap, process)
@@ -159,7 +164,7 @@ class DeviceLock(Helpers):
         self.assertEqual((True, 1), (self.lock.exists(), out.count("not stale")), out)
 
 
-class EmulatorStart(Helpers):
+class EmulatorFakes(Helpers):
     """start and stop with fakes that look alive: processes named qemu-system and pw-loopback."""
 
     def setUp(self):
@@ -167,7 +172,7 @@ class EmulatorStart(Helpers):
         self.tool("sdk/emulator/emulator", """[ "$1" = -list-avds ] && { echo dictus_api35; exit; }
 echo $$ | tee -a "$D/pids" > "$D/qemu-pid"
 exec -a qemu-system-fake sleep 60""")
-        self.tool("jdk/bin/pgrep", 'case "$*" in "-f "*) cat "$D/qemu-pid" 2>/dev/null ;; esac; true')
+        self.tool("jdk/bin/pgrep", 'case "$*" in "-f "*) p="$(cat "$D/qemu-pid" 2>/dev/null)" && kill -0 $p 2>/dev/null && echo $p ;; *GradleDaemon*) cat "$D/daemon" 2>/dev/null ;; esac; true')
         self.tool("jdk/bin/pw-loopback", """grep -o 'node.name=[a-z_0-9]*' <<<"$*" | sed 's/.*=\\(.*\\)/node.name = "\\1"/' >> "$D/nodes"
 echo $$ >> "$D/pids"
 exec -a pw-loopback sleep 60""")
@@ -191,6 +196,20 @@ exec -a pw-loopback sleep 60""")
             self.fail(f"emulator-mic.sh {args} still runs after {seconds} s, lock held: {self.lock.exists()}")
         return process.returncode, out
 
+    ANSWERS = 'case "$*" in *getprop*) echo 1 ;; *hostmicon*) echo OK ;; *"emu kill"*) kill $(cat "$D/qemu-pid") ;; esac'
+
+    def begin(self, session, *args, script=MIC_SH, **env):
+        return self.start(session, *args, script=script, ANDROID_HOME=str(self.dir / "sdk"), **env)
+
+    def wrapped(self, wrapper, *command):
+        """A command as a shell runs it, behind heavy.sh or flock."""
+        return self.begin("one", "-c", '"$@"; exit $?', "_", *wrapper, *map(str, command), script="--norc")
+
+    def machine_free(self):
+        return subprocess.run(["flock", "-n", self.machine, "true"]).returncode == 0
+
+
+class EmulatorStart(EmulatorFakes):
     def test_start_then_stop(self):
         self.tool("sdk/platform-tools/adb", """case "$*" in
 *getprop*) echo 1 ;; *hostmicon*) echo OK ;; *"emu kill"*) kill $(cat "$D/qemu-pid") ;; esac""")
@@ -203,8 +222,6 @@ exec -a pw-loopback sleep 60""")
         self.tool("sdk/platform-tools/adb", "exec sleep 60")
         code, out = self.mic("start", "1", DICTUS_EMU_BOOT_TIMEOUT="2")
         self.assertEqual((1, True, False), (code, "no boot_completed" in out, self.lock.exists()), out)
-
-    ANSWERS = 'case "$*" in *getprop*) echo 1 ;; *hostmicon*) echo OK ;; *"emu kill"*) kill $(cat "$D/qemu-pid") ;; esac'
 
     def test_second_start_asks_a_slow_adb_again(self):
         self.tool("sdk/platform-tools/adb", self.ANSWERS)
@@ -223,7 +240,8 @@ exec -a pw-loopback sleep 60""")
 
     def test_stop_never_signals_a_pid_that_is_no_longer_the_emulator(self):
         """The fake emulator turns into another program under the same pid, as a reused number would:
-        1 = during the adb request, 2 = after adb's failure, 3 = between TERM and KILL."""
+        1 = during the adb request, 2 = after adb's failure, 3 = between TERM and KILL. Unlike a
+        real newcomer it was born as the emulator, so it drops the TERM due when the session ends."""
         (self.dir / "innocent").symlink_to("/bin/sleep")
         for turns in (1, 2, 3):
             with self.subTest(signals_before_it_ends=turns):
@@ -233,7 +251,7 @@ exec -a pw-loopback sleep 60""")
 echo $$ | tee -a "$D/pids" > "$D/qemu-pid"
 exec -a qemu-system-fake bash "$D/qemu.sh" """)
                 self.tool("qemu.sh", f"""n=0
-trap 'n=$((n + 1)); [ $n -lt {turns} ] || exec "$D/innocent" 60' TERM
+trap 'n=$((n + 1)); [ $n -lt {turns} ] || exec setpriv --pdeathsig clear "$D/innocent" 60' TERM
 while :; do /bin/sleep 0.1; done""")
                 self.tool("sdk/platform-tools/adb", """case "$*" in *getprop*) echo 1 ;; *hostmicon*) echo OK ;;
 *"emu kill"*) kill $(cat "$D/qemu-pid"); /bin/sleep 0.5; exit 1 ;; esac""")
@@ -259,6 +277,230 @@ while :; do /bin/sleep 0.1; done""")
         self.tool("sdk/platform-tools/adb", "exec sleep 60")
         code, out = self.mic("stop", "1")
         self.assertEqual((0, False), (code, self.lock.exists()), out)
+
+
+class MachineLock(EmulatorFakes):
+    """The emulator's session holds the machine lock of scripts/heavy.sh."""
+
+    def setUp(self):
+        super().setUp()
+        self.tool("sdk/platform-tools/adb", self.ANSWERS)
+
+    def build(self):
+        return self.start("builder", "touch", str(self.dir / "built"), script=HEAVY_SH)
+
+    @contextlib.contextmanager
+    def machine_taken(self):
+        """By another process: a lock held by this one would be above the scripts it starts."""
+        other = subprocess.Popen(["flock", "-o", self.machine, "sleep", "30"], start_new_session=True)
+        try:
+            self.until("the machine lock is taken", lambda: not self.machine_free())
+            yield
+        finally:
+            os.killpg(other.pid, signal.SIGKILL)
+            other.wait()
+
+    def until(self, what, done, seconds=15):
+        give_up = time.monotonic() + seconds
+        while not done():
+            self.assertLess(time.monotonic(), give_up, f"not within {seconds} s: {what}")
+            time.sleep(0.05)
+
+    def emulator_runs(self):
+        try:
+            pid = (self.dir / "qemu-pid").read_text().strip()
+            return bool(pid) and Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] not in "ZX"
+        except FileNotFoundError:
+            return False
+
+    def assert_all_free(self, after):
+        self.until(f"machine lock free after {after}", self.machine_free)
+        self.until(f"emulator gone after {after}", lambda: not self.emulator_runs())
+        self.until(f"emulator lock free after {after}", lambda: not self.lock.exists())
+
+    def fresh_nodes(self):
+        """The fake audio nodes of the round before."""
+        (self.dir / "nodes").unlink(missing_ok=True)
+
+    def test_a_build_waits_for_the_session_and_starts_when_it_stops(self):
+        self.assertEqual(0, self.mic("start", "1")[0])
+        build = self.build()
+        time.sleep(1.5)
+        self.assertFalse((self.dir / "built").exists(), "a build ran beside the emulator")
+        code, out = self.mic("stop", "1")
+        self.assertEqual(0, code, out)
+        out = build.communicate(timeout=10)[0]
+        self.assertEqual((0, True), (build.returncode, (self.dir / "built").exists()), out)
+        self.assertRegex(out, r"waiting for the lock .* held by emulator-mic.sh \(pid \d+, in ")
+
+    def test_what_the_emulator_leaves_behind_does_not_keep_the_lock(self):
+        emulator = self.dir / "sdk/emulator/emulator"
+        emulator.write_text(emulator.read_text().replace("exec -a", 'setsid sleep 60 & echo $! >> "$D/pids"\nexec -a'))
+        self.assertEqual(0, self.mic("start", "1")[0])
+        self.assertFalse(self.machine_free())
+        self.assertEqual(0, self.mic("stop", "1")[0])
+        self.assertTrue(self.machine_free())
+
+    def test_all_is_free_after_a_kill_of_the_emulator(self):
+        self.assertEqual(0, self.mic("start", "1")[0])
+        self.assertFalse(self.machine_free())
+        os.kill(int((self.dir / "qemu-pid").read_text()), signal.SIGKILL)
+        self.assert_all_free("SIGKILL of the emulator")
+
+    def test_all_is_free_after_a_kill_of_the_holder(self):
+        self.assertEqual(0, self.mic("start", "1")[0])
+        self.assertFalse(self.machine_free())
+        os.kill(int((self.dir / "emulator-mic/1/holder.pid").read_text()), signal.SIGKILL)
+        self.assert_all_free("SIGKILL of heavy.sh")
+
+    def test_a_kill_of_the_session_stops_the_emulator_and_frees_the_machine(self):
+        self.assertEqual(0, self.mic("start", "1")[0])
+        holder = (self.dir / "emulator-mic/1/holder.pid").read_text().strip()
+        children = Path(f"/proc/{holder}/task/{holder}/children").read_text().split()
+        session, = [pid for pid in children if Path(f"/proc/{pid}/comm").read_text() != "tail\n"]
+        os.kill(int(session), signal.SIGKILL)
+        self.until("machine lock free", self.machine_free)
+        self.until("emulator gone", lambda: not self.emulator_runs())
+        code, out = self.mic("stop", "1")  # the emulator lock is left to its owner's stop or to the stale rule
+        self.assertEqual((0, False), (code, self.lock.exists()), out)
+
+    def test_all_is_free_after_start_is_killed_during_the_boot(self):
+        self.tool("sdk/platform-tools/adb", 'case "$*" in *getprop*) echo 0 ;; *"emu kill"*) kill $(cat "$D/qemu-pid") ;; esac')
+        for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGKILL):
+            with self.subTest(sig=sig.name):
+                self.fresh_nodes()
+                start = self.begin("one", "start", "1")
+                self.until("the emulator runs", self.emulator_runs)
+                self.until("the machine lock is held", lambda: not self.machine_free())
+                time.sleep(1)
+                os.killpg(start.pid, sig)  # the whole group: Ctrl-C, or the shell killed with it
+                self.assert_all_free(sig.name)
+
+    def test_a_start_killed_in_the_queue_never_starts_an_emulator(self):
+        for sig in (signal.SIGINT, signal.SIGKILL):
+            with self.subTest(sig=sig.name):
+                with self.machine_taken():
+                    start = self.begin("one", "start", "1")
+                    time.sleep(1.5)
+                    self.assertIsNone(start.poll())
+                    os.killpg(start.pid, sig)
+                    time.sleep(0.5)
+                time.sleep(1.5)
+                self.assertFalse((self.dir / "qemu-pid").exists(), "emulator started for a dead start")
+                self.assert_all_free(f"{sig.name} in the queue")
+
+    def test_a_failed_start_gives_both_back(self):
+        self.tool("sdk/platform-tools/adb", 'case "$*" in *getprop*) flock -n "$D/machine.lock" true || touch "$D/was_held"; echo 0 ;; '
+                                            '*"emu kill"*) kill $(cat "$D/qemu-pid") ;; esac')
+        code, out = self.mic("start", "1", DICTUS_EMU_BOOT_TIMEOUT="2")
+        self.assertEqual((1, True), (code, "no boot_completed" in out), out)
+        self.assertTrue((self.dir / "was_held").exists(), "machine lock not held during the boot")
+        self.assertEqual((True, False), (self.machine_free(), self.lock.exists()), out)
+
+    def test_a_lock_that_cannot_be_written_ends_start_at_once(self):
+        (self.dir / "evidence/sessions/one/token.emulator").mkdir(parents=True)  # a folder where the file goes
+        code, out = self.mic("start", "1", seconds=10)
+        self.assertEqual((1, 1), (code, out.count("LOCK ERROR")), out)
+        self.assertEqual((True, False), (self.machine_free(), self.lock.exists()), out)
+
+    def test_machine_lock_first_then_emulator_lock(self):
+        self.tool("jdk/bin/mkdir", '[ "$*" != "$D/.emulator-lock" ] || { flock -n "$D/machine.lock" true && echo free || echo held; } >> "$D/order"\n'
+                                   'exec /bin/mkdir "$@"')
+        with self.machine_taken():
+            start = self.begin("one", "start", "1")
+            time.sleep(2)
+            self.assertEqual((None, False), (start.poll(), self.lock.exists()), "emulator lock taken before the machine lock")
+        out = start.communicate(timeout=20)[0]
+        self.assertEqual(0, start.returncode, out)
+        self.assertEqual("held\n", (self.dir / "order").read_text())
+
+    def test_waits_for_a_daemon_or_for_the_emulator_lock_without_the_machine_lock(self):
+        (self.dir / "daemon").write_text("123 java GradleDaemon\n")
+        start = self.begin("one", "start", "1")
+        time.sleep(1.5)
+        self.assertEqual((None, True), (start.poll(), self.machine_free()))
+        self.assertEqual(0, self.call("two", "acquire")[0])
+        (self.dir / "daemon").unlink()
+        time.sleep(5)
+        self.assertEqual((None, True), (start.poll(), self.machine_free()))
+        self.assertEqual(0, self.call("two", "release")[0])
+        out = start.communicate(timeout=20)[0]
+        self.assertEqual((0, True), (start.returncode, "session=two" in out), out)
+
+    def test_start_under_the_machine_lock_is_refused(self):
+        for wrapper in ([str(HEAVY_SH)], ["flock", str(self.machine)], ["flock", "-o", str(self.machine)]):
+            with self.subTest(wrapper=wrapper):
+                process = self.wrapped(wrapper, MIC_SH, "start", "1")
+                out = process.communicate(timeout=10)[0]
+                self.assertEqual((1, True, False), (process.returncode, "takes the machine lock itself" in out, self.lock.exists()), out)
+
+    def test_two_sessions_take_turns(self):
+        waiting = {name: self.begin(name, "start", "1") for name in ("one", "two")}
+        for turn in (1, 2):
+            self.until(f"a session is up in turn {turn}", lambda: any(p.poll() is not None for p in waiting.values()), 90)
+            first = next(name for name, process in waiting.items() if process.poll() is not None)
+            out = waiting.pop(first).communicate()[0]
+            self.assertIn("SERIAL emulator-5554", out)
+            self.assertIn(f"session={first}", (self.lock / "owner").read_text())
+            self.fresh_nodes()
+            stop = self.begin(first, "stop", "1")
+            out = stop.communicate(timeout=30)[0]
+            self.assertEqual(0, stop.returncode, out)
+        self.assert_all_free("both turns")
+
+    def test_start_again_other_instance_and_forced_stop(self):
+        self.assertEqual(0, self.mic("start", "2")[0])
+        code, out = self.mic("start", "2", seconds=10)
+        self.assertEqual((0, True, False), (code, "already running" in out, self.machine_free()), out)
+        self.assertEqual((1, False), (self.begin("two", "stop", "2").wait(timeout=10), self.machine_free()))
+        self.assertEqual(0, self.begin("two", "stop", "2", "--force").wait(timeout=30))
+        self.assert_all_free("stop --force")
+
+
+class Builds(EmulatorFakes):
+    """emulator-mic.sh build and launch.sh in a repository of their own, with a fake gradlew."""
+
+    LOOK = '{ flock -n "$D/machine.lock" true && echo "%s free" || echo "%s held"; } >> "$D/seen"'
+
+    def setUp(self):
+        super().setUp()
+        self.repo = self.dir / "repo"
+        shutil.copytree(HELPERS, self.repo / "helpers")
+        (self.repo / "scripts").mkdir()
+        shutil.copy(HEAVY_SH, self.repo / "scripts/heavy.sh")
+        git = ["git", "-C", self.repo, "-c", "user.name=t", "-c", "user.email=t@example.com"]
+        subprocess.run([*git, "init", "-q"], check=True)
+        subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "t"], check=True)
+        self.tool("repo/gradlew", self.LOOK.replace("%s", "$1"))
+        self.tool("repo/tools/init-submodules.sh", "true")
+
+    def seen(self):
+        return (self.dir / "seen").read_text().splitlines()
+
+    def test_build_takes_the_lock_bare_or_wrapped(self):
+        for wrapper in ([], [str(HEAVY_SH)]):
+            with self.subTest(wrapper=wrapper):
+                (self.dir / "seen").unlink(missing_ok=True)
+                process = self.wrapped(wrapper, self.repo / "helpers/emulator-mic.sh", "build")
+                out = process.communicate(timeout=10)[0]
+                self.assertEqual((0, ["assembleLibreDebug held", "--stop held"]), (process.returncode, self.seen()), out)
+                self.assertTrue(self.machine_free())
+
+    def test_a_failed_build_still_fails(self):
+        self.tool("repo/gradlew", '[ "$1" = --stop ]')
+        process = self.begin("one", "build", script=self.repo / "helpers/emulator-mic.sh")
+        out = process.communicate(timeout=10)[0]
+        self.assertEqual((1, False), (process.returncode, "BUILT" in out), out)
+
+    def test_launch_gives_the_lock_back_before_the_install(self):
+        self.tool("sdk/platform-tools/adb", 'case "$*" in *" install "*) ' + self.LOOK.replace("%s", "install") + "; exit 1 ;; esac")
+        apk = self.repo / "app/build/outputs/apk/libre/debug/app-libre-debug.apk"
+        apk.parent.mkdir(parents=True)
+        apk.touch()
+        self.assertEqual(0, self.call("one", "acquire", DICTUS_LOCK_NAME="pixel")[0])
+        launch = self.begin("one", script=self.repo / "helpers/launch.sh", DICTUS_LOCK_NAME="pixel")
+        out = launch.communicate(timeout=15)[0]
+        self.assertEqual(["assembleLibreDebug held", "install free"], self.seen(), out)
 
 
 if __name__ == "__main__":

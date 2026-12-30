@@ -54,19 +54,22 @@ keyboard is selected, and reads the field after each tap. So the hit test is the
 keyboard's own, touch-target rules included, and every space runs the autocorrect the
 space bar runs. Key positions come from the keyboard window's accessibility tree.
 
-The machine rules hold: one emulator at a time, under the emulator lock and the Gradle
-lock (`.claude/skills/verify-dictus-android/SKILL.md`, Emulator tier), and no build next
-to it. So build first:
+The machine rules hold: one emulator at a time, and no build next to it. The emulator
+holds the machine lock, then the emulator lock, until it is stopped
+(`.claude/skills/verify-dictus-android/SKILL.md`, Emulator tier). So build first:
 
 ```bash
-./gradlew -p tools/keyboard-bench/harness assembleDebug assembleDebugAndroidTest
-./gradlew :app:assembleLibreDebug -Pdictus.emulatorAbi=true
+H=.claude/skills/verify-dictus-android/helpers
+scripts/heavy.sh ./gradlew -p tools/keyboard-bench/harness assembleDebug assembleDebugAndroidTest
+$H/emulator-mic.sh build
 ```
 
 Then boot `dictus_api35` (Pixel 4 screen, 1080 x 2280 at 440 dpi, gesture navigation),
-install Dictus and replay:
+install Dictus and replay. Run `$H/emulator-mic.sh stop 1` as soon as the replay is done:
+until then every build of every project waits.
 
 ```bash
+$H/emulator-mic.sh start 1
 adb -s emulator-5554 install -r app/build/outputs/apk/libre/debug/app-libre-debug.apk
 tools/keyboard-bench/run.sh --serial emulator-5554 --keyboard dictus > dictus.md
 ```
