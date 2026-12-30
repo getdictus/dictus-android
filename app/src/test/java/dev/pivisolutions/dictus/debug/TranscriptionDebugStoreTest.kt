@@ -225,12 +225,15 @@ class TranscriptionDebugStoreTest {
         lateinit var clear: Thread
 
         store.export { entries, _ ->
-            // The clear comes between the read and the write. It must wait, so the join times out.
+            // The clear comes between the read and the write: held at the lock, or over without one.
             clear = thread { store.clear() }
-            clear.join(500)
+            val deadline = System.nanoTime() + 10_000_000_000L
+            while (clear.state != Thread.State.BLOCKED && clear.isAlive && System.nanoTime() < deadline) Thread.sleep(5)
+            assertTrue("the clear never ran", clear.state == Thread.State.BLOCKED || !clear.isAlive)
             JSONObject().put("events", entries.single().raw)
         }
-        clear.join()
+        clear.join(10_000)
+        assertFalse(clear.isAlive)
 
         assertEquals(emptyList<String>(), exports.list().orEmpty().toList())
         assertFalse(store.hasStoredText())

@@ -19,8 +19,8 @@ import java.nio.file.StandardCopyOption
  * the app share one process and one [DictationService][dev.pivisolutions.dictus.service.DictationService],
  * so every read and write goes through this one instance.
  *
- * WHEN older entries go (#597): at every process start, at the end of every dictation, whatever its
- * outcome ([TranscriptionDebugRecorder]), and at every read. iOS prunes each time the app is opened, but
+ * WHEN older entries go (#597): at every process start, at the end of every confirmed dictation, whatever
+ * its outcome ([TranscriptionDebugRecorder]), and at every read. iOS prunes each time the app is opened, but
  * here the process can live for days behind the keyboard without the app being opened. Nothing is
  * scheduled: with none of these, an entry stays on the device until the next one.
  *
@@ -52,8 +52,7 @@ class TranscriptionDebugStore(
      */
     fun purgeExpired() {
         try {
-            val kept = synchronized(lock) { purge() }.size
-            Timber.d("Transcription debug log purged: kept=%d", kept)
+            synchronized(lock) { purge() }
         } catch (e: Exception) {
             Timber.e(e, "Transcription debug log not purged")
         }

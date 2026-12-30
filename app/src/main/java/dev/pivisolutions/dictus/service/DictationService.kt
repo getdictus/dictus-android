@@ -905,7 +905,8 @@ class DictationService : Service(), DictationController {
 
     /**
      * The one end of every take kept for transcription, confirmed or not (#248), whatever its outcome:
-     * text, too short, failed or cancelled. It purges the debug log (#597), behind the text.
+     * text, too short, failed or cancelled. It purges the debug log (#597), behind the text. A take
+     * discarded with ✕ does not come here.
      */
     private fun endTake() {
         DictationTrace.end()
