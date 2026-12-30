@@ -6,6 +6,7 @@ Thanks for your interest in contributing! This guide covers everything you need 
 
 - JDK 17
 - Android SDK (API 36 target, API 29 minimum)
+- `jq`, `git` and `bash` on the `PATH` (the unit tests run the release scripts)
 - Android NDK 27.2 (required for whisper.cpp and sherpa-onnx native builds)
 
 ## Build
