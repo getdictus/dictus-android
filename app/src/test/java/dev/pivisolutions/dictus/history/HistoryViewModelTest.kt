@@ -210,7 +210,7 @@ class HistoryViewModelTest {
         viewModel.confirmClear()
         advanceUntilIdle()
 
-        assertFalse(debugStore.hasEntries())
+        assertFalse(debugStore.hasStoredText())
     }
 
     @Test

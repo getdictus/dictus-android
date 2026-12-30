@@ -41,14 +41,14 @@ class TranscriptionDebugRecorderTest {
         store.clear()
         advanceUntilIdle()
 
-        assertFalse("the deleted text came back", store.hasEntries())
+        assertFalse("the deleted text came back", store.hasStoredText())
     }
 
     @Test
     fun `the entry is in the file when the text is delivered, in the order of the dictations`() = runTest {
         val recorder = recorder()
         recorder.record(entry("A"))
-        assertTrue(store.hasEntries())
+        assertTrue(store.hasStoredText())
         recorder.record(entry("B"))
         advanceUntilIdle()
 

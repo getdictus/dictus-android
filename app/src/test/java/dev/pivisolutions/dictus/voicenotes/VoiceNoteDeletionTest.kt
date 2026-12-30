@@ -319,7 +319,7 @@ class VoiceNoteDeletionTest {
 
         assertEquals(HistoryFailure.DELETE, settings.failure.value)
         assertEquals(listOf(note.id.toString()), repository.rows.value.map { it.voiceNoteId })
-        assertTrue("the debug log was emptied", debugStore.hasEntries())
+        assertTrue("the debug log was emptied", debugStore.hasStoredText())
         settings.consumeFailure()
         assertNull(settings.failure.value)
     }

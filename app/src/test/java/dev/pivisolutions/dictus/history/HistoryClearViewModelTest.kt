@@ -73,7 +73,7 @@ class HistoryClearViewModelTest {
         viewModel.clear()
         advanceUntilIdle()
 
-        assertFalse(debugStore.hasEntries())
+        assertFalse(debugStore.hasStoredText())
     }
 
     @Test
@@ -89,6 +89,14 @@ class HistoryClearViewModelTest {
         val viewModel = viewModel()
         advanceUntilIdle()
         assertTrue("a user without Pro still has dictated text to delete", viewModel.hasSomethingToDelete.value)
+    }
+
+    @Test
+    fun `an exported copy alone is something to delete`() = runTest(dispatcher) {
+        File(folder.root, "dictus-polish-debug-20261230-120000.json").writeText("{}")
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        assertTrue(viewModel.hasSomethingToDelete.value)
     }
 
     @Test

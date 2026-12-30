@@ -11,6 +11,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
 import java.nio.file.Files
+import kotlin.concurrent.thread
 
 /**
  * The debug log file (#295), after iOS `PolishEventStore` and the 7-day retention of `PolishMetricsRing`.
@@ -215,6 +216,35 @@ class TranscriptionDebugStoreTest {
         val export = export(ageMs = 0)
         store().clear()
         assertFalse(export.exists())
+    }
+
+    @Test
+    fun `a clear while an export is being written leaves no copy of the cleared text`() {
+        val store = store()
+        store.append(entry("A", ageMs = 0))
+        lateinit var clear: Thread
+
+        store.export { entries, _ ->
+            // The clear comes between the read and the write. It must wait, so the join times out.
+            clear = thread { store.clear() }
+            clear.join(500)
+            JSONObject().put("events", entries.single().raw)
+        }
+        clear.join()
+
+        assertEquals(emptyList<String>(), exports.list().orEmpty().toList())
+        assertFalse(store.hasStoredText())
+    }
+
+    @Test
+    fun `an exported copy alone is still something to clear`() {
+        export(ageMs = 0)
+        val store = store()
+
+        assertTrue(store.readAll().isEmpty())
+        assertTrue(store.hasStoredText())
+        store.clear()
+        assertFalse(store.hasStoredText())
     }
 
     @Test

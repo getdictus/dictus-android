@@ -205,7 +205,7 @@ fun TranscriptionDebugScreen(
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.transcription_debug_clear), color = DictusColors.Destructive) },
-                        enabled = state.storedCount > 0,
+                        enabled = state.canClear,
                         onClick = {
                             showMenu = false
                             viewModel.clear()

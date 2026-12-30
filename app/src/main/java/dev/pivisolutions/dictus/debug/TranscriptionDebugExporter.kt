@@ -134,6 +134,8 @@ object TranscriptionDebugExporter {
         }
     }
 
+    fun hasExport(directory: File): Boolean = exports(directory).isNotEmpty()
+
     /** Deletes every export in [directory]. */
     fun deleteExports(directory: File) = exports(directory).forEach { it.delete() }
 

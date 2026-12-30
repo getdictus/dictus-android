@@ -21,15 +21,16 @@ import java.nio.file.StandardCopyOption
  *
  * WHEN older entries go (#597): at every process start, right after every dictation's entry
  * ([TranscriptionDebugRecorder]) and at every read. iOS prunes each time the app is opened, but here the
- * process can live for days behind the keyboard without the app being opened. Nothing is scheduled: with no dictation and no process start, an entry stays on
- * the device until the next one.
+ * process can live for days behind the keyboard without the app being opened. Nothing is scheduled: with
+ * none of these, an entry stays on the device until the next one. A take that gives no engine text (too
+ * short, failed) writes no entry and purges nothing.
  *
  * @param exportDirectory where « Export JSON… » leaves its copy of the log. The copy follows the same
  *   moments: it goes once older than [TranscriptionDebugExporter.EXPORT_LIFETIME_MS], and on [clear].
  */
 class TranscriptionDebugStore(
     private val file: File,
-    val exportDirectory: File,
+    private val exportDirectory: File,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val lock = Any()
@@ -62,10 +63,24 @@ class TranscriptionDebugStore(
     fun readAll(): List<TranscriptionDebugEntry> = synchronized(lock) { purge() }
 
     /**
-     * Whether the file holds anything, iOS `PolishEventStore.hasEntries`: a size check, no parsing,
-     * so lines past the 7 days still count until the next purge or « Effacer l'historique ».
+     * Writes what [build] makes of [readAll]'s entries at the current time and returns the file.
+     *
+     * WHY under the lock: a [clear] in between would delete the log, then the copy would be written with
+     * the text it deleted. A clear now comes before the read or deletes the copy.
      */
-    fun hasEntries(): Boolean = synchronized(lock) { file.length() > 0 }
+    fun export(build: (entries: List<TranscriptionDebugEntry>, nowMs: Long) -> JSONObject): File = synchronized(lock) {
+        val nowMs = now()
+        TranscriptionDebugExporter.write(build(purge(), nowMs), exportDirectory, nowMs)
+    }
+
+    /**
+     * Whether [clear] has anything to delete: the log, as iOS `PolishEventStore.hasEntries`, or its
+     * exported copy, which can outlive the last entry. A size check, no parsing, so lines past the
+     * 7 days still count until the next purge.
+     */
+    fun hasStoredText(): Boolean = synchronized(lock) {
+        file.length() > 0 || TranscriptionDebugExporter.hasExport(exportDirectory)
+    }
 
     /** « Clear »: empties the log and deletes its exported copy. */
     fun clear() = synchronized(lock) {

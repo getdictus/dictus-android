@@ -62,13 +62,14 @@ class HistoryClearViewModel(
 
     // Nothing publishes a change to the log file, so it is read again by [refresh], as iOS reads
     // the journal when Settings appears and when the app comes back to the foreground.
-    private val debugLogHasEntries = MutableStateFlow(false)
+    private val debugLogHasText = MutableStateFlow(false)
 
     /**
-     * iOS `ClearHistory.hasSomethingToDelete`: the row stays while either store holds something,
-     * so a user without Pro, who has no history but a debug log, still has a way to clear it.
+     * iOS `ClearHistory.hasSomethingToDelete`: the row stays while either store holds something (for
+     * the debug log, its exported copy too), so a user without Pro, who has no history but a debug
+     * log, still has a way to clear it.
      */
-    val hasSomethingToDelete: StateFlow<Boolean> = combine(count, debugLogHasEntries) { count, log ->
+    val hasSomethingToDelete: StateFlow<Boolean> = combine(count, debugLogHasText) { count, log ->
         count > 0 || log
     }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
@@ -77,7 +78,7 @@ class HistoryClearViewModel(
     }
 
     fun refresh() {
-        viewModelScope.launch { debugLogHasEntries.value = withContext(io) { debugStore.hasEntries() } }
+        viewModelScope.launch { debugLogHasText.value = withContext(io) { debugStore.hasStoredText() } }
     }
 
     /**
@@ -95,7 +96,7 @@ class HistoryClearViewModel(
                 return@launch
             }
             withContext(io) { debugStore.clear() }
-            debugLogHasEntries.value = false
+            debugLogHasText.value = false
         }
     }
 }
