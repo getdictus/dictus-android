@@ -39,7 +39,7 @@ class HistoryClearViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val repository = FakeRepository()
     private val file by lazy { File(folder.root, TranscriptionDebugStore.FILE_NAME) }
-    private val debugStore by lazy { TranscriptionDebugStore(file) }
+    private val debugStore by lazy { TranscriptionDebugStore(file, folder.root) }
 
     @Before fun setUp() = Dispatchers.setMain(dispatcher)
     @After fun tearDown() = Dispatchers.resetMain()

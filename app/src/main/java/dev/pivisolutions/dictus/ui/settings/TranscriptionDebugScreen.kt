@@ -178,7 +178,7 @@ fun TranscriptionDebugScreen(
                             showMenu = false
                             scope.launch {
                                 try {
-                                    val file = viewModel.export(context.cacheDir)
+                                    val file = viewModel.export()
                                     val uri = FileProvider.getUriForFile(
                                         context,
                                         "${context.packageName}.fileprovider",

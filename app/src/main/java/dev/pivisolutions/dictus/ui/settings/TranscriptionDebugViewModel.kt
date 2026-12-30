@@ -66,8 +66,8 @@ class TranscriptionDebugViewModel @Inject constructor(
         }
     }
 
-    /** Writes the export of the whole 7-day window into [directory] and returns the file. */
-    suspend fun export(directory: File): File = withContext(Dispatchers.IO) {
+    /** Writes the export of the whole 7-day window and returns the file, which [store] deletes later. */
+    suspend fun export(): File = withContext(Dispatchers.IO) {
         val prefs = dataStore.data.first()
         val activeModel = prefs[PreferenceKeys.ACTIVE_MODEL]
         val settings = TranscriptionDebugExporter.Settings(
@@ -89,7 +89,7 @@ class TranscriptionDebugViewModel @Inject constructor(
         )
         val now = System.currentTimeMillis()
         val export = TranscriptionDebugExporter.makeExport(store.readAll(), device, settings, now)
-        TranscriptionDebugExporter.write(export, directory, now)
+        TranscriptionDebugExporter.write(export, store.exportDirectory, now)
     }
 
     companion object {

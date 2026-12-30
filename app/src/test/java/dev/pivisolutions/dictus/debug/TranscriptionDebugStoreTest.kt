@@ -1,5 +1,6 @@
 package dev.pivisolutions.dictus.debug
 
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -9,6 +10,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
+import java.nio.file.Files
 
 /**
  * The debug log file (#295), after iOS `PolishEventStore` and the 7-day retention of `PolishMetricsRing`.
@@ -22,7 +24,8 @@ class TranscriptionDebugStoreTest {
 
     private var nowMs = 1_793_000_000_000L
     private val file by lazy { File(folder.root, TranscriptionDebugStore.FILE_NAME) }
-    private fun store() = TranscriptionDebugStore(file, now = { nowMs })
+    private val exports by lazy { folder.newFolder("cache") }
+    private fun store() = TranscriptionDebugStore(file, exports, now = { nowMs })
 
     @Test
     fun `an appended entry reads back whole, one JSON line each`() {
@@ -51,6 +54,149 @@ class TranscriptionDebugStoreTest {
         assertEquals(listOf("recent", "new"), store().readAll().map { it.id })
     }
 
+    /** #597: the process behind the keyboard can live for days, so its later appends purge too. */
+    @Test
+    fun `entries that expire while the process runs are purged at its next append`() {
+        val store = store()
+        store.append(entry("old", ageMs = 0))
+        nowMs += TranscriptionDebugStore.RETENTION_MS - 60_000
+        store.append(entry("recent", ageMs = 0))
+        assertEquals(listOf("old", "recent"), idsInFile())
+
+        nowMs += 120_000
+        store.append(entry("new", ageMs = 0))
+
+        assertEquals(listOf("recent", "new"), idsInFile())
+    }
+
+    @Test
+    fun `a process start purges without any dictation`() {
+        store().apply {
+            append(entry("old", ageMs = TranscriptionDebugStore.RETENTION_MS - 1_000))
+            append(entry("recent", ageMs = 0))
+        }
+
+        nowMs += 5_000
+        store().purgeExpired()
+
+        assertEquals(listOf("recent"), idsInFile())
+    }
+
+    @Test
+    fun `nothing past retention leaves the file unwritten, and an append only adds to it`() {
+        val store = store()
+        store.append(entry("A", ageMs = 0))
+        store.append(entry("B", ageMs = 0))
+        val before = file.readText()
+        val inode = Files.getAttribute(file.toPath(), "unix:ino")
+        file.setLastModified(1_000_000L)
+
+        store.purgeExpired()
+        store.readAll()
+        assertEquals("no write at all", 1_000_000L, file.lastModified())
+
+        store.append(entry("C", ageMs = 0))
+        assertTrue(file.readText().startsWith(before))
+        assertEquals("same file, not a replacement", inode, Files.getAttribute(file.toPath(), "unix:ino"))
+        assertEquals(listOf("A", "B", "C"), idsInFile())
+    }
+
+    /**
+     * What a kill in the middle of a purge can leave: a second name on the old file shows whether the
+     * purge emptied it in place (recent entries at risk) or swapped a finished file in.
+     */
+    @Test
+    fun `a purge swaps the file in one step and leaves no copy`() {
+        val store = store()
+        store.append(entry("old", ageMs = TranscriptionDebugStore.RETENTION_MS - 1_000))
+        store.append(entry("recent", ageMs = 0))
+        val before = file.readText()
+        val oldFile = File(folder.root, "old-file").toPath()
+        Files.createLink(oldFile, file.toPath())
+
+        nowMs += 5_000
+        store.purgeExpired()
+
+        assertEquals("the old file was never touched", before, oldFile.toFile().readText())
+        assertEquals(listOf("recent"), idsInFile())
+        assertEquals(setOf("cache", "old-file", file.name), folder.root.list()!!.toSet())
+    }
+
+    @Test
+    fun `the copy left by a process killed during a purge goes at the next start`() {
+        store().append(entry("recent", ageMs = 0))
+        val copy = File(folder.root, file.name + ".tmp").apply { writeText("{\"raw\":\"cut sh") }
+
+        store().purgeExpired()
+
+        assertFalse(copy.exists())
+        assertEquals(listOf("recent"), idsInFile())
+    }
+
+    @Test
+    fun `a purge that cannot write keeps every entry and the next one succeeds`() {
+        val store = store()
+        store.append(entry("old", ageMs = TranscriptionDebugStore.RETENTION_MS - 1_000))
+        // A folder in the way of the rewrite stands in for a full storage.
+        val obstacle = File(folder.root, file.name + ".tmp/x").apply { mkdirs() }
+        nowMs += 5_000
+        store.append(entry("recent", ageMs = 0))
+        assertEquals(listOf("old", "recent"), idsInFile())
+
+        obstacle.parentFile!!.deleteRecursively()
+        store.append(entry("new", ageMs = 0))
+        assertEquals(listOf("recent", "new"), idsInFile())
+    }
+
+    @Test
+    fun `a line without its newline does not swallow the next entry`() {
+        val store = store()
+        store.append(entry("A", ageMs = 0))
+        file.writeText(file.readText().trimEnd())
+
+        store.append(entry("B", ageMs = 0))
+
+        assertEquals(listOf("A", "B"), idsInFile())
+    }
+
+    @Test
+    fun `the exported copy goes an hour after it was written, at an append or a start`() {
+        val moments = listOf<(TranscriptionDebugStore) -> Unit>(
+            { it.append(entry("A", ageMs = 0)) },
+            { it.purgeExpired() },
+        )
+        moments.forEach { moment ->
+            val export = export(ageMs = TranscriptionDebugExporter.EXPORT_LIFETIME_MS - 60_000)
+            moment(store())
+            assertTrue("the app it was shared with may still read it", export.exists())
+
+            nowMs += 60_000
+            moment(store())
+            assertFalse(export.exists())
+        }
+    }
+
+    @Test
+    fun `an export dated far ahead by a clock moved back goes too`() {
+        val export = export(ageMs = -TranscriptionDebugExporter.EXPORT_LIFETIME_MS)
+        store().purgeExpired()
+        assertFalse(export.exists())
+    }
+
+    @Test
+    fun `other files of the cache stay, whatever their age`() {
+        val other = File(exports, "dictus-logs.zip").apply { writeText("zip"); setLastModified(1_000_000L) }
+        store().apply { purgeExpired(); clear() }
+        assertTrue(other.exists())
+    }
+
+    @Test
+    fun `clear deletes the exported copy at once`() {
+        val export = export(ageMs = 0)
+        store().clear()
+        assertFalse(export.exists())
+    }
+
     @Test
     fun `a read drops what aged out while the process ran`() {
         val store = store()
@@ -77,6 +223,13 @@ class TranscriptionDebugStoreTest {
         store.clear()
 
         assertTrue(store.readAll().isEmpty())
+    }
+
+    private fun idsInFile() = file.readLines().map { JSONObject(it).getString("id") }
+
+    private fun export(ageMs: Long) = File(exports, "dictus-polish-debug-20261230-120000.json").apply {
+        writeText("{}")
+        setLastModified(nowMs - ageMs)
     }
 
     private fun entry(id: String, ageMs: Long) = TranscriptionDebugEntry(

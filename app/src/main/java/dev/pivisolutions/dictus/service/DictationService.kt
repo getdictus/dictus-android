@@ -39,6 +39,7 @@ import dev.pivisolutions.dictus.core.service.TranscriptionRetention
 import dev.pivisolutions.dictus.core.stats.DictationTally
 import dev.pivisolutions.dictus.core.vocabulary.CustomVocabulary
 import dev.pivisolutions.dictus.core.stt.SttProvider
+import dev.pivisolutions.dictus.debug.TranscriptionDebugEntry
 import dev.pivisolutions.dictus.debug.TranscriptionDebugStore
 import dev.pivisolutions.dictus.model.ModelCatalog
 import dev.pivisolutions.dictus.core.premium.HistoryAvailability
@@ -71,7 +72,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 import dev.pivisolutions.dictus.asr.ParakeetProvider
 import dev.pivisolutions.dictus.model.AiProvider
 import dev.pivisolutions.dictus.model.ModelManager
@@ -158,10 +158,24 @@ class DictationService : Service(), DictationController {
             wakeLock = transcriptionWakeLock,
             lastTranscription = LastTranscriptionStore.instance,
             recordTally = DictationTally(dataStore)::record,
-            recordDebugEntry = { entry -> withContext(Dispatchers.IO) { transcriptionDebugStore.append(entry) } },
+            recordDebugEntry = { entry -> writeToDebugLog(entry) },
             correctVocabulary = customVocabulary::outcome,
         )
     }
+    /**
+     * Writes to the debug log without holding the dictation back: an append reads the 7 days kept to
+     * drop the expired ones (#597), and the user's text must not wait for that.
+     */
+    private fun writeToDebugLog(entry: TranscriptionDebugEntry) {
+        debugLogScope.launch {
+            try {
+                transcriptionDebugStore.append(entry)
+            } catch (e: Exception) {
+                Timber.e(e, "Transcription debug entry not written")
+            }
+        }
+    }
+
     private val transcriptionDebugStore: TranscriptionDebugStore by lazy {
         EntryPointAccessors.fromApplication(
             applicationContext,
@@ -192,6 +206,9 @@ class DictationService : Service(), DictationController {
     // SupervisorJob ensures one child failure doesn't cancel others.
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    // Never cancelled: a write takes milliseconds and holds nothing of the service.
+    private val debugLogScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private var prewarmJob: Job? = null
 

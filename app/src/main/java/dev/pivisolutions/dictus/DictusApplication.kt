@@ -9,6 +9,7 @@ import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import dev.pivisolutions.dictus.core.premium.ProFeature
 import dev.pivisolutions.dictus.core.premium.ProFeatureSwitches
 import dev.pivisolutions.dictus.core.premium.ProStatus
+import dev.pivisolutions.dictus.debug.TranscriptionDebugStore
 import dev.pivisolutions.dictus.ime.haptics.HapticHelper
 import dev.pivisolutions.dictus.ime.language.KeyboardLayoutPreference
 import dev.pivisolutions.dictus.ui.settings.LogExporter
@@ -50,6 +51,9 @@ class DictusApplication : Application() {
     @Inject
     lateinit var keyboardVoiceNoteReceipts: KeyboardVoiceNoteReceipts
 
+    @Inject
+    lateinit var transcriptionDebugStore: TranscriptionDebugStore
+
     override fun onCreate() {
         super.onCreate()
         TimberSetup.init(BuildConfig.DEBUG, filesDir)
@@ -76,6 +80,15 @@ class DictusApplication : Application() {
         // reads also resolve as if migrated, in case the keyboard reads before this lands.
         scope.launch { KeyboardLayoutPreference.migrateIfNeeded(dataStore) }
         scope.launch { RetiredPreferences.remove(dataStore) }
+        // Dictated text past its 7 days goes even if nobody dictates again (#597). The IME runs in
+        // this process, so a start by the keyboard alone counts too.
+        scope.launch {
+            try {
+                transcriptionDebugStore.purgeExpired()
+            } catch (e: Exception) {
+                Timber.e(e, "Transcription debug log not purged at start")
+            }
+        }
         // Dictus is in the share sheet for audio only while the user has Pro (#204).
         scope.launch {
             proStatus.isPro.collect { VoiceNoteShareTarget.setVisible(this@DictusApplication, it) }

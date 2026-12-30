@@ -6,6 +6,7 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.abs
 
 /**
  * « Export JSON… » of the transcription debug screen (#295).
@@ -15,6 +16,12 @@ import java.util.Locale
  * those Android has no value for are null, where iOS leaves an absent optional out.
  */
 object TranscriptionDebugExporter {
+
+    /**
+     * How long an exported file may stay (#597). The app that receives it may read it after the share
+     * sheet has closed, so it cannot go at that point; an hour leaves time to finish a message.
+     */
+    const val EXPORT_LIFETIME_MS = 3_600 * 1_000L
 
     /** iOS `PolishDebugExport.DeviceInfo` (`PolishDebugExporter.swift:50-59`). */
     data class Device(
@@ -120,13 +127,26 @@ object TranscriptionDebugExporter {
      * [directory] are deleted, so the cache holds one at most.
      */
     fun write(export: JSONObject, directory: File, nowMs: Long): File {
-        directory.listFiles { file -> file.name.startsWith(FILE_PREFIX) && file.name.endsWith(".json") }
-            ?.forEach { it.delete() }
+        deleteExports(directory)
         val timestamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date(nowMs))
         return File(directory, "$FILE_PREFIX$timestamp.json").apply {
             writeText((sortedKeys(export) as JSONObject).toString(2))
         }
     }
+
+    /** Deletes every export in [directory]. */
+    fun deleteExports(directory: File) = exports(directory).forEach { it.delete() }
+
+    /**
+     * Deletes the exports in [directory] written [EXPORT_LIFETIME_MS] ago or more. One dated that far
+     * in the future goes too: the clock was moved back, and its age would never be reached.
+     */
+    fun deleteExpiredExports(directory: File, nowMs: Long) =
+        exports(directory).filter { abs(nowMs - it.lastModified()) >= EXPORT_LIFETIME_MS }.forEach { it.delete() }
+
+    private fun exports(directory: File): List<File> =
+        directory.listFiles { file -> file.name.startsWith(FILE_PREFIX) && file.name.endsWith(".json") }
+            .orEmpty().toList()
 
     /** org.json keeps insertion order: rebuild every object with its keys inserted sorted. */
     private fun sortedKeys(value: Any): Any = when (value) {

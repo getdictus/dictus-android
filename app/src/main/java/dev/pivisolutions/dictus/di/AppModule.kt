@@ -70,5 +70,5 @@ object AppModule {
     @Provides
     @Singleton
     fun provideTranscriptionDebugStore(@ApplicationContext context: Context): TranscriptionDebugStore =
-        TranscriptionDebugStore(File(context.filesDir, TranscriptionDebugStore.FILE_NAME))
+        TranscriptionDebugStore(File(context.filesDir, TranscriptionDebugStore.FILE_NAME), exportDirectory = context.cacheDir)
 }
