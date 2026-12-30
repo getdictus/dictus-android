@@ -19,8 +19,7 @@ choice to them (`keyboard_swipe_typing`, `keyboard_swipe_trail`, on when unset),
 `debug_swipe_setting_visible`, the iOS light keyboard colors (#498), `debug_light_keyboard_ios_colors`,
 the version What's new was last seen for (#442), the string `last_version_seen`, the switch that shows the
 number row setting in Réglages and lets it act (#135, `keyboard_number_row`, off when unset),
-`debug_number_row_visible`, other apps' audio lowered during a dictation (#25),
-`debug_dictation_audio_focus`, the keyboard panel that a tap on ☰ opens (#191),
+`debug_number_row_visible`, the keyboard panel that a tap on ☰ opens (#191),
 `debug_keyboard_panel`, phone calls during a dictation (#523),
 `debug_dictation_call_guard`, and the accent strip's hit test (#311),
 `debug_accent_strip_hit_test`.
