@@ -172,7 +172,7 @@ class EmulatorFakes(Helpers):
         self.tool("sdk/emulator/emulator", """[ "$1" = -list-avds ] && { echo dictus_api35; exit; }
 echo $$ | tee -a "$D/pids" > "$D/qemu-pid"
 exec -a qemu-system-fake sleep 60""")
-        self.tool("jdk/bin/pgrep", 'case "$*" in "-f "*) p="$(cat "$D/qemu-pid" 2>/dev/null)" && kill -0 $p 2>/dev/null && echo $p ;; *GradleDaemon*) [[ "$1" = *a* ]] && echo FULL COMMAND LINE; cat "$D/daemon" 2>/dev/null ;; esac; true')
+        self.tool("jdk/bin/pgrep", 'case "$*" in "-f "*) p="$(cat "$D/qemu-pid" 2>/dev/null)" && kill -0 $p 2>/dev/null && echo $p ;; *GradleDaemon*) cat "$D/daemon" 2>/dev/null && [[ "$1" = *a* ]] && echo FULL COMMAND LINE ;; esac; true')
         self.tool("jdk/bin/pw-loopback", """grep -o 'node.name=[a-z_0-9]*' <<<"$*" | sed 's/.*=\\(.*\\)/node.name = "\\1"/' >> "$D/nodes"
 echo $$ >> "$D/pids"
 exec -a pw-loopback sleep 60""")
