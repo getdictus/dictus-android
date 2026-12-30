@@ -1,0 +1,80 @@
+##### fix
+Input method dev.pivisolutions.dictus/.ime.DictusImeService selected for user #0
+host   1f03060b80ea20c5
+device 1f03060b80ea20c5
+PLAYED fr-bonjour-test.wav
+  Transcription outcome: state=Text, segments=1, length=35, t+=12134ms
+    log: Transcription processed: rawLength=35, processedLength=35, t+=12124ms
+    log: Transcription outcome: state=Text, segments=1, length=35, t+=12134ms
+== fix A1: after dictation 1 | device 2026-12-30_16:43:23 | pid 4637
+inode=385046 size=705
+   2026-12-30T15:43:20Z <APP> 1832C17B-3 | Bonjour, ça c'est un test de Nick.
+  files/*.tmp: 0  cache exports:
++ added: 8-day-old line
+== fix A2: 8-day-old line added, same process | device 2026-12-30_16:43:23 | pid 4637
+inode=385046 size=976
+   2026-12-30T15:43:20Z <APP> 1832C17B-3 | Bonjour, ça c'est un test de Nick.
+   2026-12-22T15:43:23Z <KBD> OLD-8-DAYS | Phrase inventee, vieille de huit jours.
+  files/*.tmp: 0  cache exports:
+PLAYED fr-bonjour-test.wav
+  Transcription outcome: state=Text, segments=1, length=37, t+=11667ms
+    log: Transcription processed: rawLength=37, processedLength=37, t+=11661ms
+    log: Transcription outcome: state=Text, segments=1, length=37, t+=11667ms
+== fix A3: after dictation 2 | device 2026-12-30_16:43:36 | pid 4637
+inode=385067 size=1411
+   2026-12-30T15:43:20Z <APP> 1832C17B-3 | Bonjour, ça c'est un test de Nick.
+   2026-12-30T15:43:35Z <APP> DA5F68B4-1 | Bonjour, sociétant est Dominique Té.
+  files/*.tmp: 0  cache exports:
+== fix B1: just exported | device 2026-12-30_16:43:48 | pid 4637
+inode=385067 size=1411
+   2026-12-30T15:43:20Z <APP> 1832C17B-3 | Bonjour, ça c'est un test de Nick.
+   2026-12-30T15:43:35Z <APP> DA5F68B4-1 | Bonjour, sociétant est Dominique Té.
+  files/*.tmp: 0  cache exports:
+   -rw------- 1 u0_a213 u0_a213_cache 2841 2026-12-30 16:43 dictus-polish-debug-20261230-164345.json
++ export dated 2 h back
+== fix B2: before dictation 3, nothing past 7 days | device 2026-12-30_16:43:52 | pid 4637
+inode=385067 size=1411
+   2026-12-30T15:43:20Z <APP> 1832C17B-3 | Bonjour, ça c'est un test de Nick.
+   2026-12-30T15:43:35Z <APP> DA5F68B4-1 | Bonjour, sociétant est Dominique Té.
+  files/*.tmp: 0  cache exports:
+   -rw------- 1 u0_a213 u0_a213_cache 2841 2026-12-30 14:43 dictus-polish-debug-20261230-164345.json
+PLAYED fr-bonjour-test.wav
+  Transcription outcome: state=Text, segments=1, length=36, t+=12499ms
+    log: Transcription processed: rawLength=36, processedLength=36, t+=12495ms
+    log: Transcription outcome: state=Text, segments=1, length=36, t+=12499ms
+== fix B3: after dictation 3 | device 2026-12-30_16:44:06 | pid 4637
+inode=385067 size=2115
+   2026-12-30T15:43:20Z <APP> 1832C17B-3 | Bonjour, ça c'est un test de Nick.
+   2026-12-30T15:43:35Z <APP> DA5F68B4-1 | Bonjour, sociétant est Dominique Té.
+   2026-12-30T15:44:04Z <APP> C02E4B01-E | Bonjour, sociète un est de l'icter.
+  files/*.tmp: 0  cache exports:
+  first 1411 bytes identical: append only
++ added: 8-day-old line
+== fix C1: process stopped, old line added | device 2026-12-30_16:44:07 | pid 
+inode=385067 size=2388
+   2026-12-30T15:43:20Z <APP> 1832C17B-3 | Bonjour, ça c'est un test de Nick.
+   2026-12-30T15:43:35Z <APP> DA5F68B4-1 | Bonjour, sociétant est Dominique Té.
+   2026-12-30T15:44:04Z <APP> C02E4B01-E | Bonjour, sociète un est de l'icter.
+   2026-12-22T15:44:06Z <KBD> OLD-APPSTA | Phrase inventee, vieille de huit jours.
+  files/*.tmp: 0  cache exports:
+== fix C2: app opened, no dictation | device 2026-12-30_16:44:11 | pid 5435
+inode=385046 size=2115
+   2026-12-30T15:43:20Z <APP> 1832C17B-3 | Bonjour, ça c'est un test de Nick.
+   2026-12-30T15:43:35Z <APP> DA5F68B4-1 | Bonjour, sociétant est Dominique Té.
+   2026-12-30T15:44:04Z <APP> C02E4B01-E | Bonjour, sociète un est de l'icter.
+  files/*.tmp: 0  cache exports:
++ added: 8-day-old line
+== fix D1: process stopped, old line added | device 2026-12-30_16:44:14 | pid 
+inode=385046 size=2388
+   2026-12-30T15:43:20Z <APP> 1832C17B-3 | Bonjour, ça c'est un test de Nick.
+   2026-12-30T15:43:35Z <APP> DA5F68B4-1 | Bonjour, sociétant est Dominique Té.
+   2026-12-30T15:44:04Z <APP> C02E4B01-E | Bonjour, sociète un est de l'icter.
+   2026-12-22T15:44:14Z <KBD> OLD-KBDSTA | Phrase inventee, vieille de huit jours.
+  files/*.tmp: 0  cache exports:
+  top: u0 com.google.android.settings.intelligence/.modules.search.SearchActivity  | Dictus activities: 0  | mInputShown=true dev.pivisolutions.dictus/.ime.DictusImeService
+== fix D2: Dictus keyboard shown in Settings, app never opened | device 2026-12-30_16:44:19 | pid 5649
+inode=385066 size=2115
+   2026-12-30T15:43:20Z <APP> 1832C17B-3 | Bonjour, ça c'est un test de Nick.
+   2026-12-30T15:43:35Z <APP> DA5F68B4-1 | Bonjour, sociétant est Dominique Té.
+   2026-12-30T15:44:04Z <APP> C02E4B01-E | Bonjour, sociète un est de l'icter.
+  files/*.tmp: 0  cache exports:
