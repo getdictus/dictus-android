@@ -4,10 +4,6 @@ import android.content.Context
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import dagger.hilt.EntryPoint
-import dagger.hilt.InstallIn
-import dagger.hilt.android.EntryPointAccessors
-import dagger.hilt.components.SingletonComponent
 import dev.pivisolutions.dictus.DictusApplication
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import dev.pivisolutions.dictus.core.voicenotes.KeyboardVoiceNoteStore
@@ -221,17 +217,16 @@ class FailedVoiceNoteRetentionTest {
 
     // --- The 7 days --------------------------------------------------------------------------
 
-    @EntryPoint
-    @InstallIn(SingletonComponent::class)
-    interface Stores {
-        fun queue(): VoiceNoteQueueStore
-    }
+    /** The app's own queue. By reflection: Hilt adds no entry point declared in a unit test to the app's component. */
+    private fun queueOf(app: DictusApplication): VoiceNoteQueueStore =
+        VoiceNoteProcessor::class.java.getDeclaredField("store").apply { isAccessible = true }
+            .get(app.voiceNoteProcessor) as VoiceNoteQueueStore
 
     /** RED on develop. The app and the keyboard share the process: its start is a start of either. */
     @Test
     fun `a process start takes the failed notes older than 7 days, and no other`() = runBlocking {
         val app = ApplicationProvider.getApplicationContext<DictusApplication>()
-        val store = EntryPointAccessors.fromApplication(app, Stores::class.java).queue()
+        val store = queueOf(app)
         now = System.currentTimeMillis()
         val old = share(store, ageMs = lifetime + 60_000)
         val recent = share(store, ageMs = lifetime - 3_600_000)
