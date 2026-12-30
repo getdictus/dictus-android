@@ -56,12 +56,13 @@ class TranscriptionDebugRecorderTest {
     }
 
     @Test
-    fun `every dictation drops what expired while the process ran`() = runTest {
+    fun `the entry does not wait for the purge, and the end of the take drops what expired`() = runTest {
         val recorder = recorder()
         recorder.record(entry("old"))
-        advanceUntilIdle()
         nowMs += TranscriptionDebugStore.RETENTION_MS + 1_000
         recorder.record(entry("new"))
+        recorder.takeEnded()
+        assertTrue(file.readText().contains("\"old\""))
         advanceUntilIdle()
 
         assertFalse(file.readText().contains("\"old\""))
@@ -72,7 +73,9 @@ class TranscriptionDebugRecorderTest {
     fun `a purge that fails does not reach the process`() = runTest {
         // A folder where the log should be: neither the write nor the purge can work.
         file.mkdirs()
-        val failure = runCatching { recorder().record(entry("A")) }.exceptionOrNull()
+        val recorder = recorder()
+        val failure = runCatching { recorder.record(entry("A")) }.exceptionOrNull()
+        recorder.takeEnded()
         advanceUntilIdle()
 
         assertTrue("the transcriber logs this one", failure is IOException)

@@ -19,11 +19,10 @@ import java.nio.file.StandardCopyOption
  * the app share one process and one [DictationService][dev.pivisolutions.dictus.service.DictationService],
  * so every read and write goes through this one instance.
  *
- * WHEN older entries go (#597): at every process start, right after every dictation's entry
- * ([TranscriptionDebugRecorder]) and at every read. iOS prunes each time the app is opened, but here the
- * process can live for days behind the keyboard without the app being opened. Nothing is scheduled: with
- * none of these, an entry stays on the device until the next one. A take that gives no engine text (too
- * short, failed) writes no entry and purges nothing.
+ * WHEN older entries go (#597): at every process start, at the end of every dictation, whatever its
+ * outcome ([TranscriptionDebugRecorder]), and at every read. iOS prunes each time the app is opened, but
+ * here the process can live for days behind the keyboard without the app being opened. Nothing is
+ * scheduled: with none of these, an entry stays on the device until the next one.
  *
  * @param exportDirectory where « Export JSON… » leaves its copy of the log. The copy follows the same
  *   moments: it goes once older than [TranscriptionDebugExporter.EXPORT_LIFETIME_MS], and on [clear].
@@ -53,7 +52,8 @@ class TranscriptionDebugStore(
      */
     fun purgeExpired() {
         try {
-            synchronized(lock) { purge() }
+            val kept = synchronized(lock) { purge() }.size
+            Timber.d("Transcription debug log purged: kept=%d", kept)
         } catch (e: Exception) {
             Timber.e(e, "Transcription debug log not purged")
         }

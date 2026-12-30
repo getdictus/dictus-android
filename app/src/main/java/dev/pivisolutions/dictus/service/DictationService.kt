@@ -900,7 +900,16 @@ class DictationService : Service(), DictationController {
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
         Timber.i("Transcription pipeline done, t+=%dms", DictationTrace.elapsedMs())
+        endTake()
+    }
+
+    /**
+     * The one end of every take kept for transcription, confirmed or not (#248), whatever its outcome:
+     * text, too short, failed or cancelled. It purges the debug log (#597), behind the text.
+     */
+    private fun endTake() {
         DictationTrace.end()
+        transcriptionDebugRecorder.takeEnded()
     }
 
     /**
@@ -1037,7 +1046,7 @@ class DictationService : Service(), DictationController {
         // for the next start (#251).
         val keptTake = unconfirmedStop.stop(UnconfirmedStop.Reason.SERVICE_DESTROYED, cleanupScope) {
             _state.value = DictationState.Idle
-            DictationTrace.end()
+            endTake()
         } ?: unconfirmedJob
         // Cancelling the scope alone would leave a live AudioRecord unreleased.
         recorder.cancel()
