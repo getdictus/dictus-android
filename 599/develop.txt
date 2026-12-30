@@ -3,88 +3,106 @@ Input method dev.pivisolutions.dictus/.ime.DictusImeService selected for user #0
 host   000564215e196939
 device 000564215e196939
 PLAYED fr-bonjour-test.wav
-  Transcription outcome: state=Text, segments=1, length=37, t+=12628ms
-    log: Transcription processed: rawLength=37, processedLength=37, t+=12624ms
-    log: Transcription outcome: state=Text, segments=1, length=37, t+=12628ms
-== develop A1: after dictation 1 | device 2026-12-30_16:42:03 | pid 3188
-inode=385028 size=707
-   2026-12-30T15:42:01Z <APP> BD062D46-E | Bonjour, ceci est un est radique-té.
+  Transcription outcome: state=Text, segments=1, length=35, t+=14307ms
+    log: Transcription processed: rawLength=35, processedLength=35, t+=14299ms
+    log: Transcription outcome: state=Text, segments=1, length=35, t+=14307ms
+== develop A1: after dictation 1 | device 2026-12-30_23:05:26 | pid 4763
+inode=385052 size=704
+   2026-12-30T22:05:24Z <APP> C4D97BC6-6 | Bonjour, c'est C.M.A.S. Dominique.
   files/*.tmp: 0  cache exports:
 + added: 8-day-old line
-== develop A2: 8-day-old line added, same process | device 2026-12-30_16:42:03 | pid 3188
-inode=385028 size=978
-   2026-12-30T15:42:01Z <APP> BD062D46-E | Bonjour, ceci est un est radique-té.
-   2026-12-22T15:42:03Z <KBD> OLD-8-DAYS | Phrase inventee, vieille de huit jours.
+== develop A2: 8-day-old line added, same process | device 2026-12-30_23:05:27 | pid 4763
+inode=385052 size=975
+   2026-12-30T22:05:24Z <APP> C4D97BC6-6 | Bonjour, c'est C.M.A.S. Dominique.
+   2026-12-22T22:05:26Z <KBD> OLD-8-DAYS | Phrase inventee, vieille de huit jours.
   files/*.tmp: 0  cache exports:
 PLAYED fr-bonjour-test.wav
-  Transcription outcome: state=Text, segments=1, length=47, t+=12174ms
-    log: Transcription processed: rawLength=47, processedLength=47, t+=12172ms
-    log: Transcription outcome: state=Text, segments=1, length=47, t+=12174ms
-== develop A3: after dictation 2 | device 2026-12-30_16:42:18 | pid 3188
-inode=385028 size=1694
-   2026-12-30T15:42:01Z <APP> BD062D46-E | Bonjour, ceci est un est radique-té.
-   2026-12-22T15:42:03Z <KBD> OLD-8-DAYS | Phrase inventee, vieille de huit jours.
-   2026-12-30T15:42:16Z <APP> 18778362-E | Bonjour, ça s'est étau test, vous dites que...
+  Transcription outcome: state=Text, segments=1, length=28, t+=13260ms
+    log: Transcription processed: rawLength=28, processedLength=28, t+=13256ms
+    log: Transcription outcome: state=Text, segments=1, length=28, t+=13260ms
+== develop A3: after dictation 2 | device 2026-12-30_23:05:43 | pid 4763
+inode=385052 size=1672
+   2026-12-30T22:05:24Z <APP> C4D97BC6-6 | Bonjour, c'est C.M.A.S. Dominique.
+   2026-12-22T22:05:26Z <KBD> OLD-8-DAYS | Phrase inventee, vieille de huit jours.
+   2026-12-30T22:05:40Z <APP> 9B6254F0-B | Bonjour, sociéta est David.
   files/*.tmp: 0  cache exports:
-== develop B1: just exported | device 2026-12-30_16:42:29 | pid 3188
-inode=385028 size=1423
-   2026-12-30T15:42:01Z <APP> BD062D46-E | Bonjour, ceci est un est radique-té.
-   2026-12-30T15:42:16Z <APP> 18778362-E | Bonjour, ça s'est étau test, vous dites que...
++ added: 8-day-old line
+== develop E1: another 8-day-old line added, same process | device 2026-12-30_23:05:43 | pid 4763
+inode=385052 size=1943
+   2026-12-30T22:05:24Z <APP> C4D97BC6-6 | Bonjour, c'est C.M.A.S. Dominique.
+   2026-12-22T22:05:26Z <KBD> OLD-8-DAYS | Phrase inventee, vieille de huit jours.
+   2026-12-30T22:05:40Z <APP> 9B6254F0-B | Bonjour, sociéta est David.
+   2026-12-22T22:05:43Z <KBD> OLD-FAILED | Phrase inventee, vieille de huit jours.
   files/*.tmp: 0  cache exports:
-   -rw------- 1 u0_a213 u0_a213_cache 2847 2026-12-30 16:42 dictus-polish-debug-20261230-164226.json
+    log: Recording stopped: samples=42752, audioMs=2672, t+=2757ms, transcribing
+    log: Model not available, cannot transcribe
+    log: Transcription pipeline done, t+=2802ms
+== develop E2: after the failed take | device 2026-12-30_23:05:48 | pid 4763
+inode=385052 size=1943
+   2026-12-30T22:05:24Z <APP> C4D97BC6-6 | Bonjour, c'est C.M.A.S. Dominique.
+   2026-12-22T22:05:26Z <KBD> OLD-8-DAYS | Phrase inventee, vieille de huit jours.
+   2026-12-30T22:05:40Z <APP> 9B6254F0-B | Bonjour, sociéta est David.
+   2026-12-22T22:05:43Z <KBD> OLD-FAILED | Phrase inventee, vieille de huit jours.
+  files/*.tmp: 0  cache exports:
+== develop B1: just exported | device 2026-12-30_23:06:01 | pid 4763
+inode=385052 size=1401
+   2026-12-30T22:05:24Z <APP> C4D97BC6-6 | Bonjour, c'est C.M.A.S. Dominique.
+   2026-12-30T22:05:40Z <APP> 9B6254F0-B | Bonjour, sociéta est David.
+  files/*.tmp: 0  cache exports:
+   -rw------- 1 u0_a213 u0_a213_cache 2825 2026-12-30 23:05 dictus-polish-debug-20261230-230558.json
 + export dated 2 h back
-== develop B2: before dictation 3, nothing past 7 days | device 2026-12-30_16:42:34 | pid 3188
-inode=385028 size=1423
-   2026-12-30T15:42:01Z <APP> BD062D46-E | Bonjour, ceci est un est radique-té.
-   2026-12-30T15:42:16Z <APP> 18778362-E | Bonjour, ça s'est étau test, vous dites que...
+== develop B2: before dictation 3, nothing past 7 days | device 2026-12-30_23:06:05 | pid 4763
+inode=385052 size=1401
+   2026-12-30T22:05:24Z <APP> C4D97BC6-6 | Bonjour, c'est C.M.A.S. Dominique.
+   2026-12-30T22:05:40Z <APP> 9B6254F0-B | Bonjour, sociéta est David.
   files/*.tmp: 0  cache exports:
-   -rw------- 1 u0_a213 u0_a213_cache 2847 2026-12-30 14:42 dictus-polish-debug-20261230-164226.json
+   -rw------- 1 u0_a213 u0_a213_cache 2825 2026-12-30 21:06 dictus-polish-debug-20261230-230558.json
 PLAYED fr-bonjour-test.wav
-  Transcription outcome: state=Text, segments=1, length=34, t+=12184ms
-    log: Transcription processed: rawLength=34, processedLength=34, t+=12183ms
-    log: Transcription outcome: state=Text, segments=1, length=34, t+=12184ms
-== develop B3: after dictation 3 | device 2026-12-30_16:42:48 | pid 3188
-inode=385028 size=2127
-   2026-12-30T15:42:01Z <APP> BD062D46-E | Bonjour, ceci est un est radique-té.
-   2026-12-30T15:42:16Z <APP> 18778362-E | Bonjour, ça s'est étau test, vous dites que...
-   2026-12-30T15:42:46Z <APP> D395F9EB-0 | Bonjour, sociétaire et est dégré.
+  Transcription outcome: state=Text, segments=1, length=33, t+=13519ms
+    log: Transcription processed: rawLength=33, processedLength=33, t+=13501ms
+    log: Transcription outcome: state=Text, segments=1, length=33, t+=13519ms
+== develop B3: after dictation 3 | device 2026-12-30_23:06:21 | pid 4763
+inode=385052 size=2104
+   2026-12-30T22:05:24Z <APP> C4D97BC6-6 | Bonjour, c'est C.M.A.S. Dominique.
+   2026-12-30T22:05:40Z <APP> 9B6254F0-B | Bonjour, sociéta est David.
+   2026-12-30T22:06:19Z <APP> 4932A8AC-B | Bonjour, sociéta est Dominic Té.
   files/*.tmp: 0  cache exports:
-   -rw------- 1 u0_a213 u0_a213_cache 2847 2026-12-30 14:42 dictus-polish-debug-20261230-164226.json
-  first 1423 bytes identical: append only
+   -rw------- 1 u0_a213 u0_a213_cache 2825 2026-12-30 21:06 dictus-polish-debug-20261230-230558.json
+  first 1401 bytes identical: append only
 + added: 8-day-old line
-== develop C1: process stopped, old line added | device 2026-12-30_16:42:48 | pid 
-inode=385028 size=2400
-   2026-12-30T15:42:01Z <APP> BD062D46-E | Bonjour, ceci est un est radique-té.
-   2026-12-30T15:42:16Z <APP> 18778362-E | Bonjour, ça s'est étau test, vous dites que...
-   2026-12-30T15:42:46Z <APP> D395F9EB-0 | Bonjour, sociétaire et est dégré.
-   2026-12-22T15:42:48Z <KBD> OLD-APPSTA | Phrase inventee, vieille de huit jours.
+== develop C1: process stopped, old line added | device 2026-12-30_23:06:21 | pid 
+inode=385052 size=2377
+   2026-12-30T22:05:24Z <APP> C4D97BC6-6 | Bonjour, c'est C.M.A.S. Dominique.
+   2026-12-30T22:05:40Z <APP> 9B6254F0-B | Bonjour, sociéta est David.
+   2026-12-30T22:06:19Z <APP> 4932A8AC-B | Bonjour, sociéta est Dominic Té.
+   2026-12-22T22:06:21Z <KBD> OLD-APPSTA | Phrase inventee, vieille de huit jours.
   files/*.tmp: 0  cache exports:
-   -rw------- 1 u0_a213 u0_a213_cache 2847 2026-12-30 14:42 dictus-polish-debug-20261230-164226.json
-== develop C2: app opened, no dictation | device 2026-12-30_16:42:53 | pid 4124
-inode=385028 size=2400
-   2026-12-30T15:42:01Z <APP> BD062D46-E | Bonjour, ceci est un est radique-té.
-   2026-12-30T15:42:16Z <APP> 18778362-E | Bonjour, ça s'est étau test, vous dites que...
-   2026-12-30T15:42:46Z <APP> D395F9EB-0 | Bonjour, sociétaire et est dégré.
-   2026-12-22T15:42:48Z <KBD> OLD-APPSTA | Phrase inventee, vieille de huit jours.
+   -rw------- 1 u0_a213 u0_a213_cache 2825 2026-12-30 21:06 dictus-polish-debug-20261230-230558.json
+== develop C2: app opened, no dictation | device 2026-12-30_23:06:26 | pid 6144
+inode=385052 size=2377
+   2026-12-30T22:05:24Z <APP> C4D97BC6-6 | Bonjour, c'est C.M.A.S. Dominique.
+   2026-12-30T22:05:40Z <APP> 9B6254F0-B | Bonjour, sociéta est David.
+   2026-12-30T22:06:19Z <APP> 4932A8AC-B | Bonjour, sociéta est Dominic Té.
+   2026-12-22T22:06:21Z <KBD> OLD-APPSTA | Phrase inventee, vieille de huit jours.
   files/*.tmp: 0  cache exports:
-   -rw------- 1 u0_a213 u0_a213_cache 2847 2026-12-30 14:42 dictus-polish-debug-20261230-164226.json
+   -rw------- 1 u0_a213 u0_a213_cache 2825 2026-12-30 21:06 dictus-polish-debug-20261230-230558.json
 + added: 8-day-old line
-== develop D1: process stopped, old line added | device 2026-12-30_16:42:58 | pid 
-inode=385028 size=2673
-   2026-12-30T15:42:01Z <APP> BD062D46-E | Bonjour, ceci est un est radique-té.
-   2026-12-30T15:42:16Z <APP> 18778362-E | Bonjour, ça s'est étau test, vous dites que...
-   2026-12-30T15:42:46Z <APP> D395F9EB-0 | Bonjour, sociétaire et est dégré.
-   2026-12-22T15:42:48Z <KBD> OLD-APPSTA | Phrase inventee, vieille de huit jours.
-   2026-12-22T15:42:57Z <KBD> OLD-KBDSTA | Phrase inventee, vieille de huit jours.
+== develop D1: process stopped, old line added | device 2026-12-30_23:06:31 | pid 
+inode=385052 size=2650
+   2026-12-30T22:05:24Z <APP> C4D97BC6-6 | Bonjour, c'est C.M.A.S. Dominique.
+   2026-12-30T22:05:40Z <APP> 9B6254F0-B | Bonjour, sociéta est David.
+   2026-12-30T22:06:19Z <APP> 4932A8AC-B | Bonjour, sociéta est Dominic Té.
+   2026-12-22T22:06:21Z <KBD> OLD-APPSTA | Phrase inventee, vieille de huit jours.
+   2026-12-22T22:06:31Z <KBD> OLD-KBDSTA | Phrase inventee, vieille de huit jours.
   files/*.tmp: 0  cache exports:
-   -rw------- 1 u0_a213 u0_a213_cache 2847 2026-12-30 14:42 dictus-polish-debug-20261230-164226.json
+   -rw------- 1 u0_a213 u0_a213_cache 2825 2026-12-30 21:06 dictus-polish-debug-20261230-230558.json
   top: u0 com.google.android.settings.intelligence/.modules.search.SearchActivity  | Dictus activities: 0  | mInputShown=true dev.pivisolutions.dictus/.ime.DictusImeService
-== develop D2: Dictus keyboard shown in Settings, app never opened | device 2026-12-30_16:43:03 | pid 4471
-inode=385028 size=2673
-   2026-12-30T15:42:01Z <APP> BD062D46-E | Bonjour, ceci est un est radique-té.
-   2026-12-30T15:42:16Z <APP> 18778362-E | Bonjour, ça s'est étau test, vous dites que...
-   2026-12-30T15:42:46Z <APP> D395F9EB-0 | Bonjour, sociétaire et est dégré.
-   2026-12-22T15:42:48Z <KBD> OLD-APPSTA | Phrase inventee, vieille de huit jours.
-   2026-12-22T15:42:57Z <KBD> OLD-KBDSTA | Phrase inventee, vieille de huit jours.
+== develop D2: Dictus keyboard shown in Settings, app never opened | device 2026-12-30_23:06:37 | pid 6515
+inode=385052 size=2650
+   2026-12-30T22:05:24Z <APP> C4D97BC6-6 | Bonjour, c'est C.M.A.S. Dominique.
+   2026-12-30T22:05:40Z <APP> 9B6254F0-B | Bonjour, sociéta est David.
+   2026-12-30T22:06:19Z <APP> 4932A8AC-B | Bonjour, sociéta est Dominic Té.
+   2026-12-22T22:06:21Z <KBD> OLD-APPSTA | Phrase inventee, vieille de huit jours.
+   2026-12-22T22:06:31Z <KBD> OLD-KBDSTA | Phrase inventee, vieille de huit jours.
   files/*.tmp: 0  cache exports:
-   -rw------- 1 u0_a213 u0_a213_cache 2847 2026-12-30 14:42 dictus-polish-debug-20261230-164226.json
+   -rw------- 1 u0_a213 u0_a213_cache 2825 2026-12-30 21:06 dictus-polish-debug-20261230-230558.json

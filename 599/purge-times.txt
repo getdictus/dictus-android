@@ -1,0 +1,12 @@
+== plain
+23:08:16.463 ms=2079.5 kept=1000 rewritten=false bytes=707265
+23:08:18.012 ms=47.7 kept=1000 rewritten=false bytes=707265
+23:08:19.560 ms=47.8 kept=1000 rewritten=false bytes=707265
+23:08:21.107 ms=46.3 kept=1000 rewritten=false bytes=707265
+23:08:22.653 ms=44.8 kept=1000 rewritten=false bytes=707265
+== rewrite
+23:08:25.383 ms=1107.4 kept=1000 rewritten=true bytes=707265
+23:08:26.945 ms=60.3 kept=1000 rewritten=true bytes=707265
+23:08:28.508 ms=62.0 kept=1000 rewritten=true bytes=707265
+23:08:30.063 ms=53.0 kept=1000 rewritten=true bytes=707265
+23:08:31.615 ms=51.0 kept=1000 rewritten=true bytes=707265
