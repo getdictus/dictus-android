@@ -174,7 +174,7 @@ class EmulatorFakes(Helpers):
         self.tool("sdk/emulator/emulator", """[ "$1" = -list-avds ] && { echo dictus_api35; exit; }
 echo $$ | tee -a "$D/pids" > "$D/qemu-pid"
 exec -a qemu-system-fake sleep 60""")
-        self.tool("jdk/bin/pgrep", 'case "$*" in "-f "*) p="$(cat "$D/qemu-pid" 2>/dev/null)" && kill -0 $p 2>/dev/null && echo $p ;; *GradleDaemon*) cat "$D/daemon" 2>/dev/null && [[ "$1" = *a* ]] && echo FULL COMMAND LINE ;; esac; true')
+        self.tool("jdk/bin/pgrep", 'case "$*" in "-f "*) p="$(cat "$D/qemu-pid" 2>/dev/null)" && kill -0 $p 2>/dev/null && echo $p ;; *qemu-system*) cat "$D/qemu" 2>/dev/null ;; *GradleDaemon*) cat "$D/daemon" 2>/dev/null && [[ "$1" = *a* ]] && echo FULL COMMAND LINE ;; esac; true')
         self.tool("jdk/bin/pw-loopback", """grep -o 'node.name=[a-z_0-9]*' <<<"$*" | sed 's/.*=\\(.*\\)/node.name = "\\1"/' >> "$D/nodes"
 echo $$ >> "$D/pids"
 exec -a pw-loopback sleep 60""")
@@ -426,19 +426,48 @@ class MachineLock(MachineFakes):
         self.assertEqual("held\n", (self.dir / "order").read_text())
         self.assertRegex(out, r"held by flock \(pid \d+, in /\S+, since at least 20\S+ \d+:\d+, when that process started")
 
-    def test_waits_for_a_daemon_or_for_the_emulator_lock_without_the_machine_lock(self):
+    def queued(self):
+        """How many wait for the machine lock, in the kernel's list."""
+        inode = os.stat(self.machine).st_ino if self.machine.exists() else 0
+        return sum("-> FLOCK" in line and f":{inode} " in line for line in Path("/proc/locks").read_text().splitlines())
+
+    def test_an_idle_daemon_does_not_send_start_away(self):
         (self.dir / "daemon").write_text("123 java\n")
-        start = self.begin("one", "start", "1")
-        time.sleep(1.5)
-        self.assertEqual((None, True), (start.poll(), self.machine_free()))
+        code, out = self.mic("start", "1", DICTUS_EMU_WAIT_MIN="0")
+        self.assertEqual((0, True, False), (code, "123 java (Gradle daemon)" in out, "FULL COMMAND LINE" in out), out)
+
+    def test_waits_for_the_emulator_lock_without_the_machine_lock(self):
         self.assertEqual(0, self.call("two", "acquire")[0])
-        (self.dir / "daemon").unlink()
+        start = self.begin("one", "start", "1")
         time.sleep(5)
         self.assertEqual((None, True), (start.poll(), self.machine_free()))
         self.assertEqual(0, self.call("two", "release")[0])
         out = start.communicate(timeout=20)[0]
         self.assertEqual((0, True), (start.returncode, "session=two" in out), out)
-        self.assertEqual((True, False), ("123 java (Gradle daemon)" in out, "FULL COMMAND LINE" in out), out)
+
+    def test_a_foreign_emulator_sends_start_away_and_back_to_the_queue(self):
+        (self.dir / "qemu").write_text("123 qemu-system-x86\n")
+        start = self.begin("one", "start", "1")
+        time.sleep(3)
+        self.assertEqual((None, True, 0), (start.poll(), self.machine_free(), self.queued()), "gives the lock back and looks")
+        with self.machine_taken():
+            self.until("start queues behind who took the lock", lambda: self.queued() == 1, 8)
+            (self.dir / "qemu").unlink()
+        out = start.communicate(timeout=20)[0]
+        self.assertEqual((0, True), (start.returncode, "123 qemu-system-x86" in out), out)
+
+    def test_never_more_than_one_place_in_the_queue(self):
+        (self.dir / "qemu").write_text("123 qemu-system-x86\n")
+        start = self.begin("one", "start", "1")
+        for _ in range(3):
+            self.until("start is out of the queue", lambda: self.machine_free() and self.queued() == 0)
+            with self.machine_taken():
+                self.until("start is in the queue", lambda: self.queued() > 0, 8)
+                seen = {(time.sleep(0.1), self.queued())[1] for _ in range(25)}
+                self.assertEqual({1}, seen)
+        self.assertIsNone(start.poll())
+        (self.dir / "qemu").unlink()
+        self.assertEqual(0, start.wait(timeout=20))
 
     def test_start_under_the_machine_lock_is_refused(self):
         for wrapper in ([str(HEAVY_SH)], ["flock", str(self.machine)], ["flock", "-o", str(self.machine)]):

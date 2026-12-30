@@ -17,9 +17,11 @@
 #   emulator-mic.sh status           lock owner, then per instance: pids, serial, PipeWire nodes
 # N defaults to 1; the serial is emulator-<5552+2N> (N=1 -> emulator-5554). One emulator at a
 # time on this machine (12 GB): start waits for enough memory and for the machine lock (heavy.sh
-# says who holds it and since when), then while any qemu-system or Gradle daemon runs or another
-# session holds the emulator lock (looks every 2 s, then queues again): up to 30 min in all, and it
-# holds neither lock while it waits. An
+# says who holds it and since when). If a qemu-system that is not ours still runs then, or another
+# session holds the emulator lock, it gives the machine lock back, looks every 2 s, and queues again
+# when they are gone or as soon as someone else takes the machine lock. A Gradle daemon does not
+# stop it: under the lock it is idle, and the free memory was counted with it there. Up to 90 min in
+# all, holding neither lock while it waits: run start in the background. An
 # emulator lock older than 45 min with no qemu-system and no pw-loopback running is stale: lock.sh
 # acquire removes it under the lock's flock and says so.
 #
@@ -34,7 +36,7 @@
 # session is killed alone, the kernel sends TERM to the emulator (pdeathsig), so that it does not
 # go on without the lock. If start dies before the end of the boot, the session stops the emulator.
 # Overrides: DICTUS_AVD (dictus_api35), DICTUS_EMU_MEMORY (2048), DICTUS_EMU_MAX_MIN (30, at
-# most 120), DICTUS_EMU_WAIT_MIN (30, 0 = refuse at once), DICTUS_EMU_STALE_MIN (45), DICTUS_EMU_BOOT_TIMEOUT (300 s).
+# most 120), DICTUS_EMU_WAIT_MIN (90, 0 = refuse at once), DICTUS_EMU_STALE_MIN (45), DICTUS_EMU_BOOT_TIMEOUT (300 s).
 set -euo pipefail
 H="$(cd "$(dirname "$0")" && pwd)"
 export DICTUS_LOCK_NAME=emulator
@@ -51,13 +53,13 @@ running_gradle() { pgrep -lf '^[^ ]*java .*GradleDaemon' | sed 's/$/ (Gradle dae
 # so that lock alone keeps start waiting for a minute ($next_try), then it is tried again.
 next_try=0
 busy_machine() {
-  local others; others="$(running_emulators; running_gradle)"
+  local others; others="$(running_emulators)"
   [ -z "$others" ] || echo "$others"
   [ ! -d "$DICTUS_LOCK" ] || lock_is_mine || { [ -z "$others" ] && [ "$SECONDS" -ge "$next_try" ]; } \
     || echo "emulator lock held by: $(lock_owner_line)"
 }
 running_loopbacks() { pgrep -lx pw-loopback || true; }
-WAIT_MIN="${DICTUS_EMU_WAIT_MIN:-30}"; POLL_SEC=2; STALE_MIN="${DICTUS_EMU_STALE_MIN:-45}"
+WAIT_MIN="${DICTUS_EMU_WAIT_MIN:-90}"; POLL_SEC=2; STALE_MIN="${DICTUS_EMU_STALE_MIN:-45}"
 
 # Longest session, in minutes from the start of the emulator. Why 30: SKILL.md, "The emulator lock".
 MAX_MIN="${DICTUS_EMU_MAX_MIN:-30}"; MAX_MIN_BOUND=120
@@ -122,15 +124,23 @@ other_instances_running() {
   return 1
 }
 
-# Wait (until $deadline) for a machine without emulator, Gradle daemon or taken emulator lock. Holds
-# no lock: an idle daemon of another project must not block everyone. Looks every POLL_SEC, prints
-# only when what it waits for changes.
+# Does anyone hold the machine lock? Reads the kernel's list: a try with `flock -n` could make another
+# session's try fail.
+machine_taken() {
+  local file; file="$(stat -L -c '%Hd %Ld %i' "${HEAVY_LOCK_FILE:-/tmp/dictus-gradle.lock}" 2>/dev/null)" || return 1
+  # shellcheck disable=SC2086  # three numbers
+  grep -qE "^[0-9]+: FLOCK .* $(printf '%02x:%02x:%d' $file) " /proc/locks
+}
+# Wait (until $deadline) for a machine without foreign emulator or taken emulator lock, without any
+# lock. Back to the queue as soon as someone else has the machine lock: what runs then is theirs, and
+# those who queue would all go first. Looks every POLL_SEC, prints only when what it waits for changes.
 wait_machine_idle() {
   local busy said=""
   while busy="$(busy_machine)"; [ -n "$busy" ]; do
+    if machine_taken; then echo "someone took the machine lock: queueing again"; return 0; fi
     [ "$SECONDS" -lt "$deadline" ] || die "machine still busy after $WAIT_MIN min: $(echo "$busy" | cut -c1-160)"
     if [ "$busy" != "$said" ]; then
-      echo "busy (an emulator or a Gradle daemon runs, or the emulator lock is taken), waiting:"; echo "$busy" | cut -c1-160
+      echo "busy (another emulator runs, or the emulator lock is taken), waiting:"; echo "$busy" | cut -c1-160
       said="$busy"
     fi
     sleep "$POLL_SEC"
@@ -182,8 +192,10 @@ AGAIN=99   # exit code: something else has the machine; start waits without the 
 session() {
   instance "$1"
   local start_pid="$2" busy qpid="" left result=0
-  busy="$(running_emulators; running_gradle)"
-  [ -z "$busy" ] || { echo "busy again: $(echo "$busy" | cut -c1-160)"; exit "$AGAIN"; }
+  busy="$(running_emulators)"
+  [ -z "$busy" ] || { echo "not ours, giving the machine lock back: $(echo "$busy" | cut -c1-160)"; exit "$AGAIN"; }
+  busy="$(running_gradle)"
+  [ -z "$busy" ] || echo "note: left idle by a build: $(echo "$busy" | paste -sd, | cut -c1-160)"
   trap 'running "$PPID" || reason="its heavy.sh was killed, and the machine lock with it"; exit 143' TERM INT HUP
   trap 'end_session' EXIT
   # Never wait for the emulator lock while holding the machine lock: its owner may want this one.
