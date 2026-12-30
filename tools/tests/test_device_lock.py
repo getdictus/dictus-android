@@ -172,7 +172,7 @@ class EmulatorFakes(Helpers):
         self.tool("sdk/emulator/emulator", """[ "$1" = -list-avds ] && { echo dictus_api35; exit; }
 echo $$ | tee -a "$D/pids" > "$D/qemu-pid"
 exec -a qemu-system-fake sleep 60""")
-        self.tool("jdk/bin/pgrep", 'case "$*" in "-f "*) p="$(cat "$D/qemu-pid" 2>/dev/null)" && kill -0 $p 2>/dev/null && echo $p ;; *GradleDaemon*) cat "$D/daemon" 2>/dev/null ;; esac; true')
+        self.tool("jdk/bin/pgrep", 'case "$*" in "-f "*) p="$(cat "$D/qemu-pid" 2>/dev/null)" && kill -0 $p 2>/dev/null && echo $p ;; *GradleDaemon*) [[ "$1" = *a* ]] && echo FULL COMMAND LINE; cat "$D/daemon" 2>/dev/null ;; esac; true')
         self.tool("jdk/bin/pw-loopback", """grep -o 'node.name=[a-z_0-9]*' <<<"$*" | sed 's/.*=\\(.*\\)/node.name = "\\1"/' >> "$D/nodes"
 echo $$ >> "$D/pids"
 exec -a pw-loopback sleep 60""")
@@ -279,9 +279,7 @@ while :; do /bin/sleep 0.1; done""")
         self.assertEqual((0, False), (code, self.lock.exists()), out)
 
 
-class MachineLock(EmulatorFakes):
-    """The emulator's session holds the machine lock of scripts/heavy.sh."""
-
+class MachineFakes(EmulatorFakes):
     def setUp(self):
         super().setUp()
         self.tool("sdk/platform-tools/adb", self.ANSWERS)
@@ -322,6 +320,17 @@ class MachineLock(EmulatorFakes):
         """The fake audio nodes of the round before."""
         (self.dir / "nodes").unlink(missing_ok=True)
 
+    def session_pid(self):
+        """The child of heavy.sh that is not its idle witness."""
+        holder = (self.dir / "emulator-mic/1/holder.pid").read_text().strip()
+        children = Path(f"/proc/{holder}/task/{holder}/children").read_text().split()
+        session, = [pid for pid in children if Path(f"/proc/{pid}/comm").read_text() != "tail\n"]
+        return int(session)
+
+
+class MachineLock(MachineFakes):
+    """The emulator's session holds the machine lock of scripts/heavy.sh."""
+
     def test_a_build_waits_for_the_session_and_starts_when_it_stops(self):
         self.assertEqual(0, self.mic("start", "1")[0])
         build = self.build()
@@ -331,7 +340,7 @@ class MachineLock(EmulatorFakes):
         self.assertEqual(0, code, out)
         out = build.communicate(timeout=10)[0]
         self.assertEqual((0, True), (build.returncode, (self.dir / "built").exists()), out)
-        self.assertRegex(out, r"waiting for the lock .* held by emulator-mic.sh \(pid \d+, in ")
+        self.assertRegex(out, r"waiting for the lock .* held by emulator-mic.sh \(pid \d+, in /\S+, since 20\S+ \d+:\d+\)")
 
     def test_what_the_emulator_leaves_behind_does_not_keep_the_lock(self):
         emulator = self.dir / "sdk/emulator/emulator"
@@ -355,10 +364,7 @@ class MachineLock(EmulatorFakes):
 
     def test_a_kill_of_the_session_stops_the_emulator_and_frees_the_machine(self):
         self.assertEqual(0, self.mic("start", "1")[0])
-        holder = (self.dir / "emulator-mic/1/holder.pid").read_text().strip()
-        children = Path(f"/proc/{holder}/task/{holder}/children").read_text().split()
-        session, = [pid for pid in children if Path(f"/proc/{pid}/comm").read_text() != "tail\n"]
-        os.kill(int(session), signal.SIGKILL)
+        os.kill(self.session_pid(), signal.SIGKILL)
         self.until("machine lock free", self.machine_free)
         self.until("emulator gone", lambda: not self.emulator_runs())
         code, out = self.mic("stop", "1")  # the emulator lock is left to its owner's stop or to the stale rule
@@ -413,9 +419,10 @@ class MachineLock(EmulatorFakes):
         out = start.communicate(timeout=20)[0]
         self.assertEqual(0, start.returncode, out)
         self.assertEqual("held\n", (self.dir / "order").read_text())
+        self.assertRegex(out, r"held by flock \(pid \d+, in /\S+, since at least 20\S+ \d+:\d+, when that process started")
 
     def test_waits_for_a_daemon_or_for_the_emulator_lock_without_the_machine_lock(self):
-        (self.dir / "daemon").write_text("123 java GradleDaemon\n")
+        (self.dir / "daemon").write_text("123 java\n")
         start = self.begin("one", "start", "1")
         time.sleep(1.5)
         self.assertEqual((None, True), (start.poll(), self.machine_free()))
@@ -426,6 +433,7 @@ class MachineLock(EmulatorFakes):
         self.assertEqual(0, self.call("two", "release")[0])
         out = start.communicate(timeout=20)[0]
         self.assertEqual((0, True), (start.returncode, "session=two" in out), out)
+        self.assertEqual((True, False), ("123 java (Gradle daemon)" in out, "FULL COMMAND LINE" in out), out)
 
     def test_start_under_the_machine_lock_is_refused(self):
         for wrapper in ([str(HEAVY_SH)], ["flock", str(self.machine)], ["flock", "-o", str(self.machine)]):
@@ -455,6 +463,98 @@ class MachineLock(EmulatorFakes):
         self.assertEqual((1, False), (self.begin("two", "stop", "2").wait(timeout=10), self.machine_free()))
         self.assertEqual(0, self.begin("two", "stop", "2", "--force").wait(timeout=30))
         self.assert_all_free("stop --force")
+
+
+class SessionLimit(MachineFakes):
+    """The longest session. The fake timeout notes the limit in seconds and its pid, and makes it short."""
+
+    def setUp(self):
+        super().setUp()
+        self.tool("jdk/bin/timeout", """if [ "$2" = tail ]; then
+  echo "$1" > "$D/limit"; echo $$ > "$D/clock-pid"; shift; exec /usr/bin/timeout "$(cat "$D/short" 2>/dev/null || echo 60)" "$@"
+fi
+exec /usr/bin/timeout "$@\"""")
+
+    def killed(self, *pids):
+        for pid in pids:
+            os.kill(int(pid), signal.SIGKILL)
+
+    def test_at_the_limit_all_is_given_back_in_order_and_the_next_command_says_so(self):
+        (self.dir / "short").write_text("3")
+        stranger = subprocess.Popen(["bash", "-c", "exec -a qemu-system-stranger sleep 60"], start_new_session=True)
+        self.addCleanup(stranger.wait)
+        self.addCleanup(stranger.kill)
+        self.tool("jdk/bin/rmdir", """if [ "$*" = "$D/.emulator-lock" ]; then
+  for pid in $(cat "$D/pids"); do kill -0 $pid 2>/dev/null && echo "$pid still runs"; done >> "$D/order"
+  { flock -n "$D/machine.lock" true && echo "machine free" || echo "machine held"; } >> "$D/order"
+fi
+exec /bin/rmdir "$@\"""")
+        code, out = self.mic("start", "1")
+        self.assertEqual((0, True), (code, "session limit: 30 min, until " in out), out)
+        self.assertIn(int((self.dir / "limit").read_text()), range(1770, 1801))
+        self.assert_all_free("the limit")
+        self.assertEqual("machine held\n", (self.dir / "order").read_text(), "emulator and mic first, then the emulator lock, then the machine")
+        self.assertIsNone(stranger.poll(), "another emulator was stopped")
+        why = "session ended after 0 min: limit of 30 min reached"
+        self.assertIn(why, (self.dir / "emulator-mic/1/session.log").read_text())
+        clip = self.dir / "clip.wav"
+        clip.touch()
+        for command in (["install", "1"], ["play", str(clip), "1"], ["status"], ["stop", "1"]):
+            code, out = self.mic(*command)
+            self.assertIn(why, out, command)
+        (self.dir / "short").unlink()
+        self.fresh_nodes()
+        self.assertEqual(0, self.mic("start", "1")[0])
+        self.assertNotIn("session ended", self.mic("status")[1])
+
+    def test_the_limit_cannot_be_turned_off(self):
+        for value in ("0", "121", "9999", "-1", "off", "030", ""):
+            with self.subTest(value=value):
+                code, out = self.mic("start", "1", DICTUS_EMU_MAX_MIN=value, seconds=10)
+                if value == "":  # as if unset
+                    self.assertEqual((0, True), (code, "session limit: 30 min" in out), out)
+                    self.assertEqual(0, self.mic("stop", "1")[0])
+                else:
+                    self.assertEqual((1, True, False), (code, "must be 1..120" in out, (self.dir / "qemu-pid").exists()), out)
+
+    def test_a_kill_of_what_watches_the_time_ends_the_session(self):
+        self.assertEqual(0, self.mic("start", "1")[0])
+        self.killed((self.dir / "clock-pid").read_text())
+        self.assert_all_free("SIGKILL of the clock")
+        self.assertIn("the process that watches its time was killed", self.mic("status")[1])
+
+    def test_a_kill_of_the_session_and_the_emulator_together_frees_the_machine(self):
+        self.assertEqual(0, self.mic("start", "1")[0])
+        self.killed(self.session_pid(), (self.dir / "qemu-pid").read_text())
+        self.until("machine lock free", self.machine_free)
+        self.assertEqual(0, self.mic("stop", "1")[0])
+        self.assertFalse(self.lock.exists())
+
+    def test_the_end_of_the_shell_that_ran_start_stops_nothing(self):
+        shell = self.begin("one", "-c", 'bash "$@"; echo UP; sleep 60', "_", str(MIC_SH), "start", "1", script="--norc")
+        for line in shell.stdout:
+            if line == "UP\n":
+                break
+        os.killpg(shell.pid, signal.SIGKILL)
+        shell.wait()
+        time.sleep(3)
+        self.assertEqual((True, False), (self.emulator_runs(), self.machine_free()))
+        self.assertEqual(0, self.mic("stop", "1")[0])
+        self.assert_all_free("stop")
+
+    def test_a_crash_is_named_and_the_emulator_of_the_next_session_is_left_alone(self):
+        self.assertEqual(0, self.mic("start", "1")[0])
+        self.killed((self.dir / "qemu-pid").read_text())
+        self.assert_all_free("a crash")
+        self.fresh_nodes()
+        other = self.begin("two", "start", "1")
+        out = other.communicate(timeout=25)[0]
+        self.assertEqual(0, other.returncode, out)
+        code, out = self.mic("install", "1")
+        self.assertEqual((1, True, True), (code, "session ended after 0 min: the emulator ended by itself" in out, "session=two" in out), out)
+        self.assertEqual(1, self.mic("stop", "1")[0])
+        self.assertTrue(self.emulator_runs())
+        self.assertEqual(0, self.begin("two", "stop", "1").wait(timeout=30))
 
 
 class Builds(EmulatorFakes):

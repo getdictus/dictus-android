@@ -18,6 +18,7 @@
 # usage. 73 = the lock file cannot be used. The command may exit 75 too: only the message
 # "heavy.sh: gave up ... NOT RUN" proves that nothing ran.
 #
+# - While it waits it says who holds the lock (pid, name, folder) and since when.
 # - The lock is never held while waiting for memory: release, wait, queue again.
 # - Called under the lock already (by this script, `flock`, or `exec 9>lock; flock 9`), it runs the
 #   command at once. It asks the kernel which process holds the lock, so a stale marker proves nothing.
@@ -130,12 +131,22 @@ wait_for_guests() {
   queue "$guests_fd"
 }
 
-# pid, name and folder only: a full command line may hold a secret.
+# pid, name, folder and time only: a full command line may hold a secret. The time is the one that a
+# heavy.sh wrote in the lock file when it took the lock. Any other holder wrote nothing, and what is
+# left in the file is not about it: its process started before it had the lock, and that is all we know.
 holders() {
-  local dir pid out=""
+  local dir pid out="" marker="" at="" since
+  read -r marker at 2>/dev/null <"$LOCK"
   for dir in /proc/[0-9]*; do
     pid="${dir#/proc/}"
-    holds_lock "$pid" && out="$out${out:+, }$(cat "$dir/comm" 2>/dev/null) (pid $pid, in $(readlink "$dir/cwd" 2>/dev/null))"
+    holds_lock "$pid" || continue
+    if [ "$marker" = "$pid:$(stat_field "$pid" 20)" ] && [[ "$at" =~ ^[0-9]+$ ]]; then
+      printf -v since 'since %(%F %H:%M)T' "$at"
+    else
+      since="$(ps -o etimes= -p "$pid" 2>/dev/null)"
+      printf -v since 'since at least %(%F %H:%M)T, when that process started: it may have waited first' $(( $(date +%s) - ${since:-0} ))
+    fi
+    out="$out${out:+, }$(cat "$dir/comm" 2>/dev/null) (pid $pid, in $(readlink "$dir/cwd" 2>/dev/null), $since)"
   done
   echo "${out:-nobody visible}"
 }
@@ -229,7 +240,7 @@ queue_for_lock() {
 while :; do
   if ! enough_memory; then
     [ "$(left)" -gt 0 ] || give_up memory
-    announce memory "memory ($(available_mb) MB available, $MIN_FREE_MB needed)"
+    announce memory "memory ($(available_mb) MB available, $MIN_FREE_MB needed; lock held by $(holders))"
     pause="$(left_secs)"; sleep $(( pause < MEM_POLL_SECS ? pause : MEM_POLL_SECS ))
     continue
   fi
@@ -248,8 +259,8 @@ done
 [ -z "$said" ] || say "waited $(( ($(now) - started) / 100 )) s, running $command_name"
 
 lead
-# What holders() shows for this process: "gradlew" or "emulator-mic.sh" says more than "bash".
-{ echo "${command_name##*/}" > "/proc/$$/comm"; } 2>/dev/null
+# For holders() of those who wait: "gradlew" or "emulator-mic.sh" says more than "bash", and the time.
+{ echo "${command_name##*/}" > "/proc/$$/comm"; echo "$HEAVY_LOCK_HOLDER $(date +%s)" > "$LOCK"; } 2>/dev/null
 # Last look at the clock, right before the start. 0 s has no deadline to miss: it tries once.
 [ "$WAIT_SECS" -eq 0 ] || [ "$(left)" -gt 0 ] || give_up "${said:-lock}"
 run "$@"

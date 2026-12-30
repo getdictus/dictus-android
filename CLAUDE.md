@@ -68,9 +68,10 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 
 Several agents share one Linux machine (13.5 GB of RAM). Start every Gradle command or native build with `scripts/heavy.sh <command>`, for example `scripts/heavy.sh ./gradlew test`. It takes `/tmp/dictus-gradle.lock`, waits until 4 GB are available, and gives the command's exit code back. Exit 75 with the message `heavy.sh: gave up … NOT RUN` means the wait ran out and nothing ran: do something else, then try again. The command may exit 75 too, so without that message it did run.
 
+- While it waits it says who holds the lock and since when. "since at least" is the start of a process that took the lock without `heavy.sh`.
 - Wrap the real command only. Never hold the lock in order to wait.
 - An emulator session holds this lock too, from before the boot until the emulator has stopped, so no build runs beside it. `emulator-mic.sh start` takes the lock itself, then the emulator lock, always in that order; `emulator-mic.sh stop` gives both back. Never call `start` under `heavy.sh` or `flock` (it refuses), and never boot an emulator another way.
-- **An emulator left running blocks every build of every project.** Do all the builds first (`emulator-mic.sh build`, which takes the lock by itself), start, check, and stop as soon as the check is done. A build called while your own emulator runs waits for it: stop it first.
+- **An emulator left running blocks every build of every project.** Do all the builds first (`emulator-mic.sh build`, which takes the lock by itself), start, check, and stop as soon as the check is done. A session is cut after 30 min (`DICTUS_EMU_MAX_MIN`, 120 at most). A build called while your own emulator runs waits for it: stop it first.
 - For a build in the background on a busy machine, set a longer wait on the call (default 1800 s): `HEAVY_WAIT_SECS=9000 scripts/heavy.sh ./gradlew test`.
 - Never bypass it with a bare `./gradlew`. A plain `flock /tmp/dictus-gradle.lock <command>` still excludes it.
 - Settings (`HEAVY_LOCK_FILE`, `HEAVY_MIN_FREE_MB`, `HEAVY_WAIT_SECS`): top of `scripts/heavy.sh`. Test: `scripts/test-heavy.sh`.

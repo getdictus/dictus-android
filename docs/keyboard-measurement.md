@@ -66,7 +66,8 @@ $H/emulator-mic.sh build
 
 Then boot `dictus_api35` (Pixel 4 screen, 1080 x 2280 at 440 dpi, gesture navigation),
 install Dictus and replay. Run `$H/emulator-mic.sh stop 1` as soon as the replay is done:
-until then every build of every project waits.
+until then every build of every project waits. A session is cut after 30 min: for Dictus and
+Gboard in one go, start with `DICTUS_EMU_MAX_MIN=60`.
 
 ```bash
 $H/emulator-mic.sh start 1

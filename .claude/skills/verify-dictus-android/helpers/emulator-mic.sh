@@ -16,11 +16,16 @@
 #                                    session holds the emulator lock, unless --force
 #   emulator-mic.sh status           lock owner, then per instance: pids, serial, PipeWire nodes
 # N defaults to 1; the serial is emulator-<5552+2N> (N=1 -> emulator-5554). One emulator at a
-# time on this machine (12 GB): start waits while another session holds the emulator lock, or
-# while any qemu-system or Gradle daemon runs (looks every 2 s), then for the machine lock and for
-# enough memory (heavy.sh): up to 30 min in all, and it holds neither lock while it waits. An
+# time on this machine (12 GB): start waits for enough memory and for the machine lock (heavy.sh
+# says who holds it and since when), then while any qemu-system or Gradle daemon runs or another
+# session holds the emulator lock (looks every 2 s, then queues again): up to 30 min in all, and it
+# holds neither lock while it waits. An
 # emulator lock older than 45 min with no qemu-system and no pw-loopback running is stale: lock.sh
 # acquire removes it under the lock's flock and says so.
+#
+# A session lasts DICTUS_EMU_MAX_MIN minutes at most, from the start of the emulator: then it stops
+# its emulator and its virtual mic and gives back the emulator lock, then the machine lock. The next
+# helper command of that checkout says "session ended after N min" and why.
 #
 # How the machine lock is held: heavy.sh runs `emulator-mic.sh session`, the parent of the emulator,
 # which ends when the emulator has ended, whatever ended it; it then removes the virtual mic and the
@@ -28,8 +33,8 @@
 # descriptor: no child of the emulator (netsimd, crashpad, adb) can keep it. If heavy.sh or the
 # session is killed alone, the kernel sends TERM to the emulator (pdeathsig), so that it does not
 # go on without the lock. If start dies before the end of the boot, the session stops the emulator.
-# Overrides: DICTUS_AVD (dictus_api35), DICTUS_EMU_MEMORY (2048), DICTUS_EMU_WAIT_MIN (30, 0 =
-# refuse at once), DICTUS_EMU_STALE_MIN (45), DICTUS_EMU_BOOT_TIMEOUT (300 s).
+# Overrides: DICTUS_AVD (dictus_api35), DICTUS_EMU_MEMORY (2048), DICTUS_EMU_MAX_MIN (30, at
+# most 120), DICTUS_EMU_WAIT_MIN (30, 0 = refuse at once), DICTUS_EMU_STALE_MIN (45), DICTUS_EMU_BOOT_TIMEOUT (300 s).
 set -euo pipefail
 H="$(cd "$(dirname "$0")" && pwd)"
 export DICTUS_LOCK_NAME=emulator
@@ -38,18 +43,25 @@ EMULATOR_BIN="$ANDROID_HOME/emulator/emulator"
 AVD="${DICTUS_AVD:-dictus_api35}"
 STATE_ROOT="$DICTUS_PROOFS/emulator-mic"
 # Match process names, not whole command lines: a shell whose command line merely mentions
-# "qemu-system" (an agent's own pgrep) must not count as a running emulator.
-running_emulators() { pgrep -a '^qemu-system' || true; }
-running_gradle() { pgrep -af '^[^ ]*java .*GradleDaemon' || true; }
-# What start waits for before it queues. Only lock.sh can tell that the emulator lock is stale, so
-# that lock is left out once a minute ($next_try) and tried.
+# "qemu-system" (an agent's own pgrep) must not count as a running emulator. Prints pid and name
+# only (-l): a command line may hold a secret.
+running_emulators() { pgrep -l '^qemu-system' || true; }
+running_gradle() { pgrep -lf '^[^ ]*java .*GradleDaemon' | sed 's/$/ (Gradle daemon)/' || true; }
+# What sent start away from the machine lock. Only lock.sh can tell that the emulator lock is stale,
+# so that lock alone keeps start waiting for a minute ($next_try), then it is tried again.
 next_try=0
 busy_machine() {
-  running_emulators; running_gradle
-  [ ! -d "$DICTUS_LOCK" ] || lock_is_mine || [ "$SECONDS" -ge "$next_try" ] || echo "emulator lock held by: $(lock_owner_line)"
+  local others; others="$(running_emulators; running_gradle)"
+  [ -z "$others" ] || echo "$others"
+  [ ! -d "$DICTUS_LOCK" ] || lock_is_mine || { [ -z "$others" ] && [ "$SECONDS" -ge "$next_try" ]; } \
+    || echo "emulator lock held by: $(lock_owner_line)"
 }
-running_loopbacks() { pgrep -ax pw-loopback || true; }
+running_loopbacks() { pgrep -lx pw-loopback || true; }
 WAIT_MIN="${DICTUS_EMU_WAIT_MIN:-30}"; POLL_SEC=2; STALE_MIN="${DICTUS_EMU_STALE_MIN:-45}"
+
+# Longest session, in minutes from the start of the emulator. Why 30: SKILL.md, "The emulator lock".
+MAX_MIN="${DICTUS_EMU_MAX_MIN:-30}"; MAX_MIN_BOUND=120
+ENDED="$DICTUS_SESSION_DIR/emulator-ended"   # why this session's last emulator ended, if nobody asked
 
 cmd="${1:-status}"
 holder=""   # start only: pid of its heavy.sh
@@ -67,6 +79,10 @@ live_pid() {
   [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -- "$pattern" >/dev/null && echo "$pid"
   return 0
 }
+# "session ended after N min: why; " when this session's emulator ended without `stop`, else nothing.
+ended_note() { sed 's/$/; /' "$ENDED" 2>/dev/null | tr -d '\n' || true; }
+# After the end of our session, the same port and nodes may belong to another session.
+need_session() { lock_is_mine || die "$(ended_note)no emulator of this session (emulator lock: $("$H/lock.sh" status)): start $N first"; }
 # Is pid $1 running? A zombie, which nobody has reaped yet, is not.
 running() { grep -qs ') [^ZX] ' "/proc/$1/stat"; }
 # Send signal $1 to the pid in file $2, only if it still runs $3: the pid may be someone else's by now.
@@ -140,7 +156,8 @@ build() {
 
 install_apk() {
   instance "${1:-1}"
-  booted || die "$SERIAL is not booted: start $N first"
+  need_session
+  booted || die "$(ended_note)$SERIAL is not booted: start $N first"
   [ -f "$DICTUS_APK" ] || die "no APK at $DICTUS_APK: run 'emulator-mic.sh build' first"
   unzip -l "$DICTUS_APK" | grep 'lib/x86_64/' >/dev/null || die "$DICTUS_APK has no lib/x86_64: build it with 'emulator-mic.sh build'"
   adb -s "$SERIAL" install -r "$DICTUS_APK"
@@ -157,14 +174,14 @@ undo_start() {
 
 # `emulator-mic.sh session N <pid of start>`, run by heavy.sh for start only: the parent of the
 # emulator and of the virtual mic. The machine lock is held for as long as it runs.
-watcher=""
+watcher="" reason="" launched=0
 AGAIN=99   # exit code: something else has the machine; start waits without the lock, then queues again
 session() {
   instance "$1"
-  local start_pid="$2" busy qpid=""
+  local start_pid="$2" busy qpid="" left result=0
   busy="$(running_emulators; running_gradle)"
   [ -z "$busy" ] || { echo "busy again: $(echo "$busy" | cut -c1-160)"; exit "$AGAIN"; }
-  trap 'exit 143' TERM INT HUP
+  trap 'running "$PPID" || reason="its heavy.sh was killed, and the machine lock with it"; exit 143' TERM INT HUP
   trap 'end_session' EXIT
   # Never wait for the emulator lock while holding the machine lock: its owner may want this one.
   local taken=1 answer
@@ -174,7 +191,7 @@ session() {
     case "$answer" in *"LOCK ERROR"*) exit 1 ;; *) exit "$AGAIN" ;; esac
   fi
   echo "$PPID" > "$STATE/holder.pid"
-  rm -f "$STATE/serial"   # start writes it once the emulator is up
+  rm -f "$ENDED" "$STATE/serial"   # start writes it once the emulator is up
   ( while running "$start_pid"; do sleep 1; done; [ -e "$STATE/serial" ] || kill -TERM $$ ) > /dev/null 2>&1 < /dev/null &
   watcher=$!
 
@@ -202,6 +219,7 @@ session() {
     node_exists "$SPK" || die "virtual speaker $SPK did not appear (see $STATE/speaker.log)"
   fi
 
+  launched=$SECONDS
   # Not -no-window: it selects qemu-system-*-headless, whose PulseAudio driver is a stub
   # (emulator 37.1.11: "Could not init `pa' audio driver", the guest records silence). The Qt
   # binary links libpulse; -qt-hide-window with Qt's offscreen platform keeps it windowless.
@@ -217,20 +235,32 @@ session() {
   done
   [ -n "$qpid" ] || die "no qemu-system process for port $PORT (see $STATE/emulator.log)"
   echo "$qpid" > "$STATE/emulator.pid"
+  left=$((MAX_MIN * 60 - (SECONDS - launched)))
+  echo "session limit: $MAX_MIN min, until $(date -d "+$left sec" +%H:%M) (DICTUS_EMU_MAX_MIN): the emulator is stopped then"
   echo "emulator: avd=$AVD serial=$SERIAL pid=$(cat "$STATE/emulator.pid") source=$MIC sink=$SPK (log $STATE/emulator.log)"
 
   # Nobody reads our output from here on.
   exec > "$STATE/session.log" 2>&1
-  tail --pid="$qpid" -f /dev/null &
-  wait $!
+  # Ends with the emulator, at the limit, or when it is killed itself: the session ends in every case.
+  timeout "$left" tail --pid="$qpid" -f /dev/null &
+  wait $! || result=$?
+  case "$result" in
+    0) reason="the emulator ended by itself (see $STATE/emulator.log)" ;;
+    124) reason="limit of $MAX_MIN min reached (DICTUS_EMU_MAX_MIN, at most $MAX_MIN_BOUND), emulator stopped" ;;
+    *) reason="the process that watches its time was killed, emulator stopped" ;;
+  esac
 }
 end_session() {
   trap : TERM INT HUP   # not '': the children would ignore them too
   trap - EXIT
   exec >> "$STATE/session.log" 2>&1
   [ -z "$watcher" ] || kill "$watcher" 2>/dev/null || true
+  if [ -n "$reason" ]; then
+    echo "session ended after $(((SECONDS - launched) / 60)) min: $reason, $(date '+%F %H:%M')" | tee "$ENDED" || true
+  fi
   (SESSION=1; stop "$N") || true
-  while [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ]; do sleep 1; done   # not stopped: keep the lock
+  # KILL did not end it: keep the machine lock for a last minute, not without end.
+  for _ in $(seq 1 60); do [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ] || break; sleep 1; done
 }
 
 start() {
@@ -257,12 +287,14 @@ start() {
     die "start takes the machine lock itself: call it outside scripts/heavy.sh and flock, after the build has ended"
   fi
 
+  [[ "$MAX_MIN" =~ ^[1-9][0-9]{0,2}$ ]] && [ "$MAX_MIN" -le "$MAX_MIN_BOUND" ] \
+    || die "DICTUS_EMU_MAX_MIN must be 1..$MAX_MIN_BOUND minutes, got '$MAX_MIN'"
+
   local deadline=$((SECONDS + WAIT_MIN * 60)) left line up="" result
   mkdir -p "$STATE"
   # From here a failure undoes this start (emulator, virtual mic, both locks): nothing is left half up.
   trap 'undo_start' EXIT
   while [ -z "$up" ]; do
-    wait_machine_idle
     left=$((deadline - SECONDS))
     # setsid: a Ctrl-C or the end of this terminal does not reach it, only undo_start does.
     exec 3< <(exec env -u HEAVY_LOCK_HOLDER HEAVY_WAIT_SECS=$((left > 0 ? left : 0)) setsid \
@@ -277,6 +309,7 @@ start() {
       result=0; wait "$holder" || result=$?; holder=""
       [ "$result" = "$AGAIN" ] || die "the emulator did not start (exit $result, see above)"
       next_try=$((SECONDS + 60))
+      wait_machine_idle
     fi
   done
 
@@ -299,7 +332,8 @@ start() {
 play() {
   local wav="${1:-}"; instance "${2:-1}"
   [ -f "$wav" ] || die "no WAV file '$wav'"
-  node_exists "$FEED" || die "no PipeWire node $FEED: run 'emulator-mic.sh start $N' first"
+  need_session
+  node_exists "$FEED" || die "$(ended_note)no PipeWire node $FEED: run 'emulator-mic.sh start $N' first"
   sleep 0.3   # lead-in: let the recorder settle before the first word
   echo "playing $wav -> $FEED"
   pw-play --target "$FEED" "$wav"
@@ -336,7 +370,7 @@ stop() {
     fi
     [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ] || echo "emulator $SERIAL stopped (pid $pid)"
   else
-    echo "emulator $N: not running"
+    echo "$(ended_note)emulator $N: not running"
   fi
   pid="$(live_pid "$STATE/loopback.pid" pw-loopback)"
   if [ -n "$pid" ]; then
@@ -381,6 +415,7 @@ status() {
       "$(node_exists "$SPK" && echo "$SPK" || echo -)"
   done
   [ "$found" = 1 ] || echo "no instance started from this machine yet"
+  [ ! -s "$ENDED" ] || echo "last session of this checkout: $(cat "$ENDED")"
   if [ -d "$DICTUS_LOCK" ] && [ -z "$(running_emulators)$(running_loopbacks)" ]; then
     echo "note: the lock is held but no emulator or pw-loopback runs; if its owner session is gone, it is stale:"
     echo "      check, then remove $DICTUS_LOCK by hand (lock.sh releases only its own token)"

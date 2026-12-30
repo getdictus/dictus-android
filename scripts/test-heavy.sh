@@ -5,7 +5,7 @@
 set -u
 SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 HEAVY="$(dirname "$SELF")/heavy.sh"
-groups="pass_through exclusion time_limit memory_low deadline nested detached no_gap false_markers daemons signals terminal no_flock own_folder"
+groups="pass_through exclusion time_limit memory_low deadline holder_named nested detached no_gap false_markers daemons signals terminal no_flock own_folder"
 
 if [ $# -eq 0 ]; then
   T="$(mktemp -d)" || exit 73; trap 'rm -rf "${T:?}"' EXIT
@@ -106,6 +106,26 @@ memory_low() {
   memory 8000; wait $h; check "then runs" yes "$(exists late)"
 }
 
+# Who holds the lock and since when, never a full command line.
+holder_named() {
+  local before after line
+  who() { HEAVY_WAIT_SECS=0 "$HEAVY" true 2>&1 | grep 'held by: '; }
+  before="$(date '+%F %H:%M')"
+  "$HEAVY" bash -c 'touch in; until [ -e out ]; do sleep 0.1; done' a-secret & until_true test -e in
+  after="$(date '+%F %H:%M')"; line="$(who)"
+  check "a heavy.sh: name, folder, time" yes "$(grep -qE "held by: bash \\(pid [0-9]+, in $PWD, since ($before|$after)\\)" <<<"$line" && echo yes || echo "$line")"
+  check "no arguments" 0 "$(grep -c a-secret <<<"$line")"
+  touch out; wait
+  # A plain flock writes nothing, and what heavy.sh left in the file is not about it.
+  flock -o "$L" bash -c 'touch in2; until [ -e out2 ]; do sleep 0.1; done' a-secret & until_true test -e in2
+  line="$(who)"
+  check "a plain flock: at least" yes "$(grep -qE "held by: flock \\(pid [0-9]+, in $PWD, since at least 20[-0-9]+ [0-9:]+, when that process started" <<<"$line" && echo yes || echo "$line")"
+  check "no arguments either" 0 "$(grep -c a-secret <<<"$line")"
+  memory 1000; HEAVY_WAIT_SECS=1 "$HEAVY" true 2> err
+  check "named while waiting for memory too" 1 "$(grep -c 'waiting for memory.*lock held by flock (pid' err)"
+  touch out2; wait
+}
+
 nested() {
   export HEAVY_WAIT_SECS=1
   "$HEAVY" "$HEAVY" "$HEAVY" bash -c 'exit 5'; check "nested in itself" 5 $?
@@ -179,7 +199,7 @@ false_markers() {
   check "the marker looks as expected" yes "$([[ "$stale" =~ ^[0-9]+:[0-9]+$ ]] && echo yes || echo no)"
   me="$$:$(sed 's/.*) //' /proc/$$/stat | cut -d' ' -f20)"
   touch other
-  flock "$L" bash -c 'touch taken; sleep 5' & until_true test -e taken
+  flock "$L" bash -c 'touch taken; until [ -e done ]; do sleep 0.1; done' & until_true test -e taken
   for marker in "$stale" "$me" 1 x : "1:"; do
     HEAVY_LOCK_HOLDER="$marker" HEAVY_WAIT_SECS=0 "$HEAVY" true 2>/dev/null
     check "false marker '${marker//[0-9]/N}' is no pass" 75 $?
@@ -188,7 +208,7 @@ false_markers() {
   check "holding another lock is no pass" 75 $?
   # An open descriptor that never got the lock is no pass either.
   ( exec 9>"$L"; HEAVY_WAIT_SECS=0 "$HEAVY" true 2>/dev/null ); check "descriptor open but not locked" 75 $?
-  wait
+  touch done; wait
 }
 
 daemons() {
