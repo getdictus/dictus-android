@@ -33,14 +33,19 @@ class DictationServiceStartGuardTest {
     private lateinit var controller: ServiceController<DictationService>
     private val service get() = controller.get()
 
+    // Written by the capture's read loop, read once the service is destroyed.
+    @Volatile
+    private var microphoneLeftOn = false
+
     @Before
     fun setUp() {
         shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>())
             .grantPermissions(Manifest.permission.RECORD_AUDIO)
         // Silence at roughly the real pace, ending once stopped as a real AudioRecord does: the
-        // default shadow returns at once and keeps returning after stop(). The input ends after
-        // SHORT_TAKE_CHUNKS reads, so a take stays under the 500 ms minimum even with the
-        // 300 ms the stop keeps after the tap (#516), and no engine is needed.
+        // default shadow returns at once and keeps returning after stop(). Past SHORT_TAKE_CHUNKS
+        // reads no audio comes, so a take stays under the 500 ms minimum even with the 300 ms the
+        // stop keeps after the tap (#516), and no engine is needed. That read waits for the stop: an
+        // input that ends before it is a broken microphone for the service (#525), and the take fails.
         // The provider may be asked again on every read: the count is kept per recorder.
         val reads = java.util.Collections.synchronizedMap(java.util.IdentityHashMap<AudioRecord, Int>())
         ShadowAudioRecord.setSourceProvider { record ->
@@ -48,7 +53,17 @@ class DictationServiceStartGuardTest {
                 override fun readInFloatArray(audioData: FloatArray, offsetInFloats: Int, sizeInFloats: Int, isBlocking: Boolean): Int {
                     if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) return AudioRecord.ERROR_INVALID_OPERATION
                     val count = reads.merge(record, 1, Int::plus)!!
-                    if (count > SHORT_TAKE_CHUNKS) return AudioRecord.ERROR_INVALID_OPERATION
+                    if (count > SHORT_TAKE_CHUNKS) {
+                        val until = System.nanoTime() + STOP_LIMIT_MS * 1_000_000L
+                        while (record.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
+                            if (System.nanoTime() > until) {
+                                microphoneLeftOn = true
+                                break
+                            }
+                            Thread.sleep(5)
+                        }
+                        return AudioRecord.ERROR_INVALID_OPERATION
+                    }
                     Thread.sleep(10)
                     audioData.fill(0f, offsetInFloats, offsetInFloats + sizeInFloats)
                     return sizeInFloats
@@ -63,6 +78,7 @@ class DictationServiceStartGuardTest {
         controller.destroy()
         ShadowAudioRecord.clearSource()
         LastTranscriptionStore.instance.clear()
+        assertFalse("the service left the microphone on for $STOP_LIMIT_MS ms", microphoneLeftOn)
     }
 
     /** Delivers the ACTION_START that startRecording() queued, as the system would. */
@@ -165,5 +181,8 @@ class DictationServiceStartGuardTest {
     private companion object {
         // 3 x 1365 samples: ~256 ms of audio.
         const val SHORT_TAKE_CHUNKS = 3
+
+        // Far past what a slow machine takes from a start to its stop: only a stop that never comes gets here.
+        const val STOP_LIMIT_MS = 30_000L
     }
 }
