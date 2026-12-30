@@ -59,6 +59,8 @@ class NativeTrieSuggestionEngineTest {
             scope = scope,
             produceFile = { tempFolder.newFile("native_trie.preferences_pb") },
         )
+        // One dictionary per activation here; NativeTrieBilingualTest covers the pair, on by default (#433).
+        runTest(dispatcher) { dataStore.edit { it[PreferenceKeys.KEYBOARD_BILINGUAL_AUTOCORRECT] = false } }
     }
 
     @After

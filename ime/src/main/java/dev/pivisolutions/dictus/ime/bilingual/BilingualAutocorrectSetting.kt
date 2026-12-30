@@ -20,23 +20,8 @@ object BilingualAutocorrectSetting {
     /** The setting's value when the user never touched it: on, as on iOS 2.1. */
     const val DEFAULT = true
 
-    /**
-     * Whether Settings › Keyboard shows the switch: in a debuggable build with
-     * [PreferenceKeys.DEBUG_BILINGUAL_SETTING_VISIBLE] on, until Pierre has tested it on his phone.
-     */
-    fun isRowVisible(preferences: Preferences, debuggable: Boolean): Boolean =
-        debuggable && preferences[PreferenceKeys.DEBUG_BILINGUAL_SETTING_VISIBLE] == true
-
-    /**
-     * Whether the check is asked for, before the partner rule: the debug alias
-     * [PreferenceKeys.DEBUG_BILINGUAL_AUTOCORRECT], or the visible setting.
-     */
-    fun isRequested(preferences: Preferences, debuggable: Boolean): Boolean =
-        (debuggable && preferences[PreferenceKeys.DEBUG_BILINGUAL_AUTOCORRECT] == true) ||
-            (isRowVisible(preferences, debuggable) && isChosen(preferences))
-
     /** The stored setting, [DEFAULT] when unset. */
-    fun isChosen(preferences: Preferences): Boolean =
+    private fun isChosen(preferences: Preferences): Boolean =
         preferences[PreferenceKeys.KEYBOARD_BILINGUAL_AUTOCORRECT] ?: DEFAULT
 
     /**
@@ -65,7 +50,7 @@ object BilingualAutocorrectSetting {
         KeyboardLayoutPreference.explicitLayout(preferences, language) != null ||
             TranscriptionLanguage.resolve(preferences[PreferenceKeys.TRANSCRIPTION_LANGUAGE]) == language.code
 
-    /** What the switch shows on a [keyboard] keyboard: the setting as the keyboard acts on it. */
+    /** Whether the check acts on a [keyboard] keyboard, which is also what the switch shows. */
     fun isEffective(preferences: Preferences, keyboard: SupportedLanguage): Boolean =
         isChosen(preferences) && partnerLanguage(preferences, keyboard) != null
 
