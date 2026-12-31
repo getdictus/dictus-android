@@ -68,6 +68,7 @@ time_limit() {
   check "message: holder and memory" 2 "$(grep -c -e 'held by: .*(pid' -e 'available: 8000 MB, needed: 4096' err)"
   HEAVY_WAIT_SECS=0 "$HEAVY" touch ran 2>/dev/null; check "0 s tries once" 75 $?
   # A leading zero is not octal.
+  rm -f err   # it says "waiting" already
   HEAVY_WAIT_SECS=010 HEAVY_MIN_FREE_MB=010 "$HEAVY" true 2> err & local h=$!
   until_true grep -q waiting err; check "010 is 10 s" 1 "$(grep -c 'at most 10 s' err)"
   HEAVY_WAIT_SECS=08 HEAVY_MIN_FREE_MB=08 "$HEAVY" true 2>/dev/null; check "08 waits" 0 $?
@@ -107,8 +108,9 @@ memory_low() {
 }
 
 # Memory is short when the lock comes: start "$HEAVY" "$@" (pid in h) and wait until it says so.
+# A background job empties err only once it runs: without rm, the wait may read the last round's text.
 short_with_lock() {
-  memory 8000; rm -f full
+  memory 8000; rm -f full err
   flock "$L" bash -c 'touch full; until [ -e go ]; do sleep 0.05; done; rm go' & until_true test -e full
   # Started clean: bash starts a background job with INT ignored.
   ( trap - INT; exec "$HEAVY" "$@" ) 2> err & h=$!
@@ -226,7 +228,7 @@ S
   until_true grep -q late order; check "a call after the holder's end queues" "other late" "$(paste -sd' ' order)"
 
   # A signal ends the wait for a detached call; that call goes on.
-  rm -f guest order
+  rm -f guest order err
   "$HEAVY" ./leave guest 1 2> err & local h=$!
   until_true grep -q 'keeping the lock' err; kill -TERM $h; wait $h; check "TERM while keeping the lock" 143 $?
   until_true grep -q 'guest-' order; check "the detached call goes on" "guest+ guest-" "$(paste -sd' ' order)"
