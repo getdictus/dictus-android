@@ -81,7 +81,7 @@ flock -w 30 .pixel-lock.flock sh -c 'grep -qx "token=$1" .pixel-lock/owner && rm
 
 1. Refuses to run without **this session's** lock, without the phone (`adb devices`), or if the phone is locked (`dumpsys window`: `isKeyguardShowing=true` or `mDreamingLockscreen=true`). **Never unlock the phone**: run `cleanup.sh` (it releases the lock even without a run), stop, report.
 2. Creates the run directory `/home/pierre/Dev/dictus-proofs/verify-dictus-android/<YYYYMMDD-HHMMSS>-<sha>/`, writes the session token in its `run.env` and points the session's `run` file at it (`<token> <run-dir>`): helpers resolve only a run carrying the current token, so they never touch another session's run or an older one.
-3. `tools/init-submodules.sh` (whisper.cpp from the main clone's objects, or the normal fetch) then `./gradlew assembleLibreDebug`, the GitHub flavor (#2) (log in `build.log`; ~1 min warm, longer cold: whisper.cpp is compiled by CMake).
+3. `tools/init-submodules.sh` (whisper.cpp from the main clone's objects, or the normal fetch) then `scripts/heavy.sh ./gradlew assembleLibreDebug`, the GitHub flavor (#2) (it waits for the machine lock, which is free again before the install; log in `build.log`; ~1 min warm, longer cold: whisper.cpp is compiled by CMake).
 4. `adb install -r app-libre-debug.apk` — **`-r` keeps the data. Never `adb uninstall`, never `pm clear`.** The debug keystore is shared with hermesbot, so the install updates in place.
 5. Saves the settings snapshot as `prefs-before.digest`: key names and the sha256 of each value, never a value; volatile keys (last transcription, timestamps) are skipped.
 6. Makes `dev.pivisolutions.dictus/.ime.DictusImeService` the default IME (`ime enable` + `ime set`) only if it is not already, and writes the previous IME to `run.env` for Cleanup.
@@ -230,27 +230,23 @@ With a run of this session, `cleanup.sh` copies `files/dictus.log` into it, writ
 
 ## Emulator tier (x86_64 AVD)
 
-For checks that do not need the real phone: the AVD `dictus_api35` (x86_64, API 35). The helpers above target the Pixel; on the emulator pass `-s emulator-5554` yourself. One emulator at a time on this 12 GB machine, always in this order: build under `scripts/heavy.sh`, with `./gradlew --stop` in the same call so that it cannot stop another session's build; then take `/home/pierre/Dev/dictus-proofs/.emulator-lock` with `DICTUS_LOCK_NAME=emulator helpers/lock.sh acquire <label>` (or let `emulator-mic.sh start` take it; wait while another thread holds it, never kill its emulator); then boot. Never build while the emulator runs or while you hold its lock, and never put the lock or the boot under `heavy.sh`: two sessions could block each other. To rebuild, stop the emulator and release its lock first.
+For checks that do not need the real phone: the AVD `dictus_api35` (x86_64, API 35). The helpers above target the Pixel; on the emulator pass `-s emulator-5554` yourself. One emulator at a time on this 12 GB machine, and no build beside it: `emulator-mic.sh start` takes the machine lock of `scripts/heavy.sh` (`/tmp/dictus-gradle.lock`), then the emulator lock, always in that order, and holds both until the emulator has stopped.
 
-The default debug build has **no x86_64 whisper/trie libs** (it compiles ARM only, like CI): the emulator installs it as x86_64 because AndroidX ships x86_64 libs, then whisper fails to load. Build the emulator APK with the opt-in property:
+**An emulator left running blocks every build of every project on this machine.** Build first, start, check, and stop as soon as the check is done, also when the install or the check failed. A session is cut after 30 min (below). A build that waits names the holder: `held by emulator-mic.sh (pid …, in <worktree>, since …)`. To rebuild, stop the emulator first.
+
+The default debug build has **no x86_64 whisper/trie libs** (it compiles ARM only, like CI): the emulator installs it as x86_64 because AndroidX ships x86_64 libs, then whisper fails to load. `emulator-mic.sh build` adds the opt-in property (`-Pdictus.emulatorAbi=true`):
 
 ```bash
-tools/init-submodules.sh                                  # fresh worktree: whisper.cpp, without downloading it again
-# adds lib/x86_64/libwhisper.so, libggml*.so, libdictus_trie.so; stops Gradle also after a failed build
-scripts/heavy.sh bash -c './gradlew assembleLibreDebug -Pdictus.emulatorAbi=true; rc=$?; ./gradlew --stop; exit $rc'
-DICTUS_LOCK_NAME=emulator helpers/lock.sh acquire <label>   # only now, and not under heavy.sh
-# -no-window gives a silent microphone (the headless binary has no PulseAudio input: the guest
-# records zeroes). Fine for UI checks; for a dictation use emulator-mic.sh start, which runs the
-# GUI binary with a hidden window instead.
-emulator -avd dictus_api35 -memory 2048 -no-window -no-snapshot-save -no-boot-anim -gpu swiftshader_indirect &
-adb -s emulator-5554 wait-for-device
-adb -s emulator-5554 install -r app/build/outputs/apk/libre/debug/app-libre-debug.apk
-# ... drive with Argent (udid emulator-5554), then:
-adb -s emulator-5554 emu kill
-DICTUS_LOCK_NAME=emulator helpers/lock.sh release   # releases only this session's token
+H=.claude/skills/verify-dictus-android/helpers
+tools/init-submodules.sh        # fresh worktree: whisper.cpp, without downloading it again
+$H/emulator-mic.sh build        # under heavy.sh by itself; stops Gradle also after a failed build
+$H/emulator-mic.sh start 1      # never under heavy.sh or flock: it refuses. DICTUS_AVD=<name> for another AVD
+$H/emulator-mic.sh install 1
+# ... drive with Argent (udid emulator-5554), then at once:
+$H/emulator-mic.sh stop 1
 ```
 
-Release the lock after `emu kill`, also when install or verification failed (kill the emulator first); `emulator-mic.sh stop` does both. Never remove another session's lock.
+Always boot this way, also for a check without sound: an emulator started by hand (`emulator -avd …`, Argent's `boot-device`) holds no lock, and a build would start beside it. Gradle tasks that need the emulator (`connectedDebugAndroidTest`) would wait for the lock that the emulator holds: build the test APKs first, then run them with `adb shell am instrument`. Never remove another session's lock.
 
 Release never contains x86_64 whisper/trie, with or without the property.
 
@@ -264,13 +260,13 @@ A dictation can be checked on the emulator without the Pixel and without anyone 
 ```bash
 H=.claude/skills/verify-dictus-android/helpers
 A=.claude/skills/verify-dictus-android/fixtures/audio
-scripts/heavy.sh $H/emulator-mic.sh build      # ./gradlew assembleLibreDebug -Pdictus.emulatorAbi=true, then --stop
-$H/emulator-mic.sh start 1                     # lock, virtual mic, boot; last line: SERIAL emulator-5554
+$H/emulator-mic.sh build                       # ./gradlew assembleLibreDebug -Pdictus.emulatorAbi=true, then --stop
+$H/emulator-mic.sh start 1                     # both locks, virtual mic, boot; last line: SERIAL emulator-5554
 $H/emulator-mic.sh install 1                   # install -r, Dictus as IME, RECORD_AUDIO granted
 # Argent on emulator-5554: Home → « Nouvelle dictée » (recording starts), then AT ONCE (< 1 s):
 $H/emulator-mic.sh play $A/fr-bonjour-test.wav 1
 # Argent: Stop → compare the text with $A/fr-bonjour-test.txt
-$H/emulator-mic.sh stop 1                      # emulator, virtual mic, lock; safe to run twice
+$H/emulator-mic.sh stop 1                      # emulator, virtual mic, both locks; safe to run twice
                                                # refused if another session holds the lock (--force)
 $H/emulator-mic.sh status
 ```
@@ -310,13 +306,16 @@ $H/emulator-mic.sh play "$V/elevenlabs/fr/fr-03-shopping.wav" 1
 
 Without access to that repo (no `gh` login, offline), use the espeak clips above. The French short clips are `fr-01` (spoken punctuation: « virgule », « point »), `fr-02` (numbers), `fr-03` (plain sentence) and `fr-04` (« point d'interrogation »); start with `fr-03`. Unlike the espeak clips, they have no leading silence. Seen 2026-10-21 with Tiny on the emulator (#151): two takes of `fr-03` both stopped after « … des tomates et » (WER 50% and 71%), and the start was damaged too. Tiny on the clean clip gives the whole sentence, so the guest receives truncated audio: #156. Until it is fixed, an emulator dictation proves the chain (capture, waveform, a transcription comes back), not the text, and the long clips cannot be used.
 
-**The emulator lock** is the Pixel lock's code (`lock.sh` with `DICTUS_LOCK_NAME=emulator`): atomic `mkdir`, a token unique to the session in `owner` and in the session's `token.emulator`, release by the owner only; `DICTUS_LOCK_NAME=emulator $H/lock.sh status` shows the owner. `start` adds three rules:
+**The emulator lock** is the Pixel lock's code (`lock.sh` with `DICTUS_LOCK_NAME=emulator`): atomic `mkdir`, a token unique to the session in `owner` and in the session's `token.emulator`, release by the owner only; `DICTUS_LOCK_NAME=emulator $H/lock.sh status` shows the owner. `start` adds these rules:
 
-- It waits while another session holds the lock, or while any `qemu-system` or Gradle daemon runs (looks every 2 s, prints only when that changes, gives up after 30 min; `DICTUS_EMU_WAIT_MIN=0` refuses at once). It waits for a free machine before taking the lock, so a waiting session never blocks a build.
+- It queues for the machine lock and for 4 GB of free memory, like any `heavy.sh` command (the message names the holder and since when). If a `qemu-system` that is not its own still runs, or another session holds the emulator lock, it gives the machine lock back and looks every 2 s; it queues again when they are gone, or as soon as someone else takes the machine lock. A Gradle daemon does not stop it: with the lock held no build runs, and the free memory was counted with the daemon there. 90 min in all; `DICTUS_EMU_WAIT_MIN=0` refuses at once. **Run `start` in the background: its wait blocks nobody**, as it holds neither lock meanwhile (one exception, in `heavy.sh`: when memory is short at the moment the machine lock comes, it is kept for 60 s at most).
+- **A session lasts 30 min at most**, from the start of the emulator (`start` prints until when). Then it stops its own emulator and its virtual mic, gives back the emulator lock, then the machine lock. The next `install`, `play`, `status` or `stop` of that checkout says `session ended after 30 min: …`, and `emulator-mic/<N>/session.log` too. A check cut in the middle is lost: screenshots and logs already pulled stay on the host, an unfinished recording or replay does not. Run `start` again (it queues) and redo the check from its start. For a longer one, ask before: `DICTUS_EMU_MAX_MIN=60 … start 1`, 120 at most. Basis (2026-12-30, names and times under `dictus-proofs/`): 12 dated emulator logs span 1 to 8 min; bursts of evidence files (a new one after 20 min without a file, phone runs included) have a median of 2 min, 25 min at the 95th percentile, and 4 of 177 are over 30 min.
+- The machine lock is held by `heavy.sh`, which runs `emulator-mic.sh session`, the parent of the emulator. When the emulator ends, stopped, crashed or killed, the session removes the virtual mic and the emulator lock, and the kernel frees the machine lock: no file to clean. The same happens when `start` is killed before the end of the boot. If the holder alone is killed, the machine lock is free at once and the kernel sends TERM to the emulator, which is gone a few seconds later. If the session alone was killed, run `stop`: only the emulator lock is left.
 - A lock older than 45 min while no `qemu-system` and no `pw-loopback` runs is stale: `start` passes `DICTUS_LOCK_STALE_MIN=45` to `lock.sh acquire`, which removes it and prints its owner (age from the owner's `since=`, else the directory's mtime). Stale recovery, `mkdir` and the owner write run under one `flock` on `.emulator-lock.flock`, and the owner token is read again just before removal, so two sessions never take the lock at once and none removes a lock just taken. The Pixel lock has no stale rule.
 - Every adb call of the boot loop and of `stop` has a time limit, so a stalled adb cannot keep the lock. When a process survives `stop`, it says so, exits 1 and keeps the lock and the pids: run it again.
-- `stop` refuses while another session holds the lock: it prints the owner and exits 1. `stop N --force` stops the instance anyway (only when that session is gone); the lock stays with its owner until it is stale.
-- A failed `start` undoes itself (emulator, virtual mic, lock). Hold the lock only while the emulator is in use: `stop` as soon as the check is done, then `mcp__argent__stop-all-simulator-servers { devices: ["emulator-5554"] }`.
+- `stop N` also cancels a `start N` of the same checkout that still waits or boots.
+- `stop` refuses while another session holds the lock: it prints the owner and exits 1. `stop N --force` stops the instance anyway (only when that session is gone); its holder then gives both locks back. If the holder was gone too, the emulator lock stays until it is stale.
+- A failed `start` undoes itself (emulator, virtual mic, both locks); the details are in `emulator-mic/<N>/session.log` under `$DICTUS_PROOFS`. Hold the locks only while the emulator is in use: `stop` as soon as the check is done, then `mcp__argent__stop-all-simulator-servers { devices: ["emulator-5554"] }`.
 
 ## Helpers
 
@@ -324,7 +323,7 @@ All executable, run from the repository root; all read `helpers/env.sh` (overrid
 
 | Script | Invocation | Ends with |
 | --- | --- | --- |
-| `helpers/lock.sh` | `lock.sh acquire [label]` · `lock.sh release` · `lock.sh status` | `LOCK ACQUIRED token=… session=…` / `LOCK RELEASED token=…` / `LOCK REFUSED: held by […]` / `free` |
+| `helpers/lock.sh` | `lock.sh acquire [label]` · `lock.sh release [token]` · `lock.sh status` | `LOCK ACQUIRED token=… session=…` / `LOCK RELEASED token=…` / `LOCK REFUSED: held by […]` / `free` |
 | `helpers/emulator-mic.sh` | `emulator-mic.sh build` · `start [N]` · `install [N]` · `play <wav> [N]` · `stop [N] [--force]` · `status` | `BUILT …` / `SERIAL emulator-5554` / `INSTALLED on …` / `PLAYED <clip>` / `STOPPED <N>` |
 | `helpers/launch.sh` | `launch.sh [--no-build]` | `READY serial=… run=… pid=… version=… apk_sha=…` |
 | `helpers/doctor.sh` | `doctor.sh [run-dir]` | `DOCTOR OK` / `DOCTOR FAIL <n>` |

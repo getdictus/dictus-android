@@ -8,7 +8,9 @@
 #                             (DICTUS_LOCK_POLL_SEC); prints one line per owner, not per look.
 #                             Killed halfway, it can leave a lock nobody can release: SKILL.md,
 #                             "A lock left by an interrupted acquire"
-#   lock.sh release           release it, only if its token is this session's token
+#   lock.sh release [token]   release it, only if its token is this session's token; with an
+#                             argument, only if it is also that token: a lock that this session
+#                             has taken again since stays
 #   lock.sh status            print the owner and whether it is this session
 # Emulator lock only: with DICTUS_LOCK_STALE_MIN set, acquire first, then every
 # DICTUS_LOCK_RETRY_SEC (default 60 s) while it waits, removes another session's lock older than
@@ -90,10 +92,13 @@ case "$cmd" in
       exit 1
     fi
     token="$(lock_token)"
+    if [ $# -gt 1 ] && [ "$token" != "$2" ]; then
+      echo "LOCK REFUSED: held by [$(lock_owner_line)], taken after the one to release: left in place"; exit 1
+    fi
     rm "$DICTUS_LOCK/owner" && rmdir "$DICTUS_LOCK" && rm -f "$DICTUS_SESSION_TOKEN" && echo "LOCK RELEASED token=$token" ;;
   status)
     if [ ! -d "$DICTUS_LOCK" ]; then echo "free"
     elif lock_is_mine; then echo "held by this session: $(lock_owner_line)"
     else echo "held by another session: $(lock_owner_line)"; fi ;;
-  *) echo "usage: lock.sh acquire [label] | release | status"; exit 2 ;;
+  *) echo "usage: lock.sh acquire [label] | release [token] | status"; exit 2 ;;
 esac
