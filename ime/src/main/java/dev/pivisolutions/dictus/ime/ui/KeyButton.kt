@@ -36,8 +36,8 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.isOutOfBounds
+import androidx.compose.ui.input.pointer.motionEventSpy
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
@@ -498,16 +498,22 @@ fun KeyButton(
     // touch events are resampled at each frame, and a sample extrapolated up to 8 ms past the
     // finger lands in the swipe's path (a fast m to e read "mardi" for "merci"). Unbuffered
     // dispatch delivers each event as it comes, unbatched and so never resampled, as iOS reads only
-    // `coalescedTouches`. It lasts this one touch. The filter only reads the touch-down and never
-    // takes the touch: the key's own gesture below gets every event as before. Not composed while
-    // swipe typing is off.
+    // `coalescedTouches`. It lasts this one touch. The spy only reads the touch-down: the key's own
+    // gesture below gets every event as before. Not composed while swipe typing is off.
+    //
+    // Not `pointerInteropFilter`, which shares the touch with the sibling keys: Compose then goes on
+    // past the key under the finger to a neighbour under 48 dp, grown to its minimum touch target,
+    // and one finger near their border typed both letters (#602). Remembered because the spy
+    // restarts when its function changes.
     val realSamples = if (swipeTyping != null) {
-        Modifier.pointerInteropFilter { event ->
-            if (event.actionMasked == MotionEvent.ACTION_DOWN && swipeTyping.maySwipe(currentOutput.value)) {
-                view.requestUnbufferedDispatch(event)
+        val askForRealSamples = remember(swipeTyping, view) {
+            { event: MotionEvent ->
+                if (event.actionMasked == MotionEvent.ACTION_DOWN && swipeTyping.maySwipe(currentOutput.value)) {
+                    view.requestUnbufferedDispatch(event)
+                }
             }
-            false
         }
+        Modifier.motionEventSpy(askForRealSamples)
     } else {
         Modifier
     }
