@@ -1,0 +1,40 @@
+22:21:38 installed develop.apk 7c78ec04714e813b versionName=1.5.0-611-g467da754 DEBUGGABLE
+22:22:05 capture develop-off-portrait: 2 state(s), (1080, 2280), status bar 66 px, keyboard from y=1410, field (330, 1256, 783, 1388)
+22:22:29 capture develop-off-landscape: 2 state(s), (2280, 1080), status bar 66 px, keyboard from y=354, field (330, 200, 1983, 332)
+22:22:56 capture develop-on-portrait: 2 state(s), (1080, 2280), status bar 66 px, keyboard from y=1264, field (330, 1110, 783, 1242)
+22:23:04 installed branch.apk 1041383c5844491e versionName=1.5.0-612-g3e718f2b DEBUGGABLE
+22:23:22 capture branch-off-portrait: 2 state(s), (1080, 2280), status bar 66 px, keyboard from y=1410, field (330, 1256, 783, 1388)
+22:23:22 COMPARE develop-off-portrait / branch-off-portrait: keyboard (from y=1410 / 1410) 0 px differ; whole screen below the status bar (66 px) 3423 px differ, box (331, 1238, 603, 1282), files 0/0
+22:23:39 capture branch-off-landscape: 2 state(s), (2280, 1080), status bar 66 px, keyboard from y=354, field (330, 200, 1983, 332)
+22:23:40 COMPARE develop-off-landscape / branch-off-landscape: keyboard (from y=354 / 354) 0 px differ; whole screen below the status bar (66 px) 0 px differ, box None, files 0/0
+22:24:45 toggled, settings-on.png, footer False, process 4080
+22:24:59 capture branch-on-portrait: 2 state(s), (1080, 2280), status bar 66 px, keyboard from y=1264, field (330, 1110, 783, 1242)
+22:25:14 capture branch-on-landscape: 2 state(s), (2280, 1080), status bar 66 px, keyboard from y=354, field (330, 200, 1983, 332)
+22:25:14 COMPARE branch-off-landscape / branch-on-landscape: keyboard (from y=354 / 354) 0 px differ; whole screen below the status bar (66 px) 0 px differ, box None, files 0/0
+22:25:14 COMPARE develop-on-portrait / branch-on-portrait: keyboard (from y=1264 / 1264) 10 px differ; whole screen below the status bar (66 px) 10 px differ, box (392, 2176, 687, 2186), files 0/0
+22:25:39 digits typed: '1234567890'
+22:25:42 capture typed-digits: 2 state(s), (1080, 2280), status bar 66 px, keyboard from y=1264, field (198, 1110, 783, 1242)
+22:25:44 then the letter a: '1234567890a'
+22:25:50 capture page-123: 2 state(s), (1080, 2280), status bar 66 px, keyboard from y=1264, field (198, 1110, 783, 1242)
+22:25:50 side margins, letters with the row: (6, 6) px = 2.18 dp; 123: (18, 18) px = 6.55 dp
+22:25:53 5 on the 123 page: '1234567890a5'
+22:25:58 capture back-to-letters: 2 state(s), (1080, 2280), status bar 66 px, keyboard from y=1264, field (198, 1110, 783, 1242)
+22:26:00 back, then a: '1234567890a5a'
+22:26:01 margins back on the letters: (6, 6)
+22:26:14 == note
+22:26:29 settings-on: note under the card: ['La rangée de chiffres s’affiche uniquement en mode portrait.']
+22:26:39 toggled, settings-off-again.png, process 4080
+22:26:46 settings-off-again: note under the card: none
+22:26:59 capture branch-off-again-portrait: 2 state(s), (1080, 2280), status bar 66 px, keyboard from y=1410, field (330, 1256, 783, 1388)
+22:26:59 COMPARE branch-off-portrait / branch-off-again-portrait: keyboard (from y=1410 / 1410) 0 px differ; whole screen below the status bar (66 px) 0 px differ, box None, files 0/0
+22:27:00 COMPARE develop-off-portrait / branch-off-again-portrait: keyboard (from y=1410 / 1410) 0 px differ; whole screen below the status bar (66 px) 3423 px differ, box (331, 1238, 603, 1282), files 0/0
+22:27:15 capture branch-off-again-landscape: 2 state(s), (2280, 1080), status bar 66 px, keyboard from y=354, field (330, 200, 1983, 332)
+22:27:15 COMPARE branch-off-landscape / branch-off-again-landscape: keyboard (from y=354 / 354) 0 px differ; whole screen below the status bar (66 px) 0 px differ, box None, files 0/0
+22:27:15 COMPARE develop-off-landscape / branch-off-again-landscape: keyboard (from y=354 / 354) 0 px differ; whole screen below the status bar (66 px) 0 px differ, box None, files 0/0
+22:27:15 same process: True 4080
+22:27:24 installed release.apk f554fd07eb418ac9 versionName=1.5.0-612-g3e718f2b not debuggable
+22:28:05 installed release.apk f554fd07eb418ac9 versionName=1.5.0-612-g3e718f2b not debuggable
+22:28:27 toggled, release-settings-on.png, process 6430
+22:28:34 release-settings-on: note under the card: ['La rangée de chiffres s’affiche uniquement en mode portrait.']
+22:28:51 capture release-on-portrait: 2 state(s), (1080, 2280), status bar 66 px, keyboard from y=1264, field (330, 1110, 783, 1242)
+22:30:07 COMPARE branch-on-portrait / release-on-portrait: keyboard (from y=1264 / 1264) 0 px differ; whole screen below the status bar (66 px) 0 px differ, box None, files 0/0
