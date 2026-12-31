@@ -22,20 +22,36 @@ object TranscriptLanguage {
         "mas", "isso", "são", "seu", "sua", "meu", "minha", "muito", "vou", "tem", "tenho", "quero",
     )
 
-    // WHY no word that two of these languages share ("la", "con", "por"): a tie means no language.
+    // WHY the three lists below hold no word of another counted language: a tie means no language,
+    // and « Este é um livro » would lose its "um" on an English keyboard. Left out: Portuguese
+    // "este", "esta", "porque", "hemos", "más", "sono"; French "las", "alla", "perché", "anche";
+    // English "van", "hay", "yo"; German "los", "heb", "Kost"; Italian "tengo"; "ho", in several.
     private val SPANISH_MARKERS = setOf(
-        "el", "los", "las", "pero", "muy", "esta", "este", "hay", "hemos", "yo", "más", "también",
-        "porque", "cuando", "tengo", "quiero", "estoy", "mañana", "gracias",
+        "el", "pero", "muy", "también", "cuando", "quiero", "estoy", "mañana", "gracias",
+        "veinte", "treinta", "cuarenta", "cincuenta", "sesenta",
     )
 
     private val ITALIAN_MARKERS = setOf(
-        "che", "di", "sono", "gli", "della", "nel", "alla", "è", "ho", "questo", "anche", "perché",
-        "abbiamo", "siamo", "vorrei", "domani", "grazie",
+        "che", "di", "gli", "della", "nel", "è", "questo", "abbiamo", "siamo", "vorrei", "domani", "grazie",
     )
 
     private val DUTCH_MARKERS = setOf(
-        "het", "een", "van", "ik", "niet", "dat", "voor", "zijn", "wij", "ook", "maar", "naar", "deze",
-        "heb", "heeft", "hebben", "kost", "uur",
+        "het", "een", "ik", "niet", "dat", "voor", "zijn", "wij", "ook", "maar", "naar", "deze",
+        "heeft", "hebben", "uur",
+    )
+
+    /**
+     * « Vijftig cent. » has no other Dutch word, and « cent » is a French hundred (#574). Left out:
+     * "vier", "acht" and "elf", German too, and "tien", a French word.
+     */
+    private val DUTCH_NUMBERS = setOf(
+        "twee", "drie", "vijf", "zes", "zeven", "negen", "twaalf", "dertien", "veertien", "vijftien", "zestien",
+        "zeventien", "achttien", "negentien",
+    )
+
+    /** Alone or inside a compound, which Dutch writes as one word: « vijfentwintig », « tweehonderdvijf ». */
+    private val DUTCH_NUMBER_PARTS = listOf(
+        "twintig", "dertig", "veertig", "vijftig", "zestig", "zeventig", "tachtig", "negentig", "honderd", "duizend",
     )
 
     /**
@@ -65,7 +81,9 @@ object TranscriptLanguage {
             "pt" to words.count { it in PORTUGUESE_MARKERS },
             "es" to words.count { it in SPANISH_MARKERS },
             "it" to words.count { it in ITALIAN_MARKERS },
-            "nl" to words.count { it in DUTCH_MARKERS },
+            "nl" to words.count { word ->
+                word in DUTCH_MARKERS || word in DUTCH_NUMBERS || DUTCH_NUMBER_PARTS.any { it in word }
+            },
         )
         val most = counts.values.max()
         return counts.filterValues { it == most }.keys.singleOrNull()
