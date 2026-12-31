@@ -425,11 +425,14 @@ class MachineLock(MachineFakes):
         self.assertEqual(0, start.wait(timeout=20))
 
     def test_stop_never_ends_a_session_that_starts_meanwhile(self):
-        """The next session appears at the moment stop first reads who holds the instance."""
+        """The next session appears when stop first reads who holds the instance, or right after stop
+        has checked the owner (our session, just ending, had already removed its state files)."""
         state = self.dir / "emulator-mic/1"
         state.mkdir(parents=True)
-        for ours in (True, False):  # does the emulator lock still belong to us when stop begins?
-            with self.subTest(ours=ours):
+        for ours, late in ((True, False), (False, False), (True, True)):  # is the emulator lock ours when stop begins?
+            with self.subTest(ours=ours, late=late):
+                for file in (*state.iterdir(), self.dir / "looks"):
+                    file.unlink(missing_ok=True)
                 shutil.rmtree(self.lock, ignore_errors=True)
                 if ours:
                     self.assertEqual(0, self.call("one", "acquire")[0])
@@ -439,13 +442,21 @@ class MachineLock(MachineFakes):
                     self.addCleanup(stranger.wait)
                     self.addCleanup(stranger.kill)
                 pids = "; ".join(f'echo {s.pid} > "{state}/{file}.pid"' for file, s in strangers.items())
-                self.tool("jdk/bin/cat", f'''if [[ "$*" = */holder.pid ]]; then
-  mkdir -p "$D/.emulator-lock"; echo token=next > "$D/.emulator-lock/owner"; {pids}
-fi
+                appears = f'mkdir -p "$D/.emulator-lock"; echo token=next > "$D/.emulator-lock/owner"; {pids}'
+                self.tool("jdk/bin/cat", "exec /bin/cat \"$@\"" if late else f'''if [[ "$*" = */holder.pid ]]; then {appears}; fi
 exec /bin/cat "$@"''')
+                # The second look at the owner is the check.
+                self.tool("jdk/bin/sed", f'''/bin/sed "$@"; rc=$?
+if [ {int(late)} = 1 ] && [[ "$*" = *.emulator-lock/owner ]]; then
+  echo x >> "$D/looks"; if [ $(wc -l < "$D/looks") = 2 ]; then {appears}; fi
+fi
+exit $rc''')
                 code, out = self.mic("stop", "1")
                 self.assertEqual([None, None], [s.poll() for s in strangers.values()], f"the next session was ended: {out}")
-                self.assertEqual((1, True), (code, "belongs to another session" in out), out)
+                if late:
+                    self.assertEqual((0, "token=next\n", True), (code, (self.lock / "owner").read_text(), (state / "holder.pid").exists()), out)
+                else:
+                    self.assertEqual((1, True), (code, "belongs to another session" in out), out)
 
     def test_a_failed_start_gives_both_back(self):
         self.tool("sdk/platform-tools/adb", 'case "$*" in *getprop*) flock -n "$D/machine.lock" true || touch "$D/was_held"; echo 0 ;; '

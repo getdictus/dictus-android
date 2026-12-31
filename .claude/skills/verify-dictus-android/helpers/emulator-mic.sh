@@ -380,6 +380,15 @@ play() {
   echo "PLAYED $(basename "$wav")"
 }
 
+# The end of stop: give the emulator lock back, unless another instance needs it.
+stopped() {
+  if other_instances_running; then
+    echo "emulator lock kept: instance $OTHER still runs"
+  else
+    "$H/lock.sh" release || true
+  fi
+  echo "STOPPED $N"
+}
 stop() {
   instance "${1:-1}"
   local force="${2:-}" pid token running_now cancelled=""
@@ -394,9 +403,11 @@ stop() {
     [ "$force" = --force ] || die "the emulator lock belongs to another session: [$(lock_owner_line)]. Its emulator is not yours to stop: wait for that session, or, if it is gone, run 'emulator-mic.sh stop $N --force' (if its holder is gone too, the lock stays and lock.sh acquire removes it once stale)"
     echo "warn: --force: stopping instance $N although the emulator lock belongs to [$(lock_owner_line)]" >&2
   fi
-  if [ -z "${SESSION:-}$token$running_now" ]; then
-    echo "$(ended_note)emulator $N: not running"; echo "virtual mic $N: not running"; echo "LOCK already free"
-    echo "STOPPED $N"; return 0
+  # Nothing ran: leave the state files alone. If our session is just ending, the next one may be
+  # writing them. The release is safe: lock.sh releases our own token only.
+  if [ -z "${SESSION:-}$running_now" ]; then
+    echo "$(ended_note)emulator $N: not running"; echo "virtual mic $N: not running"
+    stopped; return 0
   fi
   # A live session does it all itself, by the code below, then gives both locks back. Nothing here
   # reads the state files meanwhile: the next session may already be writing its own.
@@ -442,12 +453,7 @@ stop() {
     return 1
   fi
   rm -f "$STATE/emulator.pid" "$STATE/loopback.pid" "$STATE/speaker.pid" "$STATE/serial" "$STATE/holder.pid"
-  if other_instances_running; then
-    echo "emulator lock kept: instance $OTHER still runs"
-  else
-    "$H/lock.sh" release || true
-  fi
-  echo "STOPPED $N"
+  stopped
 }
 
 status() {
