@@ -113,6 +113,14 @@ class DeviceLock(Helpers):
         code, out = self.call("two", "release")
         self.assertEqual((1, True, True), (code, "REFUSED" in out, self.lock.exists()), out)
 
+    def test_release_with_a_token_leaves_a_newer_lock(self):
+        self.call("one", "acquire")
+        code, out = self.call("one", "release", "an-older-token")
+        self.assertEqual((1, True, True), (code, "REFUSED" in out, self.lock.exists()), out)
+        token = (self.lock / "owner").read_text().split("\n")[0].removeprefix("token=")
+        code, out = self.call("one", "release", token)
+        self.assertEqual((0, False), (code, self.lock.exists()), out)
+
     def test_zero_minutes_tries_once(self):
         self.call("one", "acquire")
         start = time.monotonic()
@@ -429,8 +437,9 @@ class MachineLock(MachineFakes):
         has checked the owner (our session, just ending, had already removed its state files)."""
         state = self.dir / "emulator-mic/1"
         state.mkdir(parents=True)
-        for ours, late in ((True, False), (False, False), (True, True)):  # is the emulator lock ours when stop begins?
-            with self.subTest(ours=ours, late=late):
+        # Is the emulator lock ours when stop begins? Is the next session one of the same checkout?
+        for ours, late, same in ((True, False, False), (False, False, False), (True, True, False), (True, True, True)):
+            with self.subTest(ours=ours, late=late, same=same):
                 for file in (*state.iterdir(), self.dir / "looks"):
                     file.unlink(missing_ok=True)
                 shutil.rmtree(self.lock, ignore_errors=True)
@@ -443,6 +452,8 @@ class MachineLock(MachineFakes):
                     self.addCleanup(stranger.kill)
                 pids = "; ".join(f'echo {s.pid} > "{state}/{file}.pid"' for file, s in strangers.items())
                 appears = f'mkdir -p "$D/.emulator-lock"; echo token=next > "$D/.emulator-lock/owner"; {pids}'
+                if same:
+                    appears += '; echo next > "$D/evidence/sessions/one/token.emulator"'
                 self.tool("jdk/bin/cat", "exec /bin/cat \"$@\"" if late else f'''if [[ "$*" = */holder.pid ]]; then {appears}; fi
 exec /bin/cat "$@"''')
                 # The second look at the owner is the check.
@@ -454,6 +465,7 @@ exit $rc''')
                 code, out = self.mic("stop", "1")
                 self.assertEqual([None, None], [s.poll() for s in strangers.values()], f"the next session was ended: {out}")
                 if late:
+                    self.assertTrue(self.lock.exists(), f"the lock of the next session was released: {out}")
                     self.assertEqual((0, "token=next\n", True), (code, (self.lock / "owner").read_text(), (state / "holder.pid").exists()), out)
                 else:
                     self.assertEqual((1, True), (code, "belongs to another session" in out), out)
@@ -512,6 +524,25 @@ exit $rc''')
             self.assertEqual((1, True), (code, "after 0 min, no emulator started. Try again later, or raise DICTUS_EMU_WAIT_MIN" in out), out)
         self.assertFalse((self.dir / "qemu-pid").exists(), "emulator started")
         self.assert_all_free("a start that gave up")
+
+    def test_no_retry_after_the_limit(self):
+        """The foreign emulator that sent start away is gone at the next look, but the time is over."""
+        pgrep = self.dir / "jdk/bin/pgrep"
+        pgrep.write_text(pgrep.read_text().replace('cat "$D/qemu" 2>/dev/null', 'cat "$D/qemu" 2>/dev/null; rm -f "$D/qemu"'))
+        (self.dir / "qemu").write_text("123 qemu-system-x86\n")
+        code, out = self.mic("start", "1", DICTUS_EMU_WAIT_MIN="0")
+        self.assertEqual((1, True, True), (code, "123 qemu-system-x86" in out, "raise DICTUS_EMU_WAIT_MIN" in out), out)
+        self.assertFalse((self.dir / "qemu-pid").exists(), "emulator started after the limit")
+        self.assert_all_free("a start that gave up")
+
+    def test_play_checks_the_owner_again_right_before_the_sound(self):
+        self.assertEqual(0, self.call("one", "acquire")[0])
+        (self.dir / "clip.wav").touch()
+        # The next session takes over while play looks for the virtual mic.
+        self.tool("jdk/bin/pw-cli", 'echo token=next > "$D/.emulator-lock/owner"; echo \'node.name = "dictus_feed_1"\'')
+        self.tool("jdk/bin/pw-play", 'touch "$D/played"')
+        code, out = self.mic("play", str(self.dir / "clip.wav"), "1")
+        self.assertEqual((1, False), (code, (self.dir / "played").exists()), out)
 
     def test_a_foreign_emulator_sends_start_away_and_back_to_the_queue(self):
         (self.dir / "qemu").write_text("123 qemu-system-x86\n")

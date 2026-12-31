@@ -173,7 +173,10 @@ install_apk() {
   booted || die "$(ended_note)$SERIAL is not booted: start $N first"
   [ -f "$DICTUS_APK" ] || die "no APK at $DICTUS_APK: run 'emulator-mic.sh build' first"
   unzip -l "$DICTUS_APK" | grep 'lib/x86_64/' >/dev/null || die "$DICTUS_APK has no lib/x86_64: build it with 'emulator-mic.sh build'"
+  # The session may have ended since, and the serial be another session's: look again before each step.
+  need_session
   adb -s "$SERIAL" install -r "$DICTUS_APK"
+  need_session
   adb -s "$SERIAL" shell pm grant "$DICTUS_PKG" android.permission.RECORD_AUDIO
   adb -s "$SERIAL" shell ime enable "$DICTUS_IME" >/dev/null
   adb -s "$SERIAL" shell ime set "$DICTUS_IME" >/dev/null
@@ -326,7 +329,7 @@ start() {
   [[ "$MAX_MIN" =~ ^[1-9][0-9]{0,2}$ ]] && [ "$MAX_MIN" -le "$MAX_MIN_BOUND" ] \
     || die "DICTUS_EMU_MAX_MIN must be 1..$MAX_MIN_BOUND minutes, got '$MAX_MIN'"
 
-  local deadline=$((SECONDS + WAIT_MIN * 60)) left line up="" result
+  local deadline=$((SECONDS + WAIT_MIN * 60)) left line up="" again="" result
   local gave_up="machine still busy after $WAIT_MIN min, no emulator started. Try again later, or raise DICTUS_EMU_WAIT_MIN"
   mkdir -p "$STATE" "$DICTUS_SESSION_DIR"
   # From here a failure undoes this start (emulator, virtual mic, both locks): nothing is left half up.
@@ -334,6 +337,8 @@ start() {
   echo $$ > "$STARTING.$$"
   while [ -z "$up" ]; do
     left=$((deadline - SECONDS))
+    # 0 makes heavy.sh try at once: for the first turn only, with DICTUS_EMU_WAIT_MIN=0.
+    [ "$left" -gt 0 ] || [ -z "$again" ] || die "$gave_up"
     # setsid: a Ctrl-C or the end of this terminal does not reach it, only undo_start does.
     exec 3< <(exec env -u HEAVY_LOCK_HOLDER HEAVY_WAIT_SECS=$((left > 0 ? left : 0)) setsid \
       "$REPO_ROOT/scripts/heavy.sh" "$H/emulator-mic.sh" session "$N" "$$" 2>&1 < /dev/null)
@@ -349,6 +354,7 @@ start() {
       [ "$result" = "$AGAIN" ] || die "the emulator did not start (exit $result, see above)"
       next_try=$((SECONDS + 60))
       wait_machine_idle
+      again=1
     fi
   done
 
@@ -375,17 +381,21 @@ play() {
   need_session
   node_exists "$FEED" || die "$(ended_note)no PipeWire node $FEED: run 'emulator-mic.sh start $N' first"
   sleep 0.3   # lead-in: let the recorder settle before the first word
+  need_session
   echo "playing $wav -> $FEED"
   pw-play --target "$FEED" "$wav"
   echo "PLAYED $(basename "$wav")"
 }
 
-# The end of stop: give the emulator lock back, unless another instance needs it.
+# The end of stop: give the emulator lock back, unless another instance needs it. Only the lock that
+# stop saw ($token): this checkout may have taken it again since, for its next session.
 stopped() {
   if other_instances_running; then
     echo "emulator lock kept: instance $OTHER still runs"
+  elif [ -z "$token" ]; then
+    echo "LOCK already free"
   else
-    "$H/lock.sh" release || true
+    "$H/lock.sh" release "$token" || true
   fi
   echo "STOPPED $N"
 }
@@ -404,7 +414,7 @@ stop() {
     echo "warn: --force: stopping instance $N although the emulator lock belongs to [$(lock_owner_line)]" >&2
   fi
   # Nothing ran: leave the state files alone. If our session is just ending, the next one may be
-  # writing them. The release is safe: lock.sh releases our own token only.
+  # writing them.
   if [ -z "${SESSION:-}$running_now" ]; then
     echo "$(ended_note)emulator $N: not running"; echo "virtual mic $N: not running"
     stopped; return 0
