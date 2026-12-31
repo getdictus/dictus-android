@@ -445,6 +445,16 @@ class MachineLock(MachineFakes):
         out = start.communicate(timeout=20)[0]
         self.assertEqual((0, True), (start.returncode, "session=two" in out), out)
 
+    def test_a_start_that_gives_up_names_its_setting(self):
+        with self.machine_taken():
+            by_lock = self.mic("start", "1", DICTUS_EMU_WAIT_MIN="0")
+        (self.dir / "qemu").write_text("123 qemu-system-x86\n")
+        by_emulator = self.mic("start", "1", DICTUS_EMU_WAIT_MIN="0")
+        for code, out in (by_lock, by_emulator):
+            self.assertEqual((1, True), (code, "after 0 min, no emulator started. Try again later, or raise DICTUS_EMU_WAIT_MIN" in out), out)
+        self.assertFalse((self.dir / "qemu-pid").exists(), "emulator started")
+        self.assert_all_free("a start that gave up")
+
     def test_a_foreign_emulator_sends_start_away_and_back_to_the_queue(self):
         (self.dir / "qemu").write_text("123 qemu-system-x86\n")
         start = self.begin("one", "start", "1")

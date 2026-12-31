@@ -139,7 +139,7 @@ wait_machine_idle() {
   local busy said=""
   while busy="$(busy_machine)"; [ -n "$busy" ]; do
     if machine_taken; then echo "someone took the machine lock: queueing again"; return 0; fi
-    [ "$SECONDS" -lt "$deadline" ] || die "machine still busy after $WAIT_MIN min: $(echo "$busy" | cut -c1-160)"
+    [ "$SECONDS" -lt "$deadline" ] || die "$gave_up: $(echo "$busy" | cut -c1-160)"
     if [ "$busy" != "$said" ]; then
       echo "busy (another emulator runs, or the emulator lock is taken), waiting:"; echo "$busy" | cut -c1-160
       said="$busy"
@@ -307,6 +307,7 @@ start() {
     || die "DICTUS_EMU_MAX_MIN must be 1..$MAX_MIN_BOUND minutes, got '$MAX_MIN'"
 
   local deadline=$((SECONDS + WAIT_MIN * 60)) left line up="" result
+  local gave_up="machine still busy after $WAIT_MIN min, no emulator started. Try again later, or raise DICTUS_EMU_WAIT_MIN"
   mkdir -p "$STATE"
   # From here a failure undoes this start (emulator, virtual mic, both locks): nothing is left half up.
   trap 'undo_start' EXIT
@@ -323,6 +324,7 @@ start() {
     exec 3<&-
     if [ -z "$up" ]; then
       result=0; wait "$holder" || result=$?; holder=""
+      [ "$result" != 75 ] || die "$gave_up (see above)"   # heavy.sh: the wait ran out
       [ "$result" = "$AGAIN" ] || die "the emulator did not start (exit $result, see above)"
       next_try=$((SECONDS + 60))
       wait_machine_idle
