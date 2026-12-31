@@ -1,0 +1,40 @@
+[2026-12-31 05:42:26] version 3bf6537cfdf9e7a52872a0d539b55d2730c44f39, changed files: 0
+[2026-12-31 05:42:26] start 2
+heavy.sh: waiting for the lock /tmp/dictus-gradle.lock held by flock (pid 1056926, in <other-project>, since at least 2026-12-31 04:30, when that process started: it may have waited first), bash (pid 1484334, in <other-project>, since at least 2026-12-31 05:41, when that process started: it may have waited first), bash (pid 1484340, in <other-project>, since at least 2026-12-31 05:41, when that process started: it may have waited first), MainThread (pid 1484342, in <other-project>, since at least 2026-12-31 05:41, when that process started: it may have waited first), at most 36000 s more
+heavy.sh: waited 2689 s, running <this-worktree>/.claude/skills/verify-dictus-android/helpers/emulator-mic.sh
+LOCK ACQUIRED token=<session>
+virtual mic: dictus_feed_2 -> dictus_mic_2 (pw-loopback pid 1619733)
+session limit: 30 min, until 06:57 (DICTUS_EMU_MAX_MIN): the emulator is stopped then
+emulator: avd=dictus_api35 serial=emulator-5556 pid=1619773 source=dictus_mic_2 sink=dictus_spk_2 (log <proofs>/emulator-mic/2/emulator.log)
+booted in ~26s
+SERIAL emulator-5556
+[2026-12-31 06:27:43] start exit 0
+  heavy.sh 1490909, emulator 1619773, virtual mic 1619733, virtual speaker 1619764
+  holder of the machine lock: 1491038; waiting: 1498845 1542250 1561474 1564886 1575818 1590808 1590891 1605467
+[2026-12-31 06:27:43] install 2
+Performing Streamed Install
+Success
+INSTALLED on emulator-5556: versionName=1.5.0-575-gc548fc4d, IME dev.pivisolutions.dictus/.ime.DictusImeService
+[2026-12-31 06:27:51] install exit 0
+  on the emulator: versionName=1.5.0-575-gc548fc4d
+  keyboard: dev.pivisolutions.dictus/.ime.DictusImeService
+[2026-12-31 06:27:52] stop 2
+emulator emulator-5556 and virtual mic dictus_mic_2 stopped, both locks given back
+STOPPED 2
+[2026-12-31 06:27:53] stop exit 0
+  heavy.sh (pid 1490909): gone
+  emulator (pid 1619773): gone
+  virtual-mic (pid 1619733): gone
+  virtual-speaker (pid 1619764): gone
+  machine lock: was held by pid 1490909, now by: 1498845
+  processes of this session: python3(1491947)
+  files emulator-start-2.*: 0
+  emulator lock: free
+  instance 1: emulator=down serial=emulator-5554 booted=no pw-loopback=down nodes=-/-/-
+  instance 2: emulator=down serial=emulator-5556 booted=no pw-loopback=down nodes=-/-/-
+  PipeWire nodes of instance 2: 0
+-- after its turn has passed, the start cancelled in part 1:
+  its log, lines that take a lock or boot: 0; last lines:
+heavy.sh: waiting for the lock /tmp/dictus-gradle.lock held by flock (pid 1056926, in <other-project>, since at least 2026-12-31 04:30, when that process started: it may have waited first), bash (pid 1484334, in <home>
+start failed: undoing
+PART 2 END
