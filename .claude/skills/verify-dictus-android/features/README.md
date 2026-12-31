@@ -77,7 +77,7 @@ Every iOS ID (the 186 of the iOS « All IDs » table, same order: 18 features, 1
 | [`voice-notes`](voice-notes.md) | Pro | partial — no Smart Mode, no voice-note language setting | no |
 | [`typing.autocorrect`](typing.autocorrect.md) | Free | present | no |
 | [`typing.learned-words`](typing.learned-words.md) | Free | present | no |
-| [`keyboard.languages`](keyboard.languages.md) | Free | partial — panel and layout pills behind `debug_keyboard_panel` (#191), number row behind its switch (#135) | no |
+| [`keyboard.languages`](keyboard.languages.md) | Free | partial — panel and layout pills behind `debug_keyboard_panel` (#191) | no |
 | [`keyboard.emoji`](keyboard.emoji.md) | Free | partial — the keyboard bar disappears while picking (#139) | no |
 | [`feedback.sounds-haptics`](feedback.sounds-haptics.md) | Free | present | no |
 | `live-activity` | N/A | iOS-only (N/A) | no |
@@ -164,7 +164,7 @@ Every iOS ID (the 186 of the iOS « All IDs » table, same order: 18 features, 1
 | `learned-words.reset` | Free | present — Réglages → Clavier, with confirmation (#194) | no |
 | `keyboard.language-switch` | Free | present — tap on ☰ (FR→EN→ES→DE); with `debug_keyboard_panel` on, the tap opens the panel (#191) | no |
 | `keyboard.layout` | Free | partial — one layout per language, QWERTZ for German (#134); no picker until #191 | no |
-| `keyboard.number-row` | Free | absent | no |
+| `keyboard.number-row` | Free | present — Réglages → Clavier, off by default, portrait only (#135) | no |
 | `keyboard.default-page` | Free | retired (#288) — the keyboard always opens on letters; iOS removes it in getdictus/dictus-ios#888, not shipped yet | no |
 | `keyboard.transcription-language` | Free | present — « Suivre la langue du clavier » (default, #186), `Automatique` or a fixed language | no |
 | `keyboard.open-app` | Free | present — long press on ☰ → Settings, back arrow or back gesture → the typing app (#416) | no |

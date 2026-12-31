@@ -492,7 +492,7 @@ class DictusImeService : LifecycleInputMethodService() {
     // Its trail (#432): drawn only while swipe typing is on and its own switch is on too.
     private val swipeTrail by lazy { SwipeTrail() }
     private val _swipeTrailEnabled = MutableStateFlow(false)
-    // The number row (#135): off unless NumberRowSetting says on (debuggable builds only for now).
+    // The number row (#135): off unless the user asked for it, see NumberRowSetting.
     private val _numberRowEnabled = MutableStateFlow(false)
     // iOS 2.1 typing fixes (#443): off unless their debug switch is on in a debuggable build.
     private val _iosTypingFixesEnabled = MutableStateFlow(false)
@@ -786,7 +786,7 @@ class DictusImeService : LifecycleInputMethodService() {
         bindingScope.launch {
             val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
             entryPoint.dataStore().data
-                .map { NumberRowSetting.isEnabled(it, debuggable) }
+                .map { NumberRowSetting.isEnabled(it) }
                 .distinctUntilChanged()
                 .collect { enabled ->
                     _numberRowEnabled.value = enabled
