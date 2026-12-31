@@ -1,0 +1,258 @@
+
+## portrait, develop swipe-off
+  sweepH/r¦t                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] t
+  sweepH/f¦g                 53 px, 0 not one letter   [-26..-1] f  [+0..+26] g
+  sweepH/c¦v                 53 px, 0 not one letter   [-26..+0] c  [+1..+26] v
+  sweepV/r/f                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] f
+  sweepV/f/x                 53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  sweepV/f/x at 1 quarter    53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  control/r                  {'r': 4}
+  control/f                  {'f': 4}
+  control/v                  {'nothing': 1, 'v': 3}
+  control/t                  {'nothing': 1, 't': 3}
+  control/g                  {'vtg': 1, 'g': 3}
+  control/b                  {'b': 4}
+
+## portrait, develop swipe-on
+  sweepH/r¦t                 53 px, 12 not one letter   [-26..-1] r  [+0..+11] rt  [+12..+26] t
+  sweepH/f¦g                 53 px, 12 not one letter   [-26..-1] f  [+0..+11] fg  [+12..+26] g
+  sweepH/c¦v                 53 px, 12 not one letter   [-26..+0] c  [+1..+12] cv  [+13..+26] v
+  sweepV/r/f                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] f
+  sweepV/f/x                 53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  sweepV/f/x at 1 quarter    53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  two fingers: 80 gestures, wrong: none
+  control/r                  {'r': 4}
+  control/f                  {'f': 4}
+  control/v                  {'v': 4}
+  control/t                  {'nothing': 1, 't': 3}
+  control/g                  {'nothing': 1, 'g': 3}
+  control/b                  {'b': 4}
+  swipe/merci fast           {'merci': 12}
+  swipe/merci 120 Hz         {'merci': 12}
+
+## portrait, develop+576 swipe-off
+  sweepH/r¦t                 53 px, 0 not one letter   [-26..+1] r  [+2..+26] t
+  sweepH/f¦g                 53 px, 0 not one letter   [-26..+1] f  [+2..+26] g
+  sweepH/c¦v                 53 px, 0 not one letter   [-26..+1] c  [+2..+26] v
+  sweepV/r/f                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] f
+  sweepV/f/x                 53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  sweepV/f/x at 1 quarter    53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  control/r                  {'r': 3, 'nothing': 1}
+  control/f                  {'f': 4}
+  control/v                  {'v': 4}
+  control/t                  {'t': 4}
+  control/g                  {'g': 4}
+  control/b                  {'nothing': 1, 'b': 3}
+
+## portrait, develop+576 swipe-on
+  sweepH/r¦t                 53 px, 13 not one letter   [-26..+1] r  [+2..+14] rt  [+15..+26] t
+  sweepH/f¦g                 53 px, 13 not one letter   [-26..+1] f  [+2..+14] fg  [+15..+26] g
+  sweepH/c¦v                 53 px, 13 not one letter   [-26..+1] c  [+2..+14] cv  [+15..+26] v
+  sweepV/r/f                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] f
+  sweepV/f/x                 53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  sweepV/f/x at 1 quarter    53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  two fingers: 80 gestures, wrong: none
+  control/r                  {'r': 4}
+  control/f                  {'f': 4}
+  control/v                  {'v': 4}
+  control/t                  {'nothing': 1, 't': 3}
+  control/g                  {'nothing': 1, 'g': 3}
+  control/b                  {'b': 4}
+  swipe/merci fast           {'merci': 12}
+  swipe/merci 120 Hz         {'merci': 12}
+
+## portrait, fix swipe-off
+  sweepH/r¦t                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] t
+  sweepH/f¦g                 53 px, 0 not one letter   [-26..-1] f  [+0..+26] g
+  sweepH/c¦v                 53 px, 0 not one letter   [-26..+0] c  [+1..+26] v
+  sweepV/r/f                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] f
+  sweepV/f/x                 53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  sweepV/f/x at 1 quarter    53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  control/r                  {'r': 4}
+  control/f                  {'f': 4}
+  control/v                  {'nothing': 1, 'v': 3}
+  control/t                  {'nothing': 1, 't': 3}
+  control/g                  {'vtg': 1, 'g': 3}
+  control/b                  {'b': 4}
+
+## portrait, fix swipe-on
+  sweepH/r¦t                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] t
+  sweepH/f¦g                 53 px, 0 not one letter   [-26..-1] f  [+0..+26] g
+  sweepH/c¦v                 53 px, 0 not one letter   [-26..+0] c  [+1..+26] v
+  sweepV/r/f                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] f
+  sweepV/f/x                 53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  sweepV/f/x at 1 quarter    53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  two fingers: 80 gestures, wrong: none
+  control/r                  {'r': 4}
+  control/f                  {'f': 4}
+  control/v                  {'nothing': 1, 'v': 3}
+  control/t                  {'nothing': 1, 't': 3}
+  control/g                  {'vtg': 1, 'g': 3}
+  control/b                  {'b': 4}
+  swipe/merci fast           {'merci': 12}
+  swipe/merci 120 Hz         {'merci': 12}
+
+## portrait, fix+576 swipe-off
+  sweepH/r¦t                 53 px, 0 not one letter   [-26..+1] r  [+2..+26] t
+  sweepH/f¦g                 53 px, 0 not one letter   [-26..+1] f  [+2..+26] g
+  sweepH/c¦v                 53 px, 0 not one letter   [-26..+1] c  [+2..+26] v
+  sweepV/r/f                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] f
+  sweepV/f/x                 53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  sweepV/f/x at 1 quarter    53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  control/r                  {'r': 4}
+  control/f                  {'f': 4}
+  control/v                  {'v': 4}
+  control/t                  {'t': 4}
+  control/g                  {'nothing': 1, 'g': 3}
+  control/b                  {'nothing': 1, 'b': 3}
+
+## portrait, fix+576 swipe-on
+  sweepH/r¦t                 53 px, 0 not one letter   [-26..+1] r  [+2..+26] t
+  sweepH/f¦g                 53 px, 0 not one letter   [-26..+1] f  [+2..+26] g
+  sweepH/c¦v                 53 px, 0 not one letter   [-26..+1] c  [+2..+26] v
+  sweepV/r/f                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] f
+  sweepV/f/x                 53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  sweepV/f/x at 1 quarter    53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  two fingers: 80 gestures, wrong: none
+  control/r                  {'r': 4}
+  control/f                  {'f': 4}
+  control/v                  {'nothing': 1, 'v': 3}
+  control/t                  {'nothing': 1, 't': 3}
+  control/g                  {'vtg': 1, 'g': 3}
+  control/b                  {'b': 4}
+  swipe/merci fast           {'merci': 12}
+  swipe/merci 120 Hz         {'merci': 12}
+
+## landscape, develop swipe-off
+  sweepH/r¦t                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] t
+  sweepH/f¦g                 53 px, 0 not one letter   [-26..-1] f  [+0..+26] g
+  sweepH/c¦v                 53 px, 0 not one letter   [-26..+0] c  [+1..+26] v
+  sweepV/r/f                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] f
+  sweepV/f/x                 53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  sweepV/f/x at 1 quarter    53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  control/r                  {'r': 3, 'br': 1}
+  control/f                  {'f': 4}
+  control/v                  {'v': 4}
+  control/t                  {'t': 4}
+  control/g                  {'g': 4}
+  control/b                  {'b': 3, 'nothing': 1}
+
+## landscape, develop swipe-on
+  sweepH/r¦t                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] t
+  sweepH/f¦g                 53 px, 0 not one letter   [-26..-1] f  [+0..+26] g
+  sweepH/c¦v                 53 px, 0 not one letter   [-26..+0] c  [+1..+26] v
+  sweepV/r/f                 53 px, 11 not one letter   [-26..-1] r  [+0..+10] rf  [+11..+26] f
+  sweepV/f/x                 53 px, 11 not one letter   [-26..-1] f  [+0..+10] fx  [+11..+26] x
+  sweepV/f/x at 1 quarter    53 px, 11 not one letter   [-26..-1] f  [+0..+10] fx  [+11..+26] x
+  two fingers: 80 gestures, wrong: none
+  control/r                  {'r': 4}
+  control/f                  {'f': 4}
+  control/v                  {'v': 4}
+  control/t                  {'t': 4}
+  control/g                  {'nothing': 1, 'g': 3}
+  control/b                  {'gb': 1, 'b': 3}
+
+## landscape, develop+576 swipe-off
+  sweepH/r¦t                 53 px, 0 not one letter   [-26..-2] r  [-1..+26] t
+  sweepH/f¦g                 53 px, 0 not one letter   [-26..-2] f  [-1..+26] g
+  sweepH/c¦v                 53 px, 0 not one letter   [-26..-2] c  [-1..+26] v
+  sweepV/r/f                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] f
+  sweepV/f/x                 53 px, 0 not one letter   [-26..-2] f  [-1..+26] x
+  sweepV/f/x at 1 quarter    53 px, 0 not one letter   [-26..-2] f  [-1..+26] x
+  control/r                  {'r': 3, 'nothing': 1}
+  control/f                  {'nothing': 1, 'rf': 1, 'f': 2}
+  control/v                  {'v': 4}
+  control/t                  {'t': 4}
+  control/g                  {'g': 4}
+  control/b                  {'b': 4}
+
+## landscape, develop+576 swipe-on
+  sweepH/r¦t                 53 px, 0 not one letter   [-26..-2] r  [-1..+26] t
+  sweepH/f¦g                 53 px, 0 not one letter   [-26..-2] f  [-1..+26] g
+  sweepH/c¦v                 53 px, 0 not one letter   [-26..-2] c  [-1..+26] v
+  sweepV/r/f                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] f
+  sweepV/f/x                 53 px, 18 not one letter   [-26..-2] f  [-1..+16] fx  [+17..+26] x
+  sweepV/f/x at 1 quarter    53 px, 18 not one letter   [-26..-2] f  [-1..+16] fx  [+17..+26] x
+  two fingers: 80 gestures, wrong: none
+  control/r                  {'r': 4}
+  control/f                  {'f': 4}
+  control/v                  {'v': 4}
+  control/t                  {'t': 4}
+  control/g                  {'nothing': 1, 'g': 3}
+  control/b                  {'b': 4}
+
+## landscape, fix swipe-off
+  sweepH/r¦t                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] t
+  sweepH/f¦g                 53 px, 0 not one letter   [-26..-1] f  [+0..+26] g
+  sweepH/c¦v                 53 px, 0 not one letter   [-26..+0] c  [+1..+26] v
+  sweepV/r/f                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] f
+  sweepV/f/x                 53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  sweepV/f/x at 1 quarter    53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  control/r                  {'r': 4}
+  control/f                  {'f': 4}
+  control/v                  {'v': 4}
+  control/t                  {'nothing': 1, 't': 3}
+  control/g                  {'tg': 1, 'g': 3}
+  control/b                  {'b': 4}
+
+## landscape, fix swipe-on
+  sweepH/r¦t                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] t
+  sweepH/f¦g                 53 px, 0 not one letter   [-26..-1] f  [+0..+26] g
+  sweepH/c¦v                 53 px, 0 not one letter   [-26..+0] c  [+1..+26] v
+  sweepV/r/f                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] f
+  sweepV/f/x                 53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  sweepV/f/x at 1 quarter    53 px, 0 not one letter   [-26..-1] f  [+0..+26] x
+  two fingers: 80 gestures, wrong: none
+  control/r                  {'r': 4}
+  control/f                  {'nothing': 1, 'f': 3}
+  control/v                  {'v': 4}
+  control/t                  {'nothing': 1, 't': 3}
+  control/g                  {'g': 4}
+  control/b                  {'b': 4}
+
+## landscape, fix+576 swipe-off
+  sweepH/r¦t                 53 px, 0 not one letter   [-26..-2] r  [-1..+26] t
+  sweepH/f¦g                 53 px, 0 not one letter   [-26..-2] f  [-1..+26] g
+  sweepH/c¦v                 53 px, 0 not one letter   [-26..-2] c  [-1..+26] v
+  sweepV/r/f                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] f
+  sweepV/f/x                 53 px, 0 not one letter   [-26..-2] f  [-1..+26] x
+  sweepV/f/x at 1 quarter    53 px, 0 not one letter   [-26..-2] f  [-1..+26] x
+  control/r                  {'r': 4}
+  control/f                  {'f': 4}
+  control/v                  {'v': 4}
+  control/t                  {'t': 4}
+  control/g                  {'nothing': 1, 'g': 3}
+  control/b                  {'b': 4}
+
+## landscape, fix+576 swipe-on
+  sweepH/r¦t                 53 px, 0 not one letter   [-26..-2] r  [-1..+26] t
+  sweepH/f¦g                 53 px, 0 not one letter   [-26..-2] f  [-1..+26] g
+  sweepH/c¦v                 53 px, 0 not one letter   [-26..-2] c  [-1..+26] v
+  sweepV/r/f                 53 px, 0 not one letter   [-26..-1] r  [+0..+26] f
+  sweepV/f/x                 53 px, 0 not one letter   [-26..-2] f  [-1..+26] x
+  sweepV/f/x at 1 quarter    53 px, 0 not one letter   [-26..-2] f  [-1..+26] x
+  two fingers: 80 gestures, wrong: none
+  control/r                  {'r': 4}
+  control/f                  {'nothing': 1, 'f': 3}
+  control/v                  {'nothing': 1, 'v': 3}
+  control/t                  {'vt': 1, 't': 3}
+  control/g                  {'g': 4}
+  control/b                  {'b': 4}
+
+## total
+  portrait, develop swipe-off              0 of 318 taps did not type one letter
+  portrait, develop swipe-on               36 of 318 taps did not type one letter
+  portrait, develop+576 swipe-off          0 of 318 taps did not type one letter
+  portrait, develop+576 swipe-on           39 of 318 taps did not type one letter
+  portrait, fix swipe-off                  0 of 318 taps did not type one letter
+  portrait, fix swipe-on                   0 of 318 taps did not type one letter
+  portrait, fix+576 swipe-off              0 of 318 taps did not type one letter
+  portrait, fix+576 swipe-on               0 of 318 taps did not type one letter
+  landscape, develop swipe-off             0 of 318 taps did not type one letter
+  landscape, develop swipe-on              33 of 318 taps did not type one letter
+  landscape, develop+576 swipe-off         0 of 318 taps did not type one letter
+  landscape, develop+576 swipe-on          36 of 318 taps did not type one letter
+  landscape, fix swipe-off                 0 of 318 taps did not type one letter
+  landscape, fix swipe-on                  0 of 318 taps did not type one letter
+  landscape, fix+576 swipe-off             0 of 318 taps did not type one letter
+  landscape, fix+576 swipe-on              0 of 318 taps did not type one letter

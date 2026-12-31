@@ -1,0 +1,14 @@
+# :ime:testDebugUnitTest, OneFingerOneLetterUiTest and SwipeRealSamplesUiTest, on 01a7c720 (with the fix)
+
+OneFingerOneLetterUiTest: 7 tests, 0 failures, 0 errors
+  pass  landscape, swipe typing off, one finger between two letters types the nearest
+  pass  two fingers landing 0 to 100 ms apart type two letters in order
+  pass  landscape, swipe typing on, one finger between two letters of a row types the nearest
+  pass  landscape, swipe typing on, one finger between two rows types the nearest letter
+  pass  portrait, swipe typing on, one finger between two letters of a row types the nearest
+  pass  portrait, swipe typing off, one finger between two letters types the nearest
+  pass  portrait, swipe typing on, one finger between two rows types the nearest letter
+
+SwipeRealSamplesUiTest: 1 tests, 0 failures, 0 errors
+  pass  a fast m-e-r-c-i swipe reads merci from its real samples
+  SWIPE479 unbuffered=true readings=[merci, perçu, menu, mercredi, Lego, midi, prévu, métro]

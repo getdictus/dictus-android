@@ -1,0 +1,18 @@
+# :ime:testDebugUnitTest, OneFingerOneLetterUiTest and SwipeRealSamplesUiTest, on ce89f462 (the new test on develop 8aa8469b, no fix)
+
+OneFingerOneLetterUiTest: 7 tests, 4 failures, 0 errors
+  pass  landscape, swipe typing off, one finger between two letters types the nearest
+  FAIL  two fingers landing 0 to 100 ms apart type two letters in order
+        org.junit.ComparisonFailure: tr, 0 ms apart, from Offset(442.5, 79.5) to Offset(420.5, 79.5) expected:<[tr]> but was:<[rt]>
+  FAIL  landscape, swipe typing on, one finger between two letters of a row types the nearest
+        java.lang.AssertionError: every pixel types one letter, the nearest key's expected:<[]> but was:<[c/v 0px: c+v]>
+  FAIL  landscape, swipe typing on, one finger between two rows types the nearest letter
+        java.lang.AssertionError: every pixel types one letter, the nearest key's expected:<[]> but was:<[r/f 0px: r+f, r/f 1px: r+f, r/f 2px: r+f, r/f 3px: r+f, r/f 4px: r+f, r/f 5px: r+f, r/f 6px: r+f, r/f 7px: r+f, r/f 8px: r+f, r/f 9px: r+f, r/f 10px: r+f, f/x 0px: f+x, f/x 1px: f+x, f/x 2px: f+x, f/x 3px: f+x, f/x 4px: f+x, f/x 5px: f+x, f/x 6px: f+x, f/x 7px: f+x, f/x 8px: f+x, f/x 9px: f+x, f/x 10px: f+x]>
+  FAIL  portrait, swipe typing on, one finger between two letters of a row types the nearest
+        java.lang.AssertionError: every pixel types one letter, the nearest key's expected:<[]> but was:<[r/t 1px: r+t, r/t 2px: r+t, r/t 3px: r+t, r/t 4px: r+t, r/t 5px: r+t, r/t 6px: r+t, r/t 7px: r+t, r/t 8px: r+t, r/t 9px: r+t, r/t 10px: r+t, r/t 11px: r+t, r/t 12px: r+t, f/g 1px: f+g, f/g 2px: f+g, f/g 3px: f+g, f/g 4px: f+g, f/g 5px: f+g, f/g 6px: f+g, f/g 7px: f+g, f/g 8px: f+g, f/g 9px: f+g, f/g 10px: f+g, f/g 11px: f+g, f/g 12px: f+g, c/v 0px: c+v, c/v 1px: c+v, c/v 2px: c+v, c/v 3px: c+v, c/v 4px: c+v, c/v 5px: c+v, c/v 6px: c+v, c/v 7px: c+v, c/v 8px: c+v, c/v 9px: c+v, c/v 10px: c+v, c/v 11px: c+v]>
+  pass  portrait, swipe typing off, one finger between two letters types the nearest
+  pass  portrait, swipe typing on, one finger between two rows types the nearest letter
+
+SwipeRealSamplesUiTest: 1 tests, 0 failures, 0 errors
+  pass  a fast m-e-r-c-i swipe reads merci from its real samples
+  SWIPE479 unbuffered=true readings=[merci, perçu, menu, mercredi, Lego, midi, prévu, métro]

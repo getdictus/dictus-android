@@ -1,0 +1,446 @@
+control	control/r/0	420	R
+control	control/f/0	74	f
+control	control/v/0	85	V
+control	control/t/0	85	-
+control	control/g/0	78	-
+control	control/b/0	1163	B
+control	control/r/1	81	R
+control	control/f/1	118	F
+control	control/v/1	84	V
+control	control/t/1	86	T
+control	control/g/1	82	g
+control	control/b/1	83	B
+control	control/r/2	86	R
+control	control/f/2	78	F
+control	control/v/2	87	V
+control	control/t/2	2285	T
+control	control/g/2	88	G
+control	control/b/2	2458	B
+control	control/r/3	222	R
+control	control/f/3	74	F
+control	control/v/3	92	V
+control	control/t/3	80	T
+control	control/g/3	101	G
+control	control/b/3	434	B
+sweep	sweepH/r¦t/-26	84	R
+sweep	sweepH/r¦t/-25	101	R
+sweep	sweepH/r¦t/-24	88	R
+sweep	sweepH/r¦t/-23	332	R
+sweep	sweepH/r¦t/-22	2008	R
+sweep	sweepH/r¦t/-21	768	R
+sweep	sweepH/r¦t/-20	1829	R
+sweep	sweepH/r¦t/-19	86	R
+sweep	sweepH/r¦t/-18	189	R
+sweep	sweepH/r¦t/-17	80	R
+sweep	sweepH/r¦t/-16	420	R
+sweep	sweepH/r¦t/-15	109	R
+sweep	sweepH/r¦t/-14	82	r
+sweep	sweepH/r¦t/-13	98	R
+sweep	sweepH/r¦t/-12	113	R
+sweep	sweepH/r¦t/-11	83	R
+sweep	sweepH/r¦t/-10	295	R
+sweep	sweepH/r¦t/-9	76	R
+sweep	sweepH/r¦t/-8	79	R
+sweep	sweepH/r¦t/-7	80	r
+sweep	sweepH/r¦t/-6	1071	R
+sweep	sweepH/r¦t/-5	91	R
+sweep	sweepH/r¦t/-4	92	R
+sweep	sweepH/r¦t/-3	77	R
+sweep	sweepH/r¦t/-2	78	R
+sweep	sweepH/r¦t/-1	1108	R
+sweep	sweepH/r¦t/+0	91	R␟RT
+sweep	sweepH/r¦t/+1	100	R␟RT
+sweep	sweepH/r¦t/+2	219	R␟RT
+sweep	sweepH/r¦t/+3	86	R␟RT
+sweep	sweepH/r¦t/+4	478	R␟RT
+sweep	sweepH/r¦t/+5	256	R␟RT
+sweep	sweepH/r¦t/+6	91	R␟RT
+sweep	sweepH/r¦t/+7	84	R␟RT
+sweep	sweepH/r¦t/+8	80	R␟RT
+sweep	sweepH/r¦t/+9	878	R␟RT
+sweep	sweepH/r¦t/+10	510	R␟RT
+sweep	sweepH/r¦t/+11	1440	R␟RT
+sweep	sweepH/r¦t/+12	660	T
+sweep	sweepH/r¦t/+13	2797	T
+sweep	sweepH/r¦t/+14	86	T
+sweep	sweepH/r¦t/+15	87	T
+sweep	sweepH/r¦t/+16	82	T
+sweep	sweepH/r¦t/+17	88	T
+sweep	sweepH/r¦t/+18	90	T
+sweep	sweepH/r¦t/+19	86	T
+sweep	sweepH/r¦t/+20	103	T
+sweep	sweepH/r¦t/+21	87	T
+sweep	sweepH/r¦t/+22	91	T
+sweep	sweepH/r¦t/+23	1167	T
+sweep	sweepH/r¦t/+24	88	T
+sweep	sweepH/r¦t/+25	89	T
+sweep	sweepH/r¦t/+26	77	T
+sweep	sweepH/f¦g/-26	87	F
+sweep	sweepH/f¦g/-25	87	F
+sweep	sweepH/f¦g/-24	93	F
+sweep	sweepH/f¦g/-23	100	F
+sweep	sweepH/f¦g/-22	115	F
+sweep	sweepH/f¦g/-21	112	F
+sweep	sweepH/f¦g/-20	720	F
+sweep	sweepH/f¦g/-19	87	F
+sweep	sweepH/f¦g/-18	91	F
+sweep	sweepH/f¦g/-17	84	F
+sweep	sweepH/f¦g/-16	93	F
+sweep	sweepH/f¦g/-15	168	F
+sweep	sweepH/f¦g/-14	78	f
+sweep	sweepH/f¦g/-13	96	F
+sweep	sweepH/f¦g/-12	76	F
+sweep	sweepH/f¦g/-11	86	F
+sweep	sweepH/f¦g/-10	85	F
+sweep	sweepH/f¦g/-9	92	F
+sweep	sweepH/f¦g/-8	107	F
+sweep	sweepH/f¦g/-7	71	f
+sweep	sweepH/f¦g/-6	832	F
+sweep	sweepH/f¦g/-5	85	F
+sweep	sweepH/f¦g/-4	91	F
+sweep	sweepH/f¦g/-3	101	F
+sweep	sweepH/f¦g/-2	102	F
+sweep	sweepH/f¦g/-1	84	F
+sweep	sweepH/f¦g/+0	95	f␟fg
+sweep	sweepH/f¦g/+1	104	F␟FG
+sweep	sweepH/f¦g/+2	102	F␟FG
+sweep	sweepH/f¦g/+3	79	F␟FG
+sweep	sweepH/f¦g/+4	85	F␟FG
+sweep	sweepH/f¦g/+5	112	F␟FG
+sweep	sweepH/f¦g/+6	72	F␟FG
+sweep	sweepH/f¦g/+7	83	F␟FG
+sweep	sweepH/f¦g/+8	87	F␟FG
+sweep	sweepH/f¦g/+9	280	F␟FG
+sweep	sweepH/f¦g/+10	80	f␟fg
+sweep	sweepH/f¦g/+11	102	F␟FG
+sweep	sweepH/f¦g/+12	78	G
+sweep	sweepH/f¦g/+13	91	G
+sweep	sweepH/f¦g/+14	87	G
+sweep	sweepH/f¦g/+15	2093	G
+sweep	sweepH/f¦g/+16	96	G
+sweep	sweepH/f¦g/+17	79	G
+sweep	sweepH/f¦g/+18	91	G
+sweep	sweepH/f¦g/+19	83	G
+sweep	sweepH/f¦g/+20	99	G
+sweep	sweepH/f¦g/+21	1906	G
+sweep	sweepH/f¦g/+22	458	G
+sweep	sweepH/f¦g/+23	82	G
+sweep	sweepH/f¦g/+24	83	G
+sweep	sweepH/f¦g/+25	88	G
+sweep	sweepH/f¦g/+26	105	G
+sweep	sweepH/c¦v/-26	2585	C
+sweep	sweepH/c¦v/-25	148	C
+sweep	sweepH/c¦v/-24	94	C
+sweep	sweepH/c¦v/-23	128	C
+sweep	sweepH/c¦v/-22	93	C
+sweep	sweepH/c¦v/-21	88	C
+sweep	sweepH/c¦v/-20	98	C
+sweep	sweepH/c¦v/-19	138	C
+sweep	sweepH/c¦v/-18	81	C
+sweep	sweepH/c¦v/-17	160	C
+sweep	sweepH/c¦v/-16	76	C
+sweep	sweepH/c¦v/-15	622	C
+sweep	sweepH/c¦v/-14	95	C
+sweep	sweepH/c¦v/-13	88	C
+sweep	sweepH/c¦v/-12	326	C
+sweep	sweepH/c¦v/-11	89	C
+sweep	sweepH/c¦v/-10	79	C
+sweep	sweepH/c¦v/-9	81	C
+sweep	sweepH/c¦v/-8	79	C
+sweep	sweepH/c¦v/-7	200	C
+sweep	sweepH/c¦v/-6	90	C
+sweep	sweepH/c¦v/-5	99	C
+sweep	sweepH/c¦v/-4	1064	C
+sweep	sweepH/c¦v/-3	83	C
+sweep	sweepH/c¦v/-2	1196	C
+sweep	sweepH/c¦v/-1	98	C
+sweep	sweepH/c¦v/+0	91	C
+sweep	sweepH/c¦v/+1	211	C␟CV
+sweep	sweepH/c¦v/+2	77	c␟cv
+sweep	sweepH/c¦v/+3	1328	C␟CV
+sweep	sweepH/c¦v/+4	2671	C␟CV
+sweep	sweepH/c¦v/+5	182	c␟cv
+sweep	sweepH/c¦v/+6	80	C␟CV
+sweep	sweepH/c¦v/+7	83	C␟CV
+sweep	sweepH/c¦v/+8	1139	C␟CV
+sweep	sweepH/c¦v/+9	3326	C␟CV
+sweep	sweepH/c¦v/+10	93	C␟CV
+sweep	sweepH/c¦v/+11	95	C␟CV
+sweep	sweepH/c¦v/+12	78	c␟cv
+sweep	sweepH/c¦v/+13	1063	V
+sweep	sweepH/c¦v/+14	992	V
+sweep	sweepH/c¦v/+15	83	v
+sweep	sweepH/c¦v/+16	151	V
+sweep	sweepH/c¦v/+17	81	V
+sweep	sweepH/c¦v/+18	1104	V
+sweep	sweepH/c¦v/+19	189	V
+sweep	sweepH/c¦v/+20	84	V
+sweep	sweepH/c¦v/+21	88	V
+sweep	sweepH/c¦v/+22	80	v
+sweep	sweepH/c¦v/+23	89	V
+sweep	sweepH/c¦v/+24	87	V
+sweep	sweepH/c¦v/+25	90	V
+sweep	sweepH/c¦v/+26	3867	V
+sweep	sweepV/r/f/-26	2053	R
+sweep	sweepV/r/f/-25	368	R
+sweep	sweepV/r/f/-24	76	R
+sweep	sweepV/r/f/-23	2904	R
+sweep	sweepV/r/f/-22	85	R
+sweep	sweepV/r/f/-21	155	R
+sweep	sweepV/r/f/-20	365	R
+sweep	sweepV/r/f/-19	86	R
+sweep	sweepV/r/f/-18	92	R
+sweep	sweepV/r/f/-17	86	R
+sweep	sweepV/r/f/-16	93	R
+sweep	sweepV/r/f/-15	80	r
+sweep	sweepV/r/f/-14	460	R
+sweep	sweepV/r/f/-13	89	R
+sweep	sweepV/r/f/-12	101	R
+sweep	sweepV/r/f/-11	100	R
+sweep	sweepV/r/f/-10	100	R
+sweep	sweepV/r/f/-9	80	R
+sweep	sweepV/r/f/-8	98	r
+sweep	sweepV/r/f/-7	101	R
+sweep	sweepV/r/f/-6	75	R
+sweep	sweepV/r/f/-5	362	R
+sweep	sweepV/r/f/-4	1774	R
+sweep	sweepV/r/f/-3	1845	R
+sweep	sweepV/r/f/-2	94	R
+sweep	sweepV/r/f/-1	82	R
+sweep	sweepV/r/f/+0	87	F
+sweep	sweepV/r/f/+1	98	F
+sweep	sweepV/r/f/+2	75	F
+sweep	sweepV/r/f/+3	1084	F
+sweep	sweepV/r/f/+4	1720	F
+sweep	sweepV/r/f/+5	82	f
+sweep	sweepV/r/f/+6	83	F
+sweep	sweepV/r/f/+7	92	F
+sweep	sweepV/r/f/+8	90	F
+sweep	sweepV/r/f/+9	85	F
+sweep	sweepV/r/f/+10	3709	F
+sweep	sweepV/r/f/+11	333	F
+sweep	sweepV/r/f/+12	82	F
+sweep	sweepV/r/f/+13	84	F
+sweep	sweepV/r/f/+14	870	F
+sweep	sweepV/r/f/+15	84	F
+sweep	sweepV/r/f/+16	254	F
+sweep	sweepV/r/f/+17	123	F
+sweep	sweepV/r/f/+18	84	f
+sweep	sweepV/r/f/+19	87	F
+sweep	sweepV/r/f/+20	93	F
+sweep	sweepV/r/f/+21	102	F
+sweep	sweepV/r/f/+22	74	F
+sweep	sweepV/r/f/+23	99	F
+sweep	sweepV/r/f/+24	81	F
+sweep	sweepV/r/f/+25	90	f
+sweep	sweepV/r/f/+26	1883	F
+sweep	sweepV/f/x/-26	96	F
+sweep	sweepV/f/x/-25	100	F
+sweep	sweepV/f/x/-24	80	F
+sweep	sweepV/f/x/-23	83	F
+sweep	sweepV/f/x/-22	94	F
+sweep	sweepV/f/x/-21	98	F
+sweep	sweepV/f/x/-20	90	F
+sweep	sweepV/f/x/-19	87	F
+sweep	sweepV/f/x/-18	114	F
+sweep	sweepV/f/x/-17	81	F
+sweep	sweepV/f/x/-16	72	F
+sweep	sweepV/f/x/-15	87	F
+sweep	sweepV/f/x/-14	94	F
+sweep	sweepV/f/x/-13	98	F
+sweep	sweepV/f/x/-12	78	F
+sweep	sweepV/f/x/-11	125	F
+sweep	sweepV/f/x/-10	918	F
+sweep	sweepV/f/x/-9	96	F
+sweep	sweepV/f/x/-8	2815	F
+sweep	sweepV/f/x/-7	79	F
+sweep	sweepV/f/x/-6	91	F
+sweep	sweepV/f/x/-5	84	F
+sweep	sweepV/f/x/-4	261	F
+sweep	sweepV/f/x/-3	92	F
+sweep	sweepV/f/x/-2	178	F
+sweep	sweepV/f/x/-1	91	F
+sweep	sweepV/f/x/+0	97	X
+sweep	sweepV/f/x/+1	88	X
+sweep	sweepV/f/x/+2	93	X
+sweep	sweepV/f/x/+3	559	X
+sweep	sweepV/f/x/+4	90	X
+sweep	sweepV/f/x/+5	265	X
+sweep	sweepV/f/x/+6	88	X
+sweep	sweepV/f/x/+7	96	X
+sweep	sweepV/f/x/+8	89	X
+sweep	sweepV/f/x/+9	83	X
+sweep	sweepV/f/x/+10	88	X
+sweep	sweepV/f/x/+11	88	X
+sweep	sweepV/f/x/+12	88	X
+sweep	sweepV/f/x/+13	88	X
+sweep	sweepV/f/x/+14	89	X
+sweep	sweepV/f/x/+15	81	X
+sweep	sweepV/f/x/+16	84	X
+sweep	sweepV/f/x/+17	87	X
+sweep	sweepV/f/x/+18	74	X
+sweep	sweepV/f/x/+19	576	X
+sweep	sweepV/f/x/+20	2145	X
+sweep	sweepV/f/x/+21	1427	X
+sweep	sweepV/f/x/+22	94	X
+sweep	sweepV/f/x/+23	2502	X
+sweep	sweepV/f/x/+24	77	X
+sweep	sweepV/f/x/+25	84	X
+sweep	sweepV/f/x/+26	92	X
+sweep	sweepV/f/x at 1 quarter/-26	74	F
+sweep	sweepV/f/x at 1 quarter/-25	252	F
+sweep	sweepV/f/x at 1 quarter/-24	95	f
+sweep	sweepV/f/x at 1 quarter/-23	2622	F
+sweep	sweepV/f/x at 1 quarter/-22	81	F
+sweep	sweepV/f/x at 1 quarter/-21	645	F
+sweep	sweepV/f/x at 1 quarter/-20	83	F
+sweep	sweepV/f/x at 1 quarter/-19	110	F
+sweep	sweepV/f/x at 1 quarter/-18	80	F
+sweep	sweepV/f/x at 1 quarter/-17	82	f
+sweep	sweepV/f/x at 1 quarter/-16	85	F
+sweep	sweepV/f/x at 1 quarter/-15	82	F
+sweep	sweepV/f/x at 1 quarter/-14	395	F
+sweep	sweepV/f/x at 1 quarter/-13	91	F
+sweep	sweepV/f/x at 1 quarter/-12	100	F
+sweep	sweepV/f/x at 1 quarter/-11	80	F
+sweep	sweepV/f/x at 1 quarter/-10	79	F
+sweep	sweepV/f/x at 1 quarter/-9	96	F
+sweep	sweepV/f/x at 1 quarter/-8	107	F
+sweep	sweepV/f/x at 1 quarter/-7	84	f
+sweep	sweepV/f/x at 1 quarter/-6	82	F
+sweep	sweepV/f/x at 1 quarter/-5	91	F
+sweep	sweepV/f/x at 1 quarter/-4	812	F
+sweep	sweepV/f/x at 1 quarter/-3	102	F
+sweep	sweepV/f/x at 1 quarter/-2	91	F
+sweep	sweepV/f/x at 1 quarter/-1	82	F
+sweep	sweepV/f/x at 1 quarter/+0	83	X
+sweep	sweepV/f/x at 1 quarter/+1	296	X
+sweep	sweepV/f/x at 1 quarter/+2	100	X
+sweep	sweepV/f/x at 1 quarter/+3	83	X
+sweep	sweepV/f/x at 1 quarter/+4	2725	X
+sweep	sweepV/f/x at 1 quarter/+5	3179	X
+sweep	sweepV/f/x at 1 quarter/+6	95	X
+sweep	sweepV/f/x at 1 quarter/+7	97	X
+sweep	sweepV/f/x at 1 quarter/+8	3029	X
+sweep	sweepV/f/x at 1 quarter/+9	77	x
+sweep	sweepV/f/x at 1 quarter/+10	1747	X
+sweep	sweepV/f/x at 1 quarter/+11	91	X
+sweep	sweepV/f/x at 1 quarter/+12	102	X
+sweep	sweepV/f/x at 1 quarter/+13	88	X
+sweep	sweepV/f/x at 1 quarter/+14	97	X
+sweep	sweepV/f/x at 1 quarter/+15	107	X
+sweep	sweepV/f/x at 1 quarter/+16	73	X
+sweep	sweepV/f/x at 1 quarter/+17	104	X
+sweep	sweepV/f/x at 1 quarter/+18	1362	X
+sweep	sweepV/f/x at 1 quarter/+19	777	X
+sweep	sweepV/f/x at 1 quarter/+20	92	X
+sweep	sweepV/f/x at 1 quarter/+21	2875	X
+sweep	sweepV/f/x at 1 quarter/+22	78	x
+sweep	sweepV/f/x at 1 quarter/+23	80	X
+sweep	sweepV/f/x at 1 quarter/+24	88	X
+sweep	sweepV/f/x at 1 quarter/+25	1316	X
+sweep	sweepV/f/x at 1 quarter/+26	81	X
+two	two/r+t/0 ms, first lifts first	86	R␟RT
+two	two/r+t/0 ms, second lifts first	101	R␟RT
+two	two/r+t/20 ms, first lifts first	867	R␟RT
+two	two/r+t/20 ms, second lifts first	88	R␟RT
+two	two/r+t/50 ms, first lifts first	96	R␟RT
+two	two/r+t/50 ms, second lifts first	111	R␟RT
+two	two/r+t/100 ms, first lifts first	86	R␟RT
+two	two/r+t/100 ms, second lifts first	87	R␟RT
+two	two/r+f/0 ms, first lifts first	3371	R␟RF
+two	two/r+f/0 ms, second lifts first	708	R␟RF
+two	two/r+f/20 ms, first lifts first	616	R␟RF
+two	two/r+f/20 ms, second lifts first	90	R␟RF
+two	two/r+f/50 ms, first lifts first	3199	R␟RF
+two	two/r+f/50 ms, second lifts first	95	R␟RF
+two	two/r+f/100 ms, first lifts first	88	R␟RF
+two	two/r+f/100 ms, second lifts first	93	R␟RF
+two	two/f+g/0 ms, first lifts first	163	F␟FG
+two	two/f+g/0 ms, second lifts first	2676	F␟FG
+two	two/f+g/20 ms, first lifts first	1966	F␟FG
+two	two/f+g/20 ms, second lifts first	3267	F␟FG
+two	two/f+g/50 ms, first lifts first	83	F␟FG
+two	two/f+g/50 ms, second lifts first	88	F␟FG
+two	two/f+g/100 ms, first lifts first	2477	F␟FG
+two	two/f+g/100 ms, second lifts first	99	F␟FG
+two	two/each side of r¦t, 10 px off/0 ms, first lifts first	1395	R␟RT
+two	two/each side of r¦t, 10 px off/0 ms, second lifts first	79	r␟rt
+two	two/each side of r¦t, 10 px off/20 ms, first lifts first	1008	R␟RT
+two	two/each side of r¦t, 10 px off/20 ms, second lifts first	280	R␟RT
+two	two/each side of r¦t, 10 px off/50 ms, first lifts first	104	R␟RT
+two	two/each side of r¦t, 10 px off/50 ms, second lifts first	83	R␟RT
+two	two/each side of r¦t, 10 px off/100 ms, first lifts first	97	R␟RT
+two	two/each side of r¦t, 10 px off/100 ms, second lifts first	105	R␟RT
+two	two/each side of r-f, 10 px off/0 ms, first lifts first	116	R␟RF
+two	two/each side of r-f, 10 px off/0 ms, second lifts first	2503	R␟RF
+two	two/each side of r-f, 10 px off/20 ms, first lifts first	1141	R␟RF
+two	two/each side of r-f, 10 px off/20 ms, second lifts first	106	R␟RF
+two	two/each side of r-f, 10 px off/50 ms, first lifts first	98	R␟RF
+two	two/each side of r-f, 10 px off/50 ms, second lifts first	98	R␟RF
+two	two/each side of r-f, 10 px off/100 ms, first lifts first	81	R␟RF
+two	two/each side of r-f, 10 px off/100 ms, second lifts first	500	R␟RF
+two	two/r+t/0 ms, first lifts first	99	R␟RT
+two	two/r+t/0 ms, second lifts first	2948	R␟RT
+two	two/r+t/20 ms, first lifts first	681	R␟RT
+two	two/r+t/20 ms, second lifts first	628	R␟RT
+two	two/r+t/50 ms, first lifts first	82	R␟RT
+two	two/r+t/50 ms, second lifts first	1140	R␟RT
+two	two/r+t/100 ms, first lifts first	630	R␟RT
+two	two/r+t/100 ms, second lifts first	89	R␟RT
+two	two/r+f/0 ms, first lifts first	2459	R␟RF
+two	two/r+f/0 ms, second lifts first	297	R␟RF
+two	two/r+f/20 ms, first lifts first	1639	R␟RF
+two	two/r+f/20 ms, second lifts first	1913	R␟RF
+two	two/r+f/50 ms, first lifts first	108	R␟RF
+two	two/r+f/50 ms, second lifts first	144	R␟RF
+two	two/r+f/100 ms, first lifts first	1250	R␟RF
+two	two/r+f/100 ms, second lifts first	461	R␟RF
+two	two/f+g/0 ms, first lifts first	424	F␟FG
+two	two/f+g/0 ms, second lifts first	3446	F␟FG
+two	two/f+g/20 ms, first lifts first	966	F␟FG
+two	two/f+g/20 ms, second lifts first	86	F␟FG
+two	two/f+g/50 ms, first lifts first	77	F␟FG
+two	two/f+g/50 ms, second lifts first	698	F␟FG
+two	two/f+g/100 ms, first lifts first	80	F␟FG
+two	two/f+g/100 ms, second lifts first	98	F␟FG
+two	two/each side of r¦t, 10 px off/0 ms, first lifts first	90	R␟RT
+two	two/each side of r¦t, 10 px off/0 ms, second lifts first	128	R␟RT
+two	two/each side of r¦t, 10 px off/20 ms, first lifts first	1164	R␟RT
+two	two/each side of r¦t, 10 px off/20 ms, second lifts first	3003	r␟rT
+two	two/each side of r¦t, 10 px off/50 ms, first lifts first	145	R␟RT
+two	two/each side of r¦t, 10 px off/50 ms, second lifts first	1299	R␟RT
+two	two/each side of r¦t, 10 px off/100 ms, first lifts first	134	R␟RT
+two	two/each side of r¦t, 10 px off/100 ms, second lifts first	84	R␟RT
+two	two/each side of r-f, 10 px off/0 ms, first lifts first	1562	R␟RF
+two	two/each side of r-f, 10 px off/0 ms, second lifts first	84	R␟RF
+two	two/each side of r-f, 10 px off/20 ms, first lifts first	86	R␟RF
+two	two/each side of r-f, 10 px off/20 ms, second lifts first	113	R␟RF
+two	two/each side of r-f, 10 px off/50 ms, first lifts first	100	R␟RF
+two	two/each side of r-f, 10 px off/50 ms, second lifts first	79	R␟RF
+two	two/each side of r-f, 10 px off/100 ms, first lifts first	674	R␟RF
+two	two/each side of r-f, 10 px off/100 ms, second lifts first	86	R␟RF
+swipe	swipe/merci fast/0	90	Merci
+swipe	swipe/merci 120 Hz/0	1712	Merci
+swipe	swipe/merci fast/1	141	Merci
+swipe	swipe/merci 120 Hz/1	1828	Merci
+swipe	swipe/merci fast/2	897	Merci
+swipe	swipe/merci 120 Hz/2	2377	Merci
+swipe	swipe/merci fast/3	91	Merci
+swipe	swipe/merci 120 Hz/3	2353	Merci
+swipe	swipe/merci fast/4	966	Merci
+swipe	swipe/merci 120 Hz/4	2976	Merci
+swipe	swipe/merci fast/5	310	Merci
+swipe	swipe/merci 120 Hz/5	1335	Merci
+swipe	swipe/merci fast/6	96	Merci
+swipe	swipe/merci 120 Hz/6	1586	Merci
+swipe	swipe/merci fast/7	1066	Merci
+swipe	swipe/merci 120 Hz/7	1635	Merci
+swipe	swipe/merci fast/8	1596	Merci
+swipe	swipe/merci 120 Hz/8	2259	Merci
+swipe	swipe/merci fast/9	1105	Merci
+swipe	swipe/merci 120 Hz/9	2550	Merci
+swipe	swipe/merci fast/10	1604	Merci
+swipe	swipe/merci 120 Hz/10	2474	Merci
+swipe	swipe/merci fast/11	103	Merci
+swipe	swipe/merci 120 Hz/11	3859	Merci
