@@ -21,7 +21,8 @@
 # session holds the emulator lock, it gives the machine lock back, looks every 2 s, and queues again
 # when they are gone or as soon as someone else takes the machine lock. A Gradle daemon does not
 # stop it: under the lock it is idle, and the free memory was counted with it there. Up to 90 min in
-# all, holding neither lock while it waits: run start in the background. An
+# all, holding neither lock while it waits (but heavy.sh keeps the machine lock up to 60 s when
+# memory is short at its turn): run start in the background. An
 # emulator lock older than 45 min with no qemu-system and no pw-loopback running is stale: lock.sh
 # acquire removes it under the lock's flock and says so.
 #

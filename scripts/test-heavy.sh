@@ -5,7 +5,7 @@
 set -u
 SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 HEAVY="$(dirname "$SELF")/heavy.sh"
-groups="pass_through exclusion time_limit memory_low deadline holder_named nested detached no_gap false_markers daemons signals terminal no_flock own_folder"
+groups="pass_through exclusion time_limit memory_low grace grace_killed deadline holder_named nested detached no_gap false_markers daemons signals terminal no_flock own_folder"
 
 if [ $# -eq 0 ]; then
   T="$(mktemp -d)" || exit 73; trap 'rm -rf "${T:?}"' EXIT
@@ -97,13 +97,66 @@ memory_low() {
   free; check "lock free while waiting for memory" 0 $?
   check "not run while memory is low" no "$(exists enough)"
   memory 8000; wait $!; check "runs once memory is back" yes "$(exists enough)"
-  # Memory falls while queued on the lock: once it gets the lock it must let go of it.
+  # Memory falls while queued on the lock, no grace: once it gets the lock it must let go of it.
   flock "$L" bash -c 'touch full; sleep 1.5' & until_true test -e full
-  "$HEAVY" touch late 2> err & local h=$!
+  HEAVY_MEM_GRACE_SECS=0 "$HEAVY" touch late 2> err & local h=$!
   until_true grep -q 'waiting for the lock' err; memory 1000; until_true grep -q 'waiting for memory' err
   free; check "lock let go when memory fell meanwhile" 0 $?
   check "and not run" no "$(exists late)"
   memory 8000; wait $h; check "then runs" yes "$(exists late)"
+}
+
+# Memory is short when the lock comes: start "$HEAVY" "$@" (pid in h) and wait until it says so.
+short_with_lock() {
+  memory 8000; rm -f full
+  flock "$L" bash -c 'touch full; until [ -e go ]; do sleep 0.05; done; rm go' & until_true test -e full
+  # Started clean: bash starts a background job with INT ignored.
+  ( trap - INT; exec "$HEAVY" "$@" ) 2> err & h=$!
+  until_true grep -q 'waiting for the lock' err; memory 1000; touch go
+  until_true grep -q 'keeping the lock' err
+}
+
+grace() {
+  local h began
+  HEAVY_MEM_GRACE_SECS=1m "$HEAVY" true 2>/dev/null; check "bad setting" 64 $?
+  short_with_lock bash -c 'flock -n "$0" true || touch ran_under_lock' "$L"
+  check "says why it keeps the lock, 60 s cut to the time left" 1 "$(grep -cE 'got the lock, but only 1000 MB available, 4096 needed: keeping the lock for at most ([1-9]|10) s' err)"
+  free; check "the lock is kept" 1 $?
+  check "and says since when" 1 "$(HEAVY_WAIT_SECS=0 HEAVY_MIN_FREE_MB=0 "$HEAVY" true 2>&1 | grep -cE 'held by: bash \(pid [0-9]+, in [^,]+, since 20')"
+  check "not run while memory is low" no "$(exists ran_under_lock)"
+  memory 8000; wait $h; check "memory back in time: runs, under the lock" "0 yes" "$? $(exists ran_under_lock)"
+  check "never given back" 0 "$(grep -c -e 'giving the lock back' -e 'waiting for memory' err)"
+  # Not back within the grace: as before, out of the lock, then in the queue again.
+  HEAVY_MEM_GRACE_SECS=1 short_with_lock touch late
+  until_true grep -q 'waiting for memory' err; free; check "not back: lock given back" 0 $?
+  check "and says so" 1 "$(grep -c 'still only 1000 MB available: giving the lock back' err)"
+  check "not run" no "$(exists late)"
+  flock "$L" bash -c 'touch again; sleep 1' & until_true test -e again
+  memory 8000; wait $h; check "queues again, then runs" "0 yes" "$? $(exists late)"
+  # The longest wait is shorter than the grace.
+  began=$SECONDS; HEAVY_WAIT_SECS=2 short_with_lock touch never
+  wait $h; check "the longest wait ends the grace" "75 no yes" "$? $(exists never) $([ $((SECONDS - began)) -le 4 ] && echo yes)"
+  free; check "lock free after it" 0 $?
+  # 0 s: one try, no grace. The memory falls between the look at it and the lock.
+  mkdir drops; printf '#!/bin/bash\necho "MemAvailable: 1024 kB" > "%s"\nexec "%s" "$@"\n' "$HEAVY_MEMINFO_FILE" "$(command -v flock)" > drops/flock; chmod +x drops/flock
+  memory 8000; HEAVY_WAIT_SECS=0 PATH="$T/drops:$PATH" "$HEAVY" touch never 2> err
+  check "0 s: no grace" "75 no 0" "$? $(exists never) $(grep -c 'keeping the lock' err)"
+  # The lock file is replaced during the grace: the lock is void, it needs the new one.
+  short_with_lock touch replaced
+  : > new; mv new "$L"; flock "$L" bash -c 'touch new_held; sleep 3; touch new_done' & until_true test -e new_held
+  memory 8000; wait $h; check "file replaced meanwhile: waits for the new lock" "0 yes" "$? $(exists new_done)"
+}
+
+# The sleep of the grace must not keep the lock of a heavy.sh that is gone.
+grace_killed() {
+  local sig code h
+  for sig in KILL:137 TERM:143 INT:130 HUP:129; do
+    code="${sig#*:}" sig="${sig%:*}"
+    short_with_lock touch ran; sleep 0.2
+    kill -$sig $h; wait $h 2>/dev/null; check "$sig during the grace" $code $?
+    free; check "$sig: lock free at once" 0 $?
+  done
+  check "nothing run" no "$(exists ran)"
 }
 
 # Who holds the lock and since when, never a full command line.

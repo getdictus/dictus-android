@@ -13,13 +13,17 @@
 #   HEAVY_MIN_FREE_MB   MemAvailable needed to start, default 4096: a debug build here is a 2 GB Gradle
 #                       heap, a Kotlin daemon and clang. 0 turns the memory check off.
 #   HEAVY_WAIT_SECS     longest wait in all, lock and memory together, default 1800. 0 tries once.
+#   HEAVY_MEM_GRACE_SECS  how long the lock is kept while memory is short, default 60, within the
+#                       longest wait. 0 gives the lock back at once.
 #
 # Exit code: the command's own. 75 = the wait ran out (EX_TEMPFAIL: try again later). 64 = wrong
 # usage. 73 = the lock file cannot be used. The command may exit 75 too: only the message
 # "heavy.sh: gave up ... NOT RUN" proves that nothing ran.
 #
 # - While it waits it says who holds the lock (pid, name, folder) and since when.
-# - The lock is never held while waiting for memory: release, wait, queue again.
+# - Memory is waited for without the lock, then this script queues. If memory is short when the lock
+#   comes, it keeps the lock for a minute at most: what the last job used is often back within
+#   seconds, and a new turn in the queue can take an hour. Then: release, wait, queue again.
 # - Called under the lock already (by this script, `flock`, or `exec 9>lock; flock 9`), it runs the
 #   command at once. It asks the kernel which process holds the lock, so a stale marker proves nothing.
 # - A call that outlives the command it came from (a task of a Gradle daemon) registers with the
@@ -37,6 +41,7 @@ GUESTS="$LOCK.guests"   # flock shared by the registered calls, exclusive by the
 MIN_FREE_MB="${HEAVY_MIN_FREE_MB:-4096}"
 WAIT_SECS="${HEAVY_WAIT_SECS:-1800}"
 MEMINFO="${HEAVY_MEMINFO_FILE:-/proc/meminfo}"   # replaced by the tests only
+MEM_GRACE_SECS="${HEAVY_MEM_GRACE_SECS:-60}"
 MEM_POLL_SECS=2
 
 say() { echo "heavy.sh: $*" >&2; }
@@ -44,10 +49,11 @@ say() { echo "heavy.sh: $*" >&2; }
 if [ $# -eq 0 ]; then
   say "usage: scripts/heavy.sh <command> [arguments...] (settings: see the top of the script)"; exit 64
 fi
-for setting in "HEAVY_MIN_FREE_MB=$MIN_FREE_MB" "HEAVY_WAIT_SECS=$WAIT_SECS"; do
+for setting in "HEAVY_MIN_FREE_MB=$MIN_FREE_MB" "HEAVY_WAIT_SECS=$WAIT_SECS" "HEAVY_MEM_GRACE_SECS=$MEM_GRACE_SECS"; do
   case "${setting#*=}" in ''|*[!0-9]*) say "$setting is not a whole number"; exit 64 ;; esac
 done
-MIN_FREE_MB=$((10#$MIN_FREE_MB)) WAIT_SECS=$((10#$WAIT_SECS))   # 08 and 010 are 8 and 10, not octal
+# 08 and 010 are 8 and 10, not octal
+MIN_FREE_MB=$((10#$MIN_FREE_MB)) WAIT_SECS=$((10#$WAIT_SECS)) MEM_GRACE_SECS=$((10#$MEM_GRACE_SECS))
 
 if ! command -v flock >/dev/null 2>&1 || [ ! -d /proc/self/fdinfo ]; then
   say "warning: no flock or no /proc here ($(uname -s)): running without the lock and without the memory check"
@@ -86,15 +92,20 @@ left() { local l=$(( WAIT_SECS * 100 - $(now) + started )); echo $(( l > 0 ? l :
 # Rounded up to whole seconds: flock reads decimals in the user's locale.
 left_secs() { echo $(( ($(left) + 99) / 100 )); }
 
-# flock in a child, so that a signal ends the wait at once and leaves nobody queued.
-queue() {
-  local queued sig rc
-  flock "$@" &
-  queued=$!
-  for sig in INT TERM HUP; do trap "kill $queued 2>/dev/null; trap - $sig; kill -$sig $$" "$sig"; done
-  wait "$queued"; rc=$?
+# Wait for the child $1. A signal ends the child and this script at once.
+wait_for_child() {
+  local sig rc
+  for sig in INT TERM HUP; do trap "kill $1 2>/dev/null; trap - $sig; kill -$sig $$" "$sig"; done
+  wait "$1"; rc=$?
   trap - INT TERM HUP
   return "$rc"
+}
+queue() { flock "$@" & wait_for_child $!; }
+# One look at the memory every MEM_POLL_SECS, or after $1 hundredths of a second if that is sooner.
+# The sleep outlives a kill -9 of this script: without close_locks it would keep the lock.
+pause() {
+  local cs=$(( $1 < MEM_POLL_SECS * 100 ? $1 : MEM_POLL_SECS * 100 ))
+  ( close_locks; LC_ALL=C exec sleep "$(( cs / 100 )).$(printf %02d $(( cs % 100 )))" ) & wait_for_child $!
 }
 
 guests_fd=""
@@ -231,6 +242,30 @@ give_up() {
 }
 command_name="$1"
 
+# Is the lock ours for real? If the file was replaced meanwhile, our lock is on the old one.
+lock_valid() { [ "/proc/$$/fd/$lock_fd" -ef "$LOCK" ]; }
+
+# For holders() of those who wait: "gradlew" or "emulator-mic.sh" says more than "bash", and the time.
+sign_lock() {
+  { echo "${command_name##*/}" > "/proc/$$/comm"; echo "$$:$(stat_field $$ 20) $(date +%s)" > "$LOCK"; } 2>/dev/null
+}
+
+# With the lock: is there enough memory, at once or within the grace? Never past the longest wait.
+memory_within_grace() {
+  local grace=$(( MEM_GRACE_SECS * 100 )) total end rest
+  enough_memory && return 0
+  total="$(left)"; [ "$grace" -le "$total" ] || grace="$total"
+  [ "$grace" -gt 0 ] || return 1
+  say "got the lock, but only $(available_mb) MB available, $MIN_FREE_MB needed: keeping the lock for at most $(( (grace + 99) / 100 )) s, so as not to lose the turn"
+  end=$(( $(now) + grace ))
+  while rest=$(( end - $(now) )); [ "$rest" -gt 0 ]; do
+    pause "$rest"
+    enough_memory && return 0
+  done
+  say "still only $(available_mb) MB available: giving the lock back"
+  return 1
+}
+
 queue_for_lock() {
   flock -n "$lock_fd" && return 0
   announce lock "the lock $LOCK held by $(holders)"
@@ -241,7 +276,7 @@ while :; do
   if ! enough_memory; then
     [ "$(left)" -gt 0 ] || give_up memory
     announce memory "memory ($(available_mb) MB available, $MIN_FREE_MB needed; lock held by $(holders))"
-    pause="$(left_secs)"; sleep $(( pause < MEM_POLL_SECS ? pause : MEM_POLL_SECS ))
+    pause "$(left)"
     continue
   fi
   exec {lock_fd}<"$LOCK" || exit 73
@@ -251,16 +286,17 @@ while :; do
     1) give_up lock ;;
     *) say "flock failed on $LOCK, NOT RUN: $command_name"; exit 73 ;;
   esac
-  # Memory may have gone during the wait. The file may have been replaced: then the lock is void.
-  if enough_memory && [ "/proc/$$/fd/$lock_fd" -ef "$LOCK" ]; then break; fi
+  # Looked at twice: the file may be replaced during the wait for the lock, or for memory.
+  if lock_valid; then
+    sign_lock
+    if memory_within_grace && lock_valid; then break; fi
+  fi
   drop_lock
   [ -e "$LOCK" ] || : >>"$LOCK" || exit 73
 done
 [ -z "$said" ] || say "waited $(( ($(now) - started) / 100 )) s, running $command_name"
 
 lead
-# For holders() of those who wait: "gradlew" or "emulator-mic.sh" says more than "bash", and the time.
-{ echo "${command_name##*/}" > "/proc/$$/comm"; echo "$HEAVY_LOCK_HOLDER $(date +%s)" > "$LOCK"; } 2>/dev/null
 # Last look at the clock, right before the start. 0 s has no deadline to miss: it tries once.
 [ "$WAIT_SECS" -eq 0 ] || [ "$(left)" -gt 0 ] || give_up "${said:-lock}"
 run "$@"
