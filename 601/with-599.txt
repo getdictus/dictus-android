@@ -1,0 +1,58 @@
+09:25:51 == backup
+09:25:51 app installed, its files are readable
+09:25:52 backup: 5120 bytes; models: ggml-small-q5_1.bin ggml-tiny.bin
+09:25:52 == setup
+09:25:57 installed sha256=c5f37541fae28264 versionName=1.5.0-586-g7ec710de
+09:26:02 == fix
+09:26:02 model back: -rw------- 1 u0_a213 u0_a213 77691713 2026-10-28 09:54 files/models/ggml-tiny.bin
+09:26:06 == share-ok
+09:26:17 log: Voice note share: received=1, added=1
+09:26:21 log: Voice note finished: id=9d72c2ff, chars=35, savedToHistory=true, offeredToKeyboard=true, elapsedMs=5951
+09:26:21 [after the transcription] audio files=0 []
+09:26:21 [after the transcription] queue=[]
+09:26:21 [after the transcription] texts kept for the keyboard=1, lengths=[35]
+09:26:21 == break
+09:26:22 model replaced by zeroes: -rw-rw-rw- 1 u0_a213 u0_a213 77691713 2026-12-31 09:26 files/models/ggml-tiny.bin | -rw------- 1 u0_a213 u0_a213 77691713 2026-10-28 09:54 files/models/ggml-tiny.bin.real
+09:26:26 == share
+09:26:36 log: Voice note share: received=1, added=1
+09:26:36 log: Voice note failed: id=93c7ab39, failure=TRANSCRIPTION_FAILED, detail=chunk 1/1
+09:26:36 [after the failure] audio files=1 ['115350 2026-12-31 09:26 93c7ab39-dc91-40f2-8bf8-745300e5c996.wav']
+09:26:36 [after the failure] queue=[{"id": "93c7ab39-dc91-40f2-8bf8-745300e5c996", "receivedAt": 1798705593136, "audioFileName": "93c7ab39-dc91-40f2-8bf8-745300e5c996.wav", "format": "WAV", "durationSeconds": 4, "state": "failed", "progress": 0, "failure": "TRANSCRIPTION_FAILED", "transcript": null}]
+09:26:36 [after the failure] texts kept for the keyboard=1, lengths=[35]
+09:26:36 == journal
+09:26:44 tap Réglages
+09:26:53 capture m-journal-1-screen.png
+09:26:56 tap Menu
+09:27:00 tap Exporter le JSON
+09:27:03 capture m-journal-2-share-sheet.png
+09:27:09 [before the clear] audio files=1 ['115350 2026-12-31 09:26 93c7ab39-dc91-40f2-8bf8-745300e5c996.wav']
+09:27:09 [before the clear] queue=[{"id": "93c7ab39-dc91-40f2-8bf8-745300e5c996", "receivedAt": 1798705593136, "audioFileName": "93c7ab39-dc91-40f2-8bf8-745300e5c996.wav", "format": "WAV", "durationSeconds": 4, "state": "failed", "progress": 0, "failure": "TRANSCRIPTION_FAILED", "transcript": null}]
+09:27:09 [before the clear] texts kept for the keyboard=1, lengths=[35]
+09:27:09 [before the clear] journal lines=1, exported copies=['dictus-polish-debug-20261231-092657.json']
+09:27:09 == clear-all
+09:27:21 tap Réglages
+09:27:25 capture m-21a-settings-before-clear.png
+09:27:28 tap Effacer l'historique
+09:27:30 capture m-21b-clear-question.png
+09:27:33 tap Tout supprimer
+09:27:36 capture m-21c-settings-after-clear.png
+09:27:36 [after « Effacer l'historique »] audio files=0 []
+09:27:36 [after « Effacer l'historique »] queue=[]
+09:27:36 [after « Effacer l'historique »] texts kept for the keyboard=0, lengths=[]
+09:27:36 [after one « Effacer l'historique »] audio files=0 []
+09:27:36 [after one « Effacer l'historique »] queue=[]
+09:27:37 [after one « Effacer l'historique »] texts kept for the keyboard=0, lengths=[]
+09:27:37 [after one « Effacer l'historique »] journal lines=0, exported copies=[]
+09:27:37 == restart
+09:27:42 process restarted: pid 3761 -> 4291
+09:27:42 [after a restart] audio files=0 []
+09:27:42 [after a restart] queue=[]
+09:27:42 [after a restart] texts kept for the keyboard=0, lengths=[]
+09:27:42 == keyboard
+09:27:51 log: Keyboard shown: package=com.google.android.apps.messaging, restarting=false
+09:27:53 m-31-keyboard: the keyboard offers NOTHING
+09:27:54 capture m-31-keyboard.png
+MERGED exit=0
+09:27:55 == restore
+09:27:55 model back: -rw------- 1 u0_a213 u0_a213 77691713 2026-10-28 09:54 files/models/ggml-tiny.bin
+RESTORE exit=0

@@ -1,0 +1,135 @@
+05:07:58 == backup
+05:07:59 backup: 5120 bytes; models: ggml-small-q5_1.bin ggml-tiny.bin
+05:07:59 == setup
+05:08:08 installed sha256=f211f2b1b4d9b422 versionName=1.5.0-575-gc548fc4d
+05:08:12 == break
+05:08:12 model replaced by zeroes: -rw-rw-rw- 1 u0_a213 u0_a213 77691713 2026-12-31 05:08 files/models/ggml-tiny.bin | -rw------- 1 u0_a213 u0_a213 77691713 2026-10-28 09:54 files/models/ggml-tiny.bin.real
+05:08:17 == share
+05:08:28 log: Voice note share: received=1, added=1
+05:08:28 log: Voice note failed: id=8fed18be, failure=TRANSCRIPTION_FAILED, detail=chunk 1/1
+05:08:28 [after the failure] audio files=1 ['115350 2026-12-31 05:08 8fed18be-edfc-4485-9c09-b4ee56caa97c.wav']
+05:08:28 [after the failure] queue=[{"id": "8fed18be-edfc-4485-9c09-b4ee56caa97c", "receivedAt": 1798690104381, "audioFileName": "8fed18be-edfc-4485-9c09-b4ee56caa97c.wav", "format": "WAV", "durationSeconds": 4, "state": "failed", "progress": 0, "failure": "TRANSCRIPTION_FAILED", "transcript": null}]
+05:08:28 [after the failure] texts kept for the keyboard=0, lengths=[]
+05:08:28 == screens
+05:08:35 tap Accueil
+05:08:37 capture a-10a-home.png
+05:08:39 a-10a-home: labels=10, about a failed voice note: NONE
+05:08:42 tap Modèles
+05:08:43 capture a-10b-models.png
+05:08:45 a-10b-models: labels=19, about a failed voice note: NONE
+05:08:49 tap Réglages
+05:08:50 capture a-10c-settings.png
+05:08:52 a-10c-settings: labels=16, about a failed voice note: NONE
+05:08:56 tap Accueil
+05:08:59 tap Balayez vers le haut
+05:09:00 capture a-10d-history.png
+05:09:02 a-10d-history: labels=3, about a failed voice note: NONE
+05:09:03 == restart
+05:09:09 process restarted: pid 3298 -> 3789
+05:09:09 [after a restart] audio files=1 ['115350 2026-12-31 05:08 8fed18be-edfc-4485-9c09-b4ee56caa97c.wav']
+05:09:09 [after a restart] queue=[{"id": "8fed18be-edfc-4485-9c09-b4ee56caa97c", "receivedAt": 1798690104381, "audioFileName": "8fed18be-edfc-4485-9c09-b4ee56caa97c.wav", "format": "WAV", "durationSeconds": 4, "state": "failed", "progress": 0, "failure": "TRANSCRIPTION_FAILED", "transcript": null}]
+05:09:09 [after a restart] texts kept for the keyboard=0, lengths=[]
+05:09:09 == seed-history
+05:09:09 history: one invented row
+05:09:13 == clear
+05:09:20 tap Réglages
+05:09:24 capture a-21a-settings-before-clear.png
+05:09:27 tap Effacer l'historique
+05:09:28 capture a-21b-clear-question.png
+05:09:32 tap Tout supprimer
+05:09:35 capture a-21c-settings-after-clear.png
+05:09:35 [after « Effacer l'historique »] audio files=1 ['115350 2026-12-31 05:08 8fed18be-edfc-4485-9c09-b4ee56caa97c.wav']
+05:09:35 [after « Effacer l'historique »] queue=[{"id": "8fed18be-edfc-4485-9c09-b4ee56caa97c", "receivedAt": 1798690104381, "audioFileName": "8fed18be-edfc-4485-9c09-b4ee56caa97c.wav", "format": "WAV", "durationSeconds": 4, "state": "failed", "progress": 0, "failure": "TRANSCRIPTION_FAILED", "transcript": null}]
+05:09:35 [after « Effacer l'historique »] texts kept for the keyboard=0, lengths=[]
+05:09:35 == restart
+05:09:40 process restarted: pid 3906 -> 4117
+05:09:40 [after a restart] audio files=1 ['115350 2026-12-31 05:08 8fed18be-edfc-4485-9c09-b4ee56caa97c.wav']
+05:09:40 [after a restart] queue=[{"id": "8fed18be-edfc-4485-9c09-b4ee56caa97c", "receivedAt": 1798690104381, "audioFileName": "8fed18be-edfc-4485-9c09-b4ee56caa97c.wav", "format": "WAV", "durationSeconds": 4, "state": "failed", "progress": 0, "failure": "TRANSCRIPTION_FAILED", "transcript": null}]
+05:09:40 [after a restart] texts kept for the keyboard=0, lengths=[]
+FAILED NOTE exit=0
+05:09:41 == wipe
+05:09:45 == fix
+05:09:45 model back: -rw------- 1 u0_a213 u0_a213 77691713 2026-10-28 09:54 files/models/ggml-tiny.bin
+05:09:49 == share-ok
+05:10:00 log: Voice note share: received=1, added=1
+05:10:04 log: Voice note finished: id=091b9d69, chars=35, savedToHistory=true, offeredToKeyboard=true, elapsedMs=5792
+05:10:04 [after the transcription] audio files=0 []
+05:10:04 [after the transcription] queue=[]
+05:10:04 [after the transcription] texts kept for the keyboard=1, lengths=[35]
+05:10:04 == keyboard
+05:10:13 log: Keyboard shown: package=com.google.android.apps.messaging, restarting=false
+05:10:15 b-31-keyboard: appearanceDecision waiting=1 dictation=false keys=true open=true | pageShown id=091b9d69 | readerOpened source=appearance pages=1 | pageShown id=091b9d69
+05:10:16 capture b-31-keyboard.png
+05:10:17 == clear
+05:10:24 tap Réglages
+05:10:28 capture b-21a-settings-before-clear.png
+05:10:31 tap Effacer l'historique
+05:10:32 capture b-21b-clear-question.png
+05:10:36 tap Tout supprimer
+05:10:39 capture b-21c-settings-after-clear.png
+05:10:39 [after « Effacer l'historique »] audio files=0 []
+05:10:39 [after « Effacer l'historique »] queue=[]
+05:10:39 [after « Effacer l'historique »] texts kept for the keyboard=1, lengths=[35]
+05:10:39 == keyboard
+05:10:48 log: Keyboard shown: package=com.google.android.apps.messaging, restarting=false
+05:10:50 b-32-keyboard: readerClosed reason=reappeared waiting=1 | appearanceDecision waiting=1 dictation=false keys=true open=false
+05:10:51 capture b-32-keyboard.png
+05:10:52 == share-ok
+05:11:03 log: Voice note share: received=1, added=1
+05:11:06 log: Voice note finished: id=f2c559d5, chars=35, savedToHistory=true, offeredToKeyboard=true, elapsedMs=5762
+05:11:06 [after the transcription] audio files=0 []
+05:11:06 [after the transcription] queue=[]
+05:11:06 [after the transcription] texts kept for the keyboard=2, lengths=[35, 35]
+05:11:06 == clear
+05:11:14 tap Réglages
+05:11:17 capture b-22a-settings-before-clear.png
+05:11:20 tap Effacer l'historique
+05:11:22 capture b-22b-clear-question.png
+05:11:25 tap Tout supprimer
+05:11:28 capture b-22c-settings-after-clear.png
+05:11:28 [after « Effacer l'historique »] audio files=0 []
+05:11:28 [after « Effacer l'historique »] queue=[]
+05:11:28 [after « Effacer l'historique »] texts kept for the keyboard=2, lengths=[35, 35]
+05:11:28 == restart
+05:11:34 process restarted: pid 4326 -> 5221
+05:11:34 [after a restart] audio files=0 []
+05:11:34 [after a restart] queue=[]
+05:11:34 [after a restart] texts kept for the keyboard=2, lengths=[35, 35]
+05:11:34 == keyboard
+05:11:42 log: Keyboard shown: package=com.google.android.apps.messaging, restarting=false
+05:11:44 b-33-keyboard: appearanceDecision waiting=2 dictation=false keys=true open=true | pageShown id=f2c559d5 | readerOpened source=appearance pages=2 | pageShown id=f2c559d5
+05:11:46 capture b-33-keyboard.png
+KEYBOARD exit=0
+05:11:47 == wipe
+05:11:51 == history-off
+05:11:55 == share-ok
+05:12:06 log: Voice note share: received=1, added=1
+05:12:09 log: Voice note finished: id=5c3605f5, chars=35, savedToHistory=false, offeredToKeyboard=true, elapsedMs=5740
+05:12:09 [after the transcription] audio files=0 []
+05:12:09 [after the transcription] queue=[{"id": "5c3605f5-e00d-43f7-849b-6f31391c2100", "receivedAt": 1798690322093, "audioFileName": null, "format": "WAV", "durationSeconds": 4, "state": "done", "progress": 0, "failure": null, "transcript": "<text>"}]
+05:12:09 [after the transcription] texts kept for the keyboard=1, lengths=[35]
+05:12:09 == seed-history
+05:12:09 history: one invented row
+05:12:13 == clear
+05:12:20 tap Réglages
+05:12:24 capture c-21a-settings-before-clear.png
+05:12:27 tap Effacer l'historique
+05:12:28 capture c-21b-clear-question.png
+05:12:32 tap Tout supprimer
+05:12:35 capture c-21c-settings-after-clear.png
+05:12:35 [after « Effacer l'historique »] audio files=0 []
+05:12:35 [after « Effacer l'historique »] queue=[{"id": "5c3605f5-e00d-43f7-849b-6f31391c2100", "receivedAt": 1798690322093, "audioFileName": null, "format": "WAV", "durationSeconds": 4, "state": "done", "progress": 0, "failure": null, "transcript": "<text>"}]
+05:12:35 [after « Effacer l'historique »] texts kept for the keyboard=1, lengths=[35]
+05:12:35 == restart
+05:12:40 process restarted: pid 5775 -> 5997
+05:12:40 [after a restart] audio files=0 []
+05:12:40 [after a restart] queue=[{"id": "5c3605f5-e00d-43f7-849b-6f31391c2100", "receivedAt": 1798690322093, "audioFileName": null, "format": "WAV", "durationSeconds": 4, "state": "done", "progress": 0, "failure": null, "transcript": "<text>"}]
+05:12:40 [after a restart] texts kept for the keyboard=1, lengths=[35]
+05:12:40 == keyboard
+05:12:49 log: Keyboard shown: package=com.google.android.apps.messaging, restarting=false
+05:12:51 c-31-keyboard: appearanceDecision waiting=1 dictation=false keys=true open=true | pageShown id=5c3605f5 | readerOpened source=appearance pages=1 | pageShown id=5c3605f5
+05:12:52 capture c-31-keyboard.png
+HISTORY OFF exit=0
+05:12:54 == restore
+05:12:54 model back: -rw------- 1 u0_a213 u0_a213 77691713 2026-10-28 09:54 files/models/ggml-tiny.bin
+RESTORE exit=0

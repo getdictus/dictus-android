@@ -1,0 +1,204 @@
+08:29:55 == backup
+08:29:55 app installed, its files are readable
+08:29:56 backup: 5120 bytes; models: ggml-small-q5_1.bin ggml-tiny.bin
+08:29:56 == setup
+08:30:03 installed sha256=818e847d95242a20 versionName=1.5.0-608-gab5fc3ab
+08:30:07 == break
+08:30:08 model replaced by zeroes: -rw-rw-rw- 1 u0_a213 u0_a213 77691713 2026-12-31 08:30 files/models/ggml-tiny.bin | -rw------- 1 u0_a213 u0_a213 77691713 2026-10-28 09:54 files/models/ggml-tiny.bin.real
+08:30:12 == share
+08:30:23 log: Voice note share: received=1, added=1
+08:30:23 log: Voice note failed: id=ffd82cd4, failure=TRANSCRIPTION_FAILED, detail=chunk 1/1
+08:30:23 [after the failure] audio files=1 ['115350 2026-12-31 08:30 ffd82cd4-385a-46fe-b361-ac84cc6af763.wav']
+08:30:23 [after the failure] queue=[{"id": "ffd82cd4-385a-46fe-b361-ac84cc6af763", "receivedAt": 1798702220230, "audioFileName": "ffd82cd4-385a-46fe-b361-ac84cc6af763.wav", "format": "WAV", "durationSeconds": 4, "state": "failed", "progress": 0, "failure": "TRANSCRIPTION_FAILED", "transcript": null}]
+08:30:23 [after the failure] texts kept for the keyboard=0, lengths=[]
+08:30:23 == card-fr-dark
+08:30:30 capture d-card-fr-dark.png
+08:30:32 d-card-fr-dark: labels=16, about a failed voice note: ['Message vocal non transcrit']
+08:30:36 tap Supprimer
+08:30:37 capture d-card-fr-dark-delete-question.png
+08:30:41 tap Annuler
+08:30:44 tap Réglages
+08:30:48 tap Effacer l'historique
+08:30:49 capture d-card-fr-dark-clear-question.png
+08:30:51 d-card-fr-dark-clear-question: labels=4, about a failed voice note: NONE
+08:30:55 tap Annuler
+08:30:55 == card-fr-light
+08:31:02 capture d-card-fr-light.png
+08:31:04 d-card-fr-light: labels=16, about a failed voice note: ['Message vocal non transcrit']
+08:31:08 tap Supprimer
+08:31:09 capture d-card-fr-light-delete-question.png
+08:31:12 tap Annuler
+08:31:16 tap Réglages
+08:31:20 tap Effacer l'historique
+08:31:21 capture d-card-fr-light-clear-question.png
+08:31:23 d-card-fr-light-clear-question: labels=4, about a failed voice note: NONE
+08:31:27 tap Annuler
+08:31:27 == card-en-dark
+08:31:34 capture d-card-en-dark.png
+08:31:36 d-card-en-dark: labels=16, about a failed voice note: ['Voice note not transcribed']
+08:31:40 tap Delete
+08:31:41 capture d-card-en-dark-delete-question.png
+08:31:44 tap Cancel
+08:31:48 tap Settings
+08:31:51 tap Clear history
+08:31:53 capture d-card-en-dark-clear-question.png
+08:31:55 d-card-en-dark-clear-question: labels=4, about a failed voice note: NONE
+08:31:58 tap Cancel
+08:31:58 == card-en-light
+08:32:06 capture d-card-en-light.png
+08:32:08 d-card-en-light: labels=16, about a failed voice note: ['Voice note not transcribed']
+08:32:11 tap Delete
+08:32:13 capture d-card-en-light-delete-question.png
+08:32:16 tap Cancel
+08:32:20 tap Settings
+08:32:23 tap Clear history
+08:32:24 capture d-card-en-light-clear-question.png
+08:32:27 d-card-en-light-clear-question: labels=4, about a failed voice note: NONE
+08:32:30 tap Cancel
+CARD exit=0
+08:32:30 == setup
+08:32:32 installed sha256=818e847d95242a20 versionName=1.5.0-608-gab5fc3ab
+08:32:36 == break
+08:32:37 model replaced by zeroes: -rw-rw-rw- 1 u0_a213 u0_a213 77691713 2026-12-31 08:32 files/models/ggml-tiny.bin | -rw------- 1 u0_a213 u0_a213 77691713 2026-10-28 09:54 files/models/ggml-tiny.bin.real
+08:32:41 == share
+08:32:52 log: Voice note share: received=1, added=1
+08:32:52 log: Voice note failed: id=246aba1b, failure=TRANSCRIPTION_FAILED, detail=chunk 1/1
+08:32:52 [after the failure] audio files=1 ['115350 2026-12-31 08:32 246aba1b-1777-4d73-af57-15cdf351eb14.wav']
+08:32:52 [after the failure] queue=[{"id": "246aba1b-1777-4d73-af57-15cdf351eb14", "receivedAt": 1798702369148, "audioFileName": "246aba1b-1777-4d73-af57-15cdf351eb14.wav", "format": "WAV", "durationSeconds": 4, "state": "failed", "progress": 0, "failure": "TRANSCRIPTION_FAILED", "transcript": null}]
+08:32:52 [after the failure] texts kept for the keyboard=0, lengths=[]
+08:32:52 == retry-fails
+08:33:00 retry-fails-1-before: card=True, « Réessayer »=True
+08:33:01 capture e-retry-fails-1-before.png
+08:33:05 tap Réessayer
+08:33:05 log: Voice note failed: id=246aba1b, failure=TRANSCRIPTION_FAILED, detail=chunk 1/1
+08:33:05 [after a retry that failed again] audio files=1 ['115350 2026-12-31 08:32 246aba1b-1777-4d73-af57-15cdf351eb14.wav']
+08:33:05 [after a retry that failed again] queue=[{"id": "246aba1b-1777-4d73-af57-15cdf351eb14", "receivedAt": 1798702369148, "audioFileName": "246aba1b-1777-4d73-af57-15cdf351eb14.wav", "format": "WAV", "durationSeconds": 4, "state": "failed", "progress": 0, "failure": "TRANSCRIPTION_FAILED", "transcript": null}]
+08:33:05 [after a retry that failed again] texts kept for the keyboard=0, lengths=[]
+08:33:13 retry-fails-2-after: card=True, « Réessayer »=True
+08:33:14 capture e-retry-fails-2-after.png
+08:33:14 == no-pro
+08:33:23 no-pro: card=True, « Réessayer »=False
+08:33:24 capture e-no-pro.png
+08:33:24 == switch-off
+08:33:32 switch-off: card=True, « Réessayer »=False
+08:33:33 capture e-switch-off.png
+08:33:34 == fix
+08:33:34 model back: -rw------- 1 u0_a213 u0_a213 77691713 2026-10-28 09:54 files/models/ggml-tiny.bin
+08:33:38 == retry-ok
+08:33:46 retry-ok-1-before: card=True, « Réessayer »=True
+08:33:47 capture e-retry-ok-1-before.png
+08:33:51 tap Réessayer
+08:33:56 log: Voice note finished: id=246aba1b, chars=35, savedToHistory=true, offeredToKeyboard=true, elapsedMs=5705
+08:33:56 [after a retry that worked] audio files=0 []
+08:33:56 [after a retry that worked] queue=[]
+08:33:56 [after a retry that worked] texts kept for the keyboard=1, lengths=[35]
+08:34:05 retry-ok-2-after: card=False, « Réessayer »=False
+08:34:06 capture e-retry-ok-2-after.png
+RETRY exit=0
+08:34:06 == wipe
+08:34:10 == break
+08:34:10 model replaced by zeroes: -rw-rw-rw- 1 u0_a213 u0_a213 77691713 2026-12-31 08:34 files/models/ggml-tiny.bin | -rw------- 1 u0_a213 u0_a213 77691713 2026-10-28 09:54 files/models/ggml-tiny.bin.real
+08:34:14 == share
+08:34:25 log: Voice note share: received=1, added=1
+08:34:25 log: Voice note failed: id=c67b622a, failure=TRANSCRIPTION_FAILED, detail=chunk 1/1
+08:34:25 [after the failure] audio files=1 ['115350 2026-12-31 08:34 c67b622a-ac17-44f6-89d0-9cfcbdda82e4.wav']
+08:34:25 [after the failure] queue=[{"id": "c67b622a-ac17-44f6-89d0-9cfcbdda82e4", "receivedAt": 1798702462437, "audioFileName": "c67b622a-ac17-44f6-89d0-9cfcbdda82e4.wav", "format": "WAV", "durationSeconds": 4, "state": "failed", "progress": 0, "failure": "TRANSCRIPTION_FAILED", "transcript": null}]
+08:34:25 [after the failure] texts kept for the keyboard=0, lengths=[]
+08:34:25 == delete
+08:34:33 delete-1-before: card=True, « Réessayer »=True
+08:34:35 capture f-delete-1-before.png
+08:34:38 tap Supprimer
+08:34:43 tap Supprimer
+08:34:45 [after « Supprimer »] audio files=0 []
+08:34:45 [after « Supprimer »] queue=[]
+08:34:45 [after « Supprimer »] texts kept for the keyboard=0, lengths=[]
+08:34:53 delete-2-after: card=False, « Réessayer »=False
+08:34:55 capture f-delete-2-after.png
+08:34:55 == share
+08:35:05 log: Voice note share: received=1, added=1
+08:35:05 log: Voice note failed: id=1a002315, failure=TRANSCRIPTION_FAILED, detail=chunk 1/1
+08:35:05 [after the failure] audio files=1 ['115350 2026-12-31 08:35 1a002315-d571-4149-82ba-d9f6bd00d54c.wav']
+08:35:05 [after the failure] queue=[{"id": "1a002315-d571-4149-82ba-d9f6bd00d54c", "receivedAt": 1798702502509, "audioFileName": "1a002315-d571-4149-82ba-d9f6bd00d54c.wav", "format": "WAV", "durationSeconds": 4, "state": "failed", "progress": 0, "failure": "TRANSCRIPTION_FAILED", "transcript": null}]
+08:35:05 [after the failure] texts kept for the keyboard=0, lengths=[]
+08:35:05 == expire-start
+08:35:06 queue: 1 note(s) now shared 6.9583 days ago
+08:35:14 expire-start-1-one-hour-left: card=True, « Réessayer »=True
+08:35:15 capture f-expire-start-1-one-hour-left.png
+08:35:15 queue: 1 note(s) now shared 7.0007 days ago
+08:35:15 [8th day, app stopped] audio files=1 ['115350 2026-12-31 08:35 1a002315-d571-4149-82ba-d9f6bd00d54c.wav']
+08:35:15 [8th day, app stopped] queue=[{"id": "1a002315-d571-4149-82ba-d9f6bd00d54c", "receivedAt": 1798097654942, "audioFileName": "1a002315-d571-4149-82ba-d9f6bd00d54c.wav", "format": "WAV", "durationSeconds": 4, "state": "failed", "progress": 0, "failure": "TRANSCRIPTION_FAILED", "transcript": null}]
+08:35:15 [8th day, app stopped] texts kept for the keyboard=0, lengths=[]
+08:35:24 expire-start-2-past-7-days: card=False, « Réessayer »=False
+08:35:25 capture f-expire-start-2-past-7-days.png
+08:35:25 [after the process start] audio files=0 []
+08:35:25 [after the process start] queue=[]
+08:35:25 [after the process start] texts kept for the keyboard=0, lengths=[]
+08:35:25 == share
+08:35:36 log: Voice note share: received=1, added=1
+08:35:36 log: Voice note failed: id=608c8982, failure=TRANSCRIPTION_FAILED, detail=chunk 1/1
+08:35:36 [after the failure] audio files=1 ['115350 2026-12-31 08:35 608c8982-e2b4-4e66-8605-4ba50adada45.wav']
+08:35:36 [after the failure] queue=[{"id": "608c8982-e2b4-4e66-8605-4ba50adada45", "receivedAt": 1798702533187, "audioFileName": "608c8982-e2b4-4e66-8605-4ba50adada45.wav", "format": "WAV", "durationSeconds": 4, "state": "failed", "progress": 0, "failure": "TRANSCRIPTION_FAILED", "transcript": null}]
+08:35:36 [after the failure] texts kept for the keyboard=0, lengths=[]
+08:35:36 == expire-return
+08:35:36 queue: 1 note(s) now shared 6.9993 days ago
+08:35:44 expire-return-1-one-minute-left: card=True, « Réessayer »=True
+08:35:46 capture f-expire-return-1-one-minute-left.png
+08:36:46 [7 days over, app behind] audio files=1 ['115350 2026-12-31 08:35 608c8982-e2b4-4e66-8605-4ba50adada45.wav']
+08:36:46 [7 days over, app behind] queue=[{"id": "608c8982-e2b4-4e66-8605-4ba50adada45", "receivedAt": 1798097796186, "audioFileName": "608c8982-e2b4-4e66-8605-4ba50adada45.wav", "format": "WAV", "durationSeconds": 4, "state": "failed", "progress": 0, "failure": "TRANSCRIPTION_FAILED", "transcript": null}]
+08:36:46 [7 days over, app behind] texts kept for the keyboard=0, lengths=[]
+08:36:54 expire-return-2-back-in-the-app: card=False, « Réessayer »=False
+08:36:56 capture f-expire-return-2-back-in-the-app.png
+08:36:56 [after the return] audio files=0 []
+08:36:56 [after the return] queue=[]
+08:36:56 [after the return] texts kept for the keyboard=0, lengths=[]
+08:36:56 same process: True
+DELETE AND EXPIRY exit=0
+08:36:56 == wipe
+08:37:00 == break
+08:37:01 model replaced by zeroes: -rw-rw-rw- 1 u0_a213 u0_a213 77691713 2026-12-31 08:37 files/models/ggml-tiny.bin | -rw------- 1 u0_a213 u0_a213 77691713 2026-10-28 09:54 files/models/ggml-tiny.bin.real
+08:37:05 == share-long
+08:37:16 log: Voice note share: received=1, added=1
+08:37:16 log: Voice note failed: id=ae5c9193, failure=TRANSCRIPTION_FAILED, detail=chunk 1/4
+08:37:16 [after the failure of the long note] audio files=1 ['5765344 2026-12-31 08:37 ae5c9193-4121-4718-927e-fe79d6ce298e.wav']
+08:37:16 [after the failure of the long note] queue=[{"id": "ae5c9193-4121-4718-927e-fe79d6ce298e", "receivedAt": 1798702633196, "audioFileName": "ae5c9193-4121-4718-927e-fe79d6ce298e.wav", "format": "WAV", "durationSeconds": 180, "state": "failed", "progress": 0, "failure": "TRANSCRIPTION_FAILED", "transcript": null}]
+08:37:16 [after the failure of the long note] texts kept for the keyboard=0, lengths=[]
+08:37:16 == fix
+08:37:16 model back: -rw------- 1 u0_a213 u0_a213 77691713 2026-10-28 09:54 files/models/ggml-tiny.bin
+08:37:20 == clear-during-retry
+08:37:28 clear-during-retry-1-before: card=True, « Réessayer »=True
+08:37:30 capture g-clear-during-retry-1-before.png
+08:37:33 tap Réessayer
+08:37:33 log: Voice note started: id=ae5c9193, seconds=180, chunks=4
+08:37:37 tap Réglages
+08:37:41 tap Effacer l'historique
+08:37:41 [at the clear] audio files=1 ['5765344 2026-12-31 08:37 ae5c9193-4121-4718-927e-fe79d6ce298e.wav']
+08:37:41 [at the clear] queue=[{"id": "ae5c9193-4121-4718-927e-fe79d6ce298e", "receivedAt": 1798702633196, "audioFileName": "ae5c9193-4121-4718-927e-fe79d6ce298e.wav", "format": "WAV", "durationSeconds": 180, "state": "transcribing", "progress": 0, "failure": "TRANSCRIPTION_FAILED", "transcript": null}]
+08:37:41 [at the clear] texts kept for the keyboard=0, lengths=[]
+08:37:44 tap Tout supprimer
+08:37:44 [after the clear] audio files=0 []
+08:37:44 [after the clear] queue=[]
+08:37:44 [after the clear] texts kept for the keyboard=0, lengths=[]
+08:37:44 the transcription was still running after the clear: True
+08:38:57 log: Voice note deleted while transcribed: id=ae5c9193
+08:38:58 [after the end of the transcription] audio files=0 []
+08:38:58 [after the end of the transcription] queue=[]
+08:38:58 [after the end of the transcription] texts kept for the keyboard=0, lengths=[]
+08:38:58 files holding the text: NONE
+08:38:59 capture g-clear-during-retry-2-settings.png
+08:39:02 tap Accueil
+08:39:06 tap Balayez vers le haut
+08:39:07 capture g-clear-during-retry-3-history.png
+08:39:09 g-clear-during-retry-3-history: labels=3, about a failed voice note: NONE
+08:39:09 == restart
+08:39:14 process restarted: pid 7361 -> 9355
+08:39:14 [after a restart] audio files=0 []
+08:39:14 [after a restart] queue=[]
+08:39:14 [after a restart] texts kept for the keyboard=0, lengths=[]
+08:39:14 == keyboard
+08:39:23 log: Keyboard shown: package=com.google.android.apps.messaging, restarting=false
+08:39:25 g-31-keyboard: the keyboard offers NOTHING
+08:39:27 capture g-31-keyboard.png
+CLEAR DURING A RETRY exit=0
+08:39:28 == restore
+08:39:28 model back: -rw------- 1 u0_a213 u0_a213 77691713 2026-10-28 09:54 files/models/ggml-tiny.bin
+RESTORE exit=0
