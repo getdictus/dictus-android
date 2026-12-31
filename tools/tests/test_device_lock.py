@@ -400,6 +400,53 @@ class MachineLock(MachineFakes):
                 self.assertFalse((self.dir / "qemu-pid").exists(), "emulator started for a dead start")
                 self.assert_all_free(f"{sig.name} in the queue")
 
+    def test_stop_cancels_a_start_that_still_waits(self):
+        for owner in (None, "two"):  # of the emulator lock meanwhile
+            with self.subTest(owner=owner):
+                if owner:
+                    self.assertEqual(0, self.call(owner, "acquire")[0])
+                with self.machine_taken():
+                    start = self.begin("one", "start", "1")
+                    self.until("start is in the queue", lambda: self.queued() == 1)
+                    code, out = self.mic("stop", "1")
+                    self.assertEqual((0, True, 0), (code, "STOPPED 1" in out, self.queued()), out)
+                    self.assertIsNotNone(start.poll())
+                time.sleep(1)
+                self.assertFalse((self.dir / "qemu-pid").exists(), "emulator started after stop")
+                self.assertEqual(bool(owner), self.lock.exists())
+        self.assertEqual([], list(self.dir.glob("evidence/sessions/one/emulator-start*")))
+
+    def test_stop_leaves_the_start_of_another_session_in_the_queue(self):
+        with self.machine_taken():
+            start = self.begin("two", "start", "1")
+            self.until("start is in the queue", lambda: self.queued() == 1)
+            self.assertEqual(0, self.mic("stop", "1")[0])
+            self.assertEqual((None, 1), (start.poll(), self.queued()))
+        self.assertEqual(0, start.wait(timeout=20))
+
+    def test_stop_never_ends_a_session_that_starts_meanwhile(self):
+        """The next session appears at the moment stop first reads who holds the instance."""
+        state = self.dir / "emulator-mic/1"
+        state.mkdir(parents=True)
+        for ours in (True, False):  # does the emulator lock still belong to us when stop begins?
+            with self.subTest(ours=ours):
+                shutil.rmtree(self.lock, ignore_errors=True)
+                if ours:
+                    self.assertEqual(0, self.call("one", "acquire")[0])
+                strangers = {file: subprocess.Popen(["bash", "-c", f"exec -a '{name}' sleep 60"])
+                             for file, name in (("holder", "emulator-mic.sh session"), ("loopback", "pw-loopback"))}
+                for stranger in strangers.values():
+                    self.addCleanup(stranger.wait)
+                    self.addCleanup(stranger.kill)
+                pids = "; ".join(f'echo {s.pid} > "{state}/{file}.pid"' for file, s in strangers.items())
+                self.tool("jdk/bin/cat", f'''if [[ "$*" = */holder.pid ]]; then
+  mkdir -p "$D/.emulator-lock"; echo token=next > "$D/.emulator-lock/owner"; {pids}
+fi
+exec /bin/cat "$@"''')
+                code, out = self.mic("stop", "1")
+                self.assertEqual([None, None], [s.poll() for s in strangers.values()], f"the next session was ended: {out}")
+                self.assertEqual((1, True), (code, "belongs to another session" in out), out)
+
     def test_a_failed_start_gives_both_back(self):
         self.tool("sdk/platform-tools/adb", 'case "$*" in *getprop*) flock -n "$D/machine.lock" true || touch "$D/was_held"; echo 0 ;; '
                                             '*"emu kill"*) kill $(cat "$D/qemu-pid") ;; esac')

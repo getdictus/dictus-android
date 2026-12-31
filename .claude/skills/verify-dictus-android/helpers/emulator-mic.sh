@@ -11,7 +11,8 @@
 #   emulator-mic.sh install [N]      adb install -r the debug APK, make Dictus the IME, grant the mic
 #   emulator-mic.sh play <wav> [N]   play a WAV into dictus_feed_N (blocking); the AVD hears it
 #   emulator-mic.sh stop [N] [--force]
-#                                    kill the emulator and the virtual mic, release both locks
+#                                    kill the emulator and the virtual mic, release both locks;
+#                                    cancel a start of this session that still waits
 #                                    (safe twice, safe when nothing runs); refused while another
 #                                    session holds the emulator lock, unless --force
 #   emulator-mic.sh status           lock owner, then per instance: pids, serial, PipeWire nodes
@@ -74,6 +75,7 @@ instance() {
   [[ "$n" =~ ^[1-9]$ ]] || die "instance N must be 1..9, got '$n'"
   N="$n"; PORT=$((5552 + 2 * N)); SERIAL="emulator-$PORT"
   FEED="dictus_feed_$N"; MIC="dictus_mic_$N"; SPK="dictus_spk_$N"; STATE="$STATE_ROOT/$N"
+  STARTING="$DICTUS_SESSION_DIR/emulator-start-$N"   # .<pid> of each start of this session until it is up
 }
 # pid from a state file, only if it is alive and still runs the expected command.
 live_pid() {
@@ -180,10 +182,28 @@ install_apk() {
 
 undo_start() {
   echo "start failed: undoing" >&2
-  [ -n "$holder" ] || return 0
-  kill -TERM "$holder" 2>/dev/null || true
-  # Not `wait`: after a signal bash no longer takes a process substitution for its child.
-  for _ in $(seq 1 450); do running "$holder" || break; sleep 0.2; done
+  if [ -n "$holder" ]; then
+    kill -TERM "$holder" 2>/dev/null || true
+    # Not `wait`: after a signal bash no longer takes a process substitution for its child.
+    for _ in $(seq 1 450); do running "$holder" || break; sleep 0.2; done
+  fi
+  rm -f "$STARTING.$$"
+}
+# End the starts of this session for instance N that are not up yet, in the queue or later: each undoes
+# itself. 0 when there was one.
+cancel_starts() {
+  local file pid found=1
+  for file in "$STARTING".*; do
+    pid="$(live_pid "$file" "emulator-mic.sh start")"
+    if [ -n "$pid" ]; then
+      found=0; echo "start $N was not up yet (pid $pid): cancelling it"
+      kill -TERM "$pid" 2>/dev/null || true
+      for _ in $(seq 1 190); do running "$pid" || break; sleep 0.5; done
+      if running "$pid"; then die "start $N (pid $pid) is still there after 95 s, run stop again"; fi
+    fi
+    rm -f "$file"
+  done
+  return "$found"
 }
 
 # `emulator-mic.sh session N <pid of start>`, run by heavy.sh for start only: the parent of the
@@ -308,9 +328,10 @@ start() {
 
   local deadline=$((SECONDS + WAIT_MIN * 60)) left line up="" result
   local gave_up="machine still busy after $WAIT_MIN min, no emulator started. Try again later, or raise DICTUS_EMU_WAIT_MIN"
-  mkdir -p "$STATE"
+  mkdir -p "$STATE" "$DICTUS_SESSION_DIR"
   # From here a failure undoes this start (emulator, virtual mic, both locks): nothing is left half up.
   trap 'undo_start' EXIT
+  echo $$ > "$STARTING.$$"
   while [ -z "$up" ]; do
     left=$((deadline - SECONDS))
     # setsid: a Ctrl-C or the end of this terminal does not reach it, only undo_start does.
@@ -343,6 +364,7 @@ start() {
     || die "'adb emu avd hostmicon' failed: the guest would record silence"
   echo "$SERIAL" > "$STATE/serial"
   trap - EXIT
+  rm -f "$STARTING.$$"
   echo "booted in ~$((SECONDS - boot_start))s"
   echo "SERIAL $SERIAL"
 }
@@ -360,20 +382,29 @@ play() {
 
 stop() {
   instance "${1:-1}"
-  local force="${2:-}" pid
+  local force="${2:-}" pid token running_now cancelled=""
+  if [ -z "${SESSION:-}" ] && cancel_starts; then cancelled=1; fi
+  # What runs is read before whose it is: a session that starts in between then owns the lock already,
+  # and stop is refused instead of ending it.
+  pid="$(live_pid "$STATE/holder.pid" "emulator-mic.sh session")"
+  running_now="$pid$(live_pid "$STATE/emulator.pid" qemu-system)$(live_pid "$STATE/loopback.pid" pw-loopback)$(live_pid "$STATE/speaker.pid" pw-loopback)"
+  token="$(lock_token)"
+  if [ -n "$cancelled" ] && [ "$force" != --force ] && ! lock_is_mine; then echo "STOPPED $N"; return 0; fi
   if [ -d "$DICTUS_LOCK" ] && ! lock_is_mine; then
     [ "$force" = --force ] || die "the emulator lock belongs to another session: [$(lock_owner_line)]. Its emulator is not yours to stop: wait for that session, or, if it is gone, run 'emulator-mic.sh stop $N --force' (if its holder is gone too, the lock stays and lock.sh acquire removes it once stale)"
     echo "warn: --force: stopping instance $N although the emulator lock belongs to [$(lock_owner_line)]" >&2
   fi
+  if [ -z "${SESSION:-}$token$running_now" ]; then
+    echo "$(ended_note)emulator $N: not running"; echo "virtual mic $N: not running"; echo "LOCK already free"
+    echo "STOPPED $N"; return 0
+  fi
   # A live session does it all itself, by the code below, then gives both locks back. Nothing here
   # reads the state files meanwhile: the next session may already be writing its own.
-  pid="$(live_pid "$STATE/holder.pid" "emulator-mic.sh session")"
   if [ -z "${SESSION:-}" ] && [ -n "$pid" ]; then
-    local token; token="$(lock_token)"
     kill -TERM "$pid" 2>/dev/null || true
     for _ in $(seq 1 180); do running "$pid" || break; sleep 0.5; done
     if running "$pid"; then die "instance $N is not stopped after 90 s (see $STATE/session.log); its locks are kept, run stop again"; fi
-    if [ "$(lock_token)" != "$token" ]; then
+    if [ -z "$token" ] || [ "$(lock_token)" != "$token" ]; then
       echo "emulator $SERIAL and virtual mic $MIC stopped, both locks given back"; echo "STOPPED $N"; return 0
     fi
   fi
