@@ -1,0 +1,25 @@
+[2026-12-31 05:42:05] version 3bf6537cfdf9e7a52872a0d539b55d2730c44f39, changed files: 0
+before:
+  holder of the machine lock: 1056926; waiting: 1056928 1056932 1056936 1137004 1137132 1277846 1391319 1438755 1439475 1484202
+  start of #598: pid 1277637, its place in the list: 1277846
+[2026-12-31 05:42:06] start 2 called (pid 1486800)
+[2026-12-31 05:42:12] start is in the queue: its place is flock pid 1487075
+  holder of the machine lock: 1056926; waiting: 1056928 1056932 1056936 1137004 1137132 1277846 1391319 1438755 1439475 1484202 1487075
+  processes of this session: zsh(1486537) timeout(1486567) bash(1486800) bash(1486890) flock(1487075)
+  files emulator-start-2.*: 1
+[2026-12-31 05:42:13] stop 2
+start 2 was not up yet (pid 1486800): cancelling it
+STOPPED 2
+[2026-12-31 05:42:13] stop exit 0
+[2026-12-31 05:42:13] start exit 143
+after:
+  holder of the machine lock: 1056926; waiting: 1056928 1056932 1056936 1137004 1137132 1277846 1391319 1438755 1439475 1484202
+  our place (pid 1487075) in the list: 0
+  processes of this session: zsh(1486537) timeout(1486567)
+  files emulator-start-2.*: 0
+  start of #598 (pid 1277637): same process, still there, its place in the list: 1277846
+  emulator lock: free
+-- output of the cancelled start
+heavy.sh: waiting for the lock /tmp/dictus-gradle.lock held by flock (pid 1056926, in <other-project>, since at least 2026-12-31 04:30, when that process started: it may have waited first), bash (pid 1484334, in <other-project>, since at least 2026-12-31 05:41, when that process started: it may have waited first), bash (pid 1484340, in <other-project>, since at least 2026-12-31 05:41, when that process started: it may have waited first), MainThread (pid 1484342, in <other-project>, since at least 2026-12-31 05:41, when that process started: it may have waited first), at most 36000 s more
+start failed: undoing
+PART 1 END
