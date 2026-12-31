@@ -24,6 +24,6 @@ class KeyPopupSizeTest {
     }
 
     @Test fun `the preview spans the key cell and its insets`() {
-        assertEquals(35f + 4f + 24f, keyPreviewWidth(35.dp).value, 0.01f)
+        assertEquals(35f + 4f + 24f, keyPreviewWidth(35.dp, 4.dp).value, 0.01f)
     }
 }

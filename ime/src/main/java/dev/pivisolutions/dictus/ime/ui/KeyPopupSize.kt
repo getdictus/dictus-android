@@ -26,7 +26,7 @@ internal fun keyPopupHeight(rowHeight: Dp): Dp = keyPopupOptionHeight(rowHeight)
 
 /**
  * The width of the preview bubble over a key drawn [keyWidth] wide: the key's cell, the key and
- * half the gap on each side, and the two insets, as iOS sizes its bubble from the key cell
+ * half the gap ([keyGap]) on each side, and the two insets, as iOS sizes its bubble from the key cell
  * (KeyOverlayView.swift:26-53, KeyboardView.swift `applyOverlayConstraints`).
  */
-internal fun keyPreviewWidth(keyWidth: Dp): Dp = keyWidth + KEY_GAP + KEY_POPUP_INSET * 2
+internal fun keyPreviewWidth(keyWidth: Dp, keyGap: Dp): Dp = keyWidth + keyGap + KEY_POPUP_INSET * 2
