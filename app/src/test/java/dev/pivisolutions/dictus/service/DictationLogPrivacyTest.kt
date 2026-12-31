@@ -8,6 +8,7 @@ import dev.pivisolutions.dictus.core.logging.PrivacySafeLog
 import dev.pivisolutions.dictus.core.logging.TimberSetup
 import dev.pivisolutions.dictus.core.service.TranscriptionOutcome
 import dev.pivisolutions.dictus.core.stats.DictationTally
+import dev.pivisolutions.dictus.core.stats.TimeSavedEstimate
 import dev.pivisolutions.dictus.core.stt.SttProvider
 import dev.pivisolutions.dictus.core.vocabulary.VocabularyReplacer
 import dev.pivisolutions.dictus.recording.LastTranscriptionStore
@@ -40,8 +41,8 @@ class DictationLogPrivacyTest {
     val folder = TemporaryFolder()
 
     private val context: android.app.Application = ApplicationProvider.getApplicationContext()
-    private val transcript = "Zephyrine quokka marmelade"
-    private val transcriptWords = transcript.split(' ')
+    private val transcript = "Zephyrine quokka marmelade trente-sept"
+    private val transcriptWords = transcript.split(' ', '-')
 
     @Before
     fun setUp() {
@@ -90,10 +91,12 @@ class DictationLogPrivacyTest {
         assertTrue(exported, exported.contains("rawLength=${transcript.length}"))
         assertTrue(exported, exported.contains("[INSERT] DictationLogPrivacyTest: Dictation inserted: d=$id, length=${inserted.length}"))
         assertTrue(exported, exported.contains("[STT] DictationTranscriber d=$id: Transcription finished: engine=echo"))
+        // « trente-sept » → « 37 » (#574): that it happened and the lengths, no word and no number.
+        assertTrue(exported, exported.contains("SpokenNumbers: action=converted lang=fr chars=38->29"))
         // The debug readout of the tally (#201): numbers only.
         assertTrue(
             exported,
-            exported.contains("Dictation tally: added audioSeconds=1; today words=3, audioSeconds=1, timeSavedSeconds=2"),
+            exported.contains("Dictation tally: added audioSeconds=1; today words=5, audioSeconds=1, timeSavedSeconds=${TimeSavedEstimate.timeSaved(5, 1)}"),
         )
         // Every Stop -> result stage carries the dictation's t+, in pipeline order (#145).
         val stages = listOf("Transcription started", "Transcription finished", "Transcription outcome", "Dictation tally")

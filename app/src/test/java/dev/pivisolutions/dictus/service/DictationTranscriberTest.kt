@@ -211,9 +211,8 @@ class DictationTranscriberTest {
         val outcome = transcriber(engine = { _, _ -> " Euh, vingt-trois euros, euh, chez moi." })
             .transcribe(halfSecond, "tiny", fixed("fr"))
 
-        assertEquals(TranscriptionOutcome.Text("Vingt-trois euros, chez moi. "), outcome)
-        assertEquals("Vingt-trois euros, chez moi. ", lastTranscription.text.value)
-        assertEquals(listOf("Vingt-trois euros, chez moi. " to 1), tallied)
+        assertEquals(TranscriptionOutcome.Text("23 euros, chez moi. "), outcome)
+        assertEquals("23 euros, chez moi. ", lastTranscription.text.value)
         assertEquals(" Euh, vingt-trois euros, euh, chez moi.", debugEntries.single().raw)
     }
 
@@ -279,6 +278,159 @@ class DictationTranscriberTest {
         assertEquals("Um, morgen. ", text("Um, morgen.", "parakeet", "auto", "de"))
     }
 
+    // --- Spoken numbers (#574) ---
+
+    private suspend fun spoken(
+        engine: String,
+        dictation: DictationContext = fixed("fr"),
+        provider: String = "whisper",
+        vararg vocabulary: VocabularyEntry,
+    ): String {
+        val outcome = transcriber(
+            engine = { _, _ -> engine },
+            providerId = provider,
+            correctVocabulary = { VocabularyReplacer.outcome(it, vocabulary.toList()) },
+        ).transcribe(halfSecond, "tiny", dictation)
+        return (outcome as TranscriptionOutcome.Text).text
+    }
+
+    private fun follow(keyboard: String) =
+        DictationContext(keyboard, TranscriptionLanguage.FOLLOW, keyboard, DictationSource.KEYBOARD)
+
+    private fun automatic(keyboard: String) =
+        DictationContext("auto", TranscriptionLanguage.AUTO, keyboard, DictationSource.KEYBOARD)
+
+    /** iOS `testTheIssueExampleIsWrittenInDigitsWithNoSwitch`. */
+    @Test
+    fun testTheIssueExampleIsWrittenInDigitsWithNoSwitch() = runTest {
+        assertEquals("1065. ", spoken("mille soixante-cinq"))
+        assertEquals("mille soixante-cinq", debugEntries.single().raw)
+        assertEquals("1065. ", lastTranscription.text.value)
+    }
+
+    /** iOS `testTranscriptKeepsTheEngineWords`: here the debug log is what keeps them. */
+    @Test
+    fun testTranscriptKeepsTheEngineWords() = runTest {
+        assertEquals("23 euros. ", spoken("vingt-trois euros"))
+        assertEquals("vingt-trois euros", debugEntries.last().raw)
+
+        val dictus = requireNotNull(VocabularyEntry.create("Dictus", listOf("dictusse")))
+        assertEquals("23 euros chez Dictus. ", spoken("vingt-trois euros chez dictusse", vocabulary = arrayOf(dictus)))
+        assertEquals("vingt-trois euros chez dictusse", debugEntries.last().raw)
+
+        assertEquals("Bonjour. ", spoken("Bonjour"))
+        assertEquals("Bonjour", debugEntries.last().raw)
+    }
+
+    /** iOS `testTheCoordinatorCountsTheTextBeforeTheNumberPass`: the corrected text, sounds included. */
+    @Test
+    fun `the tally counts the words said, before the number pass`() = runTest {
+        val dictus = requireNotNull(VocabularyEntry.create("Dictus", listOf("dictusse")))
+        spoken(" Euh, mille soixante cinq euros chez dictusse", vocabulary = arrayOf(dictus))
+
+        assertEquals("Euh, mille soixante cinq euros chez Dictus", tallied.single().first.trim())
+    }
+
+    /** The numbers go before the hesitation sounds, as iOS: after them, this would be « 23 euros ». */
+    @Test
+    fun `the numbers are read before the hesitation sounds go`() = runTest {
+        assertEquals("20 trois amis. ", spoken("Vingt euh trois amis."))
+        assertEquals("On est 23. ", spoken("On est vingt-trois, euh."))
+    }
+
+    /** A term the user saved is never converted, whatever moved before it. */
+    @Test
+    fun `a vocabulary term keeps its number words through both passes`() = runTest {
+        val studio = requireNotNull(VocabularyEntry.create("Studio Vingt-Trois", listOf("studio vin trois")))
+        assertEquals(
+            "35 euros, le Studio Vingt-Trois, 23 euros. ",
+            spoken("Trente-cinq euros, euh, le studio vin trois, euh, vingt-trois euros.", vocabulary = arrayOf(studio)),
+        )
+    }
+
+    /** iOS `testParakeetFrenchSpeechOnAnEnglishKeyboardIsReadInFrench`. */
+    @Test
+    fun testParakeetFrenchSpeechOnAnEnglishKeyboardIsReadInFrench() = runTest {
+        assertEquals(
+            "J'ai compté 1065 personnes dans la salle ce matin. ",
+            spoken("J'ai compté mille soixante-cinq personnes dans la salle ce matin.", follow("en"), "parakeet"),
+        )
+    }
+
+    /** iOS `testAutoDetectReadsTheTranscriptLanguage`. Android has no Nemotron. */
+    @Test
+    fun testAutoDetectReadsTheTranscriptLanguage() = runTest {
+        assertEquals(
+            "Nous avons reçu 23 commandes depuis lundi dernier. ",
+            spoken("Nous avons reçu vingt-trois commandes depuis lundi dernier.", automatic("en"), "whisper"),
+        )
+    }
+
+    /** iOS `testAnotherDetectedLanguageLeavesTheTextUnchanged`, and the codes that force one. */
+    @Test
+    fun testAnotherDetectedLanguageLeavesTheTextUnchanged() = runTest {
+        for (keyboard in listOf("fr", "en")) {
+            for (text in listOf(
+                "Hemos contado mil sesenta y cinco personas en la sala esta mañana.",
+                "Das kostet dreiundzwanzig Euro und fünfzig Cent.",
+                "Het kost vijftig cent.",
+                "São quinze euros para você.",
+                "Sono mille euro, grazie.",
+            )) {
+                assertEquals("$text ", spoken(text, follow(keyboard), "parakeet"))
+                assertEquals("$text ", spoken(text, automatic(keyboard), "whisper"))
+            }
+        }
+        // Forced to German: number words of the two languages stay too.
+        assertEquals("Quinze euros, twenty dollars. ", spoken("Quinze euros, twenty dollars.", fixed("de")))
+        assertEquals("Quinze euros, twenty dollars. ", spoken("Quinze euros, twenty dollars.", fixed("es")))
+    }
+
+    /** iOS `testAForcedCodeWinsWithoutMeasuring`: the text's own language is not asked. */
+    @Test
+    fun testAForcedCodeWinsWithoutMeasuring() = runTest {
+        assertEquals("You owe me 15 euros. ", spoken("You owe me quinze euros.", follow("fr")))
+        assertEquals("Je te dois 15 euros. ", spoken("Je te dois fifteen euros.", fixed("en")))
+    }
+
+    /** iOS `testAnUnreadableTranscriptFallsBackToTheKeyboard`: nothing to read, or a tie. */
+    @Test
+    fun testAnUnreadableTranscriptFallsBackToTheKeyboard() = runTest {
+        assertEquals("Quinze. ", spoken("Quinze.", follow("en"), "parakeet"))
+        assertEquals("15. ", spoken("Quinze.", follow("fr"), "parakeet"))
+        assertEquals("the chat est à 15. ", spoken("the chat est à quinze", follow("fr"), "parakeet"))
+    }
+
+    /** Number words alone are enough to tell the two languages apart. */
+    @Test
+    fun `a short amount is read in its own language, whatever the keyboard`() = runTest {
+        for (keyboard in listOf("fr", "en", "de")) {
+            assertEquals("23 euros. ", spoken("Vingt-trois euros.", follow(keyboard), "parakeet"))
+            assertEquals("50 cents. ", spoken("Fifty cents.", follow(keyboard), "parakeet"))
+        }
+    }
+
+    /** A cue beside a number is judged by the words the user said, as before the number pass. */
+    @Test
+    fun `spoken punctuation beside a number is not lost`() = runTest {
+        assertEquals("C'est fini, 20 personnes sont venues. ", spoken("C'est fini virgule vingt personnes sont venues"))
+        assertEquals("C'est fini. 1065 personnes, euro. ", spoken("C'est fini euh point mille soixante-cinq personnes virgule euro"))
+        assertEquals("I have 15, not 20. ", spoken("I have fifteen comma not twenty", fixed("en")))
+        // These stayed in words beside the words « vingt-trois » and "three" already.
+        assertEquals("J'en ai 23 virgule deux aussi. ", spoken("J'en ai vingt-trois virgule deux aussi"))
+        assertEquals("version 23 period. ", spoken("version twenty three period", fixed("en")))
+    }
+
+    @Test
+    fun `a partial take is written in digits too`() = runTest {
+        val outcome = transcriber(
+            engine = { _, _ -> awaitCancellation() },
+            atTimeout = SttTranscript(" Le taux est de trois virgule cinq pour cent", segmentCount = 1, complete = false),
+        ).transcribe(halfSecond, "small", fixed("fr"))
+
+        assertEquals(TranscriptionOutcome.Partial("Le taux est de 3,5 %. "), outcome)
+    }
+
     // --- Dictation tally (#201) ---
 
     @Test
@@ -286,7 +438,7 @@ class DictationTranscriberTest {
         // 2.5 s of audio rounds to 3, as iOS rounds audioDuration.
         transcriber(engine = { _, _ -> " Bonjour à tous" }).transcribe(FloatArray(40_000), "tiny", fixed("fr"))
 
-        assertEquals(listOf("Bonjour à tous. " to 3), tallied)
+        assertEquals(listOf("Bonjour à tous" to 3), tallied.map { (text, seconds) -> text.trim() to seconds })
     }
 
     @Test
@@ -294,7 +446,7 @@ class DictationTranscriberTest {
         val partial = SttTranscript(" Bonjour à tous", segmentCount = 1, complete = false)
         transcriber(engine = { _, _ -> awaitCancellation() }, atTimeout = partial).transcribe(halfSecond, "small", fixed("fr"))
 
-        assertEquals(listOf("Bonjour à tous. " to 1), tallied)
+        assertEquals(listOf("Bonjour à tous" to 1), tallied.map { (text, seconds) -> text.trim() to seconds })
     }
 
     @Test

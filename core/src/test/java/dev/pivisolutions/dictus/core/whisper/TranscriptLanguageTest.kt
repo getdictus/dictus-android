@@ -15,6 +15,35 @@ class TranscriptLanguageTest {
         assertEquals("en", TranscriptLanguage.of("I am at the office."))
         assertEquals("de", TranscriptLanguage.of("Wir treffen uns um neun."))
         assertEquals("pt", TranscriptLanguage.of("Eu quero um café."))
+        assertEquals("es", TranscriptLanguage.of("Hemos contado mil sesenta y cinco personas en la sala esta mañana."))
+        assertEquals("it", TranscriptLanguage.of("Sono mille euro, grazie."))
+        assertEquals("nl", TranscriptLanguage.of("Het kost vijftig cent."))
+    }
+
+    /** The number pass must not read "cents" as a French hundred (#574). */
+    @Test
+    fun `number words tell French from English`() {
+        assertEquals("fr", TranscriptLanguage.of("Vingt-trois euros."))
+        assertEquals("fr", TranscriptLanguage.of("Quatre-vingt-dix-neuf."))
+        assertEquals("en", TranscriptLanguage.of("Fifty cents."))
+        assertEquals("en", TranscriptLanguage.of("Twenty-three dollars."))
+        // Words the two languages, or another one, share.
+        for (text in listOf("Six.", "Cent.", "Six millions.", "Onze.", "Quinze.", "Ten.", "Four.")) {
+            assertNull(text, TranscriptLanguage.of(text))
+        }
+    }
+
+    /** French and English sentences with words that look like another language's. */
+    @Test
+    fun `the other languages take no French or English text`() {
+        for (text in listOf(
+            "Il y a un van devant la porte.", "Je te dis que tu es là.", "Prends la clé de la voiture.", "Vous êtes dans El Paso.",
+        )) {
+            assertEquals(text, "fr", TranscriptLanguage.of(text))
+        }
+        for (text in listOf("The van is here.", "It is the best of Los Angeles.", "He has to see it.")) {
+            assertEquals(text, "en", TranscriptLanguage.of(text))
+        }
     }
 
     @Test

@@ -1,5 +1,6 @@
 package dev.pivisolutions.dictus.core.whisper
 
+import dev.pivisolutions.dictus.core.numbers.SpokenNumbers
 import dev.pivisolutions.dictus.core.vocabulary.VocabularyEntry
 import dev.pivisolutions.dictus.core.vocabulary.VocabularyReplacer
 import org.junit.Assert.assertEquals
@@ -11,23 +12,28 @@ import org.junit.Test
  * Hesitation sounds taken out of a dictation (#582). Every sentence here is synthetic.
  *
  * Port of iOS `HesitationSoundsTests.swift`, same names, order and sentences, so the two files can
- * be compared line by line. Android has no spoken-number pass (#574): where iOS writes "23", the
- * number stays in words here. The iOS tests of the transcript and of the call site are in
+ * be compared line by line. Every sentence goes through the spoken-number pass first (#574), as in
+ * a dictation. The iOS tests of the transcript and of the call site are in
  * `DictationTranscriberTest`.
  */
 class HesitationSoundsTest {
 
     private fun assertFrench(input: String, expected: String) =
-        assertEquals(expected, HesitationSounds.removed(input, "fr"))
+        assertEquals(expected, bothPasses(input, "fr"))
 
     private fun assertEnglish(input: String, expected: String) =
-        assertEquals(expected, HesitationSounds.removed(input, "en"))
+        assertEquals(expected, bothPasses(input, "en"))
 
-    /** The vocabulary pass, then the hesitation pass, as `DictationTranscriber` chains them. */
+    private fun bothPasses(engine: String, language: String, protecting: List<IntRange> = emptyList()): String {
+        val numbers = SpokenNumbers.outcome(engine, language, protecting)
+        return HesitationSounds.removed(numbers.text, language, numbers.protected)
+    }
+
+    /** The vocabulary pass, then the two others, as `DictationTranscriber` chains them. */
     private fun withVocabulary(engine: String, term: String, variant: String, language: String): String {
         val entry = requireNotNull(VocabularyEntry.create(term, listOf(variant)))
         val outcome = VocabularyReplacer.outcome(engine, listOf(entry))
-        return HesitationSounds.removed(outcome.text, language, outcome.writtenRanges)
+        return bothPasses(outcome.text, language, outcome.writtenRanges)
     }
 
     // --- The sounds ---
@@ -97,9 +103,9 @@ class HesitationSoundsTest {
     fun testTheSymbolsOfAVocabularyTermStay() {
         for ((term, engine, expected) in listOf(
             Triple("@alice", "Um, alice handle will reply.", "@alice will reply."),
-            Triple("@alice", "Um, twenty three times, um, alice handle, um, replied.", "Twenty three times, @alice, replied."),
+            Triple("@alice", "Um, twenty three times, um, alice handle, um, replied.", "23 times, @alice, replied."),
             Triple(", um -", "So alice handle um, yes.", "So , um - yes."),
-            Triple("alice...", "Um, twenty three alice handle, um. Yes.", "Twenty three alice.... Yes."),
+            Triple("alice...", "Um, twenty three alice handle, um. Yes.", "23 alice.... Yes."),
         )) {
             assertEquals(expected, withVocabulary(engine, term, "alice handle", "en"))
         }
@@ -407,9 +413,9 @@ class HesitationSoundsTest {
         for (text in listOf("Une vis de 5 mm.", "Environ 3 hm.", "La largeur en mm.", "Trois hm de route.", "C'est à un hm.", "En hm.")) {
             assertFrench(text, text)
         }
-        assertEnglish("Um, use a twenty five mm screw.", "Use a twenty five mm screw.")
+        assertEnglish("Um, use a twenty five mm screw.", "Use a 25 mm screw.")
         assertEnglish("Um, mm is the unit.", "mm is the unit.")
-        assertFrench("Deux virgule cinq mm, euh, de jeu.", "Deux virgule cinq mm, de jeu.")
+        assertFrench("Deux virgule cinq mm, euh, de jeu.", "2,5 mm, de jeu.")
     }
 
     @Test
@@ -478,8 +484,8 @@ class HesitationSoundsTest {
     @Test
     fun testAVocabularyWordIsKept() {
         for ((engine, expected) in listOf(
-            "Euh, le home app coûte euh dix euros." to "Le Hum coûte dix euros.",
-            "Euh, vingt-trois fois le home app, hum, dix euros." to "Vingt-trois fois le Hum, dix euros.",
+            "Euh, le home app coûte euh dix euros." to "Le Hum coûte 10 euros.",
+            "Euh, vingt-trois fois le home app, hum, dix euros." to "23 fois le Hum, 10 euros.",
         )) {
             assertEquals(expected, withVocabulary(engine, "Hum", "home app", "fr"))
         }
@@ -491,7 +497,7 @@ class HesitationSoundsTest {
         for ((engine, expected) in listOf(
             "I called you em labs, um, yesterday." to "I called um Labs, yesterday.",
             "Um, twenty three people called you em labs, um, yesterday." to
-                "Twenty three people called um Labs, yesterday.",
+                "23 people called um Labs, yesterday.",
         )) {
             assertEquals(expected, withVocabulary(engine, "um Labs", "you em labs", "en"))
         }

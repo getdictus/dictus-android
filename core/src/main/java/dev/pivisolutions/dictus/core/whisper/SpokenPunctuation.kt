@@ -1,5 +1,6 @@
 package dev.pivisolutions.dictus.core.whisper
 
+import dev.pivisolutions.dictus.core.numbers.SpokenNumbers
 import java.util.Locale
 
 /**
@@ -230,9 +231,18 @@ object SpokenPunctuation {
      * Rewrites spoken punctuation cues in [text] and applies French spacing before `! ? ; :` when
      * [language] resolves to French ("fr", "fr-FR", or "auto" detected as French). [translateToEnglish]
      * forces English rules (for parity with Desktop). Text where no rule applies is returned as is.
+     *
+     * @param numbers what [SpokenNumbers] wrote in [text] (#574). A cue beside one is judged by the
+     *   words the user said: a digit blocks a cue, so « fini virgule vingt personnes » would lose
+     *   its comma for having become « 20 personnes ».
      */
-    fun apply(text: String, language: String, translateToEnglish: Boolean = false): String {
-        val words = tokenize(text)
+    fun apply(
+        text: String,
+        language: String,
+        translateToEnglish: Boolean = false,
+        numbers: List<SpokenNumbers.Written> = emptyList(),
+    ): String {
+        val words = asSpoken(tokenize(text), numbers)
         val resolved = resolve(language, translateToEnglish, words)
         if (resolved.rules.isEmpty() && !resolved.applyFrenchSpacing) {
             return text
@@ -358,6 +368,19 @@ object SpokenPunctuation {
             i = j
         }
         return words
+    }
+
+    /** The words at either end of a written number, back to the ones that were dictated. */
+    private fun asSpoken(words: List<Word>, numbers: List<SpokenNumbers.Written>): List<Word> {
+        if (numbers.isEmpty()) return words
+        val firstWords = numbers.associate { it.range.first to it.firstWord }
+        val lastWords = numbers.associate { it.range.last + 1 to it.lastWord }
+        return words.map { word ->
+            // The last word wins where both are one token (« 23 »): it is what a cue after the
+            // number reads, and no number word blocks a cue before it.
+            val spoken = lastWords[word.end] ?: firstWords[word.start]
+            if (spoken == null) word else word.copy(norm = normalize(spoken))
+        }
     }
 
     private fun isInlineSpace(c: Char): Boolean =
