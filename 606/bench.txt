@@ -1,0 +1,6 @@
+sample: Nous avons compté 1065 personnes dans la salle ce matin. Le sac pèse 3,5 kilos et il coûte 23 euros. Le rendez-vous est à 14 h 30, le 7 décembre.
+sample: We counted 1065 people in the room this morning. The bag costs 5 dollars and we have 15 tickets left for tonight. The meeting is on December 7 at 2:30 PM in the main room.
+fr 1500 words (~10 min)                  chars=8840 first=8.6 ms median=4.4 ms max=8.6 ms
+en 1500 words (~10 min)                  chars=8118 first=3.4 ms median=2.6 ms max=3.6 ms
+fr 150 words (~1 min)                    chars=884 first=1.0 ms median=0.3 ms max=1.0 ms
+fr worst: 1500 number words in one run   chars=8999 first=3.3 ms median=3.2 ms max=3.8 ms
