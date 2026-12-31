@@ -5,8 +5,10 @@ package dev.pivisolutions.dictus.core.numbers
  * « quatorze heures trente » → « 14 h 30 », « le sept décembre » → « le 7 décembre ». French and
  * English only.
  *
- * Port of iOS `SpokenNumbers` (dictus-ios #1068, #1328), same output for the same input. Change the
- * rules there first.
+ * Port of iOS `SpokenNumbers` (dictus-ios #1068, #1328). Same output for the same input, but for
+ * two texts that iOS damages and Android keeps in words, marked "Android only" in
+ * [SpokenNumberRules]: a compound ordinal ("twenty-first", « vingt-deuxième ») and "May one ask".
+ * Change any other rule there first.
  *
  * A run of number words ("span") is read as one or more cardinals ([SpokenNumberParser]). A
  * cardinal is written in digits only when one of these holds:

@@ -40,7 +40,7 @@ class TranscriptLanguageTest {
             "pt" to listOf("Este é um livro.", "Esta é boa.", "Porque eu sei.", "O sono é bom."),
             "fr" to listOf("Je suis las.", "Il alla dormir.", "Un chat perché.", "Une anche neuve."),
             "en" to listOf("The van broke down.", "The hay smells good.", "Yo, that works."),
-            "de" to listOf("Was ist los?", "Er las und schlief.", "Heb das auf."),
+            "de" to listOf("Ich muss los.", "Er las und schlief.", "Heb das auf."),
             "it" to listOf("Io tengo questo."),
             "nl" to listOf("Vijftig.", "Vijfentwintig.", "Tweehonderdvijf.", "Zeventien."),
         )) {

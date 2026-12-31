@@ -546,6 +546,60 @@ class SpokenNumbersTest {
         assertFrench("le sept de\u0301cembre", "le 7 de\u0301cembre")
     }
 
+    /** iOS writes "20-first" and « 20-deuxième » here. */
+    @Test
+    fun `a compound ordinal stays in words`() {
+        for (text in listOf(
+            "She finished twenty-first.", "She finished twenty first.", "the thirty-fifth floor", "her twenty-second birthday",
+            "the one hundred twenty-first day", "the one hundred and first time", "the two hundred fiftieth", "the fifteen hundredth",
+            "the twenty thousandth visitor", "the twenty-first of May",
+        )) {
+            assertEnglish(text, text)
+        }
+        for (text in listOf(
+            "la vingt-deuxième fois", "la vingt deuxième fois", "la vingt-et-unième fois", "la vingt et unième fois",
+            "la trente-sixième fois", "la cent-cinquantième fois", "la deux cent cinquantième fois", "la soixante et onzième",
+            "la soixante-dix-septième", "la quatre-vingt-dixième", "la cent vingt-cinquième", "le deux millième client",
+            "le vingt millième client", "les vingt-cinquièmes rencontres", "la vingt-deuxie\u0300me fois",
+        )) {
+            assertFrench(text, text)
+        }
+        // The numbers around it convert.
+        assertEnglish("twenty-three people, the twenty-first of fifteen", "23 people, the twenty-first of 15")
+        assertFrench("vingt-trois euros la vingt-deuxième fois", "23 euros la vingt-deuxième fois")
+    }
+
+    /** Beside a number, these words are not the end of an ordinal: the same results as iOS. */
+    @Test
+    fun `a number before another ordinal still converts`() {
+        assertFrench("les vingt premiers clients", "les 20 premiers clients")
+        assertFrench("vingt centièmes de seconde", "20 centièmes de seconde")
+        assertEnglish("twenty seconds", "20 seconds")
+        assertEnglish("a twenty second break", "a 20 second break")
+        assertEnglish("fifteen first prizes", "15 first prizes")
+        assertEnglish("May twenty-first", "May 21")
+        assertEnglish("May twenty second", "May 22")
+        assertEnglish("May twenty-first twenty twenty-six", "May 21, 2026")
+    }
+
+    /** "May" opens a question as often as it names the month; iOS writes "May 1 ask". */
+    @Test
+    fun `one after May is a day only with a sign of a date`() {
+        for (text in listOf("May one ask a question?", "May one of us leave?", "And May one ask why?", "May one, then, go?")) {
+            assertEnglish(text, text)
+        }
+        assertEnglish("on May one", "on May 1")
+        assertEnglish("It starts on May one at noon.", "It starts on May 1 at noon.")
+        assertEnglish("from April two to May one", "from April 2 to May 1")
+        assertEnglish("May one twenty twenty-six", "May 1, 2026")
+        assertEnglish("May one two thousand twenty-six", "May 1, 2026")
+        assertEnglish("May one 2026", "May 1 2026")
+        // The other days and the other months are as before.
+        assertEnglish("May two", "May 2")
+        assertEnglish("May first", "May 1")
+        assertEnglish("June one", "June 1")
+    }
+
     @Test
     fun `the largest amounts keep their value`() {
         assertFrench("neuf cent quatre-vingt-dix-neuf milliards", "999 milliards")

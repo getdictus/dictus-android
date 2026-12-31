@@ -386,6 +386,36 @@ class DictationTranscriberTest {
         assertEquals("Quinze euros, twenty dollars. ", spoken("Quinze euros, twenty dollars.", fixed("es")))
     }
 
+    /** « este », « esta » and « porque » are Portuguese as much as Spanish: "um" stays (#582). */
+    @Test
+    fun `Portuguese keeps its words whatever the keyboard`() = runTest {
+        for (keyboard in listOf("en", "fr")) {
+            for (text in listOf("Este é um livro.", "Esta casa tem um jardim.", "Porque eu quero um café.")) {
+                assertEquals("$text ", spoken(text, follow(keyboard), "parakeet"))
+                assertEquals("$text ", spoken(text, automatic(keyboard), "whisper"))
+            }
+        }
+    }
+
+    /** A Dutch price has no other Dutch word: its « cent » is not a French hundred. */
+    @Test
+    fun `a short Dutch price stays as it is`() = runTest {
+        for (text in listOf("Vijftig cent.", "Vijfentwintig cent.", "Tweeëntwintig cent.", "Twee cent.")) {
+            assertEquals("$text ", spoken(text, follow("fr"), "parakeet"))
+            assertEquals("$text ", spoken(text, automatic("fr"), "whisper"))
+        }
+        // « cent » alone still says nothing of the language: the keyboard decides, as on iOS.
+        assertEquals("100 euros. ", spoken("cent euros", follow("fr"), "parakeet"))
+    }
+
+    /** The review's sentences, through the whole chain. */
+    @Test
+    fun `an ordinal and the question May one reach the text as said`() = runTest {
+        assertEquals("She finished twenty-first. ", spoken("She finished twenty-first.", fixed("en")))
+        assertEquals("May one ask a question? ", spoken("May one ask a question?", fixed("en")))
+        assertEquals("C'est la vingt-deuxième fois. ", spoken("C'est la vingt-deuxième fois."))
+    }
+
     /** iOS `testAForcedCodeWinsWithoutMeasuring`: the text's own language is not asked. */
     @Test
     fun testAForcedCodeWinsWithoutMeasuring() = runTest {

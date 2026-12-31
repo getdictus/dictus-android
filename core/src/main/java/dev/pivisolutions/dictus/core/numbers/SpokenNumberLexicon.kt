@@ -56,6 +56,10 @@ internal class SpokenNumberLexicon(
     val dayOrdinals: Map<String, Long>,
     /** English words before "two thirty" that make it a clock time. */
     val timePrefixes: Set<String>,
+    /** English words before a month that make "May one" a date and not a question. */
+    val datePrefixes: Set<String>,
+    /** Ordinals that can end a compound one: "twenty-first", « deux cent cinquantième ». */
+    val ordinals: Map<String, Long>,
 ) {
     /** @param numberAt the index in [words] of its first number word. */
     class Idiom(val words: List<String>, val numberAt: Int)
@@ -127,6 +131,23 @@ internal class SpokenNumberLexicon(
             firstOfMonth = "premier",
             dayOrdinals = emptyMap(),
             timePrefixes = emptySet(),
+            datePrefixes = emptySet(),
+            // Not « premier », which counts what follows: « les vingt premiers clients ».
+            ordinals = mapOf(
+                "unième" to 1L, "deuxième" to 2L, "troisième" to 3L, "quatrième" to 4L, "cinquième" to 5L, "sixième" to 6L,
+                "septième" to 7L, "huitième" to 8L, "neuvième" to 9L, "dixième" to 10L, "onzième" to 11L, "douzième" to 12L,
+                "treizième" to 13L, "quatorzième" to 14L, "quinzième" to 15L, "seizième" to 16L, "vingtième" to 20L,
+                "trentième" to 30L, "quarantième" to 40L, "cinquantième" to 50L, "soixantième" to 60L, "septantième" to 70L,
+                "huitantième" to 80L, "octantième" to 80L, "nonantième" to 90L, "centième" to 100L, "millième" to 1_000L,
+                "millionième" to 1_000_000L, "milliardième" to 1_000_000_000L,
+            ),
+        )
+
+        private val ENGLISH_DAYS = mapOf(
+            "first" to 1L, "second" to 2L, "third" to 3L, "fourth" to 4L, "fifth" to 5L, "sixth" to 6L, "seventh" to 7L,
+            "eighth" to 8L, "ninth" to 9L, "tenth" to 10L, "eleventh" to 11L, "twelfth" to 12L, "thirteenth" to 13L,
+            "fourteenth" to 14L, "fifteenth" to 15L, "sixteenth" to 16L, "seventeenth" to 17L, "eighteenth" to 18L,
+            "nineteenth" to 19L, "twentieth" to 20L, "thirtieth" to 30L,
         )
 
         val ENGLISH = SpokenNumberLexicon(
@@ -169,13 +190,14 @@ internal class SpokenNumberLexicon(
                 Idiom(listOf("sixty", "four", "thousand", "dollar"), numberAt = 0),
             ),
             firstOfMonth = null,
-            dayOrdinals = mapOf(
-                "first" to 1L, "second" to 2L, "third" to 3L, "fourth" to 4L, "fifth" to 5L, "sixth" to 6L, "seventh" to 7L,
-                "eighth" to 8L, "ninth" to 9L, "tenth" to 10L, "eleventh" to 11L, "twelfth" to 12L, "thirteenth" to 13L,
-                "fourteenth" to 14L, "fifteenth" to 15L, "sixteenth" to 16L, "seventeenth" to 17L, "eighteenth" to 18L,
-                "nineteenth" to 19L, "twentieth" to 20L, "thirtieth" to 30L,
-            ),
+            dayOrdinals = ENGLISH_DAYS,
             timePrefixes = setOf("at", "to", "by", "around", "until", "till", "from", "before", "after", "since"),
+            datePrefixes = setOf("on", "by", "until", "till", "from", "to", "before", "after", "since", "around"),
+            ordinals = ENGLISH_DAYS + mapOf(
+                "fortieth" to 40L, "fiftieth" to 50L, "sixtieth" to 60L, "seventieth" to 70L, "eightieth" to 80L,
+                "ninetieth" to 90L, "hundredth" to 100L, "thousandth" to 1_000L, "millionth" to 1_000_000L,
+                "billionth" to 1_000_000_000L,
+            ),
         )
     }
 }

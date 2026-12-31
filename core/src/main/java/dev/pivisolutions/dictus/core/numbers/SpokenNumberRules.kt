@@ -73,12 +73,46 @@ internal class SpokenNumberRules(private val sentence: SpokenNumberSentence, lan
         return end
     }
 
-    private fun pieces(start: Int): List<SpokenNumberPiece> =
+    private fun pieces(start: Int): List<SpokenNumberPiece> {
+        val pieces = allPieces(start)
+        return if (pieces.isNotEmpty() && beginsOrdinal(pieces.last())) pieces.dropLast(1) else pieces
+    }
+
+    /** [pieces], with the one that begins an ordinal. */
+    private fun allPieces(start: Int): List<SpokenNumberPiece> =
         if (start < words.size && lexicon.isNumberWord(words[start].key)) {
             parser.pieces(start, spanEnd(start))
         } else {
             emptyList()
         }
+
+    /**
+     * Android only (iOS writes "20-first" and « 20-deuxième »): whether [piece] begins a compound
+     * ordinal, which stays in words: "twenty-first", « vingt et unième », « deux cent cinquantième »,
+     * "one hundred and first". Not « vingt premiers », nor "fifteen first prizes", nor "twenty
+     * second" with a space, which is a duration.
+     */
+    private fun beginsOrdinal(piece: SpokenNumberPiece): Boolean {
+        val last = words[piece.end - 1].key
+        val isRound = last in lexicon.hundreds || last in lexicon.scales
+        val hasJoiner = piece.end < words.size && words[piece.end].key == lexicon.joiner && sentence.joinsNumber(piece.end)
+        val index = if (hasJoiner) piece.end + 1 else piece.end
+        if (index >= words.size || !sentence.joinsNumber(index)) return false
+        val isHyphenated = words[index].gapBefore == "-"
+        // « les vingt-cinquièmes rencontres », but « vingt centièmes » is a fraction.
+        val word = words[index].key.let { if (isFrench && isHyphenated) it.removeSuffix("s") else it }
+        val ordinal = lexicon.ordinals[word] ?: return false
+        return when {
+            hasJoiner && isFrench -> (last in lexicon.tens && ordinal == 1L) || (last == "soixante" && ordinal == 11L)
+            hasJoiner -> isRound
+            word == "second" && !isHyphenated -> false
+            isRound || ordinal >= 100 -> true
+            // After 60 and 80 French goes on to 19: « soixante-dixième », « quatre-vingt-onzième ».
+            last in lexicon.tens -> ordinal <= 9 || (isFrench && piece.value % 100 in listOf(60L, 80L) && ordinal <= 16)
+            // « soixante-dix-septième ».
+            else -> isFrench && last == "dix" && ordinal in 7..9
+        }
+    }
 
     /**
      * The digit run right before or right after a word, with only spaces, one hyphen or nothing in
@@ -147,7 +181,11 @@ internal class SpokenNumberRules(private val sentence: SpokenNumberSentence, lan
             return Rewrite(end, sentence.original(start, end))
         }
         val pieces = pieces(start)
-        if (pieces.isEmpty()) return null
+        if (pieces.isEmpty()) {
+            // The number that begins an ordinal is kept whole: read again from its second word,
+            // « quatre-vingt-dixième » would become « quatre-20-dixième ».
+            return allPieces(start).firstOrNull()?.let { Rewrite(it.end, sentence.original(start, it.end)) }
+        }
         // In « 5 pour cent », « cent » belongs to the digit's percent phrase. In « 5 pour cent
         // vingt », the cardinal extends past that phrase and still means 120.
         if (isFrench && digits(start - 2, gapIndex = start - 1) != null && percentEnd(start - 1) == pieces.first().end) {
@@ -384,6 +422,19 @@ internal class SpokenNumberRules(private val sentence: SpokenNumberSentence, lan
         val month = words[index - 1]
         if (month.key !in lexicon.months || !month.text.first().isUpperCase()) return null
         val day = englishDay(index) ?: return null
+        val date = withYear(day, index)
+        // Android only (iOS writes "May 1 ask"): "May one ask a question?".
+        val isQuestion = month.key == "may" && words[index].key == "one" && date === day &&
+            !hasDatePrefix(index - 1) && digits(day.end, gapIndex = day.end) == null
+        return if (isQuestion) null else date
+    }
+
+    /** Whether a date preposition comes right before the month at [index]: "on May one". */
+    private fun hasDatePrefix(index: Int): Boolean =
+        index > 0 && sentence.joinsNumber(index) && words[index - 1].key in lexicon.datePrefixes
+
+    /** The [day] that starts at [index], with the year after it if there is one. */
+    private fun withYear(day: Rewrite, index: Int): Rewrite {
         // Digits after the day are its year ("December seven 2026"), or the rest of the day itself
         // ("December twenty 5", "December twenty first 5"), which stays as written.
         val after = digits(day.end, gapIndex = day.end)
