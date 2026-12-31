@@ -40,6 +40,9 @@ class KeyboardVoiceNoteStore(directory: File, private val now: () -> Long = Syst
 
     fun withdraw(id: String) = mutate { it.withdraw(id) }
 
+    /** « Effacer l'historique »: every text, with what was recorded about it (#598). */
+    fun clear() = mutate { KeyboardVoiceNotes() }
+
     fun withdrawExpired() = mutate { it.withdrawExpired(now()) }
 
     fun noteUsed(id: String) = mutate { it.used(id, now()) }

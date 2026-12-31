@@ -54,8 +54,8 @@ import javax.inject.Inject
  * « Effacer l'historique » takes it, a retry under way included.
  *
  * The real queue, history, keyboard and debug log on disk, wired as Hilt wires them; only the
- * engine and the clock are fake. Every call here exists on develop, where the tests marked RED
- * fail.
+ * engine and the clock are fake. Every call here existed before #598, where the tests marked so
+ * failed.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -122,7 +122,7 @@ class FailedVoiceNoteRetentionTest {
 
     /**
      * Built through its `@Inject` constructor with the real stores, by type as Hilt does, so that
-     * the same test runs on develop, whose constructor does not ask for the keyboard's store.
+     * the same test ran before #598, when the constructor did not ask for the keyboard's store.
      */
     private inline fun <reified T> injected(store: VoiceNoteQueueStore): T {
         val graph = listOf(repository, debugStore, store, keyboard, historyLock)
@@ -189,7 +189,7 @@ class FailedVoiceNoteRetentionTest {
         assertEquals(1, audioFiles().size)
     }
 
-    /** RED on develop: nothing ever takes the note out. */
+    /** Failed before #598: nothing ever takes the note out. */
     @Test
     fun `a retry that fails after the 7 days takes the note and its audio at that moment`() = runBlocking {
         val store = VoiceNoteQueueStore(queueDirectory)
@@ -236,7 +236,7 @@ class FailedVoiceNoteRetentionTest {
         VoiceNoteProcessor::class.java.getDeclaredField("store").apply { isAccessible = true }
             .get(app.voiceNoteProcessor) as VoiceNoteQueueStore
 
-    /** RED on develop. The app and the keyboard share the process: its start is a start of either. */
+    /** Failed before #598. The app and the keyboard share the process: its start is a start of either. */
     @Test
     fun `a process start takes the failed notes older than 7 days, and no other`() = runBlocking {
         val app = ApplicationProvider.getApplicationContext<DictusApplication>()
@@ -291,7 +291,7 @@ class FailedVoiceNoteRetentionTest {
 
     // --- Clear history -----------------------------------------------------------------------
 
-    /** RED on develop: the row reads the history and the debug log only. */
+    /** Failed before #598: the row reads the history and the debug log only. */
     @Test
     fun `the Settings clear row is available while a failed note is kept`() = runBlocking {
         val store = VoiceNoteQueueStore(queueDirectory)
@@ -301,7 +301,7 @@ class FailedVoiceNoteRetentionTest {
         assertTrue(eventually { row.hasSomethingToDelete.value })
     }
 
-    /** RED on develop: the failed note has no history row, so the clear does not see it. */
+    /** Failed before #598: the failed note has no history row, so the clear does not see it. */
     @Test
     fun `Clear history takes a failed note and its audio, and leaves a note never tried`() = runBlocking {
         val store = VoiceNoteQueueStore(queueDirectory)
@@ -317,7 +317,7 @@ class FailedVoiceNoteRetentionTest {
         assertTrue(store.audioFile(waiting)!!.exists())
     }
 
-    /** RED on develop, the defect of dictus-ios#1448: the text comes back after the clear. */
+    /** Failed before #598, the defect of dictus-ios#1448: the text comes back after the clear. */
     @Test
     fun `the text of a retry under way at the clear never appears`() = runBlocking {
         val store = VoiceNoteQueueStore(queueDirectory)
@@ -342,7 +342,7 @@ class FailedVoiceNoteRetentionTest {
         assertTextNowhere()
     }
 
-    /** RED on develop. The process died during the retry: the note waits again, and is still a retry. */
+    /** Failed before #598. The process died during the retry: the note waits again, and is still a retry. */
     @Test
     fun `a retry cut short by a kill is cleared too`() = runBlocking {
         val first = VoiceNoteQueueStore(queueDirectory)
@@ -372,7 +372,7 @@ class FailedVoiceNoteRetentionTest {
     }
 
     private suspend fun assertKeyboardOffersNothing() {
-        // The clear runs on real dispatchers; on develop this waits its 5 s, then fails.
+        // The clear runs on real dispatchers.
         eventually { keyboard.pending().isEmpty() }
         // Another process: what the keyboard reads from the disk. Compared together, so that a
         // failure says both.
@@ -384,7 +384,7 @@ class FailedVoiceNoteRetentionTest {
         )
     }
 
-    /** RED on develop: the row goes, the keyboard goes on offering the text. */
+    /** Failed before #598: the row goes, the keyboard goes on offering the text. */
     @Test
     fun `Clear history in Settings takes a transcribed note out of the keyboard, a restart included`() = runBlocking {
         val store = VoiceNoteQueueStore(queueDirectory)
@@ -397,7 +397,7 @@ class FailedVoiceNoteRetentionTest {
         assertTextNowhere()
     }
 
-    /** RED on develop: the History screen's own « Effacer l'historique » does the same. */
+    /** Failed before #598: the History screen's own « Effacer l'historique » does the same. */
     @Test
     fun `Clear history in the History screen takes a transcribed note out of the keyboard too`() = runBlocking {
         val store = VoiceNoteQueueStore(queueDirectory)
@@ -413,7 +413,7 @@ class FailedVoiceNoteRetentionTest {
         assertTextNowhere()
     }
 
-    /** RED on develop. With the history off, the text is in the keyboard and in the queue, with no row to lead to it. */
+    /** Failed before #598. With the history off, the text is in the keyboard and in the queue, with no row to lead to it. */
     @Test
     fun `Clear history takes a note transcribed with the history off out of the keyboard`() = runBlocking {
         historyOn = false
@@ -427,7 +427,7 @@ class FailedVoiceNoteRetentionTest {
         assertTextNowhere()
     }
 
-    /** RED on develop: without the row, the history off leaves no way to take that text back. */
+    /** Failed before #598: without the row, the history off leaves no way to take that text back. */
     @Test
     fun `the Settings clear row is available while the keyboard offers a note the history did not take`() = runBlocking {
         historyOn = false
