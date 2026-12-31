@@ -1,7 +1,7 @@
 # #606: spoken numbers in digits
 
 Emulator, API 35, 2026-12-31. Before = develop 467da754, after = the branch. Synthesized voice.
-Clips from the internal test voices are left out: 3 dictations, none with a number to convert.
+Clips from the internal test voices are left out: 4 dictations, none with a number to convert.
 
 | Build | Model and language | Said | Engine text | Result | Log |
 | --- | --- | --- | --- | --- | --- |
