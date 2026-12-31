@@ -192,10 +192,10 @@ class AudioCaptureManager internal constructor(
             rec.release()
             return null
         }
-        val routeResult = audioManager?.let { manager ->
-            preferBuiltInMicrophone(AndroidAudioInputRouteBackend(manager, rec))
-        } ?: AudioInputRouteResult.NoBuiltInMic
-        val focusHeld = audioFocus?.acquire()
+        val inputBackend = audioManager?.let { AndroidAudioInputRouteBackend(it, rec) }
+        val route = dictationAudioRoute(inputBackend?.availableInputs().orEmpty())
+        val routeResult = inputBackend?.let { requestInput(it, route) } ?: AudioInputRouteResult.NoBuiltInMic
+        val focusHeld = audioFocus?.acquire(route.focusGain)
         rec.startRecording()
         Timber.d(
             "AudioRecord started: ${SAMPLE_RATE}Hz mono Float32, buffer=$bufferSize, " +

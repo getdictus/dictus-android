@@ -196,7 +196,7 @@ Every iOS ID (the 186 of the iOS « All IDs » table, same order: 18 features, 1
 | `onboarding.stop-standby` | N/A | iOS-only (N/A) | no |
 | `onboarding.completion` | Free | present | no |
 | `onboarding.resume` | Free | partial — survives process death, not a force stop | no |
-| `onboarding.whats-new` | Free | partial (debug only, #442) — sheet after an update and Réglages › Nouveautés, behind `debug_whats_new_visible` | no |
+| `onboarding.whats-new` | Free | present (#442) — sheet after an update and Réglages › Nouveautés | no |
 | `pro.hub` | Pro | partial — hub for a Pro user: history, vocabulary and voice notes cards (iOS also lists Smart Modes first, absent here, #205), Debug notice, legal links; no membership card or trial block (no purchase channel, no trial) (#207). Reached from Réglages → `Dictus Pro` in a Debug build under « Forcer Dictus Pro » | no |
 | `pro.paywall` | Pro on iOS — absent | absent | no |
 | `pro.restore` | Pro on iOS — absent | absent | no |
@@ -222,7 +222,7 @@ Every iOS ID (the 186 of the iOS « All IDs » table, same order: 18 features, 1
 | `app.onboarding.first-dictation` | Free | present | no |
 | `app.onboarding.stop-standby` | N/A | iOS-only (N/A) | no |
 | `app.onboarding.completion` | Free | present | no |
-| `app.whats-new` | Free | absent | no |
+| `app.whats-new` | Free | present (#442) | no |
 | `app.home` | Free | present | no |
 | `app.home.failed-voice-note` | Free (« Réessayer »: Pro) | present — *Android-only* (#598), iOS has the same card for dictations (`app.home.failed-recording`) | no |
 | `app.recording` | Free | present | no |
@@ -232,7 +232,7 @@ Every iOS ID (the 186 of the iOS « All IDs » table, same order: 18 features, 1
 | `app.models.languages` | Free | absent | no |
 | `app.models.loading` | Free | present — full-screen preparation screen in Models (#181) | no |
 | `app.settings` | Free | present | no |
-| `app.settings.keyboard` | Free | partial — a section of `app.settings`; « Correction bilingue » behind `debug_bilingual_setting_visible` (#433) | no |
+| `app.settings.keyboard` | Free | partial — a section of `app.settings`; with « Correction bilingue » in « Corrections » (#433) | no |
 | `app.settings.sounds` | Free | present | no |
 | `app.settings.diagnostic` | N/A | iOS-only (N/A) | no |
 | `app.settings.debug-logs` | Free | present | no |

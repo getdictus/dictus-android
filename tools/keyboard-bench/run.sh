@@ -13,7 +13,7 @@
 # --spatial on|off sets Dictus's spatial autocorrect switch (#385) before each run; without it
 # the switch stays as it is (off on a fresh install). --spatial-context on|off does the same for
 # the word before in spatial autocorrect (#438, which acts only with --spatial on), and
-# --bilingual on|off for bilingual autocorrect (#433).
+# --bilingual on|off for bilingual autocorrect (#433). Without it the app's setting stands, on by default.
 # A run named after its layout (`--langs fr-1109`, #438) is typed on that language's keyboard.
 #
 # A run types on the keyboard of its language: fr on the French keyboard, en on the English one.
@@ -118,7 +118,7 @@ for lang in "${langs[@]}"; do
       python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set --bool debug_spatial_context "$CONTEXT" >&2
     fi
     if [[ -n "$BILINGUAL" ]]; then
-      python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set --bool debug_bilingual_autocorrect "$BILINGUAL" >&2
+      python3 -I "$BENCH/dictus_prefs.py" --serial "$SERIAL" set --bool keyboard_bilingual_autocorrect "$BILINGUAL" >&2
     fi
     # An English keyboard pairs with French only once the user chose it (#433 part 5, iOS #1144),
     # as iOS's `--pair en,fr` does.

@@ -77,7 +77,21 @@ Add the repository variable `PLAY_INTERNAL_UPLOAD` = `true`. Until then the `pla
 
 ## Release notes
 
-Play limits a note to 500 characters, so the long GitHub release text does not fit. The notes come from the message of an annotated tag:
+`ReleaseNotes/<X.Y.Z>/{fr,en}.txt` is the one source for a version's notes (#442), in the iOS format ([docs/release-notes.md](https://github.com/getdictus/dictus-ios/blob/develop/docs/release-notes.md)): a title, `## Highlights` (1 to 3) and `## All changes`. Pierre validates the wording before the folder is merged.
+
+| Where | What it shows |
+| --- | --- |
+| The app's sheet, once after an update | the highlights, and every change at full height |
+| Réglages › À propos › Nouveautés | every change |
+| Play « What's new » | the title and the highlights |
+
+Play limits a note to 500 characters, which the full list does not fit. `ReleaseNotesTest` fails when the highlights do not fit either. Print what CI will send, from a clean checkout of the tag (the script reads the files on disk):
+
+```bash
+.github/scripts/play-release-notes.sh v1.6.0
+```
+
+A beta (`v1.6.0-beta.2`) reads the folder of its release, `1.6.0`. Merge the folder before the first beta: a beta without notes records `1.6.0` as seen, so its testers would not get the sheet with the stable release. A version without a folder shows nothing in the app, and its Play note comes from the message of an annotated tag:
 
 ```bash
 git tag -a v1.5.0 -F notes.txt
@@ -90,7 +104,7 @@ Clavier plus rapide et corrections.
 Faster keyboard and fixes.
 ```
 
-With a lightweight tag, or a section missing or over 500 characters, CI warns and uses a generic line linking to the GitHub release.
+With no folder and a lightweight tag, or a note missing or over 500 characters, CI warns and uses a generic line linking to the GitHub release.
 
 ## Store listing
 

@@ -374,8 +374,7 @@ fun SettingsScreen(
         }
 
         // ---------- SECTION: Corrections ----------
-        // iOS KeyboardSettingsView's `correctionsSection` (#433): one switch and its footer. Hidden
-        // until Pierre has tested it on his phone (`debug_bilingual_setting_visible`).
+        // iOS KeyboardSettingsView's `correctionsSection` (#433): one switch and its footer.
         bilingualRow?.let { row ->
             SectionHeader(text = stringResource(R.string.settings_section_corrections))
             SettingsCard {

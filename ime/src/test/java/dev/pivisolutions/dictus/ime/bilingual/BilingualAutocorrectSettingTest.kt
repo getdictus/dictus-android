@@ -17,38 +17,20 @@ import org.junit.Test
 /** The setting and its partner rule (#433 part 5), after iOS `KeyboardFeatureSettingsTests` (#1144). */
 class BilingualAutocorrectSettingTest {
 
+    /** iOS `testOnByDefaultFrenchIsBilingualFreshEnglishSpanishAndGermanAreNot`. */
     @Test
-    fun `unset, the check is off and the switch hidden, as develop`() {
+    fun `on by default, French is bilingual, a fresh English, Spanish and German are not`() {
         val preferences = mutablePreferencesOf()
-        assertFalse(BilingualAutocorrectSetting.isRowVisible(preferences, debuggable = true))
-        assertFalse(BilingualAutocorrectSetting.isRequested(preferences, debuggable = true))
+        assertTrue(BilingualAutocorrectSetting.isEffective(preferences, FRENCH))
+        assertFalse(BilingualAutocorrectSetting.isEffective(preferences, ENGLISH))
+        assertFalse(BilingualAutocorrectSetting.isEffective(preferences, SPANISH))
+        assertFalse(BilingualAutocorrectSetting.isEffective(preferences, GERMAN))
     }
 
     @Test
-    fun `visible, the setting is on by default, as on iOS`() {
-        val preferences = mutablePreferencesOf(PreferenceKeys.DEBUG_BILINGUAL_SETTING_VISIBLE to true)
-        assertTrue(BilingualAutocorrectSetting.isRequested(preferences, debuggable = true))
-        preferences[PreferenceKeys.KEYBOARD_BILINGUAL_AUTOCORRECT] = false
-        assertFalse(BilingualAutocorrectSetting.isRequested(preferences, debuggable = true))
-    }
-
-    @Test
-    fun `the debug key is an alias of the setting turned on`() {
-        val preferences = mutablePreferencesOf(
-            PreferenceKeys.DEBUG_BILINGUAL_AUTOCORRECT to true,
-            PreferenceKeys.KEYBOARD_BILINGUAL_AUTOCORRECT to false,
-        )
-        assertTrue(BilingualAutocorrectSetting.isRequested(preferences, debuggable = true))
-    }
-
-    @Test
-    fun `a release build reads none of the debug switches`() {
-        val preferences = mutablePreferencesOf(
-            PreferenceKeys.DEBUG_BILINGUAL_AUTOCORRECT to true,
-            PreferenceKeys.DEBUG_BILINGUAL_SETTING_VISIBLE to true,
-        )
-        assertFalse(BilingualAutocorrectSetting.isRowVisible(preferences, debuggable = false))
-        assertFalse(BilingualAutocorrectSetting.isRequested(preferences, debuggable = false))
+    fun `switched off, a French keyboard is monolingual`() {
+        val preferences = mutablePreferencesOf(PreferenceKeys.KEYBOARD_BILINGUAL_AUTOCORRECT to false)
+        assertFalse(BilingualAutocorrectSetting.isEffective(preferences, FRENCH))
     }
 
     @Test
