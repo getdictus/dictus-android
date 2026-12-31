@@ -34,7 +34,6 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -54,8 +53,7 @@ import javax.inject.Inject
  * « Effacer l'historique » takes it, a retry under way included.
  *
  * The real queue, history, keyboard and debug log on disk, wired as Hilt wires them; only the
- * engine and the clock are fake. Every call here existed before #598, where the tests marked so
- * failed.
+ * engine and the clock are fake. The tests marked so failed before #598.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -145,6 +143,10 @@ class FailedVoiceNoteRetentionTest {
     private suspend fun eventually(condition: suspend () -> Boolean): Boolean =
         withTimeoutOrNull(5_000) { while (!condition()) delay(10); true } ?: false
 
+    /** The note and its file: the store publishes the queue just before it deletes the file. */
+    private fun isGone(store: VoiceNoteQueueStore, note: VoiceNote): Boolean =
+        store.queue.value.note(note.id) == null && !store.audioFile(note)!!.exists()
+
     private suspend fun assertTextNowhere() {
         assertEquals("history", emptyList<String>(), repository.observeAll().first().map { it.text })
         assertEquals("keyboard", emptyList<String>(), keyboard.state.value.notes.map { it.transcript })
@@ -231,28 +233,30 @@ class FailedVoiceNoteRetentionTest {
 
     // --- The 7 days --------------------------------------------------------------------------
 
-    /** The app's own queue. By reflection: Hilt adds no entry point declared in a unit test to the app's component. */
-    private fun queueOf(app: DictusApplication): VoiceNoteQueueStore =
-        VoiceNoteProcessor::class.java.getDeclaredField("store").apply { isAccessible = true }
-            .get(app.voiceNoteProcessor) as VoiceNoteQueueStore
-
-    /** Failed before #598. The app and the keyboard share the process: its start is a start of either. */
+    /**
+     * The app and the keyboard share the process: its start is a start of either. The notes are on
+     * disk before the store the app starts with is built, and nothing changes that queue after: only
+     * the check at the start can take the old note.
+     */
     @Test
     fun `a process start takes the failed notes older than 7 days, and no other`() = runBlocking {
-        val app = ApplicationProvider.getApplicationContext<DictusApplication>()
-        val store = queueOf(app)
         now = System.currentTimeMillis()
-        val old = share(store, ageMs = lifetime + 60_000)
-        val recent = share(store, ageMs = lifetime - 3_600_000)
-        val waiting = share(store, ageMs = 30 * day)
-        val transcribing = share(store, ageMs = 30 * day)
-        store.mutate { it.fail(old.id, VoiceNoteFailure.TRANSCRIPTION_FAILED).fail(recent.id, VoiceNoteFailure.TRANSCRIPTION_FAILED) }
-        store.mutate { queue -> queue.update(transcribing.id) { it.copy(state = VoiceNoteState.Transcribing(0.0)) } }
+        val before = VoiceNoteQueueStore(queueDirectory)
+        val old = share(before, ageMs = lifetime + 60_000)
+        val recent = share(before, ageMs = lifetime - 3_600_000)
+        val waiting = share(before, ageMs = 30 * day)
+        val transcribing = share(before, ageMs = 30 * day)
+        before.mutate { it.fail(old.id, VoiceNoteFailure.TRANSCRIPTION_FAILED).fail(recent.id, VoiceNoteFailure.TRANSCRIPTION_FAILED) }
+        before.mutate { queue -> queue.update(transcribing.id) { it.copy(state = VoiceNoteState.Transcribing(0.0)) } }
 
+        val app = ApplicationProvider.getApplicationContext<DictusApplication>()
+        val store = VoiceNoteQueueStore(queueDirectory)
+        assertNotNull("the start has nothing to take", store.queue.value.note(old.id))
+        // Hilt injects an application once: this second start keeps the store given here.
+        app.voiceNoteQueue = store
         app.onCreate()
 
-        assertTrue("the expired note is still there", eventually { store.queue.value.note(old.id) == null })
-        assertFalse(store.audioFile(old)!!.exists())
+        assertTrue("the expired note is still there", eventually { isGone(store, old) })
         for (note in listOf(recent, waiting, transcribing)) {
             assertNotNull(store.queue.value.note(note.id))
             assertTrue(store.audioFile(note)!!.exists())
@@ -311,8 +315,7 @@ class FailedVoiceNoteRetentionTest {
 
         clearRow(store).clear()
 
-        assertTrue("the failed note is still there", eventually { store.queue.value.note(failed.id) == null })
-        assertFalse(store.audioFile(failed)!!.exists())
+        assertTrue("the failed note is still there", eventually { isGone(store, failed) })
         assertNotNull(store.queue.value.note(waiting.id))
         assertTrue(store.audioFile(waiting)!!.exists())
     }
