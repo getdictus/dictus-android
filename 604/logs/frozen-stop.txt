@@ -1,0 +1,3 @@
+warn: 'adb shell sync' failed or took more than 10 s: files written just before the stop may be lost
+emulator emulator-5556 and virtual mic dictus_mic_2 stopped, both locks given back
+STOPPED 2

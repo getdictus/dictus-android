@@ -1,0 +1,17 @@
+test_guard_held_by_another_does_not_outlast_the_limit (tools.tests.test_device_lock.DeviceLock.test_guard_held_by_another_does_not_outlast_the_limit) ... ok
+test_lock_is_given_back_when_the_token_or_the_owner_cannot_be_written (tools.tests.test_device_lock.DeviceLock.test_lock_is_given_back_when_the_token_or_the_owner_cannot_be_written) ... ok
+test_lock_that_becomes_stale_during_the_wait_is_taken_over (tools.tests.test_device_lock.DeviceLock.test_lock_that_becomes_stale_during_the_wait_is_taken_over) ... ok
+test_many_waiters_never_hold_it_together (tools.tests.test_device_lock.DeviceLock.test_many_waiters_never_hold_it_together) ... ok
+test_old_lock_is_kept_while_an_emulator_runs_and_without_the_stale_setting (tools.tests.test_device_lock.DeviceLock.test_old_lock_is_kept_while_an_emulator_runs_and_without_the_stale_setting) ... ok
+test_one_new_line_when_the_owner_changes (tools.tests.test_device_lock.DeviceLock.test_one_new_line_when_the_owner_changes) ... ok
+test_only_the_owner_releases (tools.tests.test_device_lock.DeviceLock.test_only_the_owner_releases) ... ok
+test_release_with_a_token_leaves_a_newer_lock (tools.tests.test_device_lock.DeviceLock.test_release_with_a_token_leaves_a_newer_lock) ... ok
+test_sleep_is_capped_by_the_limit (tools.tests.test_device_lock.DeviceLock.test_sleep_is_capped_by_the_limit) ... ok
+test_stale_lock_is_taken_over_at_once (tools.tests.test_device_lock.DeviceLock.test_stale_lock_is_taken_over_at_once) ... ok
+test_waiter_takes_the_lock_within_two_seconds_and_prints_one_line (tools.tests.test_device_lock.DeviceLock.test_waiter_takes_the_lock_within_two_seconds_and_prints_one_line) ... ok
+test_zero_minutes_tries_once (tools.tests.test_device_lock.DeviceLock.test_zero_minutes_tries_once) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 15.828s
+
+OK

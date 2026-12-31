@@ -1,0 +1,30 @@
+test_a_build_waits_for_the_session_and_starts_when_it_stops (tools.tests.test_device_lock.MachineLock.test_a_build_waits_for_the_session_and_starts_when_it_stops) ... ok
+test_a_failed_start_gives_both_back (tools.tests.test_device_lock.MachineLock.test_a_failed_start_gives_both_back) ... ok
+test_a_foreign_emulator_sends_start_away_and_back_to_the_queue (tools.tests.test_device_lock.MachineLock.test_a_foreign_emulator_sends_start_away_and_back_to_the_queue) ... ok
+test_a_kill_of_the_session_stops_the_emulator_and_frees_the_machine (tools.tests.test_device_lock.MachineLock.test_a_kill_of_the_session_stops_the_emulator_and_frees_the_machine) ... ok
+test_a_lock_that_cannot_be_written_ends_start_at_once (tools.tests.test_device_lock.MachineLock.test_a_lock_that_cannot_be_written_ends_start_at_once) ... ok
+test_a_start_killed_in_the_queue_never_starts_an_emulator (tools.tests.test_device_lock.MachineLock.test_a_start_killed_in_the_queue_never_starts_an_emulator) ... ok
+test_a_start_that_gives_up_names_its_setting (tools.tests.test_device_lock.MachineLock.test_a_start_that_gives_up_names_its_setting) ... ok
+test_all_is_free_after_a_kill_of_the_emulator (tools.tests.test_device_lock.MachineLock.test_all_is_free_after_a_kill_of_the_emulator) ... ok
+test_all_is_free_after_a_kill_of_the_holder (tools.tests.test_device_lock.MachineLock.test_all_is_free_after_a_kill_of_the_holder) ... ok
+test_all_is_free_after_start_is_killed_during_the_boot (tools.tests.test_device_lock.MachineLock.test_all_is_free_after_start_is_killed_during_the_boot) ... ok
+test_an_idle_daemon_does_not_send_start_away (tools.tests.test_device_lock.MachineLock.test_an_idle_daemon_does_not_send_start_away) ... ok
+test_machine_lock_first_then_emulator_lock (tools.tests.test_device_lock.MachineLock.test_machine_lock_first_then_emulator_lock) ... ok
+test_never_more_than_one_place_in_the_queue (tools.tests.test_device_lock.MachineLock.test_never_more_than_one_place_in_the_queue) ... ok
+test_no_retry_after_the_limit (tools.tests.test_device_lock.MachineLock.test_no_retry_after_the_limit)
+The foreign emulator that sent start away is gone at the next look, but the time is over. ... ok
+test_play_checks_the_owner_again_right_before_the_sound (tools.tests.test_device_lock.MachineLock.test_play_checks_the_owner_again_right_before_the_sound) ... ok
+test_start_again_other_instance_and_forced_stop (tools.tests.test_device_lock.MachineLock.test_start_again_other_instance_and_forced_stop) ... ok
+test_start_under_the_machine_lock_is_refused (tools.tests.test_device_lock.MachineLock.test_start_under_the_machine_lock_is_refused) ... ok
+test_stop_cancels_a_start_that_still_waits (tools.tests.test_device_lock.MachineLock.test_stop_cancels_a_start_that_still_waits) ... ok
+test_stop_leaves_the_start_of_another_session_in_the_queue (tools.tests.test_device_lock.MachineLock.test_stop_leaves_the_start_of_another_session_in_the_queue) ... ok
+test_stop_never_ends_a_session_that_starts_meanwhile (tools.tests.test_device_lock.MachineLock.test_stop_never_ends_a_session_that_starts_meanwhile)
+The next session appears when stop first reads who holds the instance, or right after stop ... ok
+test_two_sessions_take_turns (tools.tests.test_device_lock.MachineLock.test_two_sessions_take_turns) ... ok
+test_waits_for_the_emulator_lock_without_the_machine_lock (tools.tests.test_device_lock.MachineLock.test_waits_for_the_emulator_lock_without_the_machine_lock) ... ok
+test_what_the_emulator_leaves_behind_does_not_keep_the_lock (tools.tests.test_device_lock.MachineLock.test_what_the_emulator_leaves_behind_does_not_keep_the_lock) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 66.287s
+
+OK

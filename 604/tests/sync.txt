@@ -1,0 +1,10 @@
+test_a_blocked_sync_is_given_up_after_ten_seconds (tools.tests.test_device_lock.SyncBeforeStop.test_a_blocked_sync_is_given_up_after_ten_seconds) ... ok
+test_a_failed_sync_warns_once_and_stop_goes_on (tools.tests.test_device_lock.SyncBeforeStop.test_a_failed_sync_warns_once_and_stop_goes_on) ... ok
+test_no_sync_without_an_emulator_or_for_that_of_another_session (tools.tests.test_device_lock.SyncBeforeStop.test_no_sync_without_an_emulator_or_for_that_of_another_session) ... ok
+test_sync_then_kill_and_no_second_sync (tools.tests.test_device_lock.SyncBeforeStop.test_sync_then_kill_and_no_second_sync) ... ok
+test_the_time_limit_syncs_too_and_the_next_command_repeats_the_warning (tools.tests.test_device_lock.SyncBeforeStop.test_the_time_limit_syncs_too_and_the_next_command_repeats_the_warning) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 24.376s
+
+OK

@@ -1,0 +1,14 @@
+test_a_failed_build_still_fails (tools.tests.test_device_lock.Builds.test_a_failed_build_still_fails) ... ok
+test_build_takes_the_lock_bare_or_wrapped (tools.tests.test_device_lock.Builds.test_build_takes_the_lock_bare_or_wrapped) ... ok
+test_launch_gives_the_lock_back_before_the_install (tools.tests.test_device_lock.Builds.test_launch_gives_the_lock_back_before_the_install) ... ok
+test_a_crash_is_named_and_the_emulator_of_the_next_session_is_left_alone (tools.tests.test_device_lock.SessionLimit.test_a_crash_is_named_and_the_emulator_of_the_next_session_is_left_alone) ... ok
+test_a_kill_of_the_session_and_the_emulator_together_frees_the_machine (tools.tests.test_device_lock.SessionLimit.test_a_kill_of_the_session_and_the_emulator_together_frees_the_machine) ... ok
+test_a_kill_of_what_watches_the_time_ends_the_session (tools.tests.test_device_lock.SessionLimit.test_a_kill_of_what_watches_the_time_ends_the_session) ... ok
+test_at_the_limit_all_is_given_back_in_order_and_the_next_command_says_so (tools.tests.test_device_lock.SessionLimit.test_at_the_limit_all_is_given_back_in_order_and_the_next_command_says_so) ... ok
+test_the_end_of_the_shell_that_ran_start_stops_nothing (tools.tests.test_device_lock.SessionLimit.test_the_end_of_the_shell_that_ran_start_stops_nothing) ... ok
+test_the_limit_cannot_be_turned_off (tools.tests.test_device_lock.SessionLimit.test_the_limit_cannot_be_turned_off) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 18.135s
+
+OK

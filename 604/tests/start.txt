@@ -1,0 +1,13 @@
+test_boot_that_ends_during_the_last_pause_counts (tools.tests.test_device_lock.EmulatorStart.test_boot_that_ends_during_the_last_pause_counts) ... ok
+test_second_start_asks_a_slow_adb_again (tools.tests.test_device_lock.EmulatorStart.test_second_start_asks_a_slow_adb_again) ... ok
+test_stalled_adb_gives_the_lock_back (tools.tests.test_device_lock.EmulatorStart.test_stalled_adb_gives_the_lock_back) ... ok
+test_start_then_stop (tools.tests.test_device_lock.EmulatorStart.test_start_then_stop) ... ok
+test_stop_keeps_lock_and_pids_when_a_process_survives (tools.tests.test_device_lock.EmulatorStart.test_stop_keeps_lock_and_pids_when_a_process_survives) ... ok
+test_stop_never_signals_a_pid_that_is_no_longer_the_emulator (tools.tests.test_device_lock.EmulatorStart.test_stop_never_signals_a_pid_that_is_no_longer_the_emulator)
+The fake emulator turns into another program under the same pid, as a reused number would: ... ok
+test_stop_with_a_stalled_adb_gives_the_lock_back (tools.tests.test_device_lock.EmulatorStart.test_stop_with_a_stalled_adb_gives_the_lock_back) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 62.128s
+
+OK

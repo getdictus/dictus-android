@@ -1,0 +1,8 @@
+12-31 20:30:05.696 W/PackageSettings(  592): Missing permission state for package dev.pivisolutions.dictus on user 0
+12-31 20:30:06.094 W/PackageManager(  592): Failed to parse /data/app/~~Dvul8cr5fkXzOl7AK2HNxg==: Failed to parse /data/app/~~Dvul8cr5fkXzOl7AK2HNxg==/dev.pivisolutions.dictus-D-UUS5dA_ze1qRHjmNzscw==/base.apk
+12-31 20:30:06.094 W/PackageManager(  592): Deleting invalid package at /data/app/~~Dvul8cr5fkXzOl7AK2HNxg==
+12-31 20:30:06.131 W/PackageManager(  592): Odd, missing scanned package dev.pivisolutions.dictus
+12-31 20:30:06.169 W/PackageSettings(  592): Skipping PackageSetting{4926f2 dev.pivisolutions.dictus/10209} due to missing metadata
+12-31 20:30:15.651 W/PackageManager(  592): Odd, missing scanned package dev.pivisolutions.dictus
+12-31 20:30:15.853 W/PackageSettings(  592): Skipping PackageSetting{4926f2 dev.pivisolutions.dictus/10209} due to missing metadata
+12-31 20:30:36.608 W/PackageSettings(  592): Skipping PackageSetting{4926f2 dev.pivisolutions.dictus/10209} due to missing metadata

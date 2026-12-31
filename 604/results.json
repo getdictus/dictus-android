@@ -1,0 +1,68 @@
+[
+ {
+  "pass": 1,
+  "script": "develop",
+  "install to stop, s": 0.1,
+  "stop, s": 1.5,
+  "warned": false,
+  "app": "none",
+  "boots": 1,
+  "small": "LOST (no file)",
+  "big": "LOST (no file)"
+ },
+ {
+  "pass": 2,
+  "script": "changed",
+  "install to stop, s": 0.1,
+  "stop, s": 2.6,
+  "warned": false,
+  "app": "B",
+  "boots": 1,
+  "small": "same content",
+  "big": "same content"
+ },
+ {
+  "pass": 3,
+  "script": "develop",
+  "install to stop, s": 0.1,
+  "stop, s": 2.6,
+  "warned": false,
+  "app": "none",
+  "boots": 1,
+  "small": "LOST (no file)",
+  "big": "LOST (no file)"
+ },
+ {
+  "pass": 4,
+  "script": "changed",
+  "install to stop, s": 0.1,
+  "stop, s": 2.6,
+  "warned": false,
+  "app": "B",
+  "boots": 1,
+  "small": "same content",
+  "big": "same content"
+ },
+ {
+  "pass": 5,
+  "script": "develop",
+  "install to stop, s": 0.1,
+  "stop, s": 2.6,
+  "warned": false,
+  "app": "none",
+  "boots": 1,
+  "small": "LOST (no file)",
+  "big": "LOST (no file)"
+ },
+ {
+  "pass": 6,
+  "script": "changed",
+  "install to stop, s": 0.1,
+  "stop, s": 2.6,
+  "warned": false,
+  "app": "B",
+  "boots": 1,
+  "small": "same content",
+  "big": "same content"
+ }
+]

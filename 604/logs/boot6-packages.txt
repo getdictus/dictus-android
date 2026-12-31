@@ -1,0 +1,7 @@
+12-31 20:58:55.403 W/PackageManager(  589): Failed to parse /data/app/~~IL7Mqp7aFPqGYbLb79sIhQ==: Failed to parse /data/app/~~IL7Mqp7aFPqGYbLb79sIhQ==/dev.pivisolutions.dictus-ZB3MlUAwkZs5Hol1omqDTA==/base.apk
+12-31 20:58:55.403 W/PackageManager(  589): Deleting invalid package at /data/app/~~IL7Mqp7aFPqGYbLb79sIhQ==
+12-31 20:58:55.437 W/PackageManager(  589): Odd, missing scanned package dev.pivisolutions.dictus
+12-31 20:58:55.475 W/PackageSettings(  589): Skipping PackageSetting{49afb8a dev.pivisolutions.dictus/10209} due to missing metadata
+12-31 20:59:04.590 W/PackageManager(  589): Odd, missing scanned package dev.pivisolutions.dictus
+12-31 20:59:05.071 W/PackageSettings(  589): Skipping PackageSetting{49afb8a dev.pivisolutions.dictus/10209} due to missing metadata
+12-31 20:59:26.184 W/PackageSettings(  589): Skipping PackageSetting{49afb8a dev.pivisolutions.dictus/10209} due to missing metadata

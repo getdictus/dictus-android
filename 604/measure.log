@@ -1,0 +1,31 @@
+2026-12-31 18:34:06 boot 1 (develop): start, attempt 1
+2026-12-31 19:08:32 boot 1: up, boot_count=1
+2026-12-31 19:09:13 boot 1: develop stop took 1.5 s
+2026-12-31 19:09:13 boot 2 (changed): start, attempt 1
+2026-12-31 19:53:20 boot 2: up, boot_count=2
+2026-12-31 19:53:51 RESULT {"pass": 1, "script": "develop", "install to stop, s": 0.1, "stop, s": 1.5, "warned": false, "app": "none", "boots": 1, "small": "LOST (no file)", "big": "LOST (no file)"}
+2026-12-31 19:54:27 boot 2: changed stop took 2.6 s
+2026-12-31 19:54:27 boot 3 (develop): start, attempt 1
+2026-12-31 20:06:26 boot 3: up, boot_count=3
+2026-12-31 20:06:29 RESULT {"pass": 2, "script": "changed", "install to stop, s": 0.1, "stop, s": 2.6, "warned": false, "app": "B", "boots": 1, "small": "same content", "big": "same content"}
+2026-12-31 20:07:11 boot 3: develop stop took 2.6 s
+2026-12-31 20:07:11 boot 4 (changed): start, attempt 1
+2026-12-31 20:30:16 boot 4: up, boot_count=4
+2026-12-31 20:30:47 RESULT {"pass": 3, "script": "develop", "install to stop, s": 0.1, "stop, s": 2.6, "warned": false, "app": "none", "boots": 1, "small": "LOST (no file)", "big": "LOST (no file)"}
+2026-12-31 20:31:23 boot 4: changed stop took 2.6 s
+2026-12-31 20:31:23 boot 5 (develop): start, attempt 1
+2026-12-31 20:36:55 boot 5: up, boot_count=5
+2026-12-31 20:36:59 RESULT {"pass": 4, "script": "changed", "install to stop, s": 0.1, "stop, s": 2.6, "warned": false, "app": "B", "boots": 1, "small": "same content", "big": "same content"}
+2026-12-31 20:37:41 boot 5: develop stop took 2.6 s
+2026-12-31 20:37:41 boot 6 (changed): start, attempt 1
+2026-12-31 20:59:05 boot 6: up, boot_count=6
+2026-12-31 20:59:37 RESULT {"pass": 5, "script": "develop", "install to stop, s": 0.1, "stop, s": 2.6, "warned": false, "app": "none", "boots": 1, "small": "LOST (no file)", "big": "LOST (no file)"}
+2026-12-31 21:00:13 boot 6: changed stop took 2.6 s
+2026-12-31 21:00:13 boot 7 (changed): start, attempt 1
+2026-12-31 21:22:47 boot 7: up, boot_count=7
+2026-12-31 21:22:51 RESULT {"pass": 6, "script": "changed", "install to stop, s": 0.1, "stop, s": 2.6, "warned": false, "app": "B", "boots": 1, "small": "same content", "big": "same content"}
+2026-12-31 21:22:51 frozen guest: OK
+2026-12-31 21:23:04 boot 7: changed stop took 13.1 s; warn: 'adb shell sync' failed or took more than 10 s: files written just before the stop may be lost
+2026-12-31 21:23:04 FROZEN stop took 13.1 s, warned=True, last line: STOPPED 2
+2026-12-31 21:23:04 ALL PASSES READ
+2026-12-31 21:23:04 SEQUENCE DONE

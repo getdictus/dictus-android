@@ -1,0 +1,121 @@
+test_a_blocked_sync_is_given_up_after_ten_seconds (tools.tests.test_red.SyncBeforeStop.test_a_blocked_sync_is_given_up_after_ten_seconds) ... FAIL
+test_a_failed_sync_warns_once_and_stop_goes_on (tools.tests.test_red.SyncBeforeStop.test_a_failed_sync_warns_once_and_stop_goes_on) ... 
+  test_a_failed_sync_warns_once_and_stop_goes_on (tools.tests.test_red.SyncBeforeStop.test_a_failed_sync_warns_once_and_stop_goes_on) (session='one') ... FAIL
+  test_a_failed_sync_warns_once_and_stop_goes_on (tools.tests.test_red.SyncBeforeStop.test_a_failed_sync_warns_once_and_stop_goes_on) (session='two') ... FAIL
+test_no_sync_without_an_emulator_or_for_that_of_another_session (tools.tests.test_red.SyncBeforeStop.test_no_sync_without_an_emulator_or_for_that_of_another_session) ... ok
+test_sync_then_kill_and_no_second_sync (tools.tests.test_red.SyncBeforeStop.test_sync_then_kill_and_no_second_sync) ... FAIL
+test_the_time_limit_syncs_too_and_the_next_command_repeats_the_warning (tools.tests.test_red.SyncBeforeStop.test_the_time_limit_syncs_too_and_the_next_command_repeats_the_warning) ... 
+  test_the_time_limit_syncs_too_and_the_next_command_repeats_the_warning (tools.tests.test_red.SyncBeforeStop.test_the_time_limit_syncs_too_and_the_next_command_repeats_the_warning) (sync='true') ... FAIL
+  test_the_time_limit_syncs_too_and_the_next_command_repeats_the_warning (tools.tests.test_red.SyncBeforeStop.test_the_time_limit_syncs_too_and_the_next_command_repeats_the_warning) (sync='exit 1') ... FAIL
+
+======================================================================
+FAIL: test_a_blocked_sync_is_given_up_after_ten_seconds (tools.tests.test_red.SyncBeforeStop.test_a_blocked_sync_is_given_up_after_ten_seconds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/tests/test_red.py", line 652, in test_a_blocked_sync_is_given_up_after_ten_seconds
+    self.assertEqual((0, [self.SYNC, self.KILL], 1), (code, self.asked(), out.count(self.WARNING)), out)
+AssertionError: Tuples differ: (0, ['-s emulator-5554 shell sync up', '-s emulator-5554 emu kill up'], 1) != (0, ['-s emulator-5554 emu kill up'], 0)
+
+First differing element 1:
+['-s emulator-5554 shell sync up', '-s emulator-5554 emu kill up']
+['-s emulator-5554 emu kill up']
+
+- (0, ['-s emulator-5554 shell sync up', '-s emulator-5554 emu kill up'], 1)
++ (0, ['-s emulator-5554 emu kill up'], 0) : emulator emulator-5554 and virtual mic dictus_mic_1 stopped, both locks given back
+STOPPED 1
+
+
+======================================================================
+FAIL: test_a_failed_sync_warns_once_and_stop_goes_on (tools.tests.test_red.SyncBeforeStop.test_a_failed_sync_warns_once_and_stop_goes_on) (session='one')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/tests/test_red.py", line 641, in test_a_failed_sync_warns_once_and_stop_goes_on
+    self.assertEqual((0, [self.SYNC, self.KILL], 1), (stop.returncode, self.asked(), out.count(self.WARNING)), out)
+AssertionError: Tuples differ: (0, ['-s emulator-5554 shell sync up', '-s emulator-5554 emu kill up'], 1) != (0, ['-s emulator-5554 emu kill up'], 0)
+
+First differing element 1:
+['-s emulator-5554 shell sync up', '-s emulator-5554 emu kill up']
+['-s emulator-5554 emu kill up']
+
+- (0, ['-s emulator-5554 shell sync up', '-s emulator-5554 emu kill up'], 1)
++ (0, ['-s emulator-5554 emu kill up'], 0) : emulator emulator-5554 and virtual mic dictus_mic_1 stopped, both locks given back
+STOPPED 1
+
+
+======================================================================
+FAIL: test_a_failed_sync_warns_once_and_stop_goes_on (tools.tests.test_red.SyncBeforeStop.test_a_failed_sync_warns_once_and_stop_goes_on) (session='two')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/tests/test_red.py", line 641, in test_a_failed_sync_warns_once_and_stop_goes_on
+    self.assertEqual((0, [self.SYNC, self.KILL], 1), (stop.returncode, self.asked(), out.count(self.WARNING)), out)
+AssertionError: Tuples differ: (0, ['-s emulator-5554 shell sync up', '-s emulator-5554 emu kill up'], 1) != (0, ['-s emulator-5554 emu kill up'], 0)
+
+First differing element 1:
+['-s emulator-5554 shell sync up', '-s emulator-5554 emu kill up']
+['-s emulator-5554 emu kill up']
+
+- (0, ['-s emulator-5554 shell sync up', '-s emulator-5554 emu kill up'], 1)
++ (0, ['-s emulator-5554 emu kill up'], 0) : warn: --force: stopping instance 1 although the emulator lock belongs to [token=584073-1798740199254-503885d1 session=one label=emulator-mic 1 since=2026-12-31T19:03:19+01:00]
+emulator emulator-5554 and virtual mic dictus_mic_1 stopped, both locks given back
+STOPPED 1
+
+
+======================================================================
+FAIL: test_sync_then_kill_and_no_second_sync (tools.tests.test_red.SyncBeforeStop.test_sync_then_kill_and_no_second_sync)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/tests/test_red.py", line 626, in test_sync_then_kill_and_no_second_sync
+    self.assertEqual((0, [self.SYNC, self.KILL], False), (code, self.asked(), "warn:" in out), out)
+AssertionError: Tuples differ: (0, ['-s emulator-5554 shell sync up', '-s emulator-5554 emu kill up'], False) != (0, ['-s emulator-5554 emu kill up'], False)
+
+First differing element 1:
+['-s emulator-5554 shell sync up', '-s emulator-5554 emu kill up']
+['-s emulator-5554 emu kill up']
+
+- (0, ['-s emulator-5554 shell sync up', '-s emulator-5554 emu kill up'], False)
++ (0, ['-s emulator-5554 emu kill up'], False) : emulator emulator-5554 and virtual mic dictus_mic_1 stopped, both locks given back
+STOPPED 1
+
+
+======================================================================
+FAIL: test_the_time_limit_syncs_too_and_the_next_command_repeats_the_warning (tools.tests.test_red.SyncBeforeStop.test_the_time_limit_syncs_too_and_the_next_command_repeats_the_warning) (sync='true')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/tests/test_red.py", line 675, in test_the_time_limit_syncs_too_and_the_next_command_repeats_the_warning
+    self.assertEqual([self.SYNC, self.KILL], self.asked())
+AssertionError: Lists differ: ['-s emulator-5554 shell sync up', '-s emulator-5554 emu kill up'] != ['-s emulator-5554 emu kill up']
+
+First differing element 0:
+'-s emulator-5554 shell sync up'
+'-s emulator-5554 emu kill up'
+
+First list contains 1 additional elements.
+First extra element 1:
+'-s emulator-5554 emu kill up'
+
+- ['-s emulator-5554 shell sync up', '-s emulator-5554 emu kill up']
++ ['-s emulator-5554 emu kill up']
+
+======================================================================
+FAIL: test_the_time_limit_syncs_too_and_the_next_command_repeats_the_warning (tools.tests.test_red.SyncBeforeStop.test_the_time_limit_syncs_too_and_the_next_command_repeats_the_warning) (sync='exit 1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/tests/test_red.py", line 675, in test_the_time_limit_syncs_too_and_the_next_command_repeats_the_warning
+    self.assertEqual([self.SYNC, self.KILL], self.asked())
+AssertionError: Lists differ: ['-s emulator-5554 shell sync up', '-s emulator-5554 emu kill up'] != ['-s emulator-5554 emu kill up']
+
+First differing element 0:
+'-s emulator-5554 shell sync up'
+'-s emulator-5554 emu kill up'
+
+First list contains 1 additional elements.
+First extra element 1:
+'-s emulator-5554 emu kill up'
+
+- ['-s emulator-5554 shell sync up', '-s emulator-5554 emu kill up']
++ ['-s emulator-5554 emu kill up']
+
+----------------------------------------------------------------------
+Ran 5 tests in 15.212s
+
+FAILED (failures=6)
