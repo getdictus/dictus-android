@@ -1,0 +1,21 @@
+heavy.sh: waiting for the lock /tmp/dictus-gradle.lock held by emulator-mic.sh (pid 492445, in <this-worktree>, since 2026-12-31 03:15), at most 43200 s more
+heavy.sh: waited 1073 s, running bash
+[2026-12-31 03:33:47] build starts
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+[Incubating] Problems report is available at: file://<this-worktree>/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Task 'noSuchTask' not found in root project 'dictus-android' and its subprojects.
+
+* Try:
+> Run gradlew tasks to get a list of available tasks.
+> For more on name expansion, please refer to https://docs.gradle.org/8.11.1/userguide/command_line_interface.html#sec:name_abbreviation in the Gradle documentation.
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 11s

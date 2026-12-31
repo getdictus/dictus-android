@@ -1,0 +1,63 @@
+[2026-12-31 02:43:27] version 228f3a56a376c943656bfcc401499282d7c9e160, changed files: 0
+[2026-12-31 02:43:27] start 2
+heavy.sh: waiting for memory (3987 MB available, 4096 needed; lock held by flock (pid 347538, in <other-project>, since at least 2026-12-31 01:50, when that process started: it may have waited first), timeout (pid 490749, in <other-project>, since at least 2026-12-31 02:43, when that process started: it may have waited first), bash (pid 490750, in <other-project>, since at least 2026-12-31 02:43, when that process started: it may have waited first), MainThread (pid 490773, in <other-project>, since at least 2026-12-31 02:43, when that process started: it may have waited first), qemu-system-x86 (pid 491027, in <other-project>, since at least 2026-12-31 02:43, when that process started: it may have waited first), java (pid 491659, in <other-project>, since at least 2026-12-31 02:43, when that process started: it may have waited first)), at most 36000 s more
+heavy.sh: waiting for the lock /tmp/dictus-gradle.lock held by flock (pid 347538, in <other-project>, since at least 2026-12-31 01:50, when that process started: it may have waited first), timeout (pid 490749, in <other-project>, since at least 2026-12-31 02:43, when that process started: it may have waited first), bash (pid 490750, in <other-project>, since at least 2026-12-31 02:43, when that process started: it may have waited first), qemu-system-x86 (pid 491027, in <other-project>, since at least 2026-12-31 02:43, when that process started: it may have waited first), at most 35887 s more
+heavy.sh: waited 1918 s, running <this-worktree>/.claude/skills/verify-dictus-android/helpers/emulator-mic.sh
+LOCK ACQUIRED token=<session>
+virtual mic: dictus_feed_2 -> dictus_mic_2 (pw-loopback pid 585693)
+session limit: 30 min, until 03:45 (DICTUS_EMU_MAX_MIN): the emulator is stopped then
+emulator: avd=dictus_api35 serial=emulator-5556 pid=585750 source=dictus_mic_2 sink=dictus_spk_2 (log <proofs>/emulator-mic/2/emulator.log)
+booted in ~26s
+SERIAL emulator-5556
+[2026-12-31 03:15:52] start exit 0
+2026-12-31 03:15:52
+holder=492445 (emulator-mic.sh) session=585617 (bash) emulator=585750 (qemu-system-x86), parent of the emulator: 585617
+emulator-mic.sh(492445)-+-bash(585617)-+-bash(585684)---sleep(586833)
+                        |              |-pw-loopback(585693)
+                        |              |-pw-loopback(585741)
+                        |              |-qemu-system-x86(585750)---netsimd(585893)
+                        |              `-timeout(585757)---tail(585758)
+                        `-tail(585616)
+lock file open in:
+  emulator-mic.sh 492445
+  flock 529491
+  MainThread 546792
+  flock 546801
+  flock 586345
+helpers of the emulator:
+  pw-loopback pid=585693 parent=585617 started=31 03:15 lock_open=no
+  pw-loopback pid=585741 parent=585617 started=31 03:15 lock_open=no
+  qemu-system-x86 pid=585750 parent=585617 started=31 03:15 lock_open=no
+  crashpad_handle pid=585772 parent=3993370 started=31 03:15 lock_open=no
+  netsimd pid=585893 parent=585750 started=31 03:15 lock_open=no
+   pid=587482 parent= started= lock_open=unreadable
+  chrome_crashpad pid=2921406 parent=1 started=28 23:06 lock_open=no
+  adb pid=3862706 parent=3993370 started=13 14:45 lock_open=no
+[2026-12-31 03:16:13] builds started beside the emulator: 0
+03:16:13.870 kill -9 holder pid=492445 (emulator-mic.sh) parent=3993370
+after the kill: our hold on the machine lock ended 3 ms, emulator gone 1507 ms, emulator lock free 2181 ms
+[2026-12-31 03:16:16] qemu processes: 0
+emulator lock: free
+instance 1: emulator=down serial=emulator-5554 booted=no pw-loopback=down nodes=-/-/-
+instance 2: emulator=down serial=emulator-5556 booted=no pw-loopback=down nodes=-/-/-
+last session of this checkout: session ended after 0 min: its heavy.sh was killed, and the machine lock with it, 2026-12-31 03:16
+[2026-12-31 03:16:16] stop 2
+session ended after 0 min: its heavy.sh was killed, and the machine lock with it, 2026-12-31 03:16; emulator 2: not running
+virtual mic 2: not running
+LOCK already free
+STOPPED 2
+[2026-12-31 03:16:16] stop exit 0
+[2026-12-31 03:33:47] good build: heavy.sh exit 0
+[2026-12-31 03:33:59] bad build: heavy.sh exit 1
+-- good
+heavy.sh: waiting for the lock /tmp/dictus-gradle.lock held by emulator-mic.sh (pid 492445, in <this-worktree>, since 2026-12-31 03:15), at most 43200 s more
+heavy.sh: waited 1001 s, running bash
+[2026-12-31 03:32:35] build starts
+BUILD SUCCESSFUL in 1m 11s
+-- bad
+heavy.sh: waiting for the lock /tmp/dictus-gradle.lock held by emulator-mic.sh (pid 492445, in <this-worktree>, since 2026-12-31 03:15), at most 43200 s more
+heavy.sh: waited 1073 s, running bash
+[2026-12-31 03:33:47] build starts
+Task 'noSuchTask' not found in root project 'dictus-android' and its subprojects.
+BUILD FAILED in 11s
+TRIAL END

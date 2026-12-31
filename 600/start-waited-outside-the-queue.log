@@ -1,0 +1,30 @@
+== build
+[17:03:58] start 2 
+heavy.sh: waiting for the lock /tmp/dictus-gradle.lock held by MainThread (pid 2092047, in <other-project>, since at least 2026-12-30 16:49, when that process started: it may have waited first), at most 6000 s more
+heavy.sh: waited 935 s, running <this-worktree>/.claude/skills/verify-dictus-android/helpers/emulator-mic.sh
+busy again: 2163838 java (Gradle daemon)
+busy (an emulator or a Gradle daemon runs, or the emulator lock is taken), waiting:
+2163838 java (Gradle daemon)
+busy (an emulator or a Gradle daemon runs, or the emulator lock is taken), waiting:
+2176038 qemu-system-x86
+2163838 java (Gradle daemon)
+busy (an emulator or a Gradle daemon runs, or the emulator lock is taken), waiting:
+2163838 java (Gradle daemon)
+busy (an emulator or a Gradle daemon runs, or the emulator lock is taken), waiting:
+2163838 java (Gradle daemon)
+2194800 java (Gradle daemon)
+busy (an emulator or a Gradle daemon runs, or the emulator lock is taken), waiting:
+2194800 java (Gradle daemon)
+busy (an emulator or a Gradle daemon runs, or the emulator lock is taken), waiting:
+2261519 qemu-system-x86
+busy (an emulator or a Gradle daemon runs, or the emulator lock is taken), waiting:
+2261519 qemu-system-x86
+2383941 qemu-system-x86
+heavy.sh: waiting for the lock /tmp/dictus-gradle.lock held by bash (pid 2161964, in <other-project>, since at least 2026-12-30 17:17, when that process started: it may have waited first), sleep (pid 2384128, in <other-project>, since at least 2026-12-30 18:07, when that process started: it may have waited first), at most 2188 s more
+start failed: undoing
+Complété
+[18:20:22] start exit 143
+emulator 2: not running
+virtual mic 2: not running
+LOCK already free
+STOPPED 2

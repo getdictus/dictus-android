@@ -1,0 +1,227 @@
+heavy.sh: waiting for the lock /tmp/dictus-gradle.lock held by emulator-mic.sh (pid 492445, in <this-worktree>, since 2026-12-31 03:15), at most 43200 s more
+heavy.sh: waited 1001 s, running bash
+[2026-12-31 03:32:35] build starts
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :asr
+dictus.emulatorAbi: no sherpa-onnx x86_64 libraries, Parakeet will not load on the emulator. Run tools/fetch-sherpa-onnx-x86_64.sh to add them.
+
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preLibreDebugBuild UP-TO-DATE
+
+> Task :app:generateLibreDebugBuildConfig
+Dictus version from git: 1.5.0-581-g228f3a56 (10501000)
+
+> Task :asr:preBuild UP-TO-DATE
+> Task :asr:preDebugBuild UP-TO-DATE
+> Task :asr:writeDebugAarMetadata UP-TO-DATE
+> Task :core:preBuild UP-TO-DATE
+> Task :core:preDebugBuild UP-TO-DATE
+> Task :core:writeDebugAarMetadata UP-TO-DATE
+> Task :ime:preBuild UP-TO-DATE
+> Task :ime:preDebugBuild UP-TO-DATE
+> Task :ime:writeDebugAarMetadata UP-TO-DATE
+> Task :trie:preBuild UP-TO-DATE
+> Task :trie:preDebugBuild UP-TO-DATE
+> Task :trie:writeDebugAarMetadata UP-TO-DATE
+> Task :whisper:preBuild UP-TO-DATE
+> Task :whisper:preDebugBuild UP-TO-DATE
+> Task :whisper:writeDebugAarMetadata UP-TO-DATE
+> Task :app:checkLibreDebugAarMetadata UP-TO-DATE
+> Task :app:generateLibreDebugResValues UP-TO-DATE
+> Task :asr:generateDebugResValues UP-TO-DATE
+> Task :asr:generateDebugResources UP-TO-DATE
+> Task :asr:packageDebugResources UP-TO-DATE
+> Task :core:generateDebugResValues UP-TO-DATE
+> Task :core:generateDebugResources UP-TO-DATE
+> Task :core:packageDebugResources UP-TO-DATE
+> Task :ime:generateDebugResValues UP-TO-DATE
+> Task :ime:generateDebugResources UP-TO-DATE
+> Task :ime:packageDebugResources UP-TO-DATE
+> Task :trie:generateDebugResValues UP-TO-DATE
+> Task :trie:generateDebugResources UP-TO-DATE
+> Task :trie:packageDebugResources UP-TO-DATE
+> Task :whisper:generateDebugResValues UP-TO-DATE
+> Task :whisper:generateDebugResources UP-TO-DATE
+> Task :whisper:packageDebugResources UP-TO-DATE
+> Task :app:mapLibreDebugSourceSetPaths UP-TO-DATE
+> Task :app:extractLibreDebugSupportedLocales UP-TO-DATE
+> Task :asr:extractDebugSupportedLocales UP-TO-DATE
+> Task :core:extractDebugSupportedLocales UP-TO-DATE
+> Task :ime:extractDebugSupportedLocales UP-TO-DATE
+> Task :trie:extractDebugSupportedLocales UP-TO-DATE
+> Task :whisper:extractDebugSupportedLocales UP-TO-DATE
+> Task :app:generateLibreDebugLocaleConfig UP-TO-DATE
+> Task :app:generateLibreDebugResources UP-TO-DATE
+> Task :app:mergeLibreDebugResources UP-TO-DATE
+> Task :app:packageLibreDebugResources UP-TO-DATE
+> Task :app:parseLibreDebugLocalResources UP-TO-DATE
+> Task :app:createLibreDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksLibreDebug UP-TO-DATE
+> Task :asr:extractDeepLinksDebug UP-TO-DATE
+> Task :asr:processDebugManifest UP-TO-DATE
+> Task :core:extractDeepLinksDebug UP-TO-DATE
+> Task :core:processDebugManifest UP-TO-DATE
+> Task :ime:extractDeepLinksDebug UP-TO-DATE
+> Task :ime:processDebugManifest UP-TO-DATE
+> Task :trie:extractDeepLinksDebug UP-TO-DATE
+> Task :trie:processDebugManifest UP-TO-DATE
+> Task :whisper:extractDeepLinksDebug UP-TO-DATE
+> Task :whisper:processDebugManifest UP-TO-DATE
+> Task :app:processLibreDebugMainManifest
+> Task :app:processLibreDebugManifest
+> Task :asr:compileDebugLibraryResources UP-TO-DATE
+> Task :asr:parseDebugLocalResources UP-TO-DATE
+> Task :asr:generateDebugRFile UP-TO-DATE
+> Task :core:compileDebugLibraryResources UP-TO-DATE
+> Task :core:parseDebugLocalResources UP-TO-DATE
+> Task :core:generateDebugRFile UP-TO-DATE
+> Task :ime:compileDebugLibraryResources UP-TO-DATE
+> Task :ime:parseDebugLocalResources UP-TO-DATE
+> Task :app:processLibreDebugManifestForPackage
+> Task :ime:generateDebugRFile UP-TO-DATE
+> Task :trie:compileDebugLibraryResources UP-TO-DATE
+> Task :trie:parseDebugLocalResources UP-TO-DATE
+> Task :trie:generateDebugRFile UP-TO-DATE
+> Task :whisper:compileDebugLibraryResources UP-TO-DATE
+> Task :whisper:parseDebugLocalResources UP-TO-DATE
+> Task :whisper:generateDebugRFile UP-TO-DATE
+> Task :asr:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:compileDebugKotlin UP-TO-DATE
+> Task :core:javaPreCompileDebug UP-TO-DATE
+> Task :core:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :asr:compileDebugKotlin UP-TO-DATE
+> Task :asr:javaPreCompileDebug UP-TO-DATE
+> Task :asr:compileDebugJavaWithJavac NO-SOURCE
+> Task :asr:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :ime:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :trie:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :trie:compileDebugKotlin UP-TO-DATE
+> Task :trie:javaPreCompileDebug UP-TO-DATE
+> Task :trie:compileDebugJavaWithJavac NO-SOURCE
+> Task :trie:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :ime:kspDebugKotlin UP-TO-DATE
+> Task :ime:compileDebugKotlin UP-TO-DATE
+> Task :ime:javaPreCompileDebug UP-TO-DATE
+> Task :ime:compileDebugJavaWithJavac UP-TO-DATE
+> Task :trie:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :ime:transformDebugClassesWithAsm UP-TO-DATE
+> Task :ime:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :whisper:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:processLibreDebugResources
+> Task :whisper:compileDebugKotlin UP-TO-DATE
+> Task :whisper:javaPreCompileDebug UP-TO-DATE
+> Task :whisper:compileDebugJavaWithJavac NO-SOURCE
+> Task :whisper:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:javaPreCompileLibreDebug UP-TO-DATE
+> Task :app:mergeLibreDebugShaders UP-TO-DATE
+> Task :app:compileLibreDebugShaders NO-SOURCE
+> Task :app:licenseeAndroidLibreDebug UP-TO-DATE
+> Task :app:copyLicenseeAssetsLibreDebug UP-TO-DATE
+> Task :app:copyReleaseNotesLibreDebug UP-TO-DATE
+> Task :app:generateLibreDebugAssets UP-TO-DATE
+> Task :asr:mergeDebugShaders UP-TO-DATE
+> Task :asr:compileDebugShaders NO-SOURCE
+> Task :asr:generateDebugAssets UP-TO-DATE
+> Task :asr:mergeDebugAssets UP-TO-DATE
+> Task :core:mergeDebugShaders UP-TO-DATE
+> Task :core:compileDebugShaders NO-SOURCE
+> Task :core:generateDebugAssets UP-TO-DATE
+> Task :core:mergeDebugAssets UP-TO-DATE
+> Task :ime:mergeDebugShaders UP-TO-DATE
+> Task :ime:compileDebugShaders NO-SOURCE
+> Task :ime:generateDebugAssets UP-TO-DATE
+> Task :ime:mergeDebugAssets UP-TO-DATE
+> Task :trie:mergeDebugShaders UP-TO-DATE
+> Task :trie:compileDebugShaders NO-SOURCE
+> Task :trie:generateDebugAssets UP-TO-DATE
+> Task :trie:mergeDebugAssets UP-TO-DATE
+> Task :whisper:mergeDebugShaders UP-TO-DATE
+> Task :whisper:compileDebugShaders NO-SOURCE
+> Task :whisper:generateDebugAssets UP-TO-DATE
+> Task :whisper:mergeDebugAssets UP-TO-DATE
+> Task :app:mergeLibreDebugAssets UP-TO-DATE
+> Task :app:compressLibreDebugAssets UP-TO-DATE
+> Task :app:checkLibreDebugDuplicateClasses UP-TO-DATE
+> Task :app:desugarLibreDebugFileDependencies UP-TO-DATE
+> Task :app:mergeExtDexLibreDebug UP-TO-DATE
+> Task :ime:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :whisper:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :asr:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :core:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :trie:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :app:mergeLibDexLibreDebug UP-TO-DATE
+> Task :ime:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :whisper:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :asr:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :asr:processDebugJavaRes UP-TO-DATE
+> Task :core:processDebugJavaRes UP-TO-DATE
+> Task :ime:processDebugJavaRes UP-TO-DATE
+> Task :trie:processDebugJavaRes UP-TO-DATE
+> Task :whisper:processDebugJavaRes UP-TO-DATE
+> Task :app:mergeLibreDebugJniLibFolders UP-TO-DATE
+> Task :asr:mergeDebugJniLibFolders UP-TO-DATE
+> Task :asr:mergeDebugNativeLibs UP-TO-DATE
+> Task :asr:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:mergeDebugJniLibFolders UP-TO-DATE
+> Task :core:mergeDebugNativeLibs NO-SOURCE
+> Task :core:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :ime:mergeDebugJniLibFolders UP-TO-DATE
+> Task :ime:mergeDebugNativeLibs NO-SOURCE
+> Task :ime:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :trie:preReleaseBuild UP-TO-DATE
+
+> Task :trie:configureCMakeRelease[arm64-v8a]
+[CXX5304] This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+[CXX5304] This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+
+> Task :trie:buildCMakeRelease[arm64-v8a]
+> Task :trie:configureCMakeRelease[armeabi-v7a]
+> Task :trie:buildCMakeRelease[armeabi-v7a]
+> Task :trie:configureCMakeRelease[x86_64]
+> Task :trie:buildCMakeRelease[x86_64]
+> Task :trie:mergeDebugJniLibFolders UP-TO-DATE
+> Task :trie:mergeDebugNativeLibs UP-TO-DATE
+> Task :trie:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :whisper:preReleaseBuild UP-TO-DATE
+> Task :whisper:configureCMakeRelease[arm64-v8a]
+> Task :whisper:buildCMakeRelease[arm64-v8a]
+> Task :whisper:configureCMakeRelease[armeabi-v7a]
+> Task :whisper:buildCMakeRelease[armeabi-v7a]
+> Task :whisper:configureCMakeRelease[x86_64]
+> Task :whisper:buildCMakeRelease[x86_64]
+> Task :whisper:mergeDebugJniLibFolders UP-TO-DATE
+> Task :whisper:mergeDebugNativeLibs UP-TO-DATE
+> Task :whisper:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :app:mergeLibreDebugNativeLibs UP-TO-DATE
+> Task :app:stripLibreDebugDebugSymbols UP-TO-DATE
+> Task :app:validateSigningLibreDebug UP-TO-DATE
+> Task :app:writeLibreDebugAppMetadata UP-TO-DATE
+> Task :app:writeLibreDebugSigningConfigVersions UP-TO-DATE
+> Task :app:mergeLibreDebugNativeDebugMetadata NO-SOURCE
+> Task :app:kspLibreDebugKotlin
+> Task :app:compileLibreDebugKotlin
+w: file://<this-worktree>/app/src/main/java/dev/pivisolutions/dictus/history/HistoryScreen.kt:364:17 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file://<this-worktree>/app/src/main/java/dev/pivisolutions/dictus/history/HistoryScreen.kt:504:17 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+
+> Task :app:compileLibreDebugJavaWithJavac
+> Task :app:hiltAggregateDepsLibreDebug UP-TO-DATE
+> Task :app:hiltJavaCompileLibreDebug
+> Task :app:processLibreDebugJavaRes
+> Task :app:transformLibreDebugClassesWithAsm
+> Task :app:mergeLibreDebugJavaResource
+> Task :app:dexBuilderLibreDebug
+> Task :app:mergeLibreDebugGlobalSynthetics UP-TO-DATE
+> Task :app:mergeProjectDexLibreDebug
+> Task :app:packageLibreDebug
+> Task :app:checkLibreDebugApkNativeAlignment
+> Task :app:createLibreDebugApkListingFileRedirect
+> Task :app:assembleLibreDebug
+
+BUILD SUCCESSFUL in 1m 11s
+165 actionable tasks: 30 executed, 135 up-to-date

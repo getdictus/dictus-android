@@ -1,0 +1,302 @@
+== build
+[18:21:47] start 2 
+heavy.sh: waiting for memory (3975 MB available, 4096 needed; lock held by MainThread (pid 2162037, in <other-project>, since at least 2026-12-30 17:17, when that process started: it may have waited first)), at most 10800 s more
+heavy.sh: waiting for the lock /tmp/dictus-gradle.lock held by MainThread (pid 2162037, in <other-project>, since at least 2026-12-30 17:17, when that process started: it may have waited first), at most 10798 s more
+heavy.sh: waited 5942 s, running <this-worktree>/.claude/skills/verify-dictus-android/helpers/emulator-mic.sh
+LOCK ACQUIRED token=<session>
+virtual mic: dictus_feed_2 -> dictus_mic_2 (pw-loopback pid 2948061)
+session limit: 30 min, until 20:30 (DICTUS_EMU_MAX_MIN): the emulator is stopped then
+emulator: avd=dictus_api35 serial=emulator-5556 pid=2948107 source=dictus_mic_2 sink=dictus_spk_2 (log <proofs>/emulator-mic/2/emulator.log)
+booted in ~26s
+SERIAL emulator-5556
+[20:01:16] start exit 0
+2026-12-30 20:01:16
+holder=2484624 (emulator-mic.sh) session=2947997 (bash) emulator=2948107 (qemu-system-x86), parent of the emulator: 2947997
+emulator-mic.sh(2484624)-+-bash(2947997)-+-bash(2948051)---sleep(2950332)
+                         |               |-pw-loopback(2948061)
+                         |               |-pw-loopback(2948097)
+                         |               |-qemu-system-x86(2948107)---netsimd(2948306)
+                         |               `-timeout(2948116)---tail(2948117)
+                         `-tail(2947996)
+lock file open in:
+  emulator-mic.sh 2484624
+  MainThread 2545809
+  flock 2545830
+  MainThread 2560467
+  flock 2560491
+  bash 2569270
+  flock 2569495
+  flock 2650784
+  flock 2746388
+  bash 2771007
+  flock 2771112
+  MainThread 2919282
+  flock 2919296
+helpers of the emulator:
+  chrome_crashpad pid=2921406 parent=1 started=28 23:06 lock_open=no
+  pw-loopback pid=2948061 parent=2947997 started=30 20:00 lock_open=no
+  pw-loopback pid=2948097 parent=2947997 started=30 20:00 lock_open=no
+  qemu-system-x86 pid=2948107 parent=2947997 started=30 20:00 lock_open=no
+  crashpad_handle pid=2948138 parent=3993370 started=30 20:00 lock_open=no
+  netsimd pid=2948306 parent=2948107 started=30 20:00 lock_open=no
+  adb pid=3862706 parent=3993370 started=13 14:45 lock_open=no
+[20:01:21] the build says:
+heavy.sh: waiting for the lock /tmp/dictus-gradle.lock held by emulator-mic.sh (pid 2484624, in <this-worktree>, since 2026-12-30 20:00), at most 9000 s more
+Performing Streamed Install
+Success
+INSTALLED on emulator-5556: versionName=1.5.0-577-gf54c2aa2, IME dev.pivisolutions.dictus/.ime.DictusImeService
+[20:01:27] install exit 0
+2026-12-30 20:01:27
+holder=2484624 (emulator-mic.sh) session=2947997 (bash) emulator=2948107 (qemu-system-x86), parent of the emulator: 2947997
+emulator-mic.sh(2484624)-+-bash(2947997)-+-pw-loopback(2948061)
+                         |               |-pw-loopback(2948097)
+                         |               |-qemu-system-x86(2948107)---netsimd(2948306)
+                         |               `-timeout(2948116)---tail(2948117)
+                         `-tail(2947996)
+lock file open in:
+  emulator-mic.sh 2484624
+  MainThread 2545809
+  flock 2545830
+  MainThread 2560467
+  flock 2560491
+  bash 2569270
+  flock 2569495
+  flock 2650784
+  flock 2746388
+  bash 2771007
+  flock 2771112
+  MainThread 2919282
+  flock 2919296
+  bash 2951459
+  flock 2951522
+helpers of the emulator:
+  chrome_crashpad pid=2921406 parent=1 started=28 23:06 lock_open=no
+  pw-loopback pid=2948061 parent=2947997 started=30 20:00 lock_open=no
+  pw-loopback pid=2948097 parent=2947997 started=30 20:00 lock_open=no
+  qemu-system-x86 pid=2948107 parent=2947997 started=30 20:00 lock_open=no
+  crashpad_handle pid=2948138 parent=3993370 started=30 20:00 lock_open=no
+  netsimd pid=2948306 parent=2948107 started=30 20:00 lock_open=no
+  adb pid=3862706 parent=3993370 started=13 14:45 lock_open=no
+playing .claude/skills/verify-dictus-android/fixtures/audio/fr-bonjour-test.wav -> dictus_feed_2
+PLAYED fr-bonjour-test.wav
+[20:01:32] play exit 0
+[20:01:32] build started meanwhile: 0
+[20:01:32] stop 2
+emulator emulator-5556 and virtual mic dictus_mic_2 stopped, both locks given back
+STOPPED 2
+[20:01:34] stop exit 0
+[20:53:54] build exit 0
+heavy.sh: waiting for the lock /tmp/dictus-gradle.lock held by emulator-mic.sh (pid 2484624, in <this-worktree>, since 2026-12-30 20:00), at most 9000 s more
+heavy.sh: waited 3146 s, running bash
+[20:53:44] build starts
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+A problem occurred configuring project ':trie'.
+> SDK location not found. Define a valid SDK location with an ANDROID_HOME environment variable or by setting the sdk.dir path in your project's local properties file at '<this-worktree>/local.properties'.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 8s
+gradlew help exit 1
+[20:53:54] build ends
+== emulator
+[20:53:54] start 2 
+heavy.sh: waiting for the lock /tmp/dictus-gradle.lock held by MainThread (pid 2967319, in <other-project>, since at least 2026-12-30 20:04, when that process started: it may have waited first), at most 10800 s more
+heavy.sh: waited 3516 s, running <this-worktree>/.claude/skills/verify-dictus-android/helpers/emulator-mic.sh
+note: left idle by a build: 3476204 java (Gradle daemon)
+LOCK ACQUIRED token=<session>
+virtual mic: dictus_feed_2 -> dictus_mic_2 (pw-loopback pid 3481819)
+session limit: 30 min, until 22:22 (DICTUS_EMU_MAX_MIN): the emulator is stopped then
+emulator: avd=dictus_api35 serial=emulator-5556 pid=3481889 source=dictus_mic_2 sink=dictus_spk_2 (log <proofs>/emulator-mic/2/emulator.log)
+booted in ~27s
+SERIAL emulator-5556
+[21:52:58] start exit 0
+2026-12-30 21:52:58
+holder=3197316 (emulator-mic.sh) session=3481752 (bash) emulator=3481889 (qemu-system-x86), parent of the emulator: 3481752
+emulator-mic.sh(3197316)-+-bash(3481752)-+-bash(3481810)---sleep(3484880)
+                         |               |-pw-loopback(3481819)
+                         |               |-pw-loopback(3481858)
+                         |               |-qemu-system-x86(3481889)---netsimd(3482100)
+                         |               `-timeout(3481898)---tail(3481899)
+                         `-tail(3481751)
+lock file open in:
+  emulator-mic.sh 3197316
+  MainThread 3198091
+  flock 3198127
+  flock 3217267
+  MainThread 3217376
+  flock 3217396
+  MainThread 3249155
+  flock 3249170
+  bash 3360456
+  flock 3360648
+  flock 3377565
+  MainThread 3397649
+  flock 3397664
+  MainThread 3470595
+  flock 3470611
+  bash 3484367
+  flock 3484455
+helpers of the emulator:
+  chrome_crashpad pid=2921406 parent=1 started=28 23:06 lock_open=no
+  pw-loopback pid=3481819 parent=3481752 started=30 21:52 lock_open=no
+  pw-loopback pid=3481858 parent=3481752 started=30 21:52 lock_open=no
+  qemu-system-x86 pid=3481889 parent=3481752 started=30 21:52 lock_open=no
+  crashpad_handle pid=3481938 parent=3993370 started=30 21:52 lock_open=no
+  netsimd pid=3482100 parent=3481889 started=30 21:52 lock_open=no
+  adb pid=3862706 parent=3993370 started=13 14:45 lock_open=no
+21:53:00.125 kill -9 emulator pid=3481889 (qemu-system-x86) parent=3481752
+after the kill: our hold on the machine lock ended 689 ms, emulator gone 5 ms, emulator lock free 635 ms
+[21:53:00] no qemu runs
+emulator lock: free
+instance 1: emulator=down serial=emulator-5554 booted=no pw-loopback=down nodes=-/-/-
+instance 2: emulator=down serial=emulator-5556 booted=no pw-loopback=down nodes=-/-/-
+last session of this checkout: session ended after 0 min: the emulator ended by itself (see <proofs>/emulator-mic/2/emulator.log), 2026-12-30 21:53
+[21:53:00] stop 2
+session ended after 0 min: the emulator ended by itself (see <proofs>/emulator-mic/2/emulator.log), 2026-12-30 21:53; emulator 2: not running
+virtual mic 2: not running
+LOCK already free
+STOPPED 2
+[21:53:01] stop exit 0
+== holder
+[21:53:01] start 2 
+heavy.sh: waiting for the lock /tmp/dictus-gradle.lock held by MainThread (pid 3198091, in <other-project>, since at least 2026-12-30 20:54, when that process started: it may have waited first), at most 10800 s more
+heavy.sh: waited 4544 s, running <this-worktree>/.claude/skills/verify-dictus-android/helpers/emulator-mic.sh
+LOCK ACQUIRED token=<session>
+virtual mic: dictus_feed_2 -> dictus_mic_2 (pw-loopback pid 3847925)
+session limit: 30 min, until 23:38 (DICTUS_EMU_MAX_MIN): the emulator is stopped then
+emulator: avd=dictus_api35 serial=emulator-5556 pid=3847955 source=dictus_mic_2 sink=dictus_spk_2 (log <proofs>/emulator-mic/2/emulator.log)
+booted in ~29s
+SERIAL emulator-5556
+[23:09:14] start exit 0
+2026-12-30 23:09:14
+holder=3486395 (emulator-mic.sh) session=3847862 (bash) emulator=3847955 (qemu-system-x86), parent of the emulator: 3847862
+emulator-mic.sh(3486395)-+-bash(3847862)-+-bash(3847916)---sleep(3851018)
+                         |               |-pw-loopback(3847925)
+                         |               |-pw-loopback(3847946)
+                         |               |-qemu-system-x86(3847955)---netsimd(3848241)
+                         |               `-timeout(3847964)---tail(3847965)
+                         `-tail(3847861)
+lock file open in:
+  emulator-mic.sh 3486395
+  MainThread 3514154
+  flock 3514169
+  bash 3536319
+  flock 3536432
+  flock 3572744
+  flock 3626168
+  bash 3648588
+  flock 3648724
+  flock 3712130
+  flock 3809181
+helpers of the emulator:
+  chrome_crashpad pid=2921406 parent=1 started=28 23:06 lock_open=no
+  pw-loopback pid=3847925 parent=3847862 started=30 23:08 lock_open=no
+  pw-loopback pid=3847946 parent=3847862 started=30 23:08 lock_open=no
+  qemu-system-x86 pid=3847955 parent=3847862 started=30 23:08 lock_open=no
+  crashpad_handle pid=3847988 parent=3993370 started=30 23:08 lock_open=no
+  netsimd pid=3848241 parent=3847955 started=30 23:08 lock_open=no
+  adb pid=3862706 parent=3993370 started=13 14:45 lock_open=no
+23:09:17.270 kill -9 holder pid=3486395 (emulator-mic.sh) parent=3993370
+after the kill: our hold on the machine lock ended 7 ms, emulator gone 1634 ms, emulator lock free 2817 ms
+[23:09:20] no qemu runs
+emulator lock: free
+instance 1: emulator=down serial=emulator-5554 booted=no pw-loopback=down nodes=-/-/-
+instance 2: emulator=down serial=emulator-5556 booted=no pw-loopback=down nodes=-/-/-
+last session of this checkout: session ended after 0 min: its heavy.sh was killed, and the machine lock with it, 2026-12-30 23:09
+[23:09:20] stop 2
+session ended after 0 min: its heavy.sh was killed, and the machine lock with it, 2026-12-30 23:09; emulator 2: not running
+virtual mic 2: not running
+LOCK already free
+STOPPED 2
+[23:09:20] stop exit 0
+== session
+[23:09:20] start 2 
+heavy.sh: waiting for the lock /tmp/dictus-gradle.lock held by MainThread (pid 3514154, in <other-project>, since at least 2026-12-30 21:59, when that process started: it may have waited first), at most 10800 s more
+heavy.sh: waiting for memory (3955 MB available, 4096 needed; lock held by MainThread (pid 3858998, in <other-project>, since at least 2026-12-30 23:10, when that process started: it may have waited first)), at most 4154 s more
+heavy.sh: waiting for the lock /tmp/dictus-gradle.lock held by MainThread (pid 3858998, in <other-project>, since at least 2026-12-30 23:10, when that process started: it may have waited first), at most 4152 s more
+heavy.sh: waited 9450 s, running <this-worktree>/.claude/skills/verify-dictus-android/helpers/emulator-mic.sh
+LOCK ACQUIRED token=<session>
+virtual mic: dictus_feed_2 -> dictus_mic_2 (pw-loopback pid 338063)
+session limit: 30 min, until 02:16 (DICTUS_EMU_MAX_MIN): the emulator is stopped then
+emulator: avd=dictus_api35 serial=emulator-5556 pid=338091 source=dictus_mic_2 sink=dictus_spk_2 (log <proofs>/emulator-mic/2/emulator.log)
+booted in ~27s
+SERIAL emulator-5556
+[01:47:18] start exit 0
+2026-12-31 01:47:18
+holder=3853019 (emulator-mic.sh) session=338006 (bash) emulator=338091 (qemu-system-x86), parent of the emulator: 338006
+emulator-mic.sh(3853019)-+-bash(338006)-+-bash(338054)---sleep(340019)
+                         |              |-pw-loopback(338063)
+                         |              |-pw-loopback(338082)
+                         |              |-qemu-system-x86(338091)---netsimd(338239)
+                         |              `-timeout(338098)---tail(338099)
+                         `-tail(338005)
+lock file open in:
+  flock 186803
+  MainThread 202162
+  flock 202177
+  flock 274819
+  flock 295833
+  flock 321224
+  emulator-mic.sh 3853019
+helpers of the emulator:
+  pw-loopback pid=338063 parent=338006 started=31 01:46 lock_open=no
+  pw-loopback pid=338082 parent=338006 started=31 01:46 lock_open=no
+  qemu-system-x86 pid=338091 parent=338006 started=31 01:46 lock_open=no
+  crashpad_handle pid=338117 parent=3993370 started=31 01:46 lock_open=no
+  netsimd pid=338239 parent=338091 started=31 01:46 lock_open=no
+  chrome_crashpad pid=2921406 parent=1 started=28 23:06 lock_open=no
+  adb pid=3862706 parent=3993370 started=13 14:45 lock_open=no
+01:47:19.939 kill -9 session pid=338006 (bash) parent=3853019
+after the kill: our hold on the machine lock ended 5 ms, emulator gone 1647 ms, emulator lock free no ms
+338091 qemu-system-x86
+emulator lock: held by this session: token=<session> label=emulator-mic 2 since=2026-12-31T01:46:51+01:00
+instance 1: emulator=down serial=emulator-5554 booted=no pw-loopback=down nodes=-/-/-
+instance 2: emulator=down serial=emulator-5556 booted=no pw-loopback=down nodes=-/-/-
+note: the lock is held but no emulator or pw-loopback runs; if its owner session is gone, it is stale:
+      check, then remove <proofs>/.emulator-lock by hand (lock.sh releases only its own token)
+[01:47:21] stop 2
+emulator 2: not running
+virtual mic 2: not running
+LOCK RELEASED token=<session>
+STOPPED 2
+[01:47:21] stop exit 0
+== limit
+[01:47:21] start 2 DICTUS_EMU_MAX_MIN=2
+heavy.sh: waiting for the lock /tmp/dictus-gradle.lock held by flock (pid 186803, in <other-project>, since at least 2026-12-31 01:00, when that process started: it may have waited first), timeout (pid 341037, in <other-project>, since at least 2026-12-31 01:47, when that process started: it may have waited first), bash (pid 341038, in <other-project>, since at least 2026-12-31 01:47, when that process started: it may have waited first), MainThread (pid 341070, in <other-project>, since at least 2026-12-31 01:47, when that process started: it may have waited first), curl (pid 341195, in <other-project>, since at least 2026-12-31 01:47, when that process started: it may have waited first), at most 10800 s more
+heavy.sh: waited 3218 s, running <this-worktree>/.claude/skills/verify-dictus-android/helpers/emulator-mic.sh
+LOCK ACQUIRED token=<session>
+virtual mic: dictus_feed_2 -> dictus_mic_2 (pw-loopback pid 487474)
+session limit: 2 min, until 02:43 (DICTUS_EMU_MAX_MIN): the emulator is stopped then
+emulator: avd=dictus_api35 serial=emulator-5556 pid=487506 source=dictus_mic_2 sink=dictus_spk_2 (log <proofs>/emulator-mic/2/emulator.log)
+booted in ~27s
+SERIAL emulator-5556
+[02:41:28] start exit 0
+2026-12-31 02:41:28
+holder=341406 (emulator-mic.sh) session=487417 (bash) emulator=487506 (qemu-system-x86), parent of the emulator: 487417
+emulator-mic.sh(341406)-+-bash(487417)-+-bash(487465)---sleep(488518)
+[02:43:04] holder gone: yes
+emulator lock: free
+instance 1: emulator=down serial=emulator-5554 booted=no pw-loopback=down nodes=-/-/-
+instance 2: emulator=down serial=emulator-5556 booted=no pw-loopback=down nodes=-/-/-
+last session of this checkout: session ended after 2 min: limit of 2 min reached (DICTUS_EMU_MAX_MIN, at most 120), emulator stopped, 2026-12-31 02:43
+error: session ended after 2 min: limit of 2 min reached (DICTUS_EMU_MAX_MIN, at most 120), emulator stopped, 2026-12-31 02:43; no emulator of this session (emulator lock: free): start 2 first
+[02:43:04] install exit 1
+session ended after 2 min: limit of 2 min reached (DICTUS_EMU_MAX_MIN, at most 120), emulator stopped, 2026-12-31 02:43; emulator 2: not running
+virtual mic 2: not running
+LOCK already free
+STOPPED 2
+session.log:
+session ended after 2 min: limit of 2 min reached (DICTUS_EMU_MAX_MIN, at most 120), emulator stopped, 2026-12-31 02:43
+emulator emulator-5556 stopped (pid 487506)
+virtual mic dictus_mic_2 removed (pw-loopback pid 487474)
+virtual speaker dictus_spk_2 removed (pw-loopback pid 487497)
+LOCK RELEASED token=<session>
+STOPPED 2
+TRIAL END
