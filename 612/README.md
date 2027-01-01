@@ -12,3 +12,12 @@ Emulator, Android 15, 1080 x 2280, kernel touch events. Not a real phone. `devel
   - `slow_keys.py`: where in the sentence a letter takes long.
 - `unit/`: the new test on `develop` (red) and on the PR (green), then the full suite.
 - `REPO`, `WORK` and `LOCAL` stand for local folders. The space key is not in the trace: its gestures are counted from the field.
+
+## The gestures left (added later)
+
+`85840fe3`, the same APK, one more emulator session: shift, space held and slid, two thumbs in French landscape and English portrait, a second finger while « e » is held. Portrait, swipe typing off, unless the file name says otherwise.
+
+- The expected texts are in `tools/run612.py` (`EXPECTED`), written before the run. A deviation would have been replayed on `develop`: there was none, so `develop` was not run.
+- `table-rest.txt`: every text obtained, counted (`tools/table_rest.py`). `results/rest-pr`: the field after every change, `logs/emulator-rest.txt`: the session.
+- The first « a » of a try is often a capital: the field asks for one at the start.
+- `pictures`: two screenshots per moment, not published. 600 ms after « e » went down, with « l » tapped twice meanwhile: no accents. 620 ms after, alone: accents open. 860 ms after, once « l » was lifted: accents closed, « ell » typed.

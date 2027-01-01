@@ -1,0 +1,27 @@
+
+# rest-pr
+## corpus en, portrait
+  one finger: 766 keys, 0 doubled, 0 lost, 0 sentences wrong
+  two thumbs: 766 keys, 0 doubled, 0 lost, 0 sentences wrong
+  swipes read: 0, worst injection lateness: 6 ms
+## corpus fr, landscape
+  one finger: 801 keys, 0 doubled, 0 lost, 0 sentences wrong
+  two thumbs: 801 keys, 0 doubled, 0 lost, 0 sentences wrong
+  swipes read: 0, worst injection lateness: 7 ms
+## held e fr, portrait
+  e held, 300 ms: {'Aell': 19, 'aell': 1}
+  e held, 900 ms: {'Aell': 19, 'aell': 1}
+  e held, accents open first: {'Aell': 20}
+  swipes read: 0, worst injection lateness: 3 ms
+## pictures fr, portrait
+  e held, 900 ms, 600 ms: {'Aell': 2}
+  e held, accents open first, 620 ms: {'Aell': 2}
+  e held, accents open first, 860 ms: {'Aell': 2}
+  swipes read: 0, worst injection lateness: 7 ms
+## shift fr, portrait
+  shift twice: {'ABCDEfg': 20}
+  shift once: {'ABcd': 18, 'aBcd': 2}
+  swipes read: 0, worst injection lateness: 3 ms
+## slide fr, portrait
+  slide: {'Bon xjour': 18, 'bon xjour': 2}
+  swipes read: 0, worst injection lateness: 3 ms

@@ -1,0 +1,20 @@
+[   16s] installed pr f139b47388e0d9c9b8c4cd4f506ea304988e82b601fa6f7718dbeb39541592e4
+[   27s] drawn keys against labels fr portrait worst 1.4 px
+[  122s] shift fr portrait fr shift 40 gestures 82s swipes ended 0 worst lateness 3 ms
+[  122s] RESULT pr fr portrait shift OK 0 wrong []
+[  196s] slide fr portrait fr slide 20 gestures 58s swipes ended 0 worst lateness 3 ms
+[  196s] RESULT pr fr portrait slide OK 0 wrong []
+[  348s] held e fr portrait fr held e 60 gestures 137s swipes ended 0 worst lateness 3 ms
+[  348s] RESULT pr fr portrait held e OK 0 wrong []
+[  383s] pictures fr portrait fr pictures 6 gestures 19s swipes ended 0 worst lateness 7 ms
+[  383s] RESULT pr fr portrait pictures OK 0 wrong []
+[  392s] drawn keys against labels fr landscape worst 2.2 px
+[  534s] corpus fr landscape fr corpus 40 gestures 129s swipes ended 0 worst lateness 7 ms
+[  534s] RESULT pr fr landscape corpus OK 0 wrong []
+[  543s] drawn keys against labels en portrait worst 1.3 px
+[  680s] corpus en portrait en corpus 40 gestures 124s swipes ended 0 worst lateness 6 ms
+[  680s] RESULT pr en portrait corpus OK 0 wrong []
+[  680s] crashes none
+[  680s] ALL DONE rest cut short: []
+[  680s] restoring
+[  683s] restored: settings True size True density True prefs True apk True

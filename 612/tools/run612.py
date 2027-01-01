@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""#609: kernel touch events on one emulator session. run609.py <trace|compare> <serial> <deadline min>
-trace: develop with the temporary trace. compare: develop, then the branch, same gestures, same session.
-Every gesture starts on an empty field. Results: results/<version>/*.tsv"""
+"""#612, the gestures left: shift, space held and slid, two thumbs (French landscape, English portrait), a second finger
+while « e » is held. run612.py rest <serial> <deadline min>. The expected texts are EXPECTED below, written before the
+run. The PR first; each section with a deviation is then replayed on develop, in the same session."""
 import unicodedata, signal, subprocess, sys, time, random, json, os, shutil
 sys.path.insert(0, 'REPO/tools/keyboard-bench')
 import dictus_prefs as dp
 S, MAXMIN = sys.argv[2], float(sys.argv[3]); ORI = 'portrait'; MODE = sys.argv[1]
-V = 'trace' if MODE == 'trace' else 'develop'; cut = []
+V = 'pr'; cut = []
 assert S.startswith('emulator-')
 ROOT = 'WORK'; T = f'{ROOT}/tools'; R = f'{ROOT}/results/{V}'; os.makedirs(R, exist_ok=True)
 APK = {v: f'{ROOT}/apk/{v}.apk' for v in ('develop', 'trace', 'pr')}
@@ -99,6 +99,9 @@ def drawn(lang, labels):
 plain = lambda s: ''.join(c for c in unicodedata.normalize('NFD', s.lower()) if 'a' <= c <= 'z' or c == ' ')
 CORPUS = {l: [plain(s.strip()) for s in open(f'REPO/tools/keyboard-bench/corpus/{l}.txt', encoding='utf-8') if s.strip()] for l in ('fr', 'en')}
 EXTRA = ['elle appelle ce soir', 'la journee est belle']; SPACES = 'le  chat  dort  ici'
+EXPECTED = {'shift twice': 'aBCDEfg', 'shift once': 'aBcd', 'slide': 'bon xjour', 'e held, 300 ms': 'aell', 'e held, 900 ms': 'aell', 'e held, accents open first': 'aell'}
+# The first letter of an empty field may be a capital (automatic capitals); in « slide », any letter of the first word.
+def as_meant(name, got): return got.lower() == EXPECTED[name] if name == 'slide' else got[:1].lower() + got[1:] == EXPECTED[name]
 def sections(lang, k):
     cx = lambda n: (k[n][0] + k[n][2]) // 2
     cy = lambda n: (k[n][1] + k[n][3]) // 2
@@ -118,6 +121,18 @@ def sections(lang, k):
         return out
     sec['corpus'] = [line(f'{way}/{lang}/{i}/{s}', (taps if way == 'taps' else roll)(s), wait=250) for i, s in enumerate(CORPUS[lang]) for way in ('taps', 'roll')]
     if lang == 'en': return sec
+    N = 20; a = tap(*key('a')); W8 = 800   # the keyboard has settled on lower case when the gesture starts
+    keys = lambda names, t: [e for i, n in enumerate(names) for e in tap(*key(n), t=t + 80 * i)]
+    sec['shift'] = [line(f'shift/{n}/{i}', a + keys(g, W8), wait=700) for i in range(N) for n, g in (('shift twice', ['shift', 'shift', 'b', 'c', 'd', 'e', 'shift', 'f', 'g']), ('shift once', ['shift', 'b', 'c', 'd']))]
+    X, Y = key(' '); t = 80 * 7 + 500
+    slide = [ev(t, 0, 'D', X, Y)] + [ev(t + 700 + 20 * j, 0, 'M', X - 20 * j, Y) for j in range(1, 6)] + [ev(t + 840, 0, 'U', X - 100, Y)]
+    sec['slide'] = [line(f'slide/slide/{i}', taps('bonjour') + slide + tap(X, Y, t=t + 920) + tap(*key('x'), t=t + 1000), wait=700) for i in range(N)]
+    # « e » in slot 0, « l » twice in slot 1: 45 ms down, 35 ms up.
+    def held(first, up): return a + [ev(W8, 0, 'D', *key('e'))] + tap(*key('l'), t=W8 + first, s=1) + tap(*key('l'), t=W8 + first + 80, s=1) + [ev(W8 + up, 0, 'U', *key('e'))]
+    HELD = (('e held, 300 ms', held(100, 300)), ('e held, 900 ms', held(100, 900)), ('e held, accents open first', held(700, 950)))
+    sec['held e'] = [line(f'held e/{n}/{i}', g, wait=700) for i in range(N) for n, g in HELD]
+    # Pictures: accents open or not. ms after the « e » finger-down.
+    sec['pictures'] = [line(f'pictures/{HELD[h][0]}, {at} ms/{i}', HELD[h][1], wait=1200, flags=f'cp/data/local/tmp/held{h}-{at}-{i}.png@{W8 + at}') for i in range(2) for h, at in ((1, 600), (2, 620), (2, 860))]
     # 1 s after the last key before the field is read: a late letter is not a lost one.
     N = 20; D = [CORPUS['fr'][8], CORPUS['fr'][19], *EXTRA]
     sec['doubles'] = [line(f'doubles/{d}/{i}', taps(d), wait=1000) for i in range(N) for d in D]
@@ -194,9 +209,9 @@ for l in sh('getevent -lp').splitlines():
     if l.startswith('add device'): cur = l.split()[-1]
     if 'virtio_input_multi_touch_1"' in l: DEV = cur
 log('measuring', V, 'touchscreen', DEV); assert DEV
-for v in (['trace'] if MODE == 'trace' else ['develop', 'pr']):
-    os.makedirs(f'{ROOT}/results/{v}', exist_ok=True)
-    assert not os.listdir(f'{ROOT}/results/{v}'), 'results there already: move them first'
+for v in ('pr', 'develop'):
+    os.makedirs(f'{ROOT}/results/rest-{v}', exist_ok=True)
+    assert not os.listdir(f'{ROOT}/results/rest-{v}'), 'results there already: move them first'
 keep = {n: sh(f'settings get {n}') for n in ('secure default_input_method', 'secure show_ime_with_hard_keyboard', 'system accelerometer_rotation', 'system user_rotation', 'secure enabled_input_methods')}
 size0, dens0 = sh('wm size'), sh('wm density'); prefs0 = dp.read_prefs(S); had = {p: base_path(p) for p in (PKG, HB, HB + '.test')}
 assert had[PKG], 'no Dictus in the AVD'
@@ -214,26 +229,28 @@ try:
     adb('install', '-r', '-t', f'{T}/host/host.apk')
     for a in ('debug/keyboard-bench-harness-debug.apk', 'androidTest/debug/keyboard-bench-harness-debug-androidTest.apk'): adb('install', '-r', '-t', f'{BENCH}/{a}')
     sh('wm size 1080x2280; wm density 440; settings put secure show_ime_with_hard_keyboard 1; settings put system accelerometer_rotation 0; settings put system user_rotation 0'); time.sleep(3)
-    def logged(name, lang, names):
-        """One file of trace lines per section."""
-        for n in names:
-            sh('logcat -b main -c'); p = subprocess.Popen(['adb', '-s', S, 'logcat', '-b', 'main', '-v', 'epoch', '-s', 'T609:I'], stdout=open(f'{R}/trace {n}, {ORI}.log', 'w'), stdin=subprocess.DEVNULL)
-            try: run(name, lang, [n]); time.sleep(1)
-            finally: p.terminate(); p.wait()
-    if MODE == 'trace':
-        install(APK['trace']); log('installed trace'); orient('portrait')
-        write_prefs(prefs_with(prefs0, **settings('fr', 'false', None))); logged('swipe off', 'fr', ['doubles', 'spaces'])
-        orient('landscape'); logged('swipe off', 'fr', ['short'])
-    else:
-        for V in ('develop', 'pr'):
-            R = f'{ROOT}/results/{V}'; os.makedirs(R, exist_ok=True)
-            install(APK[V]); log('installed', V); orient('portrait')
-            write_prefs(prefs_with(prefs0, **settings('fr', 'false', None)))
-            run('swipe off', 'fr', ['doubles', 'spaces', 'one line', 'corpus', 'roll', 'held', 'apostrophe'] + (['wrap'] if V == 'develop' else []))
-            if V == 'develop':
-                for f in sh('ls /data/local/tmp/wrap*.png', ok=False).split(): adb('pull', f, f'{R}/')
-                sh('rm -f /data/local/tmp/wrap8*.png /data/local/tmp/wrap19*.png', ok=False)
-            write_prefs(prefs_with(prefs0, **settings('fr', 'true', None))); run('swipe on', 'fr', ['merci', 'corpus'])
+    STEPS = [('fr', 'portrait', s) for s in ('shift', 'slide', 'held e', 'pictures')] + [('fr', 'landscape', 'corpus'), ('en', 'portrait', 'corpus')]
+    def measure(v, steps):
+        """Returns the steps with a text other than the one meant."""
+        global V, R
+        V = v; R = f'{ROOT}/results/rest-{v}'; install(APK[v]); log('installed', v, sha(APK[v])); wrong = []; before = None
+        for lang, o, name in steps:
+            if (lang, o) != before:
+                orient(o); write_prefs(prefs_with(prefs0, **settings(lang, 'false', None))); before = (lang, o)
+            run(f'{name} {lang}', lang, [name]); bad = []
+            for l in open(f'{R}/{name} {lang}, {o}.tsv', encoding='utf-8'):
+                sec, gid, late, ans = l.rstrip('\n').split('\t')
+                if sec == 'swipes': continue
+                got = '' if ans == '-' else ans.split('\u241f')[-1]; n = gid.split('/')
+                ok = got.lower() == n[3] if sec == 'corpus' else as_meant(n[1].split(' ms')[0] + ' ms' if 'ms,' in n[1] else n[1].rsplit(',', 1)[0] if sec == 'pictures' else n[1], got)
+                if not ok: bad.append((gid, got))
+            log('RESULT', v, lang, o, name, 'KO' if bad else 'OK', len(bad), 'wrong', bad[:6])
+            if bad: wrong.append((lang, o, name))
+        for f in sh('ls /data/local/tmp/held*.png', ok=False).split():
+            if f.startswith('/data/local/tmp/held'): adb('pull', f, f'{R}/'); sh(f'rm -f {f}')
+        return wrong
+    wrong = measure('pr', STEPS)
+    if wrong: log('replayed on develop:', wrong); measure('develop', wrong)
     crash = sh('logcat -b crash -d | grep -i pivisolutions.dictus', ok=False); log('crashes', crash or 'none')
     log('ALL DONE', MODE, 'cut short:', cut)
 finally:

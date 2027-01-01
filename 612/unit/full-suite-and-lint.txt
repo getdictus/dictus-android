@@ -1,6 +1,0 @@
-head 85840fe3b2b4837c5df74fe0ed5ef154e4f3c114
-gradle exit 0
-f139b47388e0d9c9b8c4cd4f506ea304988e82b601fa6f7718dbeb39541592e4  WORK/apk/pr.apk
-BUILD2 DONE
-BUILD SUCCESSFUL in 7m 12s (test lint :app:assembleLibreDebug)
-5968 tests, 0 failures
