@@ -11,10 +11,12 @@
 #   emulator-mic.sh install [N]      adb install -r the debug APK, make Dictus the IME, grant the mic
 #   emulator-mic.sh play <wav> [N]   play a WAV into dictus_feed_N (blocking); the AVD hears it
 #   emulator-mic.sh stop [N] [--force]
-#                                    kill the emulator and the virtual mic, release both locks;
-#                                    cancel a start of this session that still waits
-#                                    (safe twice, safe when nothing runs); refused while another
-#                                    session holds the emulator lock, unless --force
+#                                    have Android write its files to disk (adb shell sync, 10 s at
+#                                    most; if it fails, a warning, and stop goes on), kill the
+#                                    emulator and the virtual mic, release both locks; cancel a
+#                                    start of this session that still waits (safe twice, safe when
+#                                    nothing runs); refused while another session holds the
+#                                    emulator lock, unless --force
 #   emulator-mic.sh status           lock owner, then per instance: pids, serial, PipeWire nodes
 # N defaults to 1; the serial is emulator-<5552+2N> (N=1 -> emulator-5554). One emulator at a
 # time on this machine (12 GB): start waits for enough memory and for the machine lock (heavy.sh
@@ -28,8 +30,9 @@
 # acquire removes it under the lock's flock and says so.
 #
 # A session lasts DICTUS_EMU_MAX_MIN minutes at most, from the start of the emulator: then it stops
-# its emulator and its virtual mic and gives back the emulator lock, then the machine lock. The next
-# helper command of that checkout says "session ended after N min" and why.
+# its emulator (after the same sync as `stop`) and its virtual mic and gives back the emulator lock,
+# then the machine lock. The next helper command of that checkout says "session ended after N min" and
+# why.
 #
 # How the machine lock is held: heavy.sh runs `emulator-mic.sh session`, the parent of the emulator,
 # which ends when the emulator has ended, whatever ended it; it then removes the virtual mic and the
@@ -101,6 +104,20 @@ booted() {
   local answer
   answer="$(adb_within "${1:-10}" shell getprop sys.boot_completed 2>/dev/null)" || return 1
   [ "${answer%$'\r'}" = 1 ]
+}
+# The end of the emulator is a power cut for Android: what it has not written to disk yet (an app just
+# installed, a file just copied) can be gone or empty at the next boot. An emulator that never came up
+# (no serial file) has nothing to keep. A failure here never keeps stop from going on.
+sync_guest() {
+  [ -s "$STATE/serial" ] || return 0
+  if adb_within 10 shell sync > /dev/null 2>&1 < /dev/null; then return 0; fi
+  local warning="warn: 'adb shell sync' failed or took more than 10 s: files written just before the stop may be lost"
+  echo "$warning" >&2
+  # In a session that goes to session.log only. Leave it for who reads on: the next helper command when
+  # nobody asked for the end, else the `stop` that waits for this holder.
+  if [ -n "${SESSION:-}" ]; then
+    if [ -n "$reason" ]; then echo "$warning" >> "$ENDED"; else echo "$warning" > "$STATE/unsynced.$PPID"; fi
+  fi || true
 }
 # Look every second until the emulator has booted: 0 booted, 1 at the time limit, 2 emulator gone.
 # Looks before it gives up, so a boot that ends during the last pause counts.
@@ -425,12 +442,15 @@ stop() {
     kill -TERM "$pid" 2>/dev/null || true
     for _ in $(seq 1 180); do running "$pid" || break; sleep 0.5; done
     if running "$pid"; then die "instance $N is not stopped after 90 s (see $STATE/session.log); its locks are kept, run stop again"; fi
+    # Named after the holder that has just ended: never the file of the next session.
+    if [ -f "$STATE/unsynced.$pid" ]; then cat "$STATE/unsynced.$pid" >&2; rm -f "$STATE/unsynced.$pid"; fi
     if [ -z "$token" ] || [ "$(lock_token)" != "$token" ]; then
       echo "emulator $SERIAL and virtual mic $MIC stopped, both locks given back"; echo "STOPPED $N"; return 0
     fi
   fi
   pid="$(live_pid "$STATE/emulator.pid" qemu-system)"
   if [ -n "$pid" ]; then
+    sync_guest
     # adb failed or stalled: ask the process itself, then give it the same 30 s.
     adb_within 10 emu kill >/dev/null 2>&1 || signal_live TERM "$STATE/emulator.pid" qemu-system
     for _ in $(seq 1 30); do [ -n "$(live_pid "$STATE/emulator.pid" qemu-system)" ] || break; sleep 1; done
