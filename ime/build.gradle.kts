@@ -56,12 +56,12 @@ tasks.withType<Test>().configureEach {
             .filter { it.readText().contains("InputMethodSubtype") },
     ).withPathSensitivity(PathSensitivity.RELATIVE)
 
-    // TwoThumbCorpusTest's report, one per variant. An output, so a cached result brings it back.
-    // Deleted first: a run that filters that test out must not cache an older report as its own.
-    val report = layout.buildDirectory.file("reports/443/$name/two-thumb-corpus.tsv")
-    outputs.file(report).withPropertyName("twoThumbReport")
-    systemProperty("dictus.twoThumbReport", report.get().asFile.relativeTo(projectDir).path)
-    doFirst { report.get().asFile.delete() }
+    // TwoThumbCorpusTest's reports, a folder per variant. An output, so a cached result brings it back.
+    // Deleted first: a run that filters that test out must not cache older reports as its own.
+    val reports = layout.buildDirectory.dir("reports/443/$name")
+    outputs.dir(reports).withPropertyName("twoThumbReports")
+    systemProperty("dictus.twoThumbReports", reports.get().asFile.relativeTo(projectDir).path)
+    doFirst { reports.get().asFile.deleteRecursively() }
 }
 
 dependencies {

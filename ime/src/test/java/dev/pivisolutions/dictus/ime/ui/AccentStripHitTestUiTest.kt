@@ -26,12 +26,9 @@ class AccentStripHitTestUiTest {
     private val committed = mutableListOf<String>()
     private val accents = listOf("é", "è", "ê", "ë", "ę", "ė", "ē")
 
-    private fun showKeyboard(hitTest: Boolean, iosTypingFixes: Boolean = false) {
+    private fun showKeyboard(hitTest: Boolean) {
         composeRule.setContent {
-            CompositionLocalProvider(
-                LocalAccentStripHitTest provides hitTest,
-                LocalIosTypingFixes provides iosTypingFixes,
-            ) {
+            CompositionLocalProvider(LocalAccentStripHitTest provides hitTest) {
                 DictusTheme {
                     KeyboardScreen(onCommitText = { committed += it }, onDeleteBackward = {}, onSendReturn = {})
                 }
@@ -103,7 +100,7 @@ class AccentStripHitTestUiTest {
 
     @Test
     fun `sliding back onto the key still types the letter`() {
-        showKeyboard(hitTest = true, iosTypingFixes = true)
+        showKeyboard(hitTest = true)
         val before = composeRule.runOnIdle { committed.size }
         composeRule.onNodeWithText("e", useUnmergedTree = true).performTouchInput {
             down(center)
