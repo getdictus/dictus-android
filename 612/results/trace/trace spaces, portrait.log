@@ -1,0 +1,2713 @@
+T609    : 368043.75 window ACTION_CANCEL at=368043 x=0 y=0
+T609    : 368063.81 busy 28.4 ms: Handler (android.app.ActivityThread$H) {59c8e1e} null: 116
+T609    : 368078.14 busy 9.4 ms: Handler (android.app.ActivityThread$H) {59c8e1e} null: 116
+T609    : 368093.87 busy 10.7 ms: Handler (android.os.Handler) {1db8d66} androidx.compose.ui.platform.AndroidUiDispatcher$dispatchCallback$1@27478a7: 0
+T609    : 369098.16 busy 35.1 ms: Handler (android.app.ActivityThread$H) {59c8e1e} null: 114
+T609    : 369125.25 busy 12.6 ms: Handler (com.android.internal.os.HandlerCaller$MyHandler) {bb0ede3} null: 10
+T609    : 369171.89 busy 8.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 369241.52 busy 63.3 ms: Handler (com.android.internal.os.HandlerCaller$MyHandler) {bb0ede3} null: 60
+T609    : 369892.49 busy 643.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 369903.58 busy 8.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 371129.67 window ACTION_CANCEL at=371129 x=0 y=0
+T609    : 371141.99 busy 13.1 ms: Handler (com.android.internal.os.HandlerCaller$MyHandler) {bb0ede3} null: 70
+T609    : 371237.80 busy 21.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 371781.57 busy 31.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 372029.62 busy 17.0 ms: Handler (com.android.internal.os.HandlerCaller$MyHandler) {bb0ede3} null: 32
+T609    : 372051.05 busy 21.2 ms: Handler (com.android.internal.os.HandlerCaller$MyHandler) {bb0ede3} null: 60
+T609    : 372083.69 busy 30.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 372113.24 busy 27.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 376601.20 window ACTION_DOWN at=376600 x=380 y=224
+T609    : 376602.07 key r listens
+T609    : 376602.16 key r starts
+T609    : 376603.07 key r receives the press
+T609    : 376626.53 busy 10.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 376646.02 window ACTION_UP at=376645 x=380 y=224
+T609    : 376668.26 key r typed
+T609    : 376668.74 key r listens
+T609    : 377123.35 busy 453.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 377123.51 window ACTION_DOWN at=376989 x=380 y=373
+T609    : 377123.93 key f listens
+T609    : 377124.04 key f starts
+T609    : 377124.45 key f receives the press
+T609    : 377124.62 window ACTION_UP at=377034 x=380 y=373
+T609    : 377126.30 key f typed
+T609    : 377129.20 key f listens
+T609    : 377160.11 busy 11.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 377193.59 window ACTION_DOWN at=377193 x=540 y=522
+T609    : 377194.17 key v listens
+T609    : 377194.26 key v starts
+T609    : 377194.65 key v receives the press
+T609    : 377209.36 busy 10.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 377238.65 window ACTION_UP at=377238 x=540 y=522
+T609    : 377249.76 key v typed
+T609    : 377250.08 key v listens
+T609    : 377263.89 busy 13.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 377398.25 window ACTION_DOWN at=377397 x=487 y=224
+T609    : 377399.10 key t listens
+T609    : 377399.20 key t starts
+T609    : 377399.51 key t receives the press
+T609    : 377421.32 busy 21.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 377443.10 window ACTION_UP at=377442 x=487 y=224
+T609    : 377449.66 key t typed
+T609    : 377450.10 key t listens
+T609    : 377465.33 busy 13.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 377607.84 busy 8.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 377607.97 window ACTION_DOWN at=377602 x=487 y=373
+T609    : 377608.44 key g listens
+T609    : 377608.53 key g starts
+T609    : 377608.96 key g receives the press
+T609    : 377630.15 busy 14.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 377647.87 window ACTION_UP at=377647 x=487 y=373
+T609    : 377666.58 key g typed
+T609    : 377666.94 key g listens
+T609    : 377679.31 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 377807.74 busy 8.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 377807.85 window ACTION_DOWN at=377807 x=646 y=522
+T609    : 377808.20 key b listens
+T609    : 377808.27 key b starts
+T609    : 377808.76 key b receives the press
+T609    : 377830.71 busy 15.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 377852.59 window ACTION_UP at=377852 x=646 y=522
+T609    : 377866.50 key b typed
+T609    : 377866.87 key b listens
+T609    : 377879.94 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 378007.73 busy 8.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 378012.40 window ACTION_DOWN at=378012 x=380 y=224
+T609    : 378013.11 key r starts
+T609    : 378013.49 key r receives the press
+T609    : 378027.13 busy 11.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 378057.42 window ACTION_UP at=378057 x=380 y=224
+T609    : 378066.32 key r typed
+T609    : 378066.64 key r listens
+T609    : 378080.54 busy 12.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 378224.81 busy 9.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 378224.93 window ACTION_DOWN at=378216 x=380 y=373
+T609    : 378225.20 key f starts
+T609    : 378225.67 key f receives the press
+T609    : 378245.61 busy 13.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 378262.21 window ACTION_UP at=378261 x=380 y=373
+T609    : 378266.21 key f typed
+T609    : 378266.65 key f listens
+T609    : 378286.65 busy 14.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 378424.23 busy 8.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 378424.35 window ACTION_DOWN at=378421 x=540 y=522
+T609    : 378424.58 key v starts
+T609    : 378425.00 key v receives the press
+T609    : 378444.71 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 378467.20 window ACTION_UP at=378466 x=540 y=522
+T609    : 378483.22 key v typed
+T609    : 378483.67 key v listens
+T609    : 378497.26 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 378625.29 busy 9.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 378627.13 window ACTION_DOWN at=378626 x=487 y=224
+T609    : 378627.77 key t starts
+T609    : 378628.20 key t receives the press
+T609    : 378654.34 busy 21.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 378672.18 window ACTION_UP at=378671 x=487 y=224
+T609    : 378682.93 key t typed
+T609    : 378683.39 key t listens
+T609    : 378705.72 busy 17.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 378832.02 window ACTION_DOWN at=378831 x=487 y=373
+T609    : 378832.58 key g starts
+T609    : 378832.96 key g receives the press
+T609    : 378854.46 busy 21.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 378876.94 window ACTION_UP at=378876 x=487 y=373
+T609    : 378882.95 key g typed
+T609    : 378883.37 key g listens
+T609    : 378892.00 busy 8.4 ms: Handler (com.android.internal.os.HandlerCaller$MyHandler) {5d6bd5} null: 90
+T609    : 378904.79 busy 12.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 379040.92 busy 8.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 379041.07 window ACTION_DOWN at=379036 x=646 y=522
+T609    : 379041.31 key b starts
+T609    : 379041.71 key b receives the press
+T609    : 379061.61 busy 12.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 379081.75 window ACTION_UP at=379081 x=646 y=522
+T609    : 379099.94 key b typed
+T609    : 379100.48 key b listens
+T609    : 379112.65 busy 11.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 379240.87 busy 8.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 379241.71 window ACTION_DOWN at=379241 x=380 y=224
+T609    : 379242.16 key r starts
+T609    : 379242.59 key r receives the press
+T609    : 379261.15 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 379286.71 window ACTION_UP at=379286 x=380 y=224
+T609    : 379299.62 key r typed
+T609    : 379300.06 key r listens
+T609    : 379313.29 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 379441.13 busy 8.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 379446.34 window ACTION_DOWN at=379445 x=380 y=373
+T609    : 379447.09 key f starts
+T609    : 379447.46 key f receives the press
+T609    : 379461.16 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 379491.35 window ACTION_UP at=379490 x=380 y=373
+T609    : 379499.59 key f typed
+T609    : 379499.99 key f listens
+T609    : 379513.47 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 379658.35 busy 9.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 379658.48 window ACTION_DOWN at=379650 x=540 y=522
+T609    : 379658.79 key v starts
+T609    : 379659.17 key v receives the press
+T609    : 379678.26 busy 12.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 379696.15 window ACTION_UP at=379695 x=540 y=522
+T609    : 379699.51 key v typed
+T609    : 379700.22 key v listens
+T609    : 379718.01 busy 15.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 379857.36 busy 8.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 379857.47 window ACTION_DOWN at=379855 x=487 y=224
+T609    : 379857.79 key t starts
+T609    : 379858.67 key t receives the press
+T609    : 379879.62 busy 13.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 379901.05 window ACTION_UP at=379900 x=487 y=224
+T609    : 379916.51 key t typed
+T609    : 379916.97 key t listens
+T609    : 379930.13 busy 11.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 380057.90 busy 8.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 380061.06 window ACTION_DOWN at=380060 x=487 y=373
+T609    : 380061.81 key g starts
+T609    : 380062.38 key g receives the press
+T609    : 380077.43 busy 11.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 380106.03 window ACTION_UP at=380105 x=487 y=373
+T609    : 380116.23 key g typed
+T609    : 380116.70 key g listens
+T609    : 380130.17 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 380274.76 busy 9.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 380274.89 window ACTION_DOWN at=380265 x=646 y=522
+T609    : 380275.15 key b starts
+T609    : 380275.51 key b receives the press
+T609    : 380297.69 busy 15.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 380310.75 window ACTION_UP at=380310 x=646 y=522
+T609    : 380316.17 key b typed
+T609    : 380316.67 key b listens
+T609    : 380332.60 busy 14.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 380507.72 busy 8.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 380507.84 window ACTION_DOWN at=380500 x=380 y=224
+T609    : 380508.20 key r starts
+T609    : 380508.75 key r receives the press
+T609    : 380540.88 busy 25.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 380545.45 window ACTION_UP at=380545 x=380 y=224
+T609    : 380549.61 key r typed
+T609    : 380550.57 key r listens
+T609    : 380572.03 busy 15.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 380707.81 busy 8.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 380707.92 window ACTION_DOWN at=380704 x=380 y=373
+T609    : 380708.27 key f starts
+T609    : 380708.67 key f receives the press
+T609    : 380727.85 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 380750.76 window ACTION_UP at=380749 x=380 y=373
+T609    : 380766.51 key f typed
+T609    : 380767.09 key f listens
+T609    : 380781.00 busy 12.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 380907.51 busy 8.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 380910.95 window ACTION_DOWN at=380910 x=540 y=522
+T609    : 380911.73 key v starts
+T609    : 380912.19 key v receives the press
+T609    : 380929.83 busy 14.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 380954.90 window ACTION_UP at=380954 x=540 y=522
+T609    : 380966.34 key v typed
+T609    : 380966.69 key v listens
+T609    : 380980.26 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 381107.66 busy 8.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 381115.11 window ACTION_DOWN at=381114 x=487 y=224
+T609    : 381115.88 key t starts
+T609    : 381116.38 key t receives the press
+T609    : 381130.70 busy 13.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 381160.08 window ACTION_UP at=381159 x=487 y=224
+T609    : 381166.31 key t typed
+T609    : 381166.70 key t listens
+T609    : 381179.65 busy 12.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 381324.87 busy 9.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 381325.03 window ACTION_DOWN at=381319 x=487 y=373
+T609    : 381325.46 key g starts
+T609    : 381325.99 key g receives the press
+T609    : 381347.23 busy 14.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 381364.64 window ACTION_UP at=381364 x=487 y=373
+T609    : 381383.23 key g typed
+T609    : 381383.75 key g listens
+T609    : 381397.27 busy 13.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 381525.19 busy 9.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 381525.32 window ACTION_DOWN at=381524 x=646 y=522
+T609    : 381525.68 key b starts
+T609    : 381526.04 key b receives the press
+T609    : 381546.63 busy 14.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 381569.84 window ACTION_UP at=381569 x=646 y=522
+T609    : 381583.11 key b typed
+T609    : 381583.61 key b listens
+T609    : 381596.36 busy 11.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 381724.03 busy 8.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 381730.20 window ACTION_DOWN at=381729 x=380 y=224
+T609    : 381730.82 key r starts
+T609    : 381731.23 key r receives the press
+T609    : 381746.98 busy 13.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 381775.21 window ACTION_UP at=381774 x=380 y=224
+T609    : 381782.90 key r typed
+T609    : 381783.26 key r listens
+T609    : 381796.80 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 381941.16 busy 8.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 381941.26 window ACTION_DOWN at=381934 x=380 y=373
+T609    : 381941.53 key f starts
+T609    : 381941.90 key f receives the press
+T609    : 381964.99 busy 15.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 381980.04 window ACTION_UP at=381979 x=380 y=373
+T609    : 381982.75 key f typed
+T609    : 381983.16 key f listens
+T609    : 382004.32 busy 14.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 382140.99 busy 8.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 382141.10 window ACTION_DOWN at=382139 x=540 y=522
+T609    : 382141.35 key v starts
+T609    : 382141.98 key v receives the press
+T609    : 382163.60 busy 14.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 382185.03 window ACTION_UP at=382184 x=540 y=522
+T609    : 382199.94 key v typed
+T609    : 382200.55 key v listens
+T609    : 382213.49 busy 11.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 382341.47 busy 9.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 382345.10 window ACTION_DOWN at=382344 x=487 y=224
+T609    : 382345.94 key t starts
+T609    : 382346.49 key t receives the press
+T609    : 382362.02 busy 13.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 382389.85 window ACTION_UP at=382389 x=487 y=224
+T609    : 382399.59 key t typed
+T609    : 382400.11 key t listens
+T609    : 382413.60 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 382424.54 busy 10.7 ms: Handler (android.os.Handler) {1db8d66} androidx.compose.ui.platform.AndroidUiDispatcher$dispatchCallback$1@27478a7: 0
+T609    : 382561.12 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 382561.30 window ACTION_DOWN at=382549 x=487 y=373
+T609    : 382561.83 key g starts
+T609    : 382562.45 key g receives the press
+T609    : 382580.55 busy 14.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 382594.48 window ACTION_UP at=382594 x=487 y=373
+T609    : 382599.78 key g typed
+T609    : 382600.38 key g listens
+T609    : 382616.74 busy 14.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 382758.25 busy 9.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 382758.36 window ACTION_DOWN at=382754 x=646 y=522
+T609    : 382758.66 key b starts
+T609    : 382758.95 key b receives the press
+T609    : 382777.45 busy 11.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 382800.39 window ACTION_UP at=382799 x=646 y=522
+T609    : 382816.55 key b typed
+T609    : 382817.09 key b listens
+T609    : 382830.46 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 382958.38 busy 9.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 382959.15 window ACTION_DOWN at=382958 x=380 y=224
+T609    : 382959.54 key r starts
+T609    : 382960.15 key r receives the press
+T609    : 382980.19 busy 14.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 383004.36 window ACTION_UP at=383003 x=380 y=224
+T609    : 383016.35 key r typed
+T609    : 383016.79 key r listens
+T609    : 383030.10 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 383159.23 busy 10.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 383164.97 window ACTION_DOWN at=383164 x=380 y=373
+T609    : 383165.57 key f starts
+T609    : 383165.96 key f receives the press
+T609    : 383178.39 busy 12.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 383209.84 window ACTION_UP at=383209 x=380 y=373
+T609    : 383216.30 key f typed
+T609    : 383216.74 key f listens
+T609    : 383230.10 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 383374.66 busy 8.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 383374.77 window ACTION_DOWN at=383369 x=540 y=522
+T609    : 383375.00 key v starts
+T609    : 383375.39 key v receives the press
+T609    : 383396.09 busy 13.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 383414.54 window ACTION_UP at=383414 x=540 y=522
+T609    : 383433.37 key v typed
+T609    : 383434.05 key v listens
+T609    : 383446.73 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 383575.03 busy 9.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 383575.14 window ACTION_DOWN at=383574 x=487 y=224
+T609    : 383575.46 key t starts
+T609    : 383576.07 key t receives the press
+T609    : 383596.80 busy 14.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 383619.41 window ACTION_UP at=383619 x=487 y=224
+T609    : 383633.14 key t typed
+T609    : 383633.74 key t listens
+T609    : 383647.72 busy 12.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 383774.54 busy 8.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 383779.32 window ACTION_DOWN at=383778 x=487 y=373
+T609    : 383779.87 key g starts
+T609    : 383780.24 key g receives the press
+T609    : 383796.36 busy 14.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 383824.40 window ACTION_UP at=383824 x=487 y=373
+T609    : 383832.89 key g typed
+T609    : 383833.23 key g listens
+T609    : 383845.95 busy 11.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 383991.78 busy 9.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 383991.90 window ACTION_DOWN at=383984 x=646 y=522
+T609    : 383992.22 key b starts
+T609    : 383992.64 key b receives the press
+T609    : 384011.26 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 384029.39 window ACTION_UP at=384029 x=646 y=522
+T609    : 384039.04 key b typed
+T609    : 384039.51 key b listens
+T609    : 384055.65 busy 14.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 384274.67 busy 8.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 384274.78 window ACTION_DOWN at=384270 x=911 y=373
+T609    : 384275.11 key l listens
+T609    : 384275.17 key l starts
+T609    : 384276.13 key l receives the press
+T609    : 384294.43 busy 12.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 384315.67 window ACTION_UP at=384315 x=911 y=373
+T609    : 384333.09 key l typed
+T609    : 384333.52 key l listens
+T609    : 384345.89 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 384351.92 window ACTION_DOWN at=384350 x=274 y=224
+T609    : 384352.78 key e listens
+T609    : 384352.89 key e starts
+T609    : 384353.44 key e receives the press
+T609    : 384388.11 busy 22.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 384395.48 window ACTION_UP at=384395 x=274 y=224
+T609    : 384399.46 key e typed
+T609    : 384399.96 key e listens
+T609    : 384412.88 busy 8.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 384430.65 window ACTION_DOWN at=384430 x=566 y=671
+T609    : 384431.52 key   receives the press
+T609    : 384475.61 window ACTION_UP at=384475 x=566 y=671
+T609    : 384510.68 window ACTION_DOWN at=384510 x=566 y=671
+T609    : 384511.53 key   receives the press
+T609    : 384555.63 window ACTION_UP at=384555 x=566 y=671
+T609    : 384593.07 busy 10.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 384593.19 window ACTION_DOWN at=384590 x=433 y=522
+T609    : 384593.56 key c listens
+T609    : 384593.65 key c starts
+T609    : 384594.12 key c receives the press
+T609    : 384612.17 busy 13.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 384635.58 window ACTION_UP at=384635 x=433 y=522
+T609    : 384649.73 key c typed
+T609    : 384650.19 key c listens
+T609    : 384664.03 busy 12.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 384672.79 window ACTION_DOWN at=384670 x=593 y=373
+T609    : 384673.51 key h listens
+T609    : 384673.61 key h starts
+T609    : 384674.05 key h receives the press
+T609    : 384695.17 busy 12.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 384715.66 window ACTION_UP at=384715 x=593 y=373
+T609    : 384733.31 key h typed
+T609    : 384733.69 key h listens
+T609    : 384751.43 window ACTION_DOWN at=384750 x=62 y=224
+T609    : 384752.29 key a listens
+T609    : 384752.40 key a starts
+T609    : 384752.82 key a receives the press
+T609    : 384778.46 busy 12.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 384795.62 window ACTION_UP at=384795 x=62 y=224
+T609    : 384799.44 key a typed
+T609    : 384799.91 key a listens
+T609    : 384810.34 busy 9.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 384830.63 window ACTION_DOWN at=384830 x=487 y=224
+T609    : 384831.34 key t starts
+T609    : 384831.72 key t receives the press
+T609    : 384846.41 busy 14.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 384875.55 window ACTION_UP at=384875 x=487 y=224
+T609    : 384882.90 key t typed
+T609    : 384883.32 key t listens
+T609    : 384910.67 window ACTION_DOWN at=384910 x=566 y=671
+T609    : 384911.56 key   receives the press
+T609    : 384955.61 window ACTION_UP at=384955 x=566 y=671
+T609    : 384990.61 window ACTION_DOWN at=384990 x=566 y=671
+T609    : 384991.41 key   receives the press
+T609    : 385035.61 window ACTION_UP at=385035 x=566 y=671
+T609    : 385076.25 busy 10.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 385076.38 window ACTION_DOWN at=385070 x=274 y=373
+T609    : 385076.90 key d listens
+T609    : 385076.99 key d starts
+T609    : 385077.38 key d receives the press
+T609    : 385095.05 busy 12.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 385117.48 window ACTION_UP at=385115 x=274 y=373
+T609    : 385133.12 key d typed
+T609    : 385133.52 key d listens
+T609    : 385146.03 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 385151.86 window ACTION_DOWN at=385150 x=911 y=224
+T609    : 385152.76 key o listens
+T609    : 385152.86 key o starts
+T609    : 385153.22 key o receives the press
+T609    : 385178.48 busy 12.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 385195.56 window ACTION_UP at=385195 x=911 y=224
+T609    : 385199.68 key o typed
+T609    : 385200.33 key o listens
+T609    : 385230.67 window ACTION_DOWN at=385230 x=380 y=224
+T609    : 385231.46 key r starts
+T609    : 385231.86 key r receives the press
+T609    : 385245.12 busy 12.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 385275.64 window ACTION_UP at=385275 x=380 y=224
+T609    : 385283.08 key r typed
+T609    : 385283.43 key r listens
+T609    : 385310.71 window ACTION_DOWN at=385310 x=487 y=224
+T609    : 385311.29 key t starts
+T609    : 385311.71 key t receives the press
+T609    : 385328.70 busy 13.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 385355.64 window ACTION_UP at=385355 x=487 y=224
+T609    : 385366.37 key t typed
+T609    : 385366.82 key t listens
+T609    : 385390.65 window ACTION_DOWN at=385390 x=566 y=671
+T609    : 385391.49 key   receives the press
+T609    : 385435.56 window ACTION_UP at=385435 x=566 y=671
+T609    : 385470.73 window ACTION_DOWN at=385470 x=566 y=671
+T609    : 385471.75 key   receives the press
+T609    : 385515.62 window ACTION_UP at=385515 x=566 y=671
+T609    : 385560.00 busy 10.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 385560.18 window ACTION_DOWN at=385550 x=805 y=224
+T609    : 385560.80 key i listens
+T609    : 385560.92 key i starts
+T609    : 385561.37 key i receives the press
+T609    : 385581.25 busy 15.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 385595.61 window ACTION_UP at=385595 x=805 y=224
+T609    : 385599.50 key i typed
+T609    : 385599.99 key i listens
+T609    : 385621.68 busy 18.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 385630.56 window ACTION_DOWN at=385630 x=433 y=522
+T609    : 385630.99 key c starts
+T609    : 385631.35 key c receives the press
+T609    : 385644.77 busy 12.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 385675.59 window ACTION_UP at=385675 x=433 y=522
+T609    : 385683.04 key c typed
+T609    : 385683.39 key c listens
+T609    : 385710.78 window ACTION_DOWN at=385710 x=805 y=224
+T609    : 385711.35 key i starts
+T609    : 385711.74 key i receives the press
+T609    : 385728.08 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 385755.58 window ACTION_UP at=385755 x=805 y=224
+T609    : 385766.20 key i typed
+T609    : 385766.75 key i listens
+T609    : 386809.91 busy 10.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 386810.02 window ACTION_DOWN at=386805 x=911 y=373
+T609    : 386810.28 key l starts
+T609    : 386810.74 key l receives the press
+T609    : 386827.76 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 386850.66 window ACTION_UP at=386850 x=911 y=373
+T609    : 386866.54 key l typed
+T609    : 386867.13 key l listens
+T609    : 386880.79 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 386889.24 window ACTION_DOWN at=386887 x=274 y=224
+T609    : 386889.89 key e starts
+T609    : 386890.33 key e receives the press
+T609    : 386912.22 busy 13.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 386930.99 window ACTION_UP at=386930 x=274 y=224
+T609    : 386949.92 key e typed
+T609    : 386950.56 key e listens
+T609    : 386968.59 window ACTION_DOWN at=386965 x=566 y=671
+T609    : 386969.38 key   receives the press
+T609    : 387010.72 window ACTION_UP at=387010 x=566 y=671
+T609    : 387045.75 window ACTION_DOWN at=387045 x=566 y=671
+T609    : 387046.67 key   receives the press
+T609    : 387090.63 window ACTION_UP at=387090 x=566 y=671
+T609    : 387127.35 busy 11.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 387127.52 window ACTION_DOWN at=387125 x=433 y=522
+T609    : 387127.90 key c starts
+T609    : 387128.55 key c receives the press
+T609    : 387157.87 busy 25.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 387171.18 window ACTION_UP at=387170 x=433 y=522
+T609    : 387182.87 key c typed
+T609    : 387183.64 key c listens
+T609    : 387199.46 busy 14.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 387205.89 window ACTION_DOWN at=387205 x=593 y=373
+T609    : 387206.58 key h starts
+T609    : 387207.05 key h receives the press
+T609    : 387230.24 busy 14.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 387250.60 window ACTION_UP at=387250 x=593 y=373
+T609    : 387266.49 key h typed
+T609    : 387266.99 key h listens
+T609    : 387287.91 window ACTION_DOWN at=387287 x=62 y=224
+T609    : 387288.51 key a starts
+T609    : 387289.08 key a receives the press
+T609    : 387312.11 busy 13.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 387330.65 window ACTION_UP at=387330 x=62 y=224
+T609    : 387332.81 key a typed
+T609    : 387333.39 key a listens
+T609    : 387343.38 busy 8.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 387366.01 window ACTION_DOWN at=387365 x=487 y=224
+T609    : 387366.73 key t starts
+T609    : 387367.89 key t receives the press
+T609    : 387397.57 busy 15.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 387410.65 window ACTION_UP at=387410 x=487 y=224
+T609    : 387416.48 key t typed
+T609    : 387417.22 key t listens
+T609    : 387427.65 busy 8.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 387445.75 window ACTION_DOWN at=387445 x=566 y=671
+T609    : 387446.55 key   receives the press
+T609    : 387490.82 window ACTION_UP at=387490 x=566 y=671
+T609    : 387525.78 window ACTION_DOWN at=387525 x=566 y=671
+T609    : 387526.72 key   receives the press
+T609    : 387570.68 window ACTION_UP at=387570 x=566 y=671
+T609    : 387609.94 busy 10.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 387610.06 window ACTION_DOWN at=387605 x=274 y=373
+T609    : 387610.36 key d starts
+T609    : 387610.67 key d receives the press
+T609    : 387629.57 busy 13.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 387654.61 window ACTION_UP at=387650 x=274 y=373
+T609    : 387666.38 key d typed
+T609    : 387666.97 key d listens
+T609    : 387680.52 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 387685.89 window ACTION_DOWN at=387685 x=911 y=224
+T609    : 387686.88 key o starts
+T609    : 387687.36 key o receives the press
+T609    : 387713.12 busy 14.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 387730.65 window ACTION_UP at=387730 x=911 y=224
+T609    : 387732.95 key o typed
+T609    : 387733.55 key o listens
+T609    : 387743.46 busy 8.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 387765.88 window ACTION_DOWN at=387765 x=380 y=224
+T609    : 387766.91 key r starts
+T609    : 387767.44 key r receives the press
+T609    : 387779.87 busy 11.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 387810.70 window ACTION_UP at=387810 x=380 y=224
+T609    : 387816.35 key r typed
+T609    : 387816.70 key r listens
+T609    : 387845.76 window ACTION_DOWN at=387845 x=487 y=224
+T609    : 387846.37 key t starts
+T609    : 387846.77 key t receives the press
+T609    : 387863.77 busy 14.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 387891.40 window ACTION_UP at=387890 x=487 y=224
+T609    : 387899.69 key t typed
+T609    : 387900.09 key t listens
+T609    : 387925.74 window ACTION_DOWN at=387925 x=566 y=671
+T609    : 387926.60 key   receives the press
+T609    : 387970.70 window ACTION_UP at=387970 x=566 y=671
+T609    : 388005.76 window ACTION_DOWN at=388005 x=566 y=671
+T609    : 388006.60 key   receives the press
+T609    : 388050.69 window ACTION_UP at=388050 x=566 y=671
+T609    : 388094.25 busy 11.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 388094.36 window ACTION_DOWN at=388087 x=805 y=224
+T609    : 388094.69 key i starts
+T609    : 388095.03 key i receives the press
+T609    : 388111.02 busy 11.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 388130.65 window ACTION_UP at=388130 x=805 y=224
+T609    : 388139.79 key i typed
+T609    : 388140.58 key i listens
+T609    : 388154.58 busy 12.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 388165.84 window ACTION_DOWN at=388165 x=433 y=522
+T609    : 388166.38 key c starts
+T609    : 388167.08 key c receives the press
+T609    : 388197.30 busy 14.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 388210.65 window ACTION_UP at=388210 x=433 y=522
+T609    : 388216.49 key c typed
+T609    : 388217.24 key c listens
+T609    : 388227.31 busy 8.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 388245.77 window ACTION_DOWN at=388245 x=805 y=224
+T609    : 388246.38 key i starts
+T609    : 388246.81 key i receives the press
+T609    : 388261.74 busy 12.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 388290.71 window ACTION_UP at=388290 x=805 y=224
+T609    : 388299.77 key i typed
+T609    : 388300.31 key i listens
+T609    : 389343.72 busy 11.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 389343.84 window ACTION_DOWN at=389341 x=911 y=373
+T609    : 389344.13 key l starts
+T609    : 389344.62 key l receives the press
+T609    : 389361.60 busy 12.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 389387.17 window ACTION_UP at=389386 x=911 y=373
+T609    : 389399.65 key l typed
+T609    : 389400.17 key l listens
+T609    : 389414.16 busy 12.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 389423.27 window ACTION_DOWN at=389421 x=274 y=224
+T609    : 389423.82 key e starts
+T609    : 389424.29 key e receives the press
+T609    : 389447.78 busy 15.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 389467.32 window ACTION_UP at=389466 x=274 y=224
+T609    : 389483.27 key e typed
+T609    : 389483.93 key e listens
+T609    : 389504.69 window ACTION_DOWN at=389504 x=566 y=671
+T609    : 389505.60 key   receives the press
+T609    : 389547.12 window ACTION_UP at=389546 x=566 y=671
+T609    : 389582.24 window ACTION_DOWN at=389581 x=566 y=671
+T609    : 389583.06 key   receives the press
+T609    : 389627.12 window ACTION_UP at=389626 x=566 y=671
+T609    : 389666.36 busy 15.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 389666.50 window ACTION_DOWN at=389661 x=433 y=522
+T609    : 389666.72 key c starts
+T609    : 389667.22 key c receives the press
+T609    : 389690.03 busy 21.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 389707.00 window ACTION_UP at=389706 x=433 y=522
+T609    : 389716.32 key c typed
+T609    : 389716.93 key c listens
+T609    : 389734.24 busy 14.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 389742.11 window ACTION_DOWN at=389741 x=593 y=373
+T609    : 389742.69 key h starts
+T609    : 389743.21 key h receives the press
+T609    : 389763.33 busy 14.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 389787.67 window ACTION_UP at=389787 x=593 y=373
+T609    : 389799.59 key h typed
+T609    : 389800.05 key h listens
+T609    : 389822.16 window ACTION_DOWN at=389821 x=62 y=224
+T609    : 389822.71 key a starts
+T609    : 389823.33 key a receives the press
+T609    : 389845.67 busy 13.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 389867.15 window ACTION_UP at=389866 x=62 y=224
+T609    : 389883.03 key a typed
+T609    : 389883.55 key a listens
+T609    : 389902.44 window ACTION_DOWN at=389901 x=487 y=224
+T609    : 389903.19 key t starts
+T609    : 389903.63 key t receives the press
+T609    : 389930.35 busy 14.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 389947.10 window ACTION_UP at=389946 x=487 y=224
+T609    : 389949.40 key t typed
+T609    : 389949.78 key t listens
+T609    : 389960.51 busy 9.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 389982.16 window ACTION_DOWN at=389981 x=566 y=671
+T609    : 389983.02 key   receives the press
+T609    : 390027.11 window ACTION_UP at=390026 x=566 y=671
+T609    : 390062.20 window ACTION_DOWN at=390061 x=566 y=671
+T609    : 390063.09 key   receives the press
+T609    : 390107.13 window ACTION_UP at=390106 x=566 y=671
+T609    : 390143.24 busy 10.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 390143.36 window ACTION_DOWN at=390141 x=274 y=373
+T609    : 390143.62 key d starts
+T609    : 390144.14 key d receives the press
+T609    : 390163.18 busy 14.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 390187.18 window ACTION_UP at=390186 x=274 y=373
+T609    : 390199.78 key d typed
+T609    : 390200.24 key d listens
+T609    : 390213.47 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 390223.10 window ACTION_DOWN at=390222 x=911 y=224
+T609    : 390224.55 key o starts
+T609    : 390224.95 key o receives the press
+T609    : 390246.47 busy 14.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 390267.24 window ACTION_UP at=390266 x=911 y=224
+T609    : 390283.25 key o typed
+T609    : 390283.94 key o listens
+T609    : 390303.62 window ACTION_DOWN at=390301 x=380 y=224
+T609    : 390304.39 key r starts
+T609    : 390304.93 key r receives the press
+T609    : 390329.83 busy 14.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 390347.13 window ACTION_UP at=390346 x=380 y=224
+T609    : 390349.39 key r typed
+T609    : 390349.77 key r listens
+T609    : 390360.84 busy 9.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 390382.36 window ACTION_DOWN at=390381 x=487 y=224
+T609    : 390382.98 key t starts
+T609    : 390383.53 key t receives the press
+T609    : 390395.80 busy 11.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 390427.02 window ACTION_UP at=390426 x=487 y=224
+T609    : 390432.88 key t typed
+T609    : 390433.26 key t listens
+T609    : 390462.18 window ACTION_DOWN at=390461 x=566 y=671
+T609    : 390462.94 key   receives the press
+T609    : 390507.10 window ACTION_UP at=390506 x=566 y=671
+T609    : 390542.38 window ACTION_DOWN at=390541 x=566 y=671
+T609    : 390543.10 key   receives the press
+T609    : 390587.14 window ACTION_UP at=390586 x=566 y=671
+T609    : 390627.32 busy 11.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 390627.48 window ACTION_DOWN at=390621 x=805 y=224
+T609    : 390627.94 key i starts
+T609    : 390628.59 key i receives the press
+T609    : 390645.06 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 390667.58 window ACTION_UP at=390666 x=805 y=224
+T609    : 390683.38 key i typed
+T609    : 390684.13 key i listens
+T609    : 390697.44 busy 12.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 390702.62 window ACTION_DOWN at=390702 x=433 y=522
+T609    : 390703.43 key c starts
+T609    : 390704.07 key c receives the press
+T609    : 390730.57 busy 14.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 390747.09 window ACTION_UP at=390746 x=433 y=522
+T609    : 390749.40 key c typed
+T609    : 390749.94 key c listens
+T609    : 390782.32 window ACTION_DOWN at=390781 x=805 y=224
+T609    : 390783.01 key i starts
+T609    : 390783.69 key i receives the press
+T609    : 390796.44 busy 11.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 390827.09 window ACTION_UP at=390826 x=805 y=224
+T609    : 390832.78 key i typed
+T609    : 390833.15 key i listens
+T609    : 391876.70 busy 10.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 391877.70 window ACTION_DOWN at=391876 x=911 y=373
+T609    : 391878.18 key l starts
+T609    : 391878.51 key l receives the press
+T609    : 391896.63 busy 14.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 391921.99 window ACTION_UP at=391921 x=911 y=373
+T609    : 391933.08 key l typed
+T609    : 391933.51 key l listens
+T609    : 391947.14 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 391957.05 window ACTION_DOWN at=391956 x=274 y=224
+T609    : 391957.67 key e starts
+T609    : 391958.04 key e receives the press
+T609    : 391977.84 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 392005.28 window ACTION_UP at=392001 x=274 y=224
+T609    : 392016.30 key e typed
+T609    : 392016.72 key e listens
+T609    : 392037.53 window ACTION_DOWN at=392036 x=566 y=671
+T609    : 392038.58 key   receives the press
+T609    : 392081.98 window ACTION_UP at=392081 x=566 y=671
+T609    : 392117.03 window ACTION_DOWN at=392116 x=566 y=671
+T609    : 392118.13 key   receives the press
+T609    : 392161.96 window ACTION_UP at=392161 x=566 y=671
+T609    : 392193.35 busy 10.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 392197.71 window ACTION_DOWN at=392196 x=433 y=522
+T609    : 392198.20 key c starts
+T609    : 392198.69 key c receives the press
+T609    : 392214.50 busy 15.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 392241.91 window ACTION_UP at=392241 x=433 y=522
+T609    : 392249.49 key c typed
+T609    : 392250.01 key c listens
+T609    : 392264.47 busy 12.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 392277.05 window ACTION_DOWN at=392276 x=593 y=373
+T609    : 392277.58 key h starts
+T609    : 392278.00 key h receives the press
+T609    : 392294.45 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 392321.95 window ACTION_UP at=392321 x=593 y=373
+T609    : 392333.07 key h typed
+T609    : 392333.39 key h listens
+T609    : 392357.75 window ACTION_DOWN at=392356 x=62 y=224
+T609    : 392358.33 key a starts
+T609    : 392358.79 key a receives the press
+T609    : 392380.53 busy 14.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 392401.94 window ACTION_UP at=392401 x=62 y=224
+T609    : 392416.53 key a typed
+T609    : 392417.13 key a listens
+T609    : 392438.48 window ACTION_DOWN at=392437 x=487 y=224
+T609    : 392439.10 key t starts
+T609    : 392439.53 key t receives the press
+T609    : 392463.55 busy 14.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 392481.94 window ACTION_UP at=392481 x=487 y=224
+T609    : 392499.95 key t typed
+T609    : 392500.50 key t listens
+T609    : 392517.74 window ACTION_DOWN at=392516 x=566 y=671
+T609    : 392518.73 key   receives the press
+T609    : 392562.01 window ACTION_UP at=392561 x=566 y=671
+T609    : 392597.08 window ACTION_DOWN at=392596 x=566 y=671
+T609    : 392598.02 key   receives the press
+T609    : 392642.00 window ACTION_UP at=392641 x=566 y=671
+T609    : 392677.24 busy 11.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 392677.43 window ACTION_DOWN at=392676 x=274 y=373
+T609    : 392678.01 key d starts
+T609    : 392678.35 key d receives the press
+T609    : 392695.18 busy 12.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 392722.01 window ACTION_UP at=392721 x=274 y=373
+T609    : 392732.93 key d typed
+T609    : 392733.25 key d listens
+T609    : 392747.01 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 392757.49 window ACTION_DOWN at=392756 x=911 y=224
+T609    : 392758.12 key o starts
+T609    : 392758.64 key o receives the press
+T609    : 392779.63 busy 13.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 392801.87 window ACTION_UP at=392801 x=911 y=224
+T609    : 392816.55 key o typed
+T609    : 392817.23 key o listens
+T609    : 392837.37 window ACTION_DOWN at=392836 x=380 y=224
+T609    : 392838.00 key r starts
+T609    : 392839.10 key r receives the press
+T609    : 392866.74 busy 17.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 392881.95 window ACTION_UP at=392881 x=380 y=224
+T609    : 392900.11 key r typed
+T609    : 392900.99 key r listens
+T609    : 392910.09 busy 8.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 392917.87 window ACTION_DOWN at=392916 x=487 y=224
+T609    : 392918.50 key t starts
+T609    : 392918.86 key t receives the press
+T609    : 392945.31 busy 12.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 392961.98 window ACTION_UP at=392961 x=487 y=224
+T609    : 392966.22 key t typed
+T609    : 392966.77 key t listens
+T609    : 392997.00 window ACTION_DOWN at=392996 x=566 y=671
+T609    : 392997.95 key   receives the press
+T609    : 393041.89 window ACTION_UP at=393041 x=566 y=671
+T609    : 393077.12 window ACTION_DOWN at=393076 x=566 y=671
+T609    : 393078.11 key   receives the press
+T609    : 393122.07 window ACTION_UP at=393121 x=566 y=671
+T609    : 393160.78 busy 11.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 393160.93 window ACTION_DOWN at=393156 x=805 y=224
+T609    : 393161.34 key i starts
+T609    : 393161.74 key i receives the press
+T609    : 393189.91 busy 23.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 393201.91 window ACTION_UP at=393201 x=805 y=224
+T609    : 393216.62 key i typed
+T609    : 393217.36 key i listens
+T609    : 393233.33 busy 14.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 393237.54 window ACTION_DOWN at=393236 x=433 y=522
+T609    : 393238.50 key c starts
+T609    : 393238.99 key c receives the press
+T609    : 393261.38 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 393282.00 window ACTION_UP at=393281 x=433 y=522
+T609    : 393299.91 key c typed
+T609    : 393300.54 key c listens
+T609    : 393318.06 window ACTION_DOWN at=393316 x=805 y=224
+T609    : 393318.71 key i starts
+T609    : 393319.42 key i receives the press
+T609    : 393345.87 busy 13.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 393361.92 window ACTION_UP at=393361 x=805 y=224
+T609    : 393366.25 key i typed
+T609    : 393366.98 key i listens
+T609    : 394410.23 busy 11.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 394411.94 window ACTION_DOWN at=394411 x=911 y=373
+T609    : 394412.69 key l starts
+T609    : 394413.09 key l receives the press
+T609    : 394427.84 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 394456.77 window ACTION_UP at=394456 x=911 y=373
+T609    : 394466.30 key l typed
+T609    : 394466.75 key l listens
+T609    : 394480.00 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 394491.89 window ACTION_DOWN at=394491 x=274 y=224
+T609    : 394492.44 key e starts
+T609    : 394492.90 key e receives the press
+T609    : 394510.87 busy 11.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 394538.40 window ACTION_UP at=394537 x=274 y=224
+T609    : 394549.53 key e typed
+T609    : 394550.00 key e listens
+T609    : 394572.06 window ACTION_DOWN at=394571 x=566 y=671
+T609    : 394572.89 key   receives the press
+T609    : 394616.86 window ACTION_UP at=394616 x=566 y=671
+T609    : 394654.47 window ACTION_DOWN at=394653 x=566 y=671
+T609    : 394655.41 key   receives the press
+T609    : 394696.88 window ACTION_UP at=394696 x=566 y=671
+T609    : 394726.73 busy 10.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 394731.89 window ACTION_DOWN at=394731 x=433 y=522
+T609    : 394732.48 key c starts
+T609    : 394732.89 key c receives the press
+T609    : 394747.64 busy 14.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 394776.86 window ACTION_UP at=394776 x=433 y=522
+T609    : 394782.99 key c typed
+T609    : 394783.67 key c listens
+T609    : 394797.61 busy 12.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 394811.93 window ACTION_DOWN at=394811 x=593 y=373
+T609    : 394812.45 key h starts
+T609    : 394812.87 key h receives the press
+T609    : 394830.56 busy 14.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 394843.52 busy 9.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 394856.88 window ACTION_UP at=394856 x=593 y=373
+T609    : 394866.22 key h typed
+T609    : 394866.59 key h listens
+T609    : 394891.98 window ACTION_DOWN at=394891 x=62 y=224
+T609    : 394892.61 key a starts
+T609    : 394893.06 key a receives the press
+T609    : 394913.16 busy 14.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 394937.07 window ACTION_UP at=394936 x=62 y=224
+T609    : 394949.60 key a typed
+T609    : 394950.11 key a listens
+T609    : 394972.12 window ACTION_DOWN at=394971 x=487 y=224
+T609    : 394972.65 key t starts
+T609    : 394973.13 key t receives the press
+T609    : 394997.33 busy 15.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 395016.99 window ACTION_UP at=395016 x=487 y=224
+T609    : 395032.92 key t typed
+T609    : 395033.45 key t listens
+T609    : 395052.19 window ACTION_DOWN at=395051 x=566 y=671
+T609    : 395054.38 key   receives the press
+T609    : 395096.88 window ACTION_UP at=395096 x=566 y=671
+T609    : 395132.03 window ACTION_DOWN at=395131 x=566 y=671
+T609    : 395132.90 key   receives the press
+T609    : 395176.86 window ACTION_UP at=395176 x=566 y=671
+T609    : 395211.13 busy 12.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 395212.49 window ACTION_DOWN at=395211 x=274 y=373
+T609    : 395213.31 key d starts
+T609    : 395213.93 key d receives the press
+T609    : 395227.76 busy 12.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 395256.90 window ACTION_UP at=395256 x=274 y=373
+T609    : 395266.29 key d typed
+T609    : 395266.62 key d listens
+T609    : 395280.20 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 395291.93 window ACTION_DOWN at=395291 x=911 y=224
+T609    : 395292.55 key o starts
+T609    : 395292.95 key o receives the press
+T609    : 395313.31 busy 14.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 395336.99 window ACTION_UP at=395336 x=911 y=224
+T609    : 395349.77 key o typed
+T609    : 395350.19 key o listens
+T609    : 395371.93 window ACTION_DOWN at=395371 x=380 y=224
+T609    : 395372.50 key r starts
+T609    : 395372.85 key r receives the press
+T609    : 395395.86 busy 13.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 395417.04 window ACTION_UP at=395416 x=380 y=224
+T609    : 395433.23 key r typed
+T609    : 395433.80 key r listens
+T609    : 395455.18 window ACTION_DOWN at=395454 x=487 y=224
+T609    : 395455.77 key t starts
+T609    : 395456.14 key t receives the press
+T609    : 395479.78 busy 14.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 395496.89 window ACTION_UP at=395496 x=487 y=224
+T609    : 395499.57 key t typed
+T609    : 395500.33 key t listens
+T609    : 395531.95 window ACTION_DOWN at=395531 x=566 y=671
+T609    : 395532.94 key   receives the press
+T609    : 395576.86 window ACTION_UP at=395576 x=566 y=671
+T609    : 395611.94 window ACTION_DOWN at=395611 x=566 y=671
+T609    : 395612.87 key   receives the press
+T609    : 395656.89 window ACTION_UP at=395656 x=566 y=671
+T609    : 395695.81 busy 13.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 395695.93 window ACTION_DOWN at=395691 x=805 y=224
+T609    : 395696.26 key i starts
+T609    : 395696.65 key i receives the press
+T609    : 395724.46 busy 25.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 395737.02 window ACTION_UP at=395736 x=805 y=224
+T609    : 395749.74 key i typed
+T609    : 395750.46 key i listens
+T609    : 395766.81 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 395772.32 window ACTION_DOWN at=395771 x=433 y=522
+T609    : 395773.02 key c starts
+T609    : 395773.56 key c receives the press
+T609    : 395796.11 busy 13.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 395817.11 window ACTION_UP at=395816 x=433 y=522
+T609    : 395833.29 key c typed
+T609    : 395834.08 key c listens
+T609    : 395852.33 window ACTION_DOWN at=395851 x=805 y=224
+T609    : 395853.20 key i starts
+T609    : 395853.91 key i receives the press
+T609    : 395880.80 busy 15.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 395896.83 window ACTION_UP at=395896 x=805 y=224
+T609    : 395899.71 key i typed
+T609    : 395900.69 key i listens
+T609    : 396942.82 busy 10.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 396947.36 window ACTION_DOWN at=396946 x=911 y=373
+T609    : 396947.86 key l starts
+T609    : 396948.23 key l receives the press
+T609    : 396962.94 busy 13.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 396992.37 window ACTION_UP at=396991 x=911 y=373
+T609    : 396999.77 key l typed
+T609    : 397000.28 key l listens
+T609    : 397013.95 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 397027.21 window ACTION_DOWN at=397026 x=274 y=224
+T609    : 397027.83 key e starts
+T609    : 397028.25 key e receives the press
+T609    : 397044.20 busy 11.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 397072.22 window ACTION_UP at=397071 x=274 y=224
+T609    : 397082.95 key e typed
+T609    : 397083.38 key e listens
+T609    : 397107.33 window ACTION_DOWN at=397106 x=566 y=671
+T609    : 397108.12 key   receives the press
+T609    : 397152.18 window ACTION_UP at=397151 x=566 y=671
+T609    : 397187.65 window ACTION_DOWN at=397186 x=566 y=671
+T609    : 397188.73 key   receives the press
+T609    : 397232.22 window ACTION_UP at=397231 x=566 y=671
+T609    : 397276.56 busy 10.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 397276.70 window ACTION_DOWN at=397266 x=433 y=522
+T609    : 397276.98 key c starts
+T609    : 397277.44 key c receives the press
+T609    : 397297.25 busy 14.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 397312.23 window ACTION_UP at=397311 x=433 y=522
+T609    : 397316.14 key c typed
+T609    : 397316.72 key c listens
+T609    : 397332.97 busy 13.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 397347.32 window ACTION_DOWN at=397346 x=593 y=373
+T609    : 397347.97 key h starts
+T609    : 397348.38 key h receives the press
+T609    : 397363.18 busy 14.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 397392.30 window ACTION_UP at=397391 x=593 y=373
+T609    : 397399.72 key h typed
+T609    : 397400.16 key h listens
+T609    : 397427.38 window ACTION_DOWN at=397426 x=62 y=224
+T609    : 397427.96 key a starts
+T609    : 397428.35 key a receives the press
+T609    : 397446.00 busy 13.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 397472.29 window ACTION_UP at=397471 x=62 y=224
+T609    : 397483.02 key a typed
+T609    : 397483.49 key a listens
+T609    : 397507.88 window ACTION_DOWN at=397506 x=487 y=224
+T609    : 397509.56 key t starts
+T609    : 397510.32 key t receives the press
+T609    : 397530.57 busy 14.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 397555.01 window ACTION_UP at=397554 x=487 y=224
+T609    : 397566.25 key t typed
+T609    : 397566.67 key t listens
+T609    : 397587.80 window ACTION_DOWN at=397586 x=566 y=671
+T609    : 397588.77 key   receives the press
+T609    : 397632.22 window ACTION_UP at=397631 x=566 y=671
+T609    : 397670.69 window ACTION_DOWN at=397666 x=566 y=671
+T609    : 397671.62 key   receives the press
+T609    : 397712.22 window ACTION_UP at=397711 x=566 y=671
+T609    : 397743.21 busy 10.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 397747.84 window ACTION_DOWN at=397747 x=274 y=373
+T609    : 397748.36 key d starts
+T609    : 397748.72 key d receives the press
+T609    : 397763.73 busy 14.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 397792.29 window ACTION_UP at=397791 x=274 y=373
+T609    : 397799.63 key d typed
+T609    : 397800.08 key d listens
+T609    : 397813.58 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 397827.23 window ACTION_DOWN at=397826 x=911 y=224
+T609    : 397827.84 key o starts
+T609    : 397828.29 key o receives the press
+T609    : 397845.55 busy 13.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 397872.35 window ACTION_UP at=397871 x=911 y=224
+T609    : 397883.11 key o typed
+T609    : 397883.67 key o listens
+T609    : 397907.26 window ACTION_DOWN at=397906 x=380 y=224
+T609    : 397908.11 key r starts
+T609    : 397908.47 key r receives the press
+T609    : 397928.50 busy 12.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 397954.88 window ACTION_UP at=397953 x=380 y=224
+T609    : 397966.27 key r typed
+T609    : 397966.65 key r listens
+T609    : 397987.85 window ACTION_DOWN at=397986 x=487 y=224
+T609    : 397988.51 key t starts
+T609    : 397989.12 key t receives the press
+T609    : 398013.69 busy 14.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 398032.24 window ACTION_UP at=398031 x=487 y=224
+T609    : 398050.00 key t typed
+T609    : 398050.49 key t listens
+T609    : 398067.87 window ACTION_DOWN at=398066 x=566 y=671
+T609    : 398068.73 key   receives the press
+T609    : 398112.28 window ACTION_UP at=398111 x=566 y=671
+T609    : 398147.31 window ACTION_DOWN at=398146 x=566 y=671
+T609    : 398148.25 key   receives the press
+T609    : 398192.26 window ACTION_UP at=398191 x=566 y=671
+T609    : 398226.68 busy 11.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 398227.50 window ACTION_DOWN at=398226 x=805 y=224
+T609    : 398227.87 key i starts
+T609    : 398228.24 key i receives the press
+T609    : 398247.23 busy 14.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 398272.24 window ACTION_UP at=398271 x=805 y=224
+T609    : 398282.98 key i typed
+T609    : 398283.54 key i listens
+T609    : 398297.20 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 398307.33 window ACTION_DOWN at=398306 x=433 y=522
+T609    : 398307.84 key c starts
+T609    : 398308.23 key c receives the press
+T609    : 398330.58 busy 14.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 398354.95 window ACTION_UP at=398353 x=433 y=522
+T609    : 398366.26 key c typed
+T609    : 398366.73 key c listens
+T609    : 398387.65 window ACTION_DOWN at=398386 x=805 y=224
+T609    : 398388.46 key i starts
+T609    : 398388.95 key i receives the press
+T609    : 398414.59 busy 15.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 398432.28 window ACTION_UP at=398431 x=805 y=224
+T609    : 398449.96 key i typed
+T609    : 398450.51 key i listens
+T609    : 399474.17 busy 8.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 399482.34 window ACTION_DOWN at=399481 x=911 y=373
+T609    : 399482.93 key l starts
+T609    : 399483.56 key l receives the press
+T609    : 399507.24 busy 23.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 399527.20 window ACTION_UP at=399526 x=911 y=373
+T609    : 399539.00 key l typed
+T609    : 399539.41 key l listens
+T609    : 399554.43 busy 14.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 399562.31 window ACTION_DOWN at=399561 x=274 y=224
+T609    : 399562.98 key e starts
+T609    : 399563.39 key e receives the press
+T609    : 399579.53 busy 13.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 399607.26 window ACTION_UP at=399606 x=274 y=224
+T609    : 399616.34 key e typed
+T609    : 399616.96 key e listens
+T609    : 399642.39 window ACTION_DOWN at=399641 x=566 y=671
+T609    : 399643.19 key   receives the press
+T609    : 399687.27 window ACTION_UP at=399686 x=566 y=671
+T609    : 399722.40 window ACTION_DOWN at=399721 x=566 y=671
+T609    : 399723.17 key   receives the press
+T609    : 399767.37 window ACTION_UP at=399766 x=566 y=671
+T609    : 399810.41 busy 11.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 399810.52 window ACTION_DOWN at=399803 x=433 y=522
+T609    : 399810.77 key c starts
+T609    : 399811.11 key c receives the press
+T609    : 399828.19 busy 12.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 399847.42 window ACTION_UP at=399846 x=433 y=522
+T609    : 399866.54 key c typed
+T609    : 399867.16 key c listens
+T609    : 399879.48 busy 12.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 399884.34 window ACTION_DOWN at=399882 x=593 y=373
+T609    : 399885.03 key h starts
+T609    : 399885.78 key h receives the press
+T609    : 399911.38 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 399927.40 window ACTION_UP at=399926 x=593 y=373
+T609    : 399935.51 key h typed
+T609    : 399936.82 key h listens
+T609    : 399962.39 window ACTION_DOWN at=399961 x=62 y=224
+T609    : 399963.03 key a starts
+T609    : 399963.56 key a receives the press
+T609    : 399979.93 busy 14.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 400007.25 window ACTION_UP at=400006 x=62 y=224
+T609    : 400016.38 key a typed
+T609    : 400016.84 key a listens
+T609    : 400042.39 window ACTION_DOWN at=400041 x=487 y=224
+T609    : 400042.99 key t starts
+T609    : 400043.41 key t receives the press
+T609    : 400063.95 busy 14.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 400087.44 window ACTION_UP at=400086 x=487 y=224
+T609    : 400099.66 key t typed
+T609    : 400100.14 key t listens
+T609    : 400122.32 window ACTION_DOWN at=400121 x=566 y=671
+T609    : 400123.07 key   receives the press
+T609    : 400167.20 window ACTION_UP at=400166 x=566 y=671
+T609    : 400204.98 window ACTION_DOWN at=400203 x=566 y=671
+T609    : 400205.82 key   receives the press
+T609    : 400247.24 window ACTION_UP at=400246 x=566 y=671
+T609    : 400277.21 busy 11.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 400282.40 window ACTION_DOWN at=400281 x=274 y=373
+T609    : 400283.16 key d starts
+T609    : 400283.75 key d receives the press
+T609    : 400296.96 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 400327.45 window ACTION_UP at=400326 x=274 y=373
+T609    : 400332.92 key d typed
+T609    : 400333.27 key d listens
+T609    : 400346.33 busy 12.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 400362.34 window ACTION_DOWN at=400361 x=911 y=224
+T609    : 400362.84 key o starts
+T609    : 400363.19 key o receives the press
+T609    : 400381.46 busy 15.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 400407.17 window ACTION_UP at=400406 x=911 y=224
+T609    : 400416.31 key o typed
+T609    : 400416.88 key o listens
+T609    : 400442.38 window ACTION_DOWN at=400441 x=380 y=224
+T609    : 400443.12 key r starts
+T609    : 400443.56 key r receives the press
+T609    : 400461.10 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 400488.72 window ACTION_UP at=400488 x=380 y=224
+T609    : 400499.55 key r typed
+T609    : 400499.93 key r listens
+T609    : 400522.26 window ACTION_DOWN at=400521 x=487 y=224
+T609    : 400522.84 key t starts
+T609    : 400523.26 key t receives the press
+T609    : 400546.80 busy 14.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 400567.22 window ACTION_UP at=400566 x=487 y=224
+T609    : 400583.26 key t typed
+T609    : 400583.79 key t listens
+T609    : 400604.23 window ACTION_DOWN at=400603 x=566 y=671
+T609    : 400605.11 key   receives the press
+T609    : 400647.30 window ACTION_UP at=400646 x=566 y=671
+T609    : 400682.32 window ACTION_DOWN at=400681 x=566 y=671
+T609    : 400683.29 key   receives the press
+T609    : 400727.25 window ACTION_UP at=400726 x=566 y=671
+T609    : 400760.84 busy 11.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 400762.49 window ACTION_DOWN at=400761 x=805 y=224
+T609    : 400763.13 key i starts
+T609    : 400763.54 key i receives the press
+T609    : 400780.47 busy 14.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 400807.29 window ACTION_UP at=400806 x=805 y=224
+T609    : 400816.22 key i typed
+T609    : 400816.62 key i listens
+T609    : 400830.27 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 400842.21 window ACTION_DOWN at=400841 x=433 y=522
+T609    : 400842.67 key c starts
+T609    : 400843.12 key c receives the press
+T609    : 400863.57 busy 14.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 400887.33 window ACTION_UP at=400886 x=433 y=522
+T609    : 400899.66 key c typed
+T609    : 400900.42 key c listens
+T609    : 400922.39 window ACTION_DOWN at=400921 x=805 y=224
+T609    : 400922.92 key i starts
+T609    : 400923.32 key i receives the press
+T609    : 400946.38 busy 14.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 400967.99 window ACTION_UP at=400966 x=805 y=224
+T609    : 400983.67 key i typed
+T609    : 400984.27 key i listens
+T609    : 402027.16 busy 11.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 402027.31 window ACTION_DOWN at=402016 x=911 y=373
+T609    : 402027.68 key l starts
+T609    : 402028.09 key l receives the press
+T609    : 402046.82 busy 14.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 402062.05 window ACTION_UP at=402061 x=911 y=373
+T609    : 402066.46 key l typed
+T609    : 402067.02 key l listens
+T609    : 402089.73 busy 15.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 402097.10 window ACTION_DOWN at=402096 x=274 y=224
+T609    : 402097.81 key e starts
+T609    : 402098.24 key e receives the press
+T609    : 402111.71 busy 12.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 402142.17 window ACTION_UP at=402141 x=274 y=224
+T609    : 402149.72 key e typed
+T609    : 402150.29 key e listens
+T609    : 402177.15 window ACTION_DOWN at=402176 x=566 y=671
+T609    : 402177.93 key   receives the press
+T609    : 402222.03 window ACTION_UP at=402221 x=566 y=671
+T609    : 402257.11 window ACTION_DOWN at=402256 x=566 y=671
+T609    : 402257.92 key   receives the press
+T609    : 402302.10 window ACTION_UP at=402301 x=566 y=671
+T609    : 402343.44 busy 11.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 402343.58 window ACTION_DOWN at=402336 x=433 y=522
+T609    : 402343.87 key c starts
+T609    : 402344.25 key c receives the press
+T609    : 402362.81 busy 13.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 402382.09 window ACTION_UP at=402381 x=433 y=522
+T609    : 402399.98 key c typed
+T609    : 402400.73 key c listens
+T609    : 402413.61 busy 12.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 402424.71 busy 10.9 ms: Handler (com.android.internal.os.HandlerCaller$MyHandler) {5d6bd5} null: 90
+T609    : 402424.98 window ACTION_DOWN at=402416 x=593 y=373
+T609    : 402425.94 key h starts
+T609    : 402426.50 key h receives the press
+T609    : 402444.49 busy 15.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 402462.04 window ACTION_UP at=402461 x=593 y=373
+T609    : 402466.14 key h typed
+T609    : 402466.59 key h listens
+T609    : 402497.07 window ACTION_DOWN at=402496 x=62 y=224
+T609    : 402497.74 key a starts
+T609    : 402498.13 key a receives the press
+T609    : 402513.93 busy 14.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 402542.10 window ACTION_UP at=402541 x=62 y=224
+T609    : 402549.56 key a typed
+T609    : 402549.92 key a listens
+T609    : 402577.20 window ACTION_DOWN at=402576 x=487 y=224
+T609    : 402577.77 key t starts
+T609    : 402578.18 key t receives the press
+T609    : 402594.76 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 402622.17 window ACTION_UP at=402621 x=487 y=224
+T609    : 402633.00 key t typed
+T609    : 402633.40 key t listens
+T609    : 402657.11 window ACTION_DOWN at=402656 x=566 y=671
+T609    : 402657.83 key   receives the press
+T609    : 402702.09 window ACTION_UP at=402701 x=566 y=671
+T609    : 402737.26 window ACTION_DOWN at=402736 x=566 y=671
+T609    : 402738.25 key   receives the press
+T609    : 402782.09 window ACTION_UP at=402781 x=566 y=671
+T609    : 402828.70 busy 12.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 402828.87 window ACTION_DOWN at=402816 x=274 y=373
+T609    : 402829.34 key d starts
+T609    : 402829.77 key d receives the press
+T609    : 402857.28 busy 24.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 402862.12 window ACTION_UP at=402861 x=274 y=373
+T609    : 402866.30 key d typed
+T609    : 402867.01 key d listens
+T609    : 402882.23 busy 13.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 402897.10 window ACTION_DOWN at=402896 x=911 y=224
+T609    : 402897.67 key o starts
+T609    : 402898.27 key o receives the press
+T609    : 402912.37 busy 13.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 402942.01 window ACTION_UP at=402941 x=911 y=224
+T609    : 402949.58 key o typed
+T609    : 402950.03 key o listens
+T609    : 402977.11 window ACTION_DOWN at=402976 x=380 y=224
+T609    : 402977.72 key r starts
+T609    : 402978.04 key r receives the press
+T609    : 402996.60 busy 14.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 403022.09 window ACTION_UP at=403021 x=380 y=224
+T609    : 403032.97 key r typed
+T609    : 403033.38 key r listens
+T609    : 403057.10 window ACTION_DOWN at=403056 x=487 y=224
+T609    : 403057.65 key t starts
+T609    : 403058.03 key t receives the press
+T609    : 403078.51 busy 12.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 403102.07 window ACTION_UP at=403101 x=487 y=224
+T609    : 403116.40 key t typed
+T609    : 403116.87 key t listens
+T609    : 403137.67 window ACTION_DOWN at=403136 x=566 y=671
+T609    : 403138.55 key   receives the press
+T609    : 403182.07 window ACTION_UP at=403181 x=566 y=671
+T609    : 403217.19 window ACTION_DOWN at=403216 x=566 y=671
+T609    : 403218.52 key   receives the press
+T609    : 403262.05 window ACTION_UP at=403261 x=566 y=671
+T609    : 403293.48 busy 11.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 403297.31 window ACTION_DOWN at=403296 x=805 y=224
+T609    : 403298.09 key i starts
+T609    : 403298.60 key i receives the press
+T609    : 403311.79 busy 12.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 403342.15 window ACTION_UP at=403341 x=805 y=224
+T609    : 403349.56 key i typed
+T609    : 403349.93 key i listens
+T609    : 403363.77 busy 12.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 403377.12 window ACTION_DOWN at=403376 x=433 y=522
+T609    : 403377.61 key c starts
+T609    : 403377.97 key c receives the press
+T609    : 403395.07 busy 12.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 403422.10 window ACTION_UP at=403421 x=433 y=522
+T609    : 403432.91 key c typed
+T609    : 403433.46 key c listens
+T609    : 403457.07 window ACTION_DOWN at=403456 x=805 y=224
+T609    : 403457.64 key i starts
+T609    : 403458.06 key i receives the press
+T609    : 403478.76 busy 13.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 403502.20 window ACTION_UP at=403501 x=805 y=224
+T609    : 403516.33 key i typed
+T609    : 403516.96 key i listens
+T609    : 404559.99 busy 10.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 404560.12 window ACTION_DOWN at=404551 x=911 y=373
+T609    : 404560.40 key l starts
+T609    : 404560.76 key l receives the press
+T609    : 404578.22 busy 12.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 404596.91 window ACTION_UP at=404596 x=911 y=373
+T609    : 404599.54 key l typed
+T609    : 404600.05 key l listens
+T609    : 404616.26 busy 12.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 404631.91 window ACTION_DOWN at=404631 x=274 y=224
+T609    : 404632.78 key e starts
+T609    : 404633.34 key e receives the press
+T609    : 404645.87 busy 11.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 404676.87 window ACTION_UP at=404676 x=274 y=224
+T609    : 404682.98 key e typed
+T609    : 404683.42 key e listens
+T609    : 404711.97 window ACTION_DOWN at=404711 x=566 y=671
+T609    : 404712.90 key   receives the press
+T609    : 404756.93 window ACTION_UP at=404756 x=566 y=671
+T609    : 404792.04 window ACTION_DOWN at=404791 x=566 y=671
+T609    : 404792.91 key   receives the press
+T609    : 404836.97 window ACTION_UP at=404836 x=566 y=671
+T609    : 404877.33 busy 11.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 404877.44 window ACTION_DOWN at=404871 x=433 y=522
+T609    : 404877.68 key c starts
+T609    : 404878.05 key c receives the press
+T609    : 404898.02 busy 15.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 404909.48 busy 8.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 404916.81 window ACTION_UP at=404916 x=433 y=522
+T609    : 404933.28 key c typed
+T609    : 404934.04 key c listens
+T609    : 404948.37 busy 13.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 404952.18 window ACTION_DOWN at=404951 x=593 y=373
+T609    : 404952.80 key h starts
+T609    : 404954.83 key h receives the press
+T609    : 404980.16 busy 14.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 404996.83 window ACTION_UP at=404996 x=593 y=373
+T609    : 404999.47 key h typed
+T609    : 405000.10 key h listens
+T609    : 405032.06 window ACTION_DOWN at=405031 x=62 y=224
+T609    : 405032.92 key a starts
+T609    : 405033.45 key a receives the press
+T609    : 405046.05 busy 12.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 405076.91 window ACTION_UP at=405076 x=62 y=224
+T609    : 405082.96 key a typed
+T609    : 405083.45 key a listens
+T609    : 405112.00 window ACTION_DOWN at=405111 x=487 y=224
+T609    : 405112.77 key t starts
+T609    : 405113.21 key t receives the press
+T609    : 405129.89 busy 14.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 405156.85 window ACTION_UP at=405156 x=487 y=224
+T609    : 405166.25 key t typed
+T609    : 405166.77 key t listens
+T609    : 405191.97 window ACTION_DOWN at=405191 x=566 y=671
+T609    : 405192.76 key   receives the press
+T609    : 405236.83 window ACTION_UP at=405236 x=566 y=671
+T609    : 405272.09 window ACTION_DOWN at=405271 x=566 y=671
+T609    : 405272.99 key   receives the press
+T609    : 405316.92 window ACTION_UP at=405316 x=566 y=671
+T609    : 405360.02 busy 10.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 405360.15 window ACTION_DOWN at=405351 x=274 y=373
+T609    : 405360.46 key d starts
+T609    : 405360.98 key d receives the press
+T609    : 405378.19 busy 12.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 405396.94 window ACTION_UP at=405396 x=274 y=373
+T609    : 405399.43 key d typed
+T609    : 405399.94 key d listens
+T609    : 405415.34 busy 13.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 405431.93 window ACTION_DOWN at=405431 x=911 y=224
+T609    : 405432.67 key o starts
+T609    : 405433.14 key o receives the press
+T609    : 405445.62 busy 12.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 405476.90 window ACTION_UP at=405476 x=911 y=224
+T609    : 405482.89 key o typed
+T609    : 405483.31 key o listens
+T609    : 405512.04 window ACTION_DOWN at=405511 x=380 y=224
+T609    : 405512.83 key r starts
+T609    : 405513.24 key r receives the press
+T609    : 405527.47 busy 11.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 405556.88 window ACTION_UP at=405556 x=380 y=224
+T609    : 405566.35 key r typed
+T609    : 405566.70 key r listens
+T609    : 405591.96 window ACTION_DOWN at=405591 x=487 y=224
+T609    : 405592.54 key t starts
+T609    : 405592.90 key t receives the press
+T609    : 405612.07 busy 13.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 405636.96 window ACTION_UP at=405636 x=487 y=224
+T609    : 405649.64 key t typed
+T609    : 405650.05 key t listens
+T609    : 405672.09 window ACTION_DOWN at=405671 x=566 y=671
+T609    : 405672.92 key   receives the press
+T609    : 405716.85 window ACTION_UP at=405716 x=566 y=671
+T609    : 405754.60 window ACTION_DOWN at=405753 x=566 y=671
+T609    : 405755.48 key   receives the press
+T609    : 405796.94 window ACTION_UP at=405796 x=566 y=671
+T609    : 405828.63 busy 12.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 405832.06 window ACTION_DOWN at=405831 x=805 y=224
+T609    : 405832.99 key i starts
+T609    : 405833.45 key i receives the press
+T609    : 405856.25 busy 22.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 405876.96 window ACTION_UP at=405876 x=805 y=224
+T609    : 405882.97 key i typed
+T609    : 405883.61 key i listens
+T609    : 405905.08 busy 19.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 405911.92 window ACTION_DOWN at=405911 x=433 y=522
+T609    : 405912.49 key c starts
+T609    : 405912.95 key c receives the press
+T609    : 405928.27 busy 12.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 405956.88 window ACTION_UP at=405956 x=433 y=522
+T609    : 405966.25 key c typed
+T609    : 405966.71 key c listens
+T609    : 405992.04 window ACTION_DOWN at=405991 x=805 y=224
+T609    : 405992.66 key i starts
+T609    : 405993.21 key i receives the press
+T609    : 406012.52 busy 13.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 406036.98 window ACTION_UP at=406036 x=805 y=224
+T609    : 406049.67 key i typed
+T609    : 406050.22 key i listens
+T609    : 407093.63 busy 11.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 407093.76 window ACTION_DOWN at=407086 x=911 y=373
+T609    : 407094.02 key l starts
+T609    : 407094.32 key l receives the press
+T609    : 407113.58 busy 14.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 407131.84 window ACTION_UP at=407131 x=911 y=373
+T609    : 407149.91 key l typed
+T609    : 407150.44 key l listens
+T609    : 407163.01 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 407167.65 window ACTION_DOWN at=407166 x=274 y=224
+T609    : 407168.76 key e starts
+T609    : 407169.36 key e receives the press
+T609    : 407196.49 busy 14.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 407211.85 window ACTION_UP at=407211 x=274 y=224
+T609    : 407216.31 key e typed
+T609    : 407216.99 key e listens
+T609    : 407227.36 busy 8.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 407247.02 window ACTION_DOWN at=407246 x=566 y=671
+T609    : 407247.95 key   receives the press
+T609    : 407291.80 window ACTION_UP at=407291 x=566 y=671
+T609    : 407326.89 window ACTION_DOWN at=407326 x=566 y=671
+T609    : 407327.92 key   receives the press
+T609    : 407371.81 window ACTION_UP at=407371 x=566 y=671
+T609    : 407416.76 busy 17.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 407416.90 window ACTION_DOWN at=407406 x=433 y=522
+T609    : 407417.15 key c starts
+T609    : 407417.47 key c receives the press
+T609    : 407440.35 busy 21.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 407451.87 window ACTION_UP at=407451 x=433 y=522
+T609    : 407466.61 key c typed
+T609    : 407467.48 key c listens
+T609    : 407487.99 busy 18.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 407488.19 window ACTION_DOWN at=407486 x=593 y=373
+T609    : 407488.60 key h starts
+T609    : 407488.97 key h receives the press
+T609    : 407507.37 busy 16.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 407531.88 window ACTION_UP at=407531 x=593 y=373
+T609    : 407550.00 key h typed
+T609    : 407550.56 key h listens
+T609    : 407568.06 window ACTION_DOWN at=407566 x=62 y=224
+T609    : 407568.79 key a starts
+T609    : 407569.63 key a receives the press
+T609    : 407595.37 busy 12.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 407611.79 window ACTION_UP at=407611 x=62 y=224
+T609    : 407616.24 key a typed
+T609    : 407616.83 key a listens
+T609    : 407627.82 busy 9.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 407646.89 window ACTION_DOWN at=407646 x=487 y=224
+T609    : 407647.45 key t starts
+T609    : 407647.94 key t receives the press
+T609    : 407663.87 busy 14.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 407691.84 window ACTION_UP at=407691 x=487 y=224
+T609    : 407699.57 key t typed
+T609    : 407699.97 key t listens
+T609    : 407726.94 window ACTION_DOWN at=407726 x=566 y=671
+T609    : 407727.74 key   receives the press
+T609    : 407771.84 window ACTION_UP at=407771 x=566 y=671
+T609    : 407806.94 window ACTION_DOWN at=407806 x=566 y=671
+T609    : 407807.76 key   receives the press
+T609    : 407851.81 window ACTION_UP at=407851 x=566 y=671
+T609    : 407893.41 busy 11.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 407893.56 window ACTION_DOWN at=407886 x=274 y=373
+T609    : 407893.98 key d starts
+T609    : 407894.37 key d receives the press
+T609    : 407914.13 busy 15.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 407931.87 window ACTION_UP at=407931 x=274 y=373
+T609    : 407949.93 key d typed
+T609    : 407950.58 key d listens
+T609    : 407963.04 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 407968.82 window ACTION_DOWN at=407966 x=911 y=224
+T609    : 407969.46 key o starts
+T609    : 407969.89 key o receives the press
+T609    : 407994.81 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 408011.87 window ACTION_UP at=408011 x=911 y=224
+T609    : 408016.15 key o typed
+T609    : 408016.80 key o listens
+T609    : 408026.78 busy 8.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 408046.93 window ACTION_DOWN at=408046 x=380 y=224
+T609    : 408047.59 key r starts
+T609    : 408047.96 key r receives the press
+T609    : 408063.10 busy 14.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 408091.87 window ACTION_UP at=408091 x=380 y=224
+T609    : 408099.63 key r typed
+T609    : 408100.10 key r listens
+T609    : 408126.88 window ACTION_DOWN at=408126 x=487 y=224
+T609    : 408127.46 key t starts
+T609    : 408127.94 key t receives the press
+T609    : 408145.29 busy 12.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 408171.92 window ACTION_UP at=408171 x=487 y=224
+T609    : 408182.89 key t typed
+T609    : 408183.29 key t listens
+T609    : 408206.93 window ACTION_DOWN at=408206 x=566 y=671
+T609    : 408207.72 key   receives the press
+T609    : 408251.76 window ACTION_UP at=408251 x=566 y=671
+T609    : 408288.10 window ACTION_DOWN at=408286 x=566 y=671
+T609    : 408289.00 key   receives the press
+T609    : 408331.88 window ACTION_UP at=408331 x=566 y=671
+T609    : 408377.24 busy 11.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 408377.37 window ACTION_DOWN at=408366 x=805 y=224
+T609    : 408377.71 key i starts
+T609    : 408378.04 key i receives the press
+T609    : 408396.69 busy 14.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 408411.83 window ACTION_UP at=408411 x=805 y=224
+T609    : 408416.18 key i typed
+T609    : 408416.73 key i listens
+T609    : 408433.38 busy 14.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 408446.91 window ACTION_DOWN at=408446 x=433 y=522
+T609    : 408447.48 key c starts
+T609    : 408447.97 key c receives the press
+T609    : 408462.53 busy 13.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 408491.81 window ACTION_UP at=408491 x=433 y=522
+T609    : 408499.54 key c typed
+T609    : 408499.98 key c listens
+T609    : 408526.93 window ACTION_DOWN at=408526 x=805 y=224
+T609    : 408527.75 key i starts
+T609    : 408528.23 key i receives the press
+T609    : 408546.65 busy 14.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 408571.95 window ACTION_UP at=408571 x=805 y=224
+T609    : 408582.92 key i typed
+T609    : 408583.39 key i listens
+T609    : 409626.85 busy 11.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 409627.02 window ACTION_DOWN at=409621 x=911 y=373
+T609    : 409627.45 key l starts
+T609    : 409627.90 key l receives the press
+T609    : 409644.95 busy 12.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 409666.99 window ACTION_UP at=409666 x=911 y=373
+T609    : 409683.27 key l typed
+T609    : 409684.10 key l listens
+T609    : 409697.63 busy 11.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 409703.22 window ACTION_DOWN at=409702 x=274 y=224
+T609    : 409704.23 key e starts
+T609    : 409705.55 key e receives the press
+T609    : 409727.78 busy 12.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 409746.88 window ACTION_UP at=409746 x=274 y=224
+T609    : 409749.41 key e typed
+T609    : 409750.31 key e listens
+T609    : 409761.79 busy 9.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 409781.92 window ACTION_DOWN at=409781 x=566 y=671
+T609    : 409782.66 key   receives the press
+T609    : 409826.91 window ACTION_UP at=409826 x=566 y=671
+T609    : 409862.00 window ACTION_DOWN at=409861 x=566 y=671
+T609    : 409862.83 key   receives the press
+T609    : 409906.94 window ACTION_UP at=409906 x=566 y=671
+T609    : 409943.63 busy 11.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 409943.77 window ACTION_DOWN at=409941 x=433 y=522
+T609    : 409944.14 key c starts
+T609    : 409944.58 key c receives the press
+T609    : 409961.69 busy 12.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 409988.09 window ACTION_UP at=409987 x=433 y=522
+T609    : 409999.50 key c typed
+T609    : 409999.94 key c listens
+T609    : 410013.38 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 410022.98 window ACTION_DOWN at=410021 x=593 y=373
+T609    : 410023.53 key h starts
+T609    : 410023.90 key h receives the press
+T609    : 410046.23 busy 13.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 410067.50 window ACTION_UP at=410066 x=593 y=373
+T609    : 410083.36 key h typed
+T609    : 410084.07 key h listens
+T609    : 410105.02 window ACTION_DOWN at=410103 x=62 y=224
+T609    : 410105.57 key a starts
+T609    : 410105.99 key a receives the press
+T609    : 410129.68 busy 13.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 410146.93 window ACTION_UP at=410146 x=62 y=224
+T609    : 410149.53 key a typed
+T609    : 410150.18 key a listens
+T609    : 410161.55 busy 9.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 410182.03 window ACTION_DOWN at=410181 x=487 y=224
+T609    : 410182.81 key t starts
+T609    : 410183.41 key t receives the press
+T609    : 410195.27 busy 10.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 410226.89 window ACTION_UP at=410226 x=487 y=224
+T609    : 410232.90 key t typed
+T609    : 410233.28 key t listens
+T609    : 410261.99 window ACTION_DOWN at=410261 x=566 y=671
+T609    : 410262.82 key   receives the press
+T609    : 410306.96 window ACTION_UP at=410306 x=566 y=671
+T609    : 410341.98 window ACTION_DOWN at=410341 x=566 y=671
+T609    : 410342.91 key   receives the press
+T609    : 410386.93 window ACTION_UP at=410386 x=566 y=671
+T609    : 410428.59 busy 12.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 410428.70 window ACTION_DOWN at=410421 x=274 y=373
+T609    : 410429.00 key d starts
+T609    : 410429.35 key d receives the press
+T609    : 410457.58 busy 25.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 410466.89 window ACTION_UP at=410466 x=274 y=373
+T609    : 410483.56 key d typed
+T609    : 410484.34 key d listens
+T609    : 410504.39 busy 18.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 410504.74 window ACTION_DOWN at=410501 x=911 y=224
+T609    : 410505.23 key o starts
+T609    : 410505.61 key o receives the press
+T609    : 410525.20 busy 17.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 410546.99 window ACTION_UP at=410546 x=911 y=224
+T609    : 410549.45 key o typed
+T609    : 410550.01 key o listens
+T609    : 410560.38 busy 8.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 410582.04 window ACTION_DOWN at=410581 x=380 y=224
+T609    : 410582.81 key r starts
+T609    : 410583.32 key r receives the press
+T609    : 410596.64 busy 12.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 410626.89 window ACTION_UP at=410626 x=380 y=224
+T609    : 410632.83 key r typed
+T609    : 410633.22 key r listens
+T609    : 410661.99 window ACTION_DOWN at=410661 x=487 y=224
+T609    : 410662.61 key t starts
+T609    : 410663.03 key t receives the press
+T609    : 410679.05 busy 13.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 410706.79 window ACTION_UP at=410706 x=487 y=224
+T609    : 410716.35 key t typed
+T609    : 410716.77 key t listens
+T609    : 410741.99 window ACTION_DOWN at=410741 x=566 y=671
+T609    : 410742.85 key   receives the press
+T609    : 410786.98 window ACTION_UP at=410786 x=566 y=671
+T609    : 410821.99 window ACTION_DOWN at=410821 x=566 y=671
+T609    : 410822.82 key   receives the press
+T609    : 410866.96 window ACTION_UP at=410866 x=566 y=671
+T609    : 410910.66 busy 11.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 410910.78 window ACTION_DOWN at=410903 x=805 y=224
+T609    : 410911.12 key i starts
+T609    : 410911.46 key i receives the press
+T609    : 410928.87 busy 13.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 410946.89 window ACTION_UP at=410946 x=805 y=224
+T609    : 410949.40 key i typed
+T609    : 410950.12 key i listens
+T609    : 410971.47 busy 14.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 410982.05 window ACTION_DOWN at=410981 x=433 y=522
+T609    : 410983.17 key c starts
+T609    : 410983.90 key c receives the press
+T609    : 410996.04 busy 11.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 411026.85 window ACTION_UP at=411026 x=433 y=522
+T609    : 411032.90 key c typed
+T609    : 411033.35 key c listens
+T609    : 411062.05 window ACTION_DOWN at=411061 x=805 y=224
+T609    : 411062.55 key i starts
+T609    : 411062.87 key i receives the press
+T609    : 411079.41 busy 13.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 411106.89 window ACTION_UP at=411106 x=805 y=224
+T609    : 411116.46 key i typed
+T609    : 411116.94 key i listens
+T609    : 412160.17 busy 11.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 412160.30 window ACTION_DOWN at=412157 x=911 y=373
+T609    : 412160.60 key l starts
+T609    : 412160.96 key l receives the press
+T609    : 412178.42 busy 12.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 412204.97 window ACTION_UP at=412202 x=911 y=373
+T609    : 412216.32 key l typed
+T609    : 412216.67 key l listens
+T609    : 412229.75 busy 12.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 412237.82 window ACTION_DOWN at=412237 x=274 y=224
+T609    : 412238.74 key e starts
+T609    : 412239.68 key e receives the press
+T609    : 412264.44 busy 13.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 412283.64 window ACTION_UP at=412282 x=274 y=224
+T609    : 412299.82 key e typed
+T609    : 412300.49 key e listens
+T609    : 412320.97 window ACTION_DOWN at=412320 x=566 y=671
+T609    : 412321.95 key   receives the press
+T609    : 412362.48 window ACTION_UP at=412362 x=566 y=671
+T609    : 412397.60 window ACTION_DOWN at=412397 x=566 y=671
+T609    : 412398.46 key   receives the press
+T609    : 412442.62 window ACTION_UP at=412442 x=566 y=671
+T609    : 412476.46 busy 10.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 412477.49 window ACTION_DOWN at=412477 x=433 y=522
+T609    : 412477.92 key c starts
+T609    : 412478.39 key c receives the press
+T609    : 412494.63 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 412522.61 window ACTION_UP at=412522 x=433 y=522
+T609    : 412533.03 key c typed
+T609    : 412533.57 key c listens
+T609    : 412546.96 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 412557.49 window ACTION_DOWN at=412557 x=593 y=373
+T609    : 412557.96 key h starts
+T609    : 412558.33 key h receives the press
+T609    : 412579.95 busy 14.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 412602.47 window ACTION_UP at=412602 x=593 y=373
+T609    : 412616.48 key h typed
+T609    : 412617.00 key h listens
+T609    : 412638.03 window ACTION_DOWN at=412637 x=62 y=224
+T609    : 412638.84 key a starts
+T609    : 412639.21 key a receives the press
+T609    : 412663.70 busy 14.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 412683.61 window ACTION_UP at=412682 x=62 y=224
+T609    : 412699.82 key a typed
+T609    : 412700.56 key a listens
+T609    : 412721.03 window ACTION_DOWN at=412717 x=487 y=224
+T609    : 412721.73 key t starts
+T609    : 412722.13 key t receives the press
+T609    : 412745.05 busy 12.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 412762.48 window ACTION_UP at=412762 x=487 y=224
+T609    : 412766.18 key t typed
+T609    : 412766.67 key t listens
+T609    : 412797.59 window ACTION_DOWN at=412797 x=566 y=671
+T609    : 412798.41 key   receives the press
+T609    : 412842.48 window ACTION_UP at=412842 x=566 y=671
+T609    : 412877.62 window ACTION_DOWN at=412877 x=566 y=671
+T609    : 412878.71 key   receives the press
+T609    : 412922.55 window ACTION_UP at=412922 x=566 y=671
+T609    : 412960.21 busy 11.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 412960.35 window ACTION_DOWN at=412957 x=274 y=373
+T609    : 412960.64 key d starts
+T609    : 412961.03 key d receives the press
+T609    : 412978.82 busy 13.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 413004.76 window ACTION_UP at=413004 x=274 y=373
+T609    : 413016.35 key d typed
+T609    : 413016.74 key d listens
+T609    : 413029.96 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 413038.30 window ACTION_DOWN at=413037 x=911 y=224
+T609    : 413038.99 key o starts
+T609    : 413039.46 key o receives the press
+T609    : 413064.67 busy 15.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 413083.71 window ACTION_UP at=413082 x=911 y=224
+T609    : 413100.10 key o typed
+T609    : 413100.73 key o listens
+T609    : 413118.02 window ACTION_DOWN at=413117 x=380 y=224
+T609    : 413118.86 key r starts
+T609    : 413120.43 key r receives the press
+T609    : 413146.70 busy 14.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 413162.46 window ACTION_UP at=413162 x=380 y=224
+T609    : 413166.17 key r typed
+T609    : 413166.65 key r listens
+T609    : 413197.61 window ACTION_DOWN at=413197 x=487 y=224
+T609    : 413198.26 key t starts
+T609    : 413198.65 key t receives the press
+T609    : 413211.13 busy 12.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 413242.55 window ACTION_UP at=413242 x=487 y=224
+T609    : 413249.54 key t typed
+T609    : 413249.89 key t listens
+T609    : 413277.60 window ACTION_DOWN at=413277 x=566 y=671
+T609    : 413278.41 key   receives the press
+T609    : 413322.54 window ACTION_UP at=413322 x=566 y=671
+T609    : 413357.79 window ACTION_DOWN at=413357 x=566 y=671
+T609    : 413358.56 key   receives the press
+T609    : 413402.60 window ACTION_UP at=413402 x=566 y=671
+T609    : 413444.23 busy 11.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 413444.37 window ACTION_DOWN at=413437 x=805 y=224
+T609    : 413444.76 key i starts
+T609    : 413445.12 key i receives the press
+T609    : 413463.86 busy 14.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 413483.98 window ACTION_UP at=413482 x=805 y=224
+T609    : 413499.90 key i typed
+T609    : 413500.57 key i listens
+T609    : 413514.25 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 413519.16 window ACTION_DOWN at=413518 x=433 y=522
+T609    : 413519.87 key c starts
+T609    : 413522.50 key c receives the press
+T609    : 413540.61 busy 17.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 413562.46 window ACTION_UP at=413562 x=433 y=522
+T609    : 413566.08 key c typed
+T609    : 413566.60 key c listens
+T609    : 413597.61 window ACTION_DOWN at=413597 x=805 y=224
+T609    : 413598.19 key i starts
+T609    : 413598.71 key i receives the press
+T609    : 413612.97 busy 13.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 413642.49 window ACTION_UP at=413642 x=805 y=224
+T609    : 413649.57 key i typed
+T609    : 413649.97 key i listens
+T609    : 414693.59 busy 11.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 414693.71 window ACTION_DOWN at=414692 x=911 y=373
+T609    : 414693.97 key l starts
+T609    : 414694.47 key l receives the press
+T609    : 414713.95 busy 14.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 414738.82 window ACTION_UP at=414737 x=911 y=373
+T609    : 414749.62 key l typed
+T609    : 414750.09 key l listens
+T609    : 414764.27 busy 13.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 414773.27 window ACTION_DOWN at=414772 x=274 y=224
+T609    : 414773.86 key e starts
+T609    : 414774.27 key e receives the press
+T609    : 414796.63 busy 14.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 414817.33 window ACTION_UP at=414817 x=274 y=224
+T609    : 414833.23 key e typed
+T609    : 414833.78 key e listens
+T609    : 414854.99 window ACTION_DOWN at=414852 x=566 y=671
+T609    : 414855.78 key   receives the press
+T609    : 414897.35 window ACTION_UP at=414896 x=566 y=671
+T609    : 414933.54 window ACTION_DOWN at=414932 x=566 y=671
+T609    : 414934.45 key   receives the press
+T609    : 414977.38 window ACTION_UP at=414976 x=566 y=671
+T609    : 415010.42 busy 11.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 415012.53 window ACTION_DOWN at=415012 x=433 y=522
+T609    : 415012.99 key c starts
+T609    : 415013.83 key c receives the press
+T609    : 415030.54 busy 14.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 415057.44 window ACTION_UP at=415057 x=433 y=522
+T609    : 415066.21 key c typed
+T609    : 415066.70 key c listens
+T609    : 415080.68 busy 12.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 415092.56 window ACTION_DOWN at=415092 x=593 y=373
+T609    : 415093.12 key h starts
+T609    : 415093.50 key h receives the press
+T609    : 415113.41 busy 14.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 415137.51 window ACTION_UP at=415137 x=593 y=373
+T609    : 415149.80 key h typed
+T609    : 415150.26 key h listens
+T609    : 415172.65 window ACTION_DOWN at=415171 x=62 y=224
+T609    : 415173.29 key a starts
+T609    : 415173.67 key a receives the press
+T609    : 415195.93 busy 13.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 415217.40 window ACTION_UP at=415217 x=62 y=224
+T609    : 415233.15 key a typed
+T609    : 415233.75 key a listens
+T609    : 415252.64 window ACTION_DOWN at=415252 x=487 y=224
+T609    : 415253.43 key t starts
+T609    : 415253.88 key t receives the press
+T609    : 415280.55 busy 14.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 415297.37 window ACTION_UP at=415297 x=487 y=224
+T609    : 415299.45 key t typed
+T609    : 415299.86 key t listens
+T609    : 415332.55 window ACTION_DOWN at=415332 x=566 y=671
+T609    : 415333.71 key   receives the press
+T609    : 415377.39 window ACTION_UP at=415377 x=566 y=671
+T609    : 415412.55 window ACTION_DOWN at=415412 x=566 y=671
+T609    : 415413.54 key   receives the press
+T609    : 415457.48 window ACTION_UP at=415457 x=566 y=671
+T609    : 415493.81 busy 11.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 415493.93 window ACTION_DOWN at=415492 x=274 y=373
+T609    : 415494.24 key d starts
+T609    : 415494.79 key d receives the press
+T609    : 415511.40 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 415538.75 window ACTION_UP at=415538 x=274 y=373
+T609    : 415549.72 key d typed
+T609    : 415550.14 key d listens
+T609    : 415563.69 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 415573.73 window ACTION_DOWN at=415572 x=911 y=224
+T609    : 415574.30 key o starts
+T609    : 415574.65 key o receives the press
+T609    : 415595.40 busy 13.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 415617.49 window ACTION_UP at=415616 x=911 y=224
+T609    : 415633.29 key o typed
+T609    : 415633.89 key o listens
+T609    : 415653.23 window ACTION_DOWN at=415652 x=380 y=224
+T609    : 415653.96 key r starts
+T609    : 415654.49 key r receives the press
+T609    : 415680.25 busy 14.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 415697.36 window ACTION_UP at=415696 x=380 y=224
+T609    : 415699.68 key r typed
+T609    : 415700.33 key r listens
+T609    : 415709.99 busy 9.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 415732.58 window ACTION_DOWN at=415731 x=487 y=224
+T609    : 415733.29 key t starts
+T609    : 415733.81 key t receives the press
+T609    : 415764.10 busy 14.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 415777.35 window ACTION_UP at=415776 x=487 y=224
+T609    : 415782.86 key t typed
+T609    : 415783.45 key t listens
+T609    : 415812.51 window ACTION_DOWN at=415812 x=566 y=671
+T609    : 415813.32 key   receives the press
+T609    : 415857.44 window ACTION_UP at=415857 x=566 y=671
+T609    : 415892.53 window ACTION_DOWN at=415892 x=566 y=671
+T609    : 415893.41 key   receives the press
+T609    : 415937.40 window ACTION_UP at=415937 x=566 y=671
+T609    : 415978.10 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 415978.21 window ACTION_DOWN at=415972 x=805 y=224
+T609    : 415978.51 key i starts
+T609    : 415978.83 key i receives the press
+T609    : 416007.17 busy 24.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 416017.44 window ACTION_UP at=416017 x=805 y=224
+T609    : 416033.36 key i typed
+T609    : 416034.21 key i listens
+T609    : 416054.79 busy 14.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 416054.96 window ACTION_DOWN at=416053 x=433 y=522
+T609    : 416055.32 key c starts
+T609    : 416055.81 key c receives the press
+T609    : 416072.38 busy 13.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 416097.33 window ACTION_UP at=416097 x=433 y=522
+T609    : 416101.56 key c typed
+T609    : 416102.24 key c listens
+T609    : 416110.88 busy 8.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 416137.72 window ACTION_DOWN at=416132 x=805 y=224
+T609    : 416138.64 key i starts
+T609    : 416139.20 key i receives the press
+T609    : 416163.46 busy 14.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 416177.32 window ACTION_UP at=416177 x=805 y=224
+T609    : 416185.25 key i typed
+T609    : 416186.35 key i listens
+T609    : 417226.75 busy 11.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 417227.72 window ACTION_DOWN at=417226 x=911 y=373
+T609    : 417228.04 key l starts
+T609    : 417229.01 key l receives the press
+T609    : 417256.04 busy 23.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 417272.34 window ACTION_UP at=417271 x=911 y=373
+T609    : 417283.08 key l typed
+T609    : 417283.86 key l listens
+T609    : 417304.65 busy 18.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 417308.73 window ACTION_DOWN at=417306 x=274 y=224
+T609    : 417309.86 key e starts
+T609    : 417310.38 key e receives the press
+T609    : 417330.56 busy 14.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 417355.09 window ACTION_UP at=417353 x=274 y=224
+T609    : 417366.25 key e typed
+T609    : 417366.77 key e listens
+T609    : 417388.11 window ACTION_DOWN at=417387 x=566 y=671
+T609    : 417389.21 key   receives the press
+T609    : 417432.32 window ACTION_UP at=417431 x=566 y=671
+T609    : 417470.47 window ACTION_DOWN at=417466 x=566 y=671
+T609    : 417471.86 key   receives the press
+T609    : 417512.36 window ACTION_UP at=417511 x=566 y=671
+T609    : 417543.40 busy 10.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 417547.67 window ACTION_DOWN at=417546 x=433 y=522
+T609    : 417548.17 key c starts
+T609    : 417548.55 key c receives the press
+T609    : 417561.53 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 417592.34 window ACTION_UP at=417591 x=433 y=522
+T609    : 417599.59 key c typed
+T609    : 417599.97 key c listens
+T609    : 417613.02 busy 11.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 417627.34 window ACTION_DOWN at=417626 x=593 y=373
+T609    : 417627.82 key h starts
+T609    : 417628.21 key h receives the press
+T609    : 417644.74 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 417672.38 window ACTION_UP at=417671 x=593 y=373
+T609    : 417682.96 key h typed
+T609    : 417683.35 key h listens
+T609    : 417707.31 window ACTION_DOWN at=417706 x=62 y=224
+T609    : 417707.97 key a starts
+T609    : 417708.48 key a receives the press
+T609    : 417730.70 busy 15.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 417754.26 window ACTION_UP at=417752 x=62 y=224
+T609    : 417766.38 key a typed
+T609    : 417766.86 key a listens
+T609    : 417788.45 window ACTION_DOWN at=417787 x=487 y=224
+T609    : 417789.07 key t starts
+T609    : 417789.48 key t receives the press
+T609    : 417814.27 busy 15.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 417832.38 window ACTION_UP at=417831 x=487 y=224
+T609    : 417849.99 key t typed
+T609    : 417850.59 key t listens
+T609    : 417868.39 window ACTION_DOWN at=417866 x=566 y=671
+T609    : 417869.11 key   receives the press
+T609    : 417912.32 window ACTION_UP at=417911 x=566 y=671
+T609    : 417947.49 window ACTION_DOWN at=417946 x=566 y=671
+T609    : 417948.54 key   receives the press
+T609    : 417992.48 window ACTION_UP at=417991 x=566 y=671
+T609    : 418026.74 busy 11.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 418027.50 window ACTION_DOWN at=418026 x=274 y=373
+T609    : 418027.79 key d starts
+T609    : 418028.30 key d receives the press
+T609    : 418045.36 busy 13.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 418072.42 window ACTION_UP at=418071 x=274 y=373
+T609    : 418083.31 key d typed
+T609    : 418083.93 key d listens
+T609    : 418097.15 busy 11.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 418107.69 window ACTION_DOWN at=418106 x=911 y=224
+T609    : 418108.45 key o starts
+T609    : 418108.87 key o receives the press
+T609    : 418128.16 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 418152.27 window ACTION_UP at=418151 x=911 y=224
+T609    : 418166.39 key o typed
+T609    : 418166.92 key o listens
+T609    : 418187.65 window ACTION_DOWN at=418186 x=380 y=224
+T609    : 418188.46 key r starts
+T609    : 418188.91 key r receives the press
+T609    : 418214.17 busy 15.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 418232.35 window ACTION_UP at=418231 x=380 y=224
+T609    : 418249.75 key r typed
+T609    : 418250.32 key r listens
+T609    : 418268.24 window ACTION_DOWN at=418266 x=487 y=224
+T609    : 418268.95 key t starts
+T609    : 418269.47 key t receives the press
+T609    : 418297.03 busy 14.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 418312.32 window ACTION_UP at=418311 x=487 y=224
+T609    : 418316.19 key t typed
+T609    : 418316.74 key t listens
+T609    : 418347.40 window ACTION_DOWN at=418346 x=566 y=671
+T609    : 418348.24 key   receives the press
+T609    : 418392.33 window ACTION_UP at=418391 x=566 y=671
+T609    : 418427.35 window ACTION_DOWN at=418426 x=566 y=671
+T609    : 418428.23 key   receives the press
+T609    : 418472.40 window ACTION_UP at=418471 x=566 y=671
+T609    : 418510.72 busy 11.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 418510.92 window ACTION_DOWN at=418506 x=805 y=224
+T609    : 418511.47 key i starts
+T609    : 418511.90 key i receives the press
+T609    : 418528.78 busy 13.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 418553.33 window ACTION_UP at=418551 x=805 y=224
+T609    : 418566.40 key i typed
+T609    : 418566.91 key i listens
+T609    : 418580.73 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 418588.14 window ACTION_DOWN at=418587 x=433 y=522
+T609    : 418588.93 key c starts
+T609    : 418589.41 key c receives the press
+T609    : 418613.29 busy 14.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 418632.45 window ACTION_UP at=418631 x=433 y=522
+T609    : 418649.92 key c typed
+T609    : 418650.49 key c listens
+T609    : 418667.75 window ACTION_DOWN at=418666 x=805 y=224
+T609    : 418668.37 key i starts
+T609    : 418671.14 key i receives the press
+T609    : 418694.86 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 418712.28 window ACTION_UP at=418711 x=805 y=224
+T609    : 418716.26 key i typed
+T609    : 418717.34 key i listens
+T609    : 418727.10 busy 8.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 419741.04 busy 8.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 419759.84 busy 10.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 419762.60 window ACTION_DOWN at=419762 x=911 y=373
+T609    : 419763.52 key l starts
+T609    : 419764.39 key l receives the press
+T609    : 419788.88 busy 23.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 419807.31 window ACTION_UP at=419806 x=911 y=373
+T609    : 419816.57 key l typed
+T609    : 419817.28 key l listens
+T609    : 419835.01 busy 15.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 419842.34 window ACTION_DOWN at=419841 x=274 y=224
+T609    : 419842.98 key e starts
+T609    : 419843.45 key e receives the press
+T609    : 419861.43 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 419887.86 window ACTION_UP at=419887 x=274 y=224
+T609    : 419899.61 key e typed
+T609    : 419900.14 key e listens
+T609    : 419922.36 window ACTION_DOWN at=419921 x=566 y=671
+T609    : 419923.10 key   receives the press
+T609    : 419967.27 window ACTION_UP at=419966 x=566 y=671
+T609    : 420004.35 window ACTION_DOWN at=420003 x=566 y=671
+T609    : 420005.18 key   receives the press
+T609    : 420047.31 window ACTION_UP at=420046 x=566 y=671
+T609    : 420082.28 window ACTION_DOWN at=420081 x=433 y=522
+T609    : 420082.84 key c starts
+T609    : 420083.35 key c receives the press
+T609    : 420107.12 busy 22.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 420127.35 window ACTION_UP at=420126 x=433 y=522
+T609    : 420133.10 key c typed
+T609    : 420133.86 key c listens
+T609    : 420154.00 busy 18.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 420162.31 window ACTION_DOWN at=420161 x=593 y=373
+T609    : 420162.94 key h starts
+T609    : 420163.34 key h receives the press
+T609    : 420179.50 busy 13.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 420207.30 window ACTION_UP at=420206 x=593 y=373
+T609    : 420216.43 key h typed
+T609    : 420216.95 key h listens
+T609    : 420242.38 window ACTION_DOWN at=420241 x=62 y=224
+T609    : 420243.01 key a starts
+T609    : 420243.39 key a receives the press
+T609    : 420263.99 busy 14.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 420287.55 window ACTION_UP at=420286 x=62 y=224
+T609    : 420299.70 key a typed
+T609    : 420300.18 key a listens
+T609    : 420322.38 window ACTION_DOWN at=420321 x=487 y=224
+T609    : 420323.05 key t starts
+T609    : 420323.45 key t receives the press
+T609    : 420347.98 busy 15.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 420367.32 window ACTION_UP at=420366 x=487 y=224
+T609    : 420383.44 key t typed
+T609    : 420384.18 key t listens
+T609    : 420405.22 window ACTION_DOWN at=420404 x=566 y=671
+T609    : 420406.12 key   receives the press
+T609    : 420447.30 window ACTION_UP at=420446 x=566 y=671
+T609    : 420482.47 window ACTION_DOWN at=420481 x=566 y=671
+T609    : 420483.25 key   receives the press
+T609    : 420527.32 window ACTION_UP at=420526 x=566 y=671
+T609    : 420560.38 busy 11.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 420563.41 window ACTION_DOWN at=420561 x=274 y=373
+T609    : 420564.38 key d starts
+T609    : 420565.17 key d receives the press
+T609    : 420580.36 busy 14.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 420607.34 window ACTION_UP at=420606 x=274 y=373
+T609    : 420616.28 key d typed
+T609    : 420616.73 key d listens
+T609    : 420629.59 busy 11.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 420642.37 window ACTION_DOWN at=420641 x=911 y=224
+T609    : 420642.96 key o starts
+T609    : 420643.39 key o receives the press
+T609    : 420660.94 busy 11.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 420687.99 window ACTION_UP at=420687 x=911 y=224
+T609    : 420699.71 key o typed
+T609    : 420700.20 key o listens
+T609    : 420722.38 window ACTION_DOWN at=420721 x=380 y=224
+T609    : 420722.99 key r starts
+T609    : 420723.34 key r receives the press
+T609    : 420744.45 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 420767.29 window ACTION_UP at=420766 x=380 y=224
+T609    : 420783.31 key r typed
+T609    : 420783.81 key r listens
+T609    : 420804.59 window ACTION_DOWN at=420803 x=487 y=224
+T609    : 420805.19 key t starts
+T609    : 420805.64 key t receives the press
+T609    : 420831.09 busy 15.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 420847.32 window ACTION_UP at=420846 x=487 y=224
+T609    : 420849.51 key t typed
+T609    : 420850.04 key t listens
+T609    : 420882.65 window ACTION_DOWN at=420881 x=566 y=671
+T609    : 420883.58 key   receives the press
+T609    : 420927.29 window ACTION_UP at=420926 x=566 y=671
+T609    : 420962.48 window ACTION_DOWN at=420961 x=566 y=671
+T609    : 420963.33 key   receives the press
+T609    : 421007.35 window ACTION_UP at=421006 x=566 y=671
+T609    : 421043.81 busy 11.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 421043.92 window ACTION_DOWN at=421041 x=805 y=224
+T609    : 421044.24 key i starts
+T609    : 421044.56 key i receives the press
+T609    : 421063.08 busy 14.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 421088.37 window ACTION_UP at=421087 x=805 y=224
+T609    : 421099.61 key i typed
+T609    : 421100.10 key i listens
+T609    : 421113.82 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 421122.87 window ACTION_DOWN at=421121 x=433 y=522
+T609    : 421123.42 key c starts
+T609    : 421123.90 key c receives the press
+T609    : 421146.18 busy 13.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 421167.27 window ACTION_UP at=421166 x=433 y=522
+T609    : 421183.34 key c typed
+T609    : 421184.21 key c listens
+T609    : 421202.69 window ACTION_DOWN at=421201 x=805 y=224
+T609    : 421203.36 key i starts
+T609    : 421203.92 key i receives the press
+T609    : 421230.35 busy 14.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 421247.26 window ACTION_UP at=421246 x=805 y=224
+T609    : 421249.40 key i typed
+T609    : 421249.88 key i listens
+T609    : 422297.15 busy 12.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 422297.34 window ACTION_DOWN at=422296 x=911 y=373
+T609    : 422297.73 key l starts
+T609    : 422298.10 key l receives the press
+T609    : 422323.82 busy 24.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 422342.11 window ACTION_UP at=422341 x=911 y=373
+T609    : 422349.69 key l typed
+T609    : 422350.16 key l listens
+T609    : 422366.53 busy 14.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 422377.18 window ACTION_DOWN at=422376 x=274 y=224
+T609    : 422377.80 key e starts
+T609    : 422378.22 key e receives the press
+T609    : 422397.32 busy 15.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 422422.18 window ACTION_UP at=422421 x=274 y=224
+T609    : 422433.00 key e typed
+T609    : 422433.55 key e listens
+T609    : 422457.21 window ACTION_DOWN at=422456 x=566 y=671
+T609    : 422458.04 key   receives the press
+T609    : 422502.17 window ACTION_UP at=422501 x=566 y=671
+T609    : 422537.61 window ACTION_DOWN at=422536 x=566 y=671
+T609    : 422538.62 key   receives the press
+T609    : 422582.20 window ACTION_UP at=422581 x=566 y=671
+T609    : 422627.38 busy 11.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 422627.51 window ACTION_DOWN at=422616 x=433 y=522
+T609    : 422627.78 key c starts
+T609    : 422628.21 key c receives the press
+T609    : 422645.77 busy 13.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 422662.17 window ACTION_UP at=422661 x=433 y=522
+T609    : 422666.09 key c typed
+T609    : 422666.53 key c listens
+T609    : 422683.50 busy 14.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 422697.19 window ACTION_DOWN at=422696 x=593 y=373
+T609    : 422697.77 key h starts
+T609    : 422698.34 key h receives the press
+T609    : 422712.84 busy 13.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 422742.25 window ACTION_UP at=422741 x=593 y=373
+T609    : 422749.62 key h typed
+T609    : 422750.02 key h listens
+T609    : 422777.28 window ACTION_DOWN at=422776 x=62 y=224
+T609    : 422778.11 key a starts
+T609    : 422778.57 key a receives the press
+T609    : 422796.40 busy 14.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 422822.17 window ACTION_UP at=422821 x=62 y=224
+T609    : 422833.05 key a typed
+T609    : 422833.54 key a listens
+T609    : 422857.20 window ACTION_DOWN at=422856 x=487 y=224
+T609    : 422857.81 key t starts
+T609    : 422858.16 key t receives the press
+T609    : 422878.08 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 422902.65 window ACTION_UP at=422901 x=487 y=224
+T609    : 422916.21 key t typed
+T609    : 422916.64 key t listens
+T609    : 422938.24 window ACTION_DOWN at=422936 x=566 y=671
+T609    : 422939.02 key   receives the press
+T609    : 422982.19 window ACTION_UP at=422981 x=566 y=671
+T609    : 423020.71 window ACTION_DOWN at=423016 x=566 y=671
+T609    : 423021.70 key   receives the press
+T609    : 423062.19 window ACTION_UP at=423061 x=566 y=671
+T609    : 423093.21 busy 10.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 423097.73 window ACTION_DOWN at=423097 x=274 y=373
+T609    : 423098.30 key d starts
+T609    : 423098.68 key d receives the press
+T609    : 423111.34 busy 11.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 423142.17 window ACTION_UP at=423141 x=274 y=373
+T609    : 423149.77 key d typed
+T609    : 423150.24 key d listens
+T609    : 423164.17 busy 12.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 423177.26 window ACTION_DOWN at=423176 x=911 y=224
+T609    : 423177.85 key o starts
+T609    : 423178.23 key o receives the press
+T609    : 423196.66 busy 14.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 423222.17 window ACTION_UP at=423221 x=911 y=224
+T609    : 423232.99 key o typed
+T609    : 423233.49 key o listens
+T609    : 423257.19 window ACTION_DOWN at=423256 x=380 y=224
+T609    : 423257.85 key r starts
+T609    : 423258.24 key r receives the press
+T609    : 423281.13 busy 15.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 423304.95 window ACTION_UP at=423304 x=380 y=224
+T609    : 423316.39 key r typed
+T609    : 423316.98 key r listens
+T609    : 423337.38 window ACTION_DOWN at=423336 x=487 y=224
+T609    : 423338.11 key t starts
+T609    : 423338.57 key t receives the press
+T609    : 423362.18 busy 13.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 423382.22 window ACTION_UP at=423381 x=487 y=224
+T609    : 423399.76 key t typed
+T609    : 423400.29 key t listens
+T609    : 423417.97 window ACTION_DOWN at=423416 x=566 y=671
+T609    : 423418.94 key   receives the press
+T609    : 423462.13 window ACTION_UP at=423461 x=566 y=671
+T609    : 423497.21 window ACTION_DOWN at=423496 x=566 y=671
+T609    : 423498.16 key   receives the press
+T609    : 423542.18 window ACTION_UP at=423541 x=566 y=671
+T609    : 423576.63 busy 10.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 423577.40 window ACTION_DOWN at=423576 x=805 y=224
+T609    : 423577.78 key i starts
+T609    : 423578.09 key i receives the press
+T609    : 423594.20 busy 11.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 423622.23 window ACTION_UP at=423621 x=805 y=224
+T609    : 423632.89 key i typed
+T609    : 423633.39 key i listens
+T609    : 423646.73 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 423657.28 window ACTION_DOWN at=423656 x=433 y=522
+T609    : 423657.83 key c starts
+T609    : 423658.21 key c receives the press
+T609    : 423678.54 busy 12.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 423704.86 window ACTION_UP at=423704 x=433 y=522
+T609    : 423716.49 key c typed
+T609    : 423717.04 key c listens
+T609    : 423738.19 window ACTION_DOWN at=423737 x=805 y=224
+T609    : 423738.82 key i starts
+T609    : 423739.19 key i receives the press
+T609    : 423761.17 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 423782.34 window ACTION_UP at=423781 x=805 y=224
+T609    : 423799.97 key i typed
+T609    : 423800.53 key i listens
+T609    : 424832.06 window ACTION_DOWN at=424831 x=911 y=373
+T609    : 424832.92 key l starts
+T609    : 424833.49 key l receives the press
+T609    : 424857.64 busy 23.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 424876.98 window ACTION_UP at=424876 x=911 y=373
+T609    : 424882.94 key l typed
+T609    : 424883.58 key l listens
+T609    : 424899.11 busy 13.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 424912.00 window ACTION_DOWN at=424911 x=274 y=224
+T609    : 424912.69 key e starts
+T609    : 424913.08 key e receives the press
+T609    : 424930.70 busy 15.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 424956.94 window ACTION_UP at=424956 x=274 y=224
+T609    : 424966.37 key e typed
+T609    : 424966.79 key e listens
+T609    : 424992.14 window ACTION_DOWN at=424991 x=566 y=671
+T609    : 424993.02 key   receives the press
+T609    : 425036.97 window ACTION_UP at=425036 x=566 y=671
+T609    : 425072.03 window ACTION_DOWN at=425071 x=566 y=671
+T609    : 425072.78 key   receives the press
+T609    : 425117.00 window ACTION_UP at=425116 x=566 y=671
+T609    : 425160.56 busy 11.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 425160.69 window ACTION_DOWN at=425153 x=433 y=522
+T609    : 425160.97 key c starts
+T609    : 425161.29 key c receives the press
+T609    : 425178.63 busy 12.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 425196.96 window ACTION_UP at=425196 x=433 y=522
+T609    : 425199.41 key c typed
+T609    : 425199.86 key c listens
+T609    : 425216.35 busy 14.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 425232.05 window ACTION_DOWN at=425231 x=593 y=373
+T609    : 425232.80 key h starts
+T609    : 425233.37 key h receives the press
+T609    : 425246.16 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 425277.00 window ACTION_UP at=425276 x=593 y=373
+T609    : 425283.15 key h typed
+T609    : 425283.55 key h listens
+T609    : 425312.11 window ACTION_DOWN at=425311 x=62 y=224
+T609    : 425312.82 key a starts
+T609    : 425313.26 key a receives the press
+T609    : 425330.50 busy 14.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 425356.95 window ACTION_UP at=425356 x=62 y=224
+T609    : 425366.27 key a typed
+T609    : 425366.74 key a listens
+T609    : 425392.12 window ACTION_DOWN at=425391 x=487 y=224
+T609    : 425392.80 key t starts
+T609    : 425393.22 key t receives the press
+T609    : 425413.14 busy 14.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 425438.70 window ACTION_UP at=425438 x=487 y=224
+T609    : 425449.70 key t typed
+T609    : 425450.09 key t listens
+T609    : 425472.05 window ACTION_DOWN at=425471 x=566 y=671
+T609    : 425472.87 key   receives the press
+T609    : 425516.98 window ACTION_UP at=425516 x=566 y=671
+T609    : 425553.18 window ACTION_DOWN at=425551 x=566 y=671
+T609    : 425554.20 key   receives the press
+T609    : 425596.98 window ACTION_UP at=425596 x=566 y=671
+T609    : 425627.53 busy 11.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 425632.05 window ACTION_DOWN at=425631 x=274 y=373
+T609    : 425632.74 key d starts
+T609    : 425634.52 key d receives the press
+T609    : 425646.80 busy 11.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 425677.06 window ACTION_UP at=425676 x=274 y=373
+T609    : 425682.96 key d typed
+T609    : 425683.31 key d listens
+T609    : 425696.77 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 425712.04 window ACTION_DOWN at=425711 x=911 y=224
+T609    : 425712.62 key o starts
+T609    : 425713.01 key o receives the press
+T609    : 425728.19 busy 12.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 425757.00 window ACTION_UP at=425756 x=911 y=224
+T609    : 425766.23 key o typed
+T609    : 425766.75 key o listens
+T609    : 425792.12 window ACTION_DOWN at=425791 x=380 y=224
+T609    : 425792.81 key r starts
+T609    : 425793.29 key r receives the press
+T609    : 425813.48 busy 14.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 425838.73 window ACTION_UP at=425838 x=380 y=224
+T609    : 425849.78 key r typed
+T609    : 425850.24 key r listens
+T609    : 425872.11 window ACTION_DOWN at=425871 x=487 y=224
+T609    : 425872.79 key t starts
+T609    : 425873.28 key t receives the press
+T609    : 425894.71 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 425917.04 window ACTION_UP at=425916 x=487 y=224
+T609    : 425933.29 key t typed
+T609    : 425933.88 key t listens
+T609    : 425952.10 window ACTION_DOWN at=425951 x=566 y=671
+T609    : 425953.15 key   receives the press
+T609    : 425997.00 window ACTION_UP at=425996 x=566 y=671
+T609    : 426032.07 window ACTION_DOWN at=426031 x=566 y=671
+T609    : 426032.99 key   receives the press
+T609    : 426077.03 window ACTION_UP at=426076 x=566 y=671
+T609    : 426110.11 busy 11.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 426112.11 window ACTION_DOWN at=426111 x=805 y=224
+T609    : 426112.85 key i starts
+T609    : 426113.29 key i receives the press
+T609    : 426128.31 busy 12.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 426156.96 window ACTION_UP at=426156 x=805 y=224
+T609    : 426166.27 key i typed
+T609    : 426166.90 key i listens
+T609    : 426180.28 busy 12.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 426192.09 window ACTION_DOWN at=426191 x=433 y=522
+T609    : 426192.60 key c starts
+T609    : 426193.04 key c receives the press
+T609    : 426214.52 busy 15.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 426238.32 window ACTION_UP at=426237 x=433 y=522
+T609    : 426249.67 key c typed
+T609    : 426250.18 key c listens
+T609    : 426272.05 window ACTION_DOWN at=426271 x=805 y=224
+T609    : 426272.57 key i starts
+T609    : 426273.00 key i receives the press
+T609    : 426296.90 busy 14.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 426317.03 window ACTION_UP at=426316 x=805 y=224
+T609    : 426333.23 key i typed
+T609    : 426333.87 key i listens
+T609    : 427377.36 busy 11.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 427377.49 window ACTION_DOWN at=427366 x=911 y=373
+T609    : 427377.75 key l starts
+T609    : 427378.10 key l receives the press
+T609    : 427394.49 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 427411.72 window ACTION_UP at=427411 x=911 y=373
+T609    : 427416.24 key l typed
+T609    : 427416.65 key l listens
+T609    : 427437.12 busy 12.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 427446.78 window ACTION_DOWN at=427446 x=274 y=224
+T609    : 427447.49 key e starts
+T609    : 427447.93 key e receives the press
+T609    : 427464.41 busy 15.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 427491.75 window ACTION_UP at=427491 x=274 y=224
+T609    : 427499.52 key e typed
+T609    : 427499.99 key e listens
+T609    : 427526.95 window ACTION_DOWN at=427526 x=566 y=671
+T609    : 427527.80 key   receives the press
+T609    : 427571.74 window ACTION_UP at=427571 x=566 y=671
+T609    : 427606.84 window ACTION_DOWN at=427606 x=566 y=671
+T609    : 427607.79 key   receives the press
+T609    : 427651.77 window ACTION_UP at=427651 x=566 y=671
+T609    : 427693.31 busy 10.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 427693.43 window ACTION_DOWN at=427687 x=433 y=522
+T609    : 427693.67 key c starts
+T609    : 427694.02 key c receives the press
+T609    : 427711.64 busy 12.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 427731.71 window ACTION_UP at=427731 x=433 y=522
+T609    : 427749.97 key c typed
+T609    : 427750.71 key c listens
+T609    : 427762.86 busy 11.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 427768.49 window ACTION_DOWN at=427766 x=593 y=373
+T609    : 427769.23 key h starts
+T609    : 427769.70 key h receives the press
+T609    : 427797.44 busy 15.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 427811.71 window ACTION_UP at=427811 x=593 y=373
+T609    : 427816.35 key h typed
+T609    : 427816.88 key h listens
+T609    : 427846.83 window ACTION_DOWN at=427846 x=62 y=224
+T609    : 427847.55 key a starts
+T609    : 427848.13 key a receives the press
+T609    : 427863.69 busy 14.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 427891.77 window ACTION_UP at=427891 x=62 y=224
+T609    : 427899.60 key a typed
+T609    : 427900.14 key a listens
+T609    : 427926.82 window ACTION_DOWN at=427926 x=487 y=224
+T609    : 427927.41 key t starts
+T609    : 427927.80 key t receives the press
+T609    : 427944.87 busy 12.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 427972.08 window ACTION_UP at=427971 x=487 y=224
+T609    : 427983.10 key t typed
+T609    : 427983.56 key t listens
+T609    : 428006.79 window ACTION_DOWN at=428006 x=566 y=671
+T609    : 428007.59 key   receives the press
+T609    : 428051.78 window ACTION_UP at=428051 x=566 y=671
+T609    : 428087.20 window ACTION_DOWN at=428086 x=566 y=671
+T609    : 428088.54 key   receives the press
+T609    : 428131.75 window ACTION_UP at=428131 x=566 y=671
+T609    : 428177.04 busy 11.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 428177.17 window ACTION_DOWN at=428166 x=274 y=373
+T609    : 428177.50 key d starts
+T609    : 428177.84 key d receives the press
+T609    : 428197.10 busy 14.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 428211.76 window ACTION_UP at=428211 x=274 y=373
+T609    : 428216.54 key d typed
+T609    : 428217.22 key d listens
+T609    : 428232.99 busy 13.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 428246.73 window ACTION_DOWN at=428246 x=911 y=224
+T609    : 428247.37 key o starts
+T609    : 428247.86 key o receives the press
+T609    : 428261.71 busy 12.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 428291.78 window ACTION_UP at=428291 x=911 y=224
+T609    : 428299.65 key o typed
+T609    : 428300.20 key o listens
+T609    : 428326.85 window ACTION_DOWN at=428326 x=380 y=224
+T609    : 428327.45 key r starts
+T609    : 428327.86 key r receives the press
+T609    : 428344.62 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 428371.79 window ACTION_UP at=428371 x=380 y=224
+T609    : 428382.90 key r typed
+T609    : 428383.30 key r listens
+T609    : 428406.84 window ACTION_DOWN at=428406 x=487 y=224
+T609    : 428407.42 key t starts
+T609    : 428407.94 key t receives the press
+T609    : 428428.66 busy 12.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 428451.74 window ACTION_UP at=428451 x=487 y=224
+T609    : 428466.43 key t typed
+T609    : 428466.98 key t listens
+T609    : 428487.46 window ACTION_DOWN at=428486 x=566 y=671
+T609    : 428488.43 key   receives the press
+T609    : 428531.81 window ACTION_UP at=428531 x=566 y=671
+T609    : 428566.86 window ACTION_DOWN at=428566 x=566 y=671
+T609    : 428568.16 key   receives the press
+T609    : 428611.79 window ACTION_UP at=428611 x=566 y=671
+T609    : 428643.22 busy 10.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 428647.48 window ACTION_DOWN at=428646 x=805 y=224
+T609    : 428648.06 key i starts
+T609    : 428648.44 key i receives the press
+T609    : 428663.85 busy 14.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 428691.84 window ACTION_UP at=428691 x=805 y=224
+T609    : 428699.56 key i typed
+T609    : 428699.98 key i listens
+T609    : 428713.28 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 428726.81 window ACTION_DOWN at=428726 x=433 y=522
+T609    : 428727.30 key c starts
+T609    : 428727.72 key c receives the press
+T609    : 428747.00 busy 14.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 428771.80 window ACTION_UP at=428771 x=433 y=522
+T609    : 428782.92 key c typed
+T609    : 428783.34 key c listens
+T609    : 428806.79 window ACTION_DOWN at=428806 x=805 y=224
+T609    : 428807.38 key i starts
+T609    : 428807.77 key i receives the press
+T609    : 428828.04 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 428854.25 window ACTION_UP at=428851 x=805 y=224
+T609    : 428866.34 key i typed
+T609    : 428866.84 key i listens
+T609    : 429909.65 busy 10.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 429909.81 window ACTION_DOWN at=429901 x=911 y=373
+T609    : 429910.10 key l starts
+T609    : 429910.57 key l receives the press
+T609    : 429930.55 busy 14.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 429946.64 window ACTION_UP at=429946 x=911 y=373
+T609    : 429949.50 key l typed
+T609    : 429950.14 key l listens
+T609    : 429966.66 busy 14.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 429981.77 window ACTION_DOWN at=429981 x=274 y=224
+T609    : 429982.49 key e starts
+T609    : 429983.09 key e receives the press
+T609    : 429996.79 busy 13.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 430026.65 window ACTION_UP at=430026 x=274 y=224
+T609    : 430032.86 key e typed
+T609    : 430033.33 key e listens
+T609    : 430061.78 window ACTION_DOWN at=430061 x=566 y=671
+T609    : 430062.62 key   receives the press
+T609    : 430106.72 window ACTION_UP at=430106 x=566 y=671
+T609    : 430141.80 window ACTION_DOWN at=430141 x=566 y=671
+T609    : 430142.69 key   receives the press
+T609    : 430186.74 window ACTION_UP at=430186 x=566 y=671
+T609    : 430227.00 busy 11.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 430227.12 window ACTION_DOWN at=430221 x=433 y=522
+T609    : 430227.38 key c starts
+T609    : 430227.78 key c receives the press
+T609    : 430247.09 busy 14.7 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 430267.44 window ACTION_UP at=430266 x=433 y=522
+T609    : 430283.34 key c typed
+T609    : 430284.16 key c listens
+T609    : 430297.84 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 430302.82 window ACTION_DOWN at=430301 x=593 y=373
+T609    : 430303.72 key h starts
+T609    : 430304.35 key h receives the press
+T609    : 430330.08 busy 14.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 430346.76 window ACTION_UP at=430346 x=593 y=373
+T609    : 430349.39 key h typed
+T609    : 430349.89 key h listens
+T609    : 430381.75 window ACTION_DOWN at=430381 x=62 y=224
+T609    : 430382.47 key a starts
+T609    : 430382.84 key a receives the press
+T609    : 430396.14 busy 12.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 430426.73 window ACTION_UP at=430426 x=62 y=224
+T609    : 430432.95 key a typed
+T609    : 430433.37 key a listens
+T609    : 430461.82 window ACTION_DOWN at=430461 x=487 y=224
+T609    : 430462.45 key t starts
+T609    : 430462.82 key t receives the press
+T609    : 430477.56 busy 11.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 430506.76 window ACTION_UP at=430506 x=487 y=224
+T609    : 430516.28 key t typed
+T609    : 430516.68 key t listens
+T609    : 430541.86 window ACTION_DOWN at=430541 x=566 y=671
+T609    : 430542.68 key   receives the press
+T609    : 430586.69 window ACTION_UP at=430586 x=566 y=671
+T609    : 430621.87 window ACTION_DOWN at=430621 x=566 y=671
+T609    : 430622.86 key   receives the press
+T609    : 430666.74 window ACTION_UP at=430666 x=566 y=671
+T609    : 430709.94 busy 10.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 430710.05 window ACTION_DOWN at=430704 x=274 y=373
+T609    : 430710.38 key d starts
+T609    : 430710.81 key d receives the press
+T609    : 430728.35 busy 12.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 430746.70 window ACTION_UP at=430746 x=274 y=373
+T609    : 430749.63 key d typed
+T609    : 430750.06 key d listens
+T609    : 430765.44 busy 14.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 430781.68 window ACTION_DOWN at=430781 x=911 y=224
+T609    : 430782.39 key o starts
+T609    : 430782.91 key o receives the press
+T609    : 430795.34 busy 11.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 430826.72 window ACTION_UP at=430826 x=911 y=224
+T609    : 430833.01 key o typed
+T609    : 430833.56 key o listens
+T609    : 430861.88 window ACTION_DOWN at=430861 x=380 y=224
+T609    : 430862.45 key r starts
+T609    : 430862.82 key r receives the press
+T609    : 430880.17 busy 14.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 430906.71 window ACTION_UP at=430906 x=380 y=224
+T609    : 430916.35 key r typed
+T609    : 430916.73 key r listens
+T609    : 430941.82 window ACTION_DOWN at=430941 x=487 y=224
+T609    : 430942.43 key t starts
+T609    : 430942.85 key t receives the press
+T609    : 430962.40 busy 13.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 430986.78 window ACTION_UP at=430986 x=487 y=224
+T609    : 430999.69 key t typed
+T609    : 431000.18 key t listens
+T609    : 431021.77 window ACTION_DOWN at=431021 x=566 y=671
+T609    : 431022.52 key   receives the press
+T609    : 431066.69 window ACTION_UP at=431066 x=566 y=671
+T609    : 431104.46 window ACTION_DOWN at=431103 x=566 y=671
+T609    : 431105.44 key   receives the press
+T609    : 431146.70 window ACTION_UP at=431146 x=566 y=671
+T609    : 431176.12 busy 10.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 431181.82 window ACTION_DOWN at=431181 x=805 y=224
+T609    : 431182.39 key i starts
+T609    : 431182.91 key i receives the press
+T609    : 431195.82 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 431226.71 window ACTION_UP at=431226 x=805 y=224
+T609    : 431233.00 key i typed
+T609    : 431233.47 key i listens
+T609    : 431247.44 busy 12.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 431262.08 window ACTION_DOWN at=431261 x=433 y=522
+T609    : 431263.80 key c starts
+T609    : 431265.13 key c receives the press
+T609    : 431279.32 busy 11.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 431306.74 window ACTION_UP at=431306 x=433 y=522
+T609    : 431316.44 key c typed
+T609    : 431316.98 key c listens
+T609    : 431341.83 window ACTION_DOWN at=431341 x=805 y=224
+T609    : 431342.60 key i starts
+T609    : 431343.07 key i receives the press
+T609    : 431362.18 busy 13.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 431386.74 window ACTION_UP at=431386 x=805 y=224
+T609    : 431399.65 key i typed
+T609    : 431400.29 key i listens
+T609    : 432443.46 busy 11.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 432443.60 window ACTION_DOWN at=432435 x=911 y=373
+T609    : 432443.87 key l starts
+T609    : 432444.26 key l receives the press
+T609    : 432463.82 busy 14.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 432481.33 window ACTION_UP at=432480 x=911 y=373
+T609    : 432499.98 key l typed
+T609    : 432500.52 key l listens
+T609    : 432513.70 busy 11.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 432516.96 window ACTION_DOWN at=432516 x=274 y=224
+T609    : 432518.87 key e starts
+T609    : 432519.55 key e receives the press
+T609    : 432545.77 busy 13.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 432561.27 window ACTION_UP at=432560 x=274 y=224
+T609    : 432566.08 key e typed
+T609    : 432566.72 key e listens
+T609    : 432596.41 window ACTION_DOWN at=432595 x=566 y=671
+T609    : 432597.26 key   receives the press
+T609    : 432641.34 window ACTION_UP at=432640 x=566 y=671
+T609    : 432676.44 window ACTION_DOWN at=432675 x=566 y=671
+T609    : 432677.35 key   receives the press
+T609    : 432721.41 window ACTION_UP at=432720 x=566 y=671
+T609    : 432760.50 busy 11.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 432760.61 window ACTION_DOWN at=432755 x=433 y=522
+T609    : 432760.87 key c starts
+T609    : 432761.25 key c receives the press
+T609    : 432779.27 busy 13.6 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 432804.80 window ACTION_UP at=432803 x=433 y=522
+T609    : 432816.32 key c typed
+T609    : 432816.78 key c listens
+T609    : 432829.79 busy 12.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 432839.23 window ACTION_DOWN at=432837 x=593 y=373
+T609    : 432839.79 key h starts
+T609    : 432840.26 key h receives the press
+T609    : 432861.27 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 432881.27 window ACTION_UP at=432880 x=593 y=373
+T609    : 432899.94 key h typed
+T609    : 432900.35 key h listens
+T609    : 432916.42 window ACTION_DOWN at=432915 x=62 y=224
+T609    : 432917.24 key a starts
+T609    : 432917.78 key a receives the press
+T609    : 432946.68 busy 14.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 432961.22 window ACTION_UP at=432960 x=62 y=224
+T609    : 432966.19 key a typed
+T609    : 432966.78 key a listens
+T609    : 432977.32 busy 8.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 432996.40 window ACTION_DOWN at=432995 x=487 y=224
+T609    : 432997.00 key t starts
+T609    : 432997.35 key t receives the press
+T609    : 433013.86 busy 14.8 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 433041.31 window ACTION_UP at=433040 x=487 y=224
+T609    : 433049.77 key t typed
+T609    : 433050.26 key t listens
+T609    : 433076.46 window ACTION_DOWN at=433075 x=566 y=671
+T609    : 433077.49 key   receives the press
+T609    : 433121.35 window ACTION_UP at=433120 x=566 y=671
+T609    : 433156.50 window ACTION_DOWN at=433155 x=566 y=671
+T609    : 433157.49 key   receives the press
+T609    : 433201.37 window ACTION_UP at=433200 x=566 y=671
+T609    : 433243.43 busy 11.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 433243.55 window ACTION_DOWN at=433236 x=274 y=373
+T609    : 433243.98 key d starts
+T609    : 433244.98 key d receives the press
+T609    : 433264.14 busy 15.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 433281.35 window ACTION_UP at=433280 x=274 y=373
+T609    : 433299.92 key d typed
+T609    : 433300.42 key d listens
+T609    : 433312.93 busy 12.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 433318.25 window ACTION_DOWN at=433316 x=911 y=224
+T609    : 433318.90 key o starts
+T609    : 433319.33 key o receives the press
+T609    : 433344.87 busy 12.4 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 433361.28 window ACTION_UP at=433360 x=911 y=224
+T609    : 433366.23 key o typed
+T609    : 433366.85 key o listens
+T609    : 433396.40 window ACTION_DOWN at=433395 x=380 y=224
+T609    : 433397.00 key r starts
+T609    : 433397.41 key r receives the press
+T609    : 433411.09 busy 12.1 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 433441.34 window ACTION_UP at=433440 x=380 y=224
+T609    : 433449.44 key r typed
+T609    : 433449.83 key r listens
+T609    : 433476.42 window ACTION_DOWN at=433475 x=487 y=224
+T609    : 433477.04 key t starts
+T609    : 433477.45 key t receives the press
+T609    : 433494.34 busy 12.0 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 433521.43 window ACTION_UP at=433520 x=487 y=224
+T609    : 433533.04 key t typed
+T609    : 433533.51 key t listens
+T609    : 433556.46 window ACTION_DOWN at=433555 x=566 y=671
+T609    : 433557.27 key   receives the press
+T609    : 433601.35 window ACTION_UP at=433600 x=566 y=671
+T609    : 433637.09 window ACTION_DOWN at=433635 x=566 y=671
+T609    : 433638.12 key   receives the press
+T609    : 433681.44 window ACTION_UP at=433680 x=566 y=671
+T609    : 433726.66 busy 10.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 433726.78 window ACTION_DOWN at=433715 x=805 y=224
+T609    : 433727.09 key i starts
+T609    : 433727.42 key i receives the press
+T609    : 433744.65 busy 12.3 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 433761.26 window ACTION_UP at=433760 x=805 y=224
+T609    : 433766.20 key i typed
+T609    : 433766.70 key i listens
+T609    : 433791.82 busy 22.9 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 433796.43 window ACTION_DOWN at=433795 x=433 y=522
+T609    : 433797.06 key c starts
+T609    : 433797.55 key c receives the press
+T609    : 433812.17 busy 13.2 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 433841.29 window ACTION_UP at=433840 x=433 y=522
+T609    : 433849.58 key c typed
+T609    : 433850.01 key c listens
+T609    : 433876.43 window ACTION_DOWN at=433875 x=805 y=224
+T609    : 433877.09 key i starts
+T609    : 433877.55 key i receives the press
+T609    : 433897.89 busy 15.5 ms: Handler (android.view.Choreographer$FrameHandler) {6caf1d0} android.view.Choreographer$FrameDisplayEventReceiver@f685c9: 0
+T609    : 433921.40 window ACTION_UP at=433920 x=805 y=224
+T609    : 433932.94 key i typed
+T609    : 433933.41 key i listens
