@@ -28,11 +28,16 @@ class VoiceNoteHistoryLock @Inject constructor() {
  *
  * @param forgetVoiceNotes `VoiceNoteQueueStore.forget`: false when the queue could not be written.
  * @param withdrawFromKeyboard takes a deleted voice note out of the keyboard, iOS `HistoryView.delete`.
+ * @param clearVoiceNotes `VoiceNoteQueueStore.forgetWithHistory`: with the rows' notes, the failed
+ *   ones and their audio, and the texts the history did not take (#598). False as above.
+ * @param clearKeyboard `KeyboardVoiceNoteStore.clear`: false when it could not be written.
  */
 class HistoryDeletion(
     private val repository: TranscriptionHistoryRepository,
     private val forgetVoiceNotes: (voiceNoteIds: List<String>) -> Boolean,
     private val withdrawFromKeyboard: (voiceNoteId: String) -> Unit,
+    private val clearVoiceNotes: (voiceNoteIds: List<String>) -> Boolean,
+    private val clearKeyboard: () -> Boolean,
     private val lock: Mutex,
     private val io: CoroutineDispatcher,
 ) {
@@ -45,13 +50,15 @@ class HistoryDeletion(
     }
 
     /**
-     * Empties History. The rows are read from Room inside the lock, not from a list on screen, so
-     * a voice note saved a moment ago is among those taken out of the queue. False when the queue
-     * could not be written: then nothing is deleted.
+     * Empties History, and with it the voice notes the user can no longer reach: see
+     * [clearVoiceNotes], and every text the keyboard still offers (#598). The rows are read from
+     * Room inside the lock, not from a list on screen, so a voice note saved a moment ago is among
+     * those taken out of the queue. False when the queue or the keyboard's notes could not be
+     * written: the rows then stay, and the user can try again.
      */
     suspend fun clear(): Boolean = lock.withLock {
         val voiceNoteIds = repository.observeAll().first().mapNotNull { it.voiceNoteId }
-        if (!withContext(io) { forgetVoiceNotes(voiceNoteIds) }) return@withLock false
+        if (!withContext(io) { clearVoiceNotes(voiceNoteIds) && clearKeyboard() }) return@withLock false
         repository.clear()
         true
     }

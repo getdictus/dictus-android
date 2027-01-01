@@ -124,7 +124,7 @@ Every iOS ID (the 186 of the iOS « All IDs » table, same order: 18 features, 1
 | `history.search` | Pro | present — « Rechercher dans les transcriptions », case- and accent-insensitive, « Aucun résultat » (#202) | no |
 | `history.delete` | Pro | present | no |
 | `history.detail` | Pro | present — copy, share; the text is selectable, and the selection toolbar offers « Ajouter au vocabulaire » after Copy when the vocabulary is available (Pro and its switch); it opens « Nouveau terme » on the detail with the selection as the variant, and merges into a term already stored (#210, iOS #723) | no |
-| `history.clear` | Pro | present — Réglages → Transcription → « Effacer l’historique » with the count, as on iOS, shown while entitled or while something is saved, history or transcription debug log, Pro or not (iOS #906); « Tout supprimer » empties both; also on the History screen (Android-only), same two stores; confirmation « Tout supprimer » / « Annuler » (#202) | no |
+| `history.clear` | Pro | present — Réglages → Transcription → « Effacer l’historique » with the count, as on iOS, shown while entitled or while something is saved, history or transcription debug log, Pro or not (iOS #906); « Tout supprimer » empties both, with the failed voice notes and the texts the keyboard offers, which also keep the row (#598, see [voice-notes](voice-notes.md)); also on the History screen (Android-only), same two stores; confirmation « Tout supprimer » / « Annuler » (#202) | no |
 | `history.toggle` | Pro | present — at the top of the history opened from the Pro hub; off: entries kept, dimmed and locked, nothing new saved (#202) | no |
 | `history.home-entry` | Pro | present — « Balayez pour l’historique » and the swipe, for a user entitled to the history (#202); on release the swipe opens History past 60 dp, or from 20 dp with a flick, as iOS HomeView (#311); no locked hint (no paywall) | no |
 | `vocabulary.add` | Pro | present | no |
@@ -141,6 +141,7 @@ Every iOS ID (the 186 of the iOS « All IDs » table, same order: 18 features, 1
 | `voice-notes.reader` | Pro | partial — the reader opens by itself once per note and from ☰ while it glows; iOS's ☰ tap always opens it (empty state included), Android's ☰ tap keeps cycling the language when no note waits (#428) | no |
 | `voice-notes.insert` | Pro | present — « Insérer » in the keyboard reader (#428) | no |
 | `voice-notes.delete` | Pro | present — the reader's bin takes it out of the keyboard; deleting its History row takes it out too (#428) | no |
+| `voice-notes.failed` | Free (« Réessayer »: Pro) | present — *Android-only* ID (#598): the card of the notes that failed, 7 days at most | no |
 | `voice-notes.toggle` | Pro | present | no |
 | `voice-notes.progress-activity` | N/A | iOS-only (N/A) | no |
 | `typing.suggestions` | Free | present | no |
@@ -223,6 +224,7 @@ Every iOS ID (the 186 of the iOS « All IDs » table, same order: 18 features, 1
 | `app.onboarding.completion` | Free | present | no |
 | `app.whats-new` | Free | present (#442) | no |
 | `app.home` | Free | present | no |
+| `app.home.failed-voice-note` | Free (« Réessayer »: Pro) | present — *Android-only* (#598), iOS has the same card for dictations (`app.home.failed-recording`) | no |
 | `app.recording` | Free | present | no |
 | `app.history` | Pro | present (#202) | no |
 | `app.history.detail` | Pro | present | no |

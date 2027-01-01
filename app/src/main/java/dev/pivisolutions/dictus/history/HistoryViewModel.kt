@@ -34,6 +34,8 @@ enum class HistoryFailure { LOAD, DELETE }
  *   `HistoryView.delete` (#428).
  * @param forgetVoiceNotes takes deleted voice notes out of the queue before their rows go, false
  *   when the queue could not be written ([VoiceNoteQueueStore.forget], #544).
+ * @param clearVoiceNotes the same for « Effacer l'historique », which takes more ([HistoryDeletion], #598).
+ * @param clearKeyboard empties the keyboard's voice notes, false when it could not be written.
  * @param lock shared with the voice note processor's save ([VoiceNoteHistoryLock], #544).
  */
 @HiltViewModel
@@ -44,6 +46,8 @@ class HistoryViewModel(
     private val withdrawFromKeyboard: (voiceNoteId: String) -> Unit = {},
     forgetVoiceNotes: (voiceNoteIds: List<String>) -> Boolean = { true },
     lock: Mutex = Mutex(),
+    clearVoiceNotes: (voiceNoteIds: List<String>) -> Boolean = forgetVoiceNotes,
+    clearKeyboard: () -> Boolean = { true },
 ) : ViewModel() {
 
     @Inject constructor(
@@ -52,9 +56,12 @@ class HistoryViewModel(
         keyboardVoiceNotes: KeyboardVoiceNoteStore,
         voiceNoteQueue: VoiceNoteQueueStore,
         historyLock: VoiceNoteHistoryLock,
-    ) : this(repository, debugStore, Dispatchers.IO, { keyboardVoiceNotes.withdraw(it) }, voiceNoteQueue::forget, historyLock.mutex)
+    ) : this(
+        repository, debugStore, Dispatchers.IO, { keyboardVoiceNotes.withdraw(it) }, voiceNoteQueue::forget, historyLock.mutex,
+        voiceNoteQueue::forgetWithHistory, keyboardVoiceNotes::clear,
+    )
 
-    private val deletion = HistoryDeletion(repository, forgetVoiceNotes, withdrawFromKeyboard, lock, io)
+    private val deletion = HistoryDeletion(repository, forgetVoiceNotes, withdrawFromKeyboard, clearVoiceNotes, clearKeyboard, lock, io)
 
     // A voice note to open once the history has loaded: « Ouvrir dans Dictus » from the keyboard.
     private var pendingVoiceNoteId: String? = null

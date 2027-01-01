@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import dev.pivisolutions.dictus.core.navigation.AppLaunchContract
@@ -33,12 +34,15 @@ import dev.pivisolutions.dictus.core.navigation.SettingsLaunchAuthorization
 import dev.pivisolutions.dictus.core.service.DictationController
 import dev.pivisolutions.dictus.core.theme.DictusTheme
 import dev.pivisolutions.dictus.core.theme.ThemeMode
+import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteQueueStore
 import dev.pivisolutions.dictus.navigation.AppNavHost
 import dev.pivisolutions.dictus.service.DictationService
 import dev.pivisolutions.dictus.ui.BoundedAppWidth
 import dev.pivisolutions.dictus.ui.applyDictusSystemBars
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -73,6 +77,9 @@ class MainActivity : AppCompatActivity() {
 
     @Inject
     lateinit var dataStore: DataStore<Preferences>
+
+    @Inject
+    lateinit var voiceNoteQueue: VoiceNoteQueueStore
 
     private var dictationController: DictationController? = null
     private var isBound = false
@@ -195,6 +202,9 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         checkImeStatus()
+        // The process can live for days behind the keyboard: the 7 days of a failed voice note are
+        // checked on every return to the app too (#598).
+        lifecycleScope.launch(Dispatchers.IO) { voiceNoteQueue.dropExpired() }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

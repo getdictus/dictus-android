@@ -23,7 +23,8 @@ import java.util.UUID
  * app's grant lasts, which ends with the receiving activity. A copy lands in `incoming/` first
  * and moves to `audio/` in the same step that adds its note ([admit]), so the sweep of `audio/`
  * never sees a file whose note is not written yet. It is deleted as soon as no note refers to it
- * ([complete][VoiceNoteQueue.complete], a non-retryable failure, a deletion).
+ * ([complete][VoiceNoteQueue.complete], a non-retryable failure, a deletion, the 7 days of a
+ * failed note).
  *
  * Every method is synchronised: the share activity adds notes while the processor updates them.
  */
@@ -114,6 +115,19 @@ class VoiceNoteQueueStore(private val directory: File) {
         return mutate { queue -> queue.copy(notes = queue.notes.filter { it.id !in ids }) }
     }
 
+    /**
+     * « Effacer l'historique » (#598): the notes of the deleted rows, as [forget], and every note
+     * that [goes with the history][VoiceNote.goesWithHistory], in one write.
+     */
+    @Synchronized
+    fun forgetWithHistory(voiceNoteIds: Collection<String>): Boolean {
+        val ids = voiceNoteIds.toHashSet()
+        return mutate { queue -> queue.copy(notes = queue.notes.filterNot { it.goesWithHistory || it.id.toString() in ids }) }
+    }
+
+    /** Takes out the failed notes past their 7 days, with their audio (#598). Call off the main thread. */
+    fun dropExpired(now: Long = System.currentTimeMillis()): Boolean = mutate { it.withoutExpired(now) }
+
     private fun write(queue: VoiceNoteQueue): Boolean = try {
         directory.mkdirs()
         val temporary = File(directory, "queue.json.tmp")
@@ -149,7 +163,7 @@ class VoiceNoteQueueStore(private val directory: File) {
                         .put("durationSeconds", note.durationSeconds ?: JSONObject.NULL)
                         .put("state", stateName(state))
                         .put("progress", (state as? VoiceNoteState.Transcribing)?.progress ?: 0.0)
-                        .put("failure", (state as? VoiceNoteState.Failed)?.failure?.name ?: JSONObject.NULL)
+                        .put("failure", ((state as? VoiceNoteState.Failed)?.failure ?: note.retriedAfter)?.name ?: JSONObject.NULL)
                         .put("transcript", note.transcript ?: JSONObject.NULL),
                 )
             }
@@ -164,19 +178,24 @@ class VoiceNoteQueueStore(private val directory: File) {
                     val item = array.getJSONObject(index)
                     val format = SharedAudioFormat.entries.firstOrNull { it.name == item.optString("format") }
                         ?: return@mapNotNull null
+                    // On a note not failed, the failure it was put back from: a version that does
+                    // not know this reads the note as a plain waiting one.
+                    val failure = item.optStringOrNull("failure")
+                    val state = when (item.optString("state")) {
+                        "transcribing" -> VoiceNoteState.Transcribing(item.optDouble("progress", 0.0))
+                        "done" -> VoiceNoteState.Done
+                        "failed" -> VoiceNoteState.Failed(VoiceNoteFailure.fromName(failure))
+                        else -> VoiceNoteState.Waiting
+                    }
                     VoiceNote(
                         id = UUID.fromString(item.getString("id")),
                         receivedAt = item.getLong("receivedAt"),
                         audioFileName = item.optStringOrNull("audioFileName"),
                         format = format,
                         durationSeconds = if (item.isNull("durationSeconds")) null else item.getInt("durationSeconds"),
-                        state = when (item.optString("state")) {
-                            "transcribing" -> VoiceNoteState.Transcribing(item.optDouble("progress", 0.0))
-                            "done" -> VoiceNoteState.Done
-                            "failed" -> VoiceNoteState.Failed(VoiceNoteFailure.fromName(item.optStringOrNull("failure")))
-                            else -> VoiceNoteState.Waiting
-                        },
+                        state = state,
                         transcript = item.optStringOrNull("transcript"),
+                        retriedAfter = if (state.isFinished || failure == null) null else VoiceNoteFailure.fromName(failure),
                     )
                 },
             )
