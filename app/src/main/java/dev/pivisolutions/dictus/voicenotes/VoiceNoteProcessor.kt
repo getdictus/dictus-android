@@ -190,7 +190,8 @@ class VoiceNoteProcessor(
 
     private fun fail(note: VoiceNote, failure: VoiceNoteFailure, detail: String): Boolean {
         Timber.w("Voice note failed: id=%s, failure=%s, detail=%s", note.id.toString().take(8), failure, detail)
-        return store.mutate { it.fail(note.id, failure) }
+        // A retry can end past the 7 days its note had: it goes now, in the same write (#598).
+        return store.mutate { it.fail(note.id, failure).withoutExpired(now()) }
     }
 
     private fun failure(error: VoiceNoteDecodeException): VoiceNoteFailure = when (error) {

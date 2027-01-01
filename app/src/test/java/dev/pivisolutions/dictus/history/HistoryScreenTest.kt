@@ -325,7 +325,7 @@ class HistoryScreenTest {
         composeRule.runOnIdle { state = state.copy(isClearPending = true) }
         composeRule.onNodeWithText("Clear history?").assertIsDisplayed()
         composeRule.onNodeWithText(
-            "Every transcription saved on this device will be deleted. This cannot be undone.",
+            "Every transcription saved on this device and the voice notes whose transcription failed will be deleted. This cannot be undone.",
         ).assertIsDisplayed()
         composeRule.onNodeWithText("Cancel").performClick()
         assertEquals(1, cancelled)

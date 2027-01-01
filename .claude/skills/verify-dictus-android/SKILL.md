@@ -266,7 +266,7 @@ $H/emulator-mic.sh install 1                   # install -r, Dictus as IME, RECO
 # Argent on emulator-5554: Home → « Nouvelle dictée » (recording starts), then AT ONCE (< 1 s):
 $H/emulator-mic.sh play $A/fr-bonjour-test.wav 1
 # Argent: Stop → compare the text with $A/fr-bonjour-test.txt
-$H/emulator-mic.sh stop 1                      # emulator, virtual mic, both locks; safe to run twice
+$H/emulator-mic.sh stop 1                      # sync, emulator, virtual mic, both locks; safe to run twice
                                                # refused if another session holds the lock (--force)
 $H/emulator-mic.sh status
 ```
@@ -313,6 +313,7 @@ Without access to that repo (no `gh` login, offline), use the espeak clips above
 - The machine lock is held by `heavy.sh`, which runs `emulator-mic.sh session`, the parent of the emulator. When the emulator ends, stopped, crashed or killed, the session removes the virtual mic and the emulator lock, and the kernel frees the machine lock: no file to clean. The same happens when `start` is killed before the end of the boot. If the holder alone is killed, the machine lock is free at once and the kernel sends TERM to the emulator, which is gone a few seconds later. If the session alone was killed, run `stop`: only the emulator lock is left.
 - A lock older than 45 min while no `qemu-system` and no `pw-loopback` runs is stale: `start` passes `DICTUS_LOCK_STALE_MIN=45` to `lock.sh acquire`, which removes it and prints its owner (age from the owner's `since=`, else the directory's mtime). Stale recovery, `mkdir` and the owner write run under one `flock` on `.emulator-lock.flock`, and the owner token is read again just before removal, so two sessions never take the lock at once and none removes a lock just taken. The Pixel lock has no stale rule.
 - Every adb call of the boot loop and of `stop` has a time limit, so a stalled adb cannot keep the lock. When a process survives `stop`, it says so, exits 1 and keeps the lock and the pids: run it again.
+- **Before it ends the emulator, `stop` runs `adb shell sync`**, 10 s at most. For Android the end of the emulator is a power cut: without the sync, an app installed or a file copied just before can be gone or empty at the next boot. If the sync fails or takes longer, `stop` goes on and prints `warn: 'adb shell sync' failed…`: at the next boot, compare the sha256 of what you installed or copied, not only its name. A session cut at its time limit does the same; its warning comes with the `session ended after …` line. An emulator that crashes or is killed gets no sync.
 - `stop N` also cancels a `start N` of the same checkout that still waits or boots.
 - `stop` refuses while another session holds the lock: it prints the owner and exits 1. `stop N --force` stops the instance anyway (only when that session is gone); its holder then gives both locks back. If the holder was gone too, the emulator lock stays until it is stale.
 - A failed `start` undoes itself (emulator, virtual mic, both locks); the details are in `emulator-mic/<N>/session.log` under `$DICTUS_PROOFS`. Hold the locks only while the emulator is in use: `stop` as soon as the check is done, then `mcp__argent__stop-all-simulator-servers { devices: ["emulator-5554"] }`.

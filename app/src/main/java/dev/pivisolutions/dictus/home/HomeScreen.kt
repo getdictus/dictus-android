@@ -80,6 +80,8 @@ import kotlinx.coroutines.flow.map
  *   for a user entitled to the history (`HistoryEntryPoint.OPEN`, #202).
  * @param isModelDownloaded Whether every file of a model is on disk. Defaults to
  *   [ModelManager.isDownloaded]; tests answer it themselves instead of writing model files.
+ * @param failedVoiceNotesCard The voice notes not transcribed (#598), drawn with its own space above
+ *   it, or nothing. At iOS `FailedRecordingsCard`'s place, before the last transcription.
  * @param proCard What the Home Pro card shows (#207), `ProHomeCardContent.Hidden` for nothing.
  * @param onOpenProHub Opens the Dictus Pro hub from that card.
  * @param installState A model's background install, as `ModelInstaller.state` reports it: each
@@ -93,6 +95,7 @@ fun HomeScreen(
     historyEnabled: Boolean = false,
     isModelDownloaded: (modelKey: String) -> Boolean = rememberModelDownloadCheck(),
     installState: (modelKey: String) -> Flow<ModelInstallState> = { emptyFlow() },
+    failedVoiceNotesCard: @Composable () -> Unit = {},
     proCard: ProHomeCardContent = ProHomeCardContent.Hidden,
     onOpenProHub: () -> Unit = {},
 ) {
@@ -202,6 +205,8 @@ fun HomeScreen(
         } else {
             NoModelCard()
         }
+
+        failedVoiceNotesCard()
 
         // Last transcription card (only shown when a transcription exists)
         if (!lastTranscription.isNullOrBlank()) {

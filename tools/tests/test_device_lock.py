@@ -285,7 +285,7 @@ while :; do /bin/sleep 0.1; done""")
         self.tool("sdk/platform-tools/adb", 'case "$*" in *getprop*) echo 1 ;; *hostmicon*) echo OK ;; esac')
         self.assertEqual(0, self.mic("start", "1")[0])
         self.tool("sdk/platform-tools/adb", "exec sleep 60")
-        code, out = self.mic("stop", "1")
+        code, out = self.mic("stop", "1", seconds=50)  # 10 s for the sync, 10 s for the kill
         self.assertEqual((0, False), (code, self.lock.exists()), out)
 
 
@@ -596,6 +596,85 @@ exit $rc''')
         self.assertEqual((1, False), (self.begin("two", "stop", "2").wait(timeout=10), self.machine_free()))
         self.assertEqual(0, self.begin("two", "stop", "2", "--force").wait(timeout=30))
         self.assert_all_free("stop --force")
+
+
+class SyncBeforeStop(MachineFakes):
+    """stop has Android write its files to disk before it ends the emulator."""
+
+    WARNING = "warn: 'adb shell sync' failed or took more than 10 s"
+
+    def setUp(self):
+        super().setUp()
+        self.sync_is("true")
+
+    def sync_is(self, body):
+        """What the fake adb does for `shell sync`. It notes each sync and each kill, with the emulator it finds."""
+        self.tool("sdk/platform-tools/adb", """case "$*" in *"shell sync"|*"emu kill")
+  kill -0 $(cat "$D/qemu-pid") 2>/dev/null && state=up || state=down; echo "$* $state" >> "$D/asked" ;;
+esac
+case "$*" in *"shell sync") """ + body + " ;; esac\n" + self.ANSWERS)
+
+    def asked(self):
+        asked = self.dir / "asked"
+        return asked.read_text().splitlines() if asked.exists() else []
+
+    SYNC, KILL = "-s emulator-5554 shell sync up", "-s emulator-5554 emu kill up"
+
+    def test_sync_then_kill_and_no_second_sync(self):
+        self.assertEqual(0, self.mic("start", "1")[0])
+        code, out = self.mic("stop", "1")
+        self.assertEqual((0, [self.SYNC, self.KILL], False), (code, self.asked(), "warn:" in out), out)
+        self.assert_all_free("stop")
+        code, out = self.mic("stop", "1")
+        self.assertEqual((0, 2, True), (code, len(self.asked()), "STOPPED 1" in out), out)
+
+    def test_a_failed_sync_warns_once_and_stop_goes_on(self):
+        self.sync_is("exit 1")
+        # --force: the warning also reaches a stop from another checkout.
+        for session, force in (("one", []), ("two", ["--force"])):
+            with self.subTest(session=session):
+                self.fresh_nodes()
+                (self.dir / "asked").unlink(missing_ok=True)
+                self.assertEqual(0, self.mic("start", "1")[0])
+                stop = self.begin(session, "stop", "1", *force)
+                out = stop.communicate(timeout=30)[0]
+                self.assertEqual((0, [self.SYNC, self.KILL], 1), (stop.returncode, self.asked(), out.count(self.WARNING)), out)
+                self.assert_all_free("a failed sync")
+                self.assertNotIn("warn:", self.mic("stop", "1")[1])
+                self.assertEqual([], list((self.dir / "emulator-mic/1").glob("unsynced*")))
+
+    def test_a_blocked_sync_is_given_up_after_ten_seconds(self):
+        self.sync_is("exec sleep 60")
+        self.assertEqual(0, self.mic("start", "1")[0])
+        begun = time.monotonic()
+        code, out = self.mic("stop", "1", seconds=40)
+        took = time.monotonic() - begun
+        self.assertEqual((0, [self.SYNC, self.KILL], 1), (code, self.asked(), out.count(self.WARNING)), out)
+        self.assertTrue(10 <= took < 20, f"stop took {took:.1f} s")
+        self.assert_all_free("a blocked sync")
+
+    def test_no_sync_without_an_emulator_or_for_that_of_another_session(self):
+        self.assertEqual(0, self.mic("stop", "1")[0])
+        self.assertEqual(0, self.begin("two", "start", "1").wait(timeout=25))
+        code, out = self.mic("stop", "1")
+        self.assertEqual((1, True, []), (code, self.emulator_runs(), self.asked()), out)
+        os.kill(int((self.dir / "qemu-pid").read_text()), signal.SIGKILL)
+        self.assert_all_free("a crash")
+        self.assertEqual(0, self.begin("two", "stop", "1").wait(timeout=25))
+        self.assertEqual([], self.asked())
+
+    def test_the_time_limit_syncs_too_and_the_next_command_repeats_the_warning(self):
+        self.tool("jdk/bin/timeout", '[ "$2" != tail ] || { shift; set -- 2 "$@"; }\nexec /usr/bin/timeout "$@"')
+        for body, warnings in (("true", 0), ("exit 1", 1)):
+            with self.subTest(sync=body):
+                self.sync_is(body)
+                self.fresh_nodes()
+                (self.dir / "asked").unlink(missing_ok=True)
+                self.assertEqual(0, self.mic("start", "1")[0])
+                self.assert_all_free("the limit")
+                self.assertEqual([self.SYNC, self.KILL], self.asked())
+                out = self.mic("status")[1]
+                self.assertEqual((True, warnings), ("limit of 30 min reached" in out, out.count(self.WARNING)), out)
 
 
 class SessionLimit(MachineFakes):

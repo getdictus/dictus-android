@@ -68,7 +68,7 @@ class SettingsClearHistoryTest {
         composeRule.onNodeWithText("0").assertDoesNotExist()
         composeRule.onNodeWithTag("settings_clear_history").performClick()
         composeRule.onNodeWithText(
-            "Toutes les transcriptions enregistrées sur cet appareil seront supprimées. Cette action est irréversible.",
+            "Toutes les transcriptions enregistrées sur cet appareil et les messages vocaux dont la transcription a échoué seront supprimés. Cette action est irréversible.",
         ).assertExists()
         composeRule.onNodeWithText("Tout supprimer").performClick()
         assertEquals(1, cleared)

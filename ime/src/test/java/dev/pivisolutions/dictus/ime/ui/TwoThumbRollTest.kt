@@ -1,6 +1,5 @@
 package dev.pivisolutions.dictus.ime.ui
 
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -16,9 +15,9 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * Two thumbs on the letter keys (#443, the Android side of getdictus/dictus-ios#1098). Each key
- * runs its own gesture, so a letter is typed at most once per landing of its own finger. Without
- * [LocalIosTypingFixes], a key whose letter another finger's lift already typed restarts on the
- * next finger's landing, and an overlapping roll types it twice.
+ * runs its own gesture, so a letter is typed at most once per landing of its own finger. A key
+ * whose letter another finger's lift already typed must not restart on the next finger's landing:
+ * an overlapping roll would type it twice, « errt » for e, r, t.
  *
  * Each sequence runs through the whole [KeyboardScreen], French AZERTY, as one multi-touch
  * gesture: `down(finger, key)`, `move(finger, by)`, `up(finger)`.
@@ -30,16 +29,14 @@ class TwoThumbRollTest {
     private val committed = mutableListOf<String>()
     private val centres = HashMap<String, Offset>()
 
-    private fun setKeyboard(fingerOwned: Boolean) {
+    private fun setKeyboard() {
         composeRule.setContent {
-            CompositionLocalProvider(LocalIosTypingFixes provides fingerOwned) {
-                DictusTheme {
-                    KeyboardScreen(
-                        onCommitText = { committed += it },
-                        onDeleteBackward = {},
-                        onSendReturn = {},
-                    )
-                }
+            DictusTheme {
+                KeyboardScreen(
+                    onCommitText = { committed += it },
+                    onDeleteBackward = {},
+                    onSendReturn = {},
+                )
             }
         }
         composeRule.waitForIdle()
@@ -82,28 +79,21 @@ class TwoThumbRollTest {
 
     @Test
     fun `three overlapping fingers type each letter once`() {
-        setKeyboard(fingerOwned = true)
+        setKeyboard()
         roll("ert")
         assertEquals("ert", typed())
     }
 
     @Test
-    fun `without the switch three overlapping fingers type the middle letter twice`() {
-        setKeyboard(fingerOwned = false)
-        roll("ert")
-        assertEquals("errt", typed())
-    }
-
-    @Test
     fun `an overlapping roll types each letter once`() {
-        setKeyboard(fingerOwned = true)
+        setKeyboard()
         roll("une tres belle terre")
         assertEquals("une tres belle terre", typed())
     }
 
     @Test
     fun `the second thumb lifting first still types the letters in the order they were pressed`() {
-        setKeyboard(fingerOwned = true)
+        setKeyboard()
         val e = centre("e")
         val r = centre("r")
         gesture {
@@ -117,7 +107,7 @@ class TwoThumbRollTest {
 
     @Test
     fun `the first thumb trembling while the second is down types each letter once`() {
-        setKeyboard(fingerOwned = true)
+        setKeyboard()
         val e = centre("e")
         val r = centre("r")
         val t = centre("t")
@@ -136,7 +126,7 @@ class TwoThumbRollTest {
 
     @Test
     fun `one finger tapping types every letter`() {
-        setKeyboard(fingerOwned = true)
+        setKeyboard()
         taps("bonjour")
         assertEquals("bonjour", typed())
     }

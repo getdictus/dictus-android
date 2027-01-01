@@ -52,6 +52,7 @@ import dev.pivisolutions.dictus.R
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import dev.pivisolutions.dictus.core.service.DictationController
 import androidx.compose.material3.MaterialTheme
+import dev.pivisolutions.dictus.home.FailedVoiceNotesCard
 import dev.pivisolutions.dictus.home.HomeScreen
 import dev.pivisolutions.dictus.core.premium.HistoryAvailability
 import dev.pivisolutions.dictus.core.premium.HistoryEntryPoint
@@ -472,6 +473,7 @@ private fun MainTabsScreen(
                             navController.navigate(AppDestination.History.route) { launchSingleTop = true }
                         },
                         installState = modelInstaller::state,
+                        failedVoiceNotesCard = { FailedVoiceNotesCard() },
                         historyEnabled = proState.historyEntryPoint == HistoryEntryPoint.OPEN,
                         proCard = proState.homeCard,
                         onOpenProHub = { navController.navigate(AppDestination.ProHub.route) { launchSingleTop = true } },
