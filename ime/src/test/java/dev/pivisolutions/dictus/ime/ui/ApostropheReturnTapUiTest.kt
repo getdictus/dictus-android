@@ -19,7 +19,7 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * A tap on Return right under the apostrophe key, after « c », types the apostrophe (#443), on the
- * whole [KeyboardScreen], French AZERTY. Without [LocalApostropheReturnTaps] it stays Return.
+ * whole [KeyboardScreen], French AZERTY.
  */
 @RunWith(RobolectricTestRunner::class)
 class ApostropheReturnTapUiTest {
@@ -28,8 +28,8 @@ class ApostropheReturnTapUiTest {
     private val pressed = mutableListOf<String>()
     private var textBeforeCursor = "c"
 
-    private fun setKeyboard(withRule: Boolean) {
-        val taps = ApostropheReturnTaps { textBeforeCursor }.takeIf { withRule }
+    private fun setKeyboard() {
+        val taps = ApostropheReturnTaps { textBeforeCursor }
         composeRule.setContent {
             CompositionLocalProvider(LocalApostropheReturnTaps provides taps) {
                 DictusTheme {
@@ -71,15 +71,18 @@ class ApostropheReturnTapUiTest {
     }
 
     @Test
-    fun `a tap at the top of Return under the apostrophe types the apostrophe after c`() {
-        setKeyboard(withRule = true)
-        tap(borderTap(below = 2f))
-        assertEquals(listOf("'"), pressed)
+    fun `a tap at the top of Return under the apostrophe types the apostrophe after c, l and qu`() {
+        setKeyboard()
+        for (word in listOf("c", "l", "qu")) {
+            textBeforeCursor = word
+            tap(borderTap(below = 2f))
+        }
+        assertEquals(listOf("'", "'", "'"), pressed)
     }
 
     @Test
     fun `the same tap types Return after bonjour`() {
-        setKeyboard(withRule = true)
+        setKeyboard()
         textBeforeCursor = "bonjour"
         tap(borderTap(below = 2f))
         assertEquals(listOf("⏎"), pressed)
@@ -87,16 +90,9 @@ class ApostropheReturnTapUiTest {
 
     @Test
     fun `the middle of Return stays Return after c`() {
-        setKeyboard(withRule = true)
+        setKeyboard()
         val returnKey = keyBounds(ReturnKeyStyle.NEWLINE.label(SupportedLanguage.FRENCH), byDescription = true)
         tap(returnKey.center)
-        assertEquals(listOf("⏎"), pressed)
-    }
-
-    @Test
-    fun `without the switch the tap at the border types Return after c`() {
-        setKeyboard(withRule = false)
-        tap(borderTap(below = 2f))
         assertEquals(listOf("⏎"), pressed)
     }
 }

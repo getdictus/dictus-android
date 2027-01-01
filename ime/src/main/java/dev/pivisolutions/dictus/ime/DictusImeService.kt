@@ -87,7 +87,6 @@ import dev.pivisolutions.dictus.ime.voicenotes.KeyboardVoiceNoteReader
 import dev.pivisolutions.dictus.ime.ui.KeyboardScreen
 import dev.pivisolutions.dictus.ime.ui.LocalApostropheReturnTaps
 import dev.pivisolutions.dictus.ime.ui.LocalAccentStripHitTest
-import dev.pivisolutions.dictus.ime.ui.LocalIosTypingFixes
 import dev.pivisolutions.dictus.ime.ui.LocalSuggestionCapsules
 import dev.pivisolutions.dictus.ime.ui.LocalKeyboardSizing
 import dev.pivisolutions.dictus.ime.ui.LocalLightKeyboardIosColors
@@ -494,8 +493,6 @@ class DictusImeService : LifecycleInputMethodService() {
     private val _swipeTrailEnabled = MutableStateFlow(false)
     // The number row (#135): off unless NumberRowSetting says on (debuggable builds only for now).
     private val _numberRowEnabled = MutableStateFlow(false)
-    // iOS 2.1 typing fixes (#443): off unless their debug switch is on in a debuggable build.
-    private val _iosTypingFixesEnabled = MutableStateFlow(false)
     // The accent strip's hit test (#311): off unless its debug switch is on in a debuggable build.
     private val _accentStripHitTestEnabled = MutableStateFlow(false)
     // « Coller la transcription » (#439): off unless its debug switch is on in a debuggable build.
@@ -666,16 +663,6 @@ class DictusImeService : LifecycleInputMethodService() {
                 .collect { enabled ->
                     spatialAutocorrect.context = enabled
                     if (debuggable) Timber.d("Spatial context: %s", if (enabled) "on" else "off")
-                }
-        }
-        bindingScope.launch {
-            val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-            entryPoint.dataStore().data
-                .map { debuggable && it[PreferenceKeys.DEBUG_IOS_TYPING_FIXES] == true }
-                .distinctUntilChanged()
-                .collect { enabled ->
-                    _iosTypingFixesEnabled.value = enabled
-                    if (debuggable) Timber.d("iOS typing fixes: %s", if (enabled) "on" else "off")
                 }
         }
         bindingScope.launch {
@@ -1790,7 +1777,6 @@ class DictusImeService : LifecycleInputMethodService() {
 
         // Nothing covers the keyboard while the model loads, fails or is missing (#247).
         val spatialEnabled by _spatialEnabled.collectAsState()
-        val iosTypingFixesEnabled by _iosTypingFixesEnabled.collectAsState()
         val accentStripHitTestEnabled by _accentStripHitTestEnabled.collectAsState()
         val suggestionCapsulesEnabled by _suggestionCapsulesEnabled.collectAsState()
         val lightKeyboardIosColors by _lightKeyboardIosColors.collectAsState()
@@ -1800,9 +1786,8 @@ class DictusImeService : LifecycleInputMethodService() {
             LocalKeyboardSizing provides sizing,
             LocalDensity provides labelDensity,
             LocalKeyTouches provides spatialAutocorrect.keyTouches.takeIf { spatialEnabled },
-            LocalIosTypingFixes provides iosTypingFixesEnabled,
             LocalAccentStripHitTest provides accentStripHitTestEnabled,
-            LocalApostropheReturnTaps provides apostropheReturnTaps.takeIf { iosTypingFixesEnabled },
+            LocalApostropheReturnTaps provides apostropheReturnTaps,
             LocalSuggestionCapsules provides suggestionCapsulesEnabled,
             LocalLightKeyboardIosColors provides lightKeyboardIosColors,
             LocalSwipeTyping provides swipeTyping.takeIf { swipeTypingEnabled },
