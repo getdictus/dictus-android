@@ -1,0 +1,64 @@
+diff --git a/ime/src/main/java/dev/pivisolutions/dictus/ime/LifecycleInputMethodService.kt b/ime/src/main/java/dev/pivisolutions/dictus/ime/LifecycleInputMethodService.kt
+index 82dfc5fd..f7d38b8f 100644
+--- a/ime/src/main/java/dev/pivisolutions/dictus/ime/LifecycleInputMethodService.kt
++++ b/ime/src/main/java/dev/pivisolutions/dictus/ime/LifecycleInputMethodService.kt
+@@ -68,6 +68,7 @@ abstract class LifecycleInputMethodService : InputMethodService(),
+             decorView.setViewTreeSavedStateRegistryOwner(this@LifecycleInputMethodService)
+         }
+ 
++        window?.window?.let(T609::watch)
+         // Set the IME window background to transparent so there's no visible
+         // band between our keyboard content and the system navigation bar.
+         // The actual background color is provided by each Compose screen via
+diff --git a/ime/src/main/java/dev/pivisolutions/dictus/ime/ui/KeyButton.kt b/ime/src/main/java/dev/pivisolutions/dictus/ime/ui/KeyButton.kt
+index 0adb8e69..5d125b05 100644
+--- a/ime/src/main/java/dev/pivisolutions/dictus/ime/ui/KeyButton.kt
++++ b/ime/src/main/java/dev/pivisolutions/dictus/ime/ui/KeyButton.kt
+@@ -85,6 +85,7 @@ import kotlin.math.roundToInt
+ import kotlinx.coroutines.coroutineScope
+ import kotlinx.coroutines.delay
+ import kotlinx.coroutines.isActive
++import dev.pivisolutions.dictus.ime.T609
+ import kotlinx.coroutines.launch
+ import timber.log.Timber
+ 
+@@ -671,6 +672,7 @@ fun KeyButton(
+         Modifier.pointerInput(key.type) {
+             coroutineScope {
+                 while (isActive) {
++                    T609.log("key ${currentOutput.value} listens")
+                     awaitPointerEventScope {
+                         // Wait for finger down
+                         val down = awaitPointerEvent()
+@@ -691,6 +693,7 @@ fun KeyButton(
+                         var accentTrackingActive = false
+                         var released = false
+ 
++                        T609.log("key ${currentOutput.value} starts")
+                         previewLabel = currentDisplayLabel.value
+                         isPressed = true
+                         showAccentPopup = false
+@@ -807,6 +810,7 @@ fun KeyButton(
+                             val apostrophe = currentApostropheReturnTaps.value
+                                 ?.redirect(placement, touchArea, downPosition, currentRowPitchPx.value)
+                             (apostrophe ?: onPressAtDown)()
++                            T609.log("key ${currentOutput.value} typed")
+                         }
+                     }
+                 }
+@@ -837,6 +841,15 @@ fun KeyButton(
+ 
+     Box(
+         modifier = modifier
++            // Beside the gesture, on the same touches, in one scope that never ends.
++            .pointerInput(Unit) {
++                awaitPointerEventScope {
++                    while (true) {
++                        val event = awaitPointerEvent()
++                        if (event.type == PointerEventType.Press && event.changes.any { it.changedToDown() }) T609.log("key ${currentOutput.value} receives the press")
++                    }
++                }
++            }
+             .height(with(density) { keyCell.heightPx.toDp() })
+             .padding(top = with(density) { keyCell.topPx.toDp() }, bottom = with(density) { keyCell.bottomPx.toDp() })
+             .touchArea(touchArea, realSamples.then(gestureModifier))
