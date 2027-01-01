@@ -582,12 +582,105 @@ class SpokenNumbersTest {
         assertEnglish("May twenty-first twenty twenty-six", "May 21, 2026")
     }
 
-    /** "May" opens a question as often as it names the month; iOS writes "May 1 ask". */
+    /** iOS `testANumberBeforeAHyphenatedOrdinalStillConverts`: "first-class" is one word, it ends no ordinal. */
+    @Test
+    fun `a number before an ordinal tied to the next word converts`() {
+        assertAllEnglish(
+            "We bought twenty first-class tickets." to "We bought 20 first-class tickets.",
+            "twenty third-party apps" to "20 third-party apps",
+            "one hundred first-class tickets" to "100 first-class tickets",
+            "the first twenty third-graders" to "the first 20 third-graders",
+            // The ordinal is the number's own when a hyphen ties it to the number.
+            "twenty-first-century art" to "twenty-first-century art",
+            "twenty-first" to "twenty-first",
+            "twenty first" to "twenty first",
+            // Without the hyphen, nothing tells "first class" from "twenty first".
+            "twenty first class tickets" to "twenty first class tickets",
+        )
+        for (text in listOf("vingt-deuxième", "vingt deuxième")) assertFrench(text, text)
+    }
+
+    /** iOS `testMayOneIsAQuestionOnlyAtTheStartOfASentence`: inside a sentence the verb is written "may". */
+    @Test
+    fun `May one is a question only at the start of a sentence`() {
+        val questions = listOf(
+            "May one ask a question?", "May one ask why?", "May one of us leave?", "Thanks. May one ask why?",
+            "Thanks! May one ask why?", "Really? May one ask why?", "Well… May one ask why?", "Thanks.\nMay one ask why?",
+            "Thanks\nMay one ask why?", "\"May one ask why?\"", "“May one ask why?”", "Thanks. \"May one ask why?\"",
+            "Thanks. “May one ask why?”", "\"Thanks.\" May one ask why?", "(May one ask why?)", "Thanks. (May one ask why?)",
+            "why may one ask?",
+        )
+        assertAllEnglish(*questions.map { it to it }.toTypedArray())
+    }
+
+    /** iOS `testMayOneIsADateEverywhereElse`. */
+    @Test
+    fun `May one is a date everywhere else`() {
+        assertAllEnglish(
+            "on May one" to "on May 1",
+            "It starts on May one at noon." to "It starts on May 1 at noon.",
+            "from April two to May one" to "from April 2 to May 1",
+            "The meeting is scheduled for May one." to "The meeting is scheduled for May 1.",
+            "for May one" to "for May 1",
+            "Through May one" to "Through May 1",
+            "throughout May one" to "throughout May 1",
+            "as of May one" to "as of May 1",
+            "the week of May one" to "the week of May 1",
+            "between May one and May five" to "between May 1 and May 5",
+            "starting May one" to "starting May 1",
+            "during May one" to "during May 1",
+            "Monday, May one" to "Monday, May 1",
+            "The deadline is May one." to "The deadline is May 1.",
+            "at nine a.m., May one at the office" to "at nine a.m., May 1 at the office",
+            // Accepted: after a colon or a comma.
+            "He said: May one ask why?" to "He said: May 1 ask why?",
+            // At the start, what follows says it: a year, a range, a verb, or nothing tied to it.
+            "May one twenty twenty-six" to "May 1, 2026",
+            "May one two thousand twenty-six" to "May 1, 2026",
+            "May one 2026" to "May 1 2026",
+            "May one, 2026" to "May 1, 2026",
+            "May one to May five" to "May 1 to May 5",
+            "May one through May five" to "May 1 through May 5",
+            "May one until May five" to "May 1 until May 5",
+            "May one till May five" to "May 1 till May 5",
+            "May one and May five" to "May 1 and May 5",
+            "May one is a holiday." to "May 1 is a holiday.",
+            "May one was a holiday." to "May 1 was a holiday.",
+            "May one will be a holiday." to "May 1 will be a holiday.",
+            "May one." to "May 1.",
+            "June one is a holiday" to "June 1 is a holiday",
+        )
+    }
+
+    /** Written like this on purpose, the same as iOS. */
+    @Test
+    fun `the accepted limits around ordinals and May one`() {
+        assertAllEnglish(
+            "a thirty-second video" to "a thirty-second video",
+            "May one at noon works for me." to "May one at noon works for me.",
+            "one hundred second" to "100 second",
+            // A comma starts no sentence, so these two questions read as dates.
+            "So, May one ask why?" to "So, May 1 ask why?",
+            "He asked, \"May one ask why?\"" to "He asked, \"May 1 ask why?\"",
+        )
+        assertFrench("les vingt et unièmes éditions", "les 20 et unièmes éditions")
+    }
+
+    /** Every pair at once, so a failure shows all the sentences it concerns. */
+    private fun assertAllEnglish(vararg rows: Pair<String, String>) = assertEquals(
+        rows.joinToString("\n") { (said, written) -> "$said -> $written" },
+        rows.joinToString("\n") { (said, _) -> "$said -> ${SpokenNumbers.converted(said, "en")}" },
+    )
+
+    /** "May" opens a question as often as it names the month. */
     @Test
     fun `one after May is a day only with a sign of a date`() {
-        for (text in listOf("May one ask a question?", "May one of us leave?", "And May one ask why?", "May one, then, go?")) {
+        for (text in listOf("May one ask a question?", "May one of us leave?")) {
             assertEnglish(text, text)
         }
+        // Dates since "May" has to start the sentence, with a word right after "one", as on iOS.
+        assertEnglish("And May one ask why?", "And May 1 ask why?")
+        assertEnglish("May one, then, go?", "May 1, then, go?")
         assertEnglish("on May one", "on May 1")
         assertEnglish("It starts on May one at noon.", "It starts on May 1 at noon.")
         assertEnglish("from April two to May one", "from April 2 to May 1")

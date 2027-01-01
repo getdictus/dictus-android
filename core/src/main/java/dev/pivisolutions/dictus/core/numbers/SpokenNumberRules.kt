@@ -90,7 +90,7 @@ internal class SpokenNumberRules(private val sentence: SpokenNumberSentence, lan
      * Android only (iOS writes "20-first" and « 20-deuxième »): whether [piece] begins a compound
      * ordinal, which stays in words: "twenty-first", « vingt et unième », « deux cent cinquantième »,
      * "one hundred and first". Not « vingt premiers », nor "fifteen first prizes", nor "twenty
-     * second" with a space, which is a duration.
+     * first-class tickets", nor "twenty second" with a space, which is a duration.
      */
     private fun beginsOrdinal(piece: SpokenNumberPiece): Boolean {
         val last = words[piece.end - 1].key
@@ -102,6 +102,9 @@ internal class SpokenNumberRules(private val sentence: SpokenNumberSentence, lan
         // « les vingt-cinquièmes rencontres », but « vingt centièmes » is a fraction.
         val word = words[index].key.let { if (isFrench && isHyphenated) it.removeSuffix("s") else it }
         val ordinal = lexicon.ordinals[word] ?: return false
+        // "twenty first-class tickets": the ordinal belongs to the next word, not to the number.
+        val isTiedToNextWord = index + 1 < words.size && words[index + 1].gapBefore == "-"
+        if (!isHyphenated && isTiedToNextWord) return false
         return when {
             hasJoiner && isFrench -> (last in lexicon.tens && ordinal == 1L) || (last == "soixante" && ordinal == 11L)
             hasJoiner -> isRound
@@ -431,15 +434,33 @@ internal class SpokenNumberRules(private val sentence: SpokenNumberSentence, lan
         if (month.key !in lexicon.months || !month.text.first().isUpperCase()) return null
         val day = englishDay(index) ?: return null
         val date = withYear(day, index)
-        // Android only (iOS writes "May 1 ask"): "May one ask a question?".
-        val isQuestion = month.key == "may" && words[index].key == "one" && date === day &&
-            !hasDatePrefix(index - 1) && digits(day.end, gapIndex = day.end) == null
-        return if (isQuestion) null else date
+        return if (date === day && isMayOneQuestion(index)) null else date
     }
 
-    /** Whether a date preposition comes right before the month at [index]: "on May one". */
-    private fun hasDatePrefix(index: Int): Boolean =
-        index > 0 && sentence.joinsNumber(index) && words[index - 1].key in lexicon.datePrefixes
+    /**
+     * Whether the "one" at [index], after "May" and with no year after it, opens a question: "May
+     * one ask why?". Inside a sentence the verb is written "may", so only a "May" that starts one
+     * can be it, and only with a word right after "one" that no date takes.
+     */
+    private fun isMayOneQuestion(index: Int): Boolean {
+        if (words[index - 1].key != "may" || words[index].key != "one" || !startsSentence(index - 1) || index + 1 >= words.size) {
+            return false
+        }
+        val next = words[index + 1]
+        return next.gapBefore.isNotEmpty() && next.gapBefore.all { it == ' ' } &&
+            !next.isDigits && next.key !in lexicon.mayOneDateFollowers
+    }
+
+    /**
+     * Whether the word at [index] is the first of the text, of a line, or after ". ! ? …", quotes
+     * and brackets in between aside. Not after a colon or a comma.
+     */
+    private fun startsSentence(index: Int): Boolean {
+        val gap = words[index].gapBefore
+        if (index == 0 || gap.any { it in LINE_BREAKS }) return true
+        val mark = gap.lastOrNull { !it.isWhitespace() && it !in QUOTES_AND_BRACKETS }
+        return mark != null && mark in SENTENCE_ENDS
+    }
 
     /** The [day] that starts at [index], with the year after it if there is one. */
     private fun withYear(day: Rewrite, index: Int): Rewrite {
@@ -531,4 +552,10 @@ internal class SpokenNumberRules(private val sentence: SpokenNumberSentence, lan
     }
 
     private fun twoDigits(value: Long): String = value.toString().padStart(2, '0')
+
+    private companion object {
+        const val SENTENCE_ENDS = ".!?…"
+        const val QUOTES_AND_BRACKETS = "\"'“”‘’«»()[]"
+        const val LINE_BREAKS = "\n\r\u000B\u000C\u0085\u2028\u2029"
+    }
 }
