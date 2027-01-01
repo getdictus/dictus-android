@@ -13,6 +13,8 @@ import dev.pivisolutions.dictus.core.voicenotes.VoiceNote
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteFailure
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteQueueStore
 import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteState
+import dev.pivisolutions.dictus.debug.TranscriptionDebugEntry
+import dev.pivisolutions.dictus.debug.TranscriptionDebugMetrics
 import dev.pivisolutions.dictus.debug.TranscriptionDebugStore
 import dev.pivisolutions.dictus.history.HistoryClearViewModel
 import dev.pivisolutions.dictus.history.HistoryViewModel
@@ -136,6 +138,25 @@ class FailedVoiceNoteRetentionTest {
         val note = VoiceNote(receivedAt = now - ageMs, audioFileName = null, format = SharedAudioFormat.OGG, durationSeconds = 3)
         return store.admit(listOf(incoming to note)).single()
     }
+
+    private fun journalEntry(id: String, timestampMs: Long) = TranscriptionDebugEntry(
+        id = id,
+        timestampMs = timestampMs,
+        raw = TEXT,
+        writer = "<KBD>",
+        metrics = TranscriptionDebugMetrics(
+            detectedLanguage = null,
+            languageResolution = null,
+            rawCharCount = TEXT.length,
+            polishedCharCount = TEXT.length,
+            latencyMs = 120,
+            sttEngine = "WK",
+            sttModelID = "tiny",
+            timings = null,
+        ),
+    )
+
+    private fun journalLines() = File(folder.root, TranscriptionDebugStore.FILE_NAME).readLines()
 
     private fun audioFiles() = File(queueDirectory, "audio").list().orEmpty().toList()
 
@@ -263,6 +284,29 @@ class FailedVoiceNoteRetentionTest {
         }
     }
 
+    /** #597 and #598 clean up at the same start, each its own file. */
+    @Test
+    fun `a process start takes the expired journal text and the expired failed note, and keeps the recent ones`() = runBlocking {
+        now = System.currentTimeMillis()
+        val before = VoiceNoteQueueStore(queueDirectory)
+        val old = share(before, ageMs = 8 * day)
+        val recent = share(before, ageMs = day)
+        before.mutate { it.fail(old.id, VoiceNoteFailure.TRANSCRIPTION_FAILED).fail(recent.id, VoiceNoteFailure.TRANSCRIPTION_FAILED) }
+        debugStore.append(journalEntry("old", now - 8 * day))
+        debugStore.append(journalEntry("recent", now - day))
+
+        val app = ApplicationProvider.getApplicationContext<DictusApplication>()
+        val store = VoiceNoteQueueStore(queueDirectory)
+        app.voiceNoteQueue = store
+        app.transcriptionDebugStore = debugStore
+        app.onCreate()
+
+        assertTrue("the expired note is still there", eventually { isGone(store, old) })
+        assertTrue("the expired journal text is still there", eventually { journalLines().size == 1 })
+        assertTrue("recent" in journalLines().single())
+        assertTrue(store.audioFile(store.queue.value.note(recent.id)!!)!!.exists())
+    }
+
     // --- Delete ------------------------------------------------------------------------------
 
     @Test
@@ -362,6 +406,29 @@ class FailedVoiceNoteRetentionTest {
 
         assertTextNowhere()
         assertEquals(emptyList<String>(), audioFiles())
+    }
+
+    /** #597 and #598 together: one clear empties every place, and the row goes with the last of them. */
+    @Test
+    fun `Clear history takes the history, the journal, its exported copy, the failed note and the keyboard's text at once`() = runBlocking {
+        val store = VoiceNoteQueueStore(queueDirectory)
+        transcribed(store)
+        answer = { null }
+        val failed = share(store)
+        processor(store).kick().join()
+        debugStore.append(journalEntry("journal", System.currentTimeMillis()))
+        File(folder.root, "dictus-polish-debug-20270101-120000.json").writeText(TEXT)
+        val row = clearRow(store)
+        assertTrue("the row is not available", eventually { row.hasSomethingToDelete.value })
+
+        row.clear()
+
+        assertTrue("something is left to delete", eventually { !row.hasSomethingToDelete.value })
+        assertTrue("the failed note is still there", eventually { isGone(store, failed) })
+        assertKeyboardOffersNothing()
+        assertTextNowhere()
+        assertEquals(emptyList<String>(), audioFiles())
+        assertEquals("after a restart", emptyList<VoiceNote>(), VoiceNoteQueueStore(queueDirectory).queue.value.notes)
     }
 
     // --- Clear history and the keyboard ------------------------------------------------------
