@@ -1,0 +1,41 @@
+[   17s] installed develop
+[   28s] drawn keys against labels fr portrait worst 1.4 px
+[   51s] upgrade 1, develop with the setting at false portrait fr roll 12 gestures 11s swipes ended 0 worst lateness 5 ms
+[   53s] installed pr over develop
+[   53s] the stored false is still there after the upgrade
+[   80s] upgrade 2, the PR installed over it portrait fr roll 12 gestures 11s swipes ended 0 worst lateness 4 ms
+[  228s] swipe off portrait fr corpus 40 gestures 129s swipes ended 0 worst lateness 5 ms
+[  239s] swipe off portrait fr roll 12 gestures 11s swipes ended 0 worst lateness 3 ms
+[  281s] swipe off portrait fr sweep 205 gestures 43s swipes ended 0 worst lateness 4 ms
+[  303s] swipe off portrait fr held 18 gestures 21s swipes ended 0 worst lateness 2 ms
+[  328s] swipe off portrait fr apostrophe 24 gestures 25s swipes ended 0 worst lateness 2 ms
+[  334s] drawn keys against labels en portrait worst 1.3 px
+[  471s] swipe off portrait en corpus 40 gestures 124s swipes ended 0 worst lateness 6 ms
+[  616s] swipe on portrait fr corpus 40 gestures 129s swipes ended 0 worst lateness 7 ms
+[  627s] swipe on portrait fr roll 12 gestures 11s swipes ended 0 worst lateness 3 ms
+[  669s] swipe on portrait fr sweep 205 gestures 43s swipes ended 0 worst lateness 2 ms
+[  691s] swipe on portrait fr held 18 gestures 21s swipes ended 0 worst lateness 4 ms
+[  716s] swipe on portrait fr apostrophe 24 gestures 25s swipes ended 0 worst lateness 3 ms
+[  730s] swipe on portrait fr merci 16 gestures 14s swipes ended 16 worst lateness 2 ms
+[  870s] swipe on portrait en corpus 40 gestures 124s swipes ended 0 worst lateness 7 ms
+[  908s] fixes on, strip hit test on portrait fr held 18 gestures 21s swipes ended 0 worst lateness 4 ms
+[  918s] drawn keys against labels fr landscape worst 2.2 px
+[ 1059s] swipe off landscape fr corpus 40 gestures 129s swipes ended 0 worst lateness 6 ms
+[ 1070s] swipe off landscape fr roll 12 gestures 11s swipes ended 0 worst lateness 3 ms
+[ 1113s] swipe off landscape fr sweep 205 gestures 43s swipes ended 0 worst lateness 3 ms
+[ 1135s] swipe off landscape fr held 18 gestures 21s swipes ended 0 worst lateness 3 ms
+[ 1160s] swipe off landscape fr apostrophe 24 gestures 25s swipes ended 0 worst lateness 4 ms
+[ 1166s] drawn keys against labels en landscape worst 2.0 px
+[ 1303s] swipe off landscape en corpus 40 gestures 124s swipes ended 0 worst lateness 11 ms
+[ 1448s] swipe on landscape fr corpus 40 gestures 129s swipes ended 0 worst lateness 9 ms
+[ 1459s] swipe on landscape fr roll 12 gestures 11s swipes ended 0 worst lateness 3 ms
+[ 1502s] swipe on landscape fr sweep 205 gestures 43s swipes ended 0 worst lateness 5 ms
+[ 1524s] swipe on landscape fr held 18 gestures 22s swipes ended 0 worst lateness 5 ms
+[ 1549s] swipe on landscape fr apostrophe 24 gestures 25s swipes ended 0 worst lateness 2 ms
+[ 1564s] swipe on landscape fr merci 16 gestures 15s swipes ended 16 worst lateness 4 ms
+[ 1704s] swipe on landscape en corpus 40 gestures 124s swipes ended 0 worst lateness 10 ms
+[ 1742s] fixes on, strip hit test on landscape fr held 18 gestures 22s swipes ended 0 worst lateness 2 ms
+[ 1742s] crashes none
+[ 1742s] ALL DONE pr cut short: []
+[ 1742s] restoring
+[ 1746s] restored: settings True size True density True prefs True apk True

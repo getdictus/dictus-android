@@ -1,0 +1,416 @@
+
+# develop
+
+## doubles, portrait
+  swipes ended during doubles fr: 0
+  doubles/nous avons reserve une table pour quatre personnes: {'nous avons reserve une table pour quatre personnes': 4, 'nous avons reserve une table pour quatre persones': 2}
+  doubles/le medecin peut me recevoir lundi en fin de journee: {'le medecin peut me recevoir lundi en fin de journe': 5, 'le medecin peut me recevoir lundi en fin de journee': 1}
+
+## fixes on, strip hit test off, landscape
+  swipes ended during held fr: 0
+  held/in place: {'e': 2}
+  held/lower on the key: {'e': 2}
+  held/two rows lower: {'e': 2}
+  held/up on the strip, -2 key: {'é': 2}
+  held/up on the strip, -1 key: {'è': 2}
+  held/up on the strip, +0 key: {'e': 2}
+  held/up on the strip, +1 key: {'ė': 2}
+  held/up on the strip, +2 key: {'e': 2}
+  held/up on the strip, +3 key: {'e': 2}
+
+## fixes on, strip hit test off, portrait
+  swipes ended during held fr: 0
+  held/in place: {'e': 2}
+  held/lower on the key: {'e': 2}
+  held/two rows lower: {'e': 2}
+  held/up on the strip, -2 key: {'è': 2}
+  held/up on the strip, -1 key: {'ê': 2}
+  held/up on the strip, +0 key: {'ë': 2}
+  held/up on the strip, +1 key: {'ę': 2}
+  held/up on the strip, +2 key: {'ė': 2}
+  held/up on the strip, +3 key: {'ē': 2}
+
+## fixes on, strip hit test on, landscape
+  swipes ended during held fr: 0
+  held/in place: {'e': 2}
+  held/lower on the key: {'e': 2}
+  held/two rows lower: {'e': 2}
+  held/up on the strip, -2 key: {'é': 2}
+  held/up on the strip, -1 key: {'è': 2}
+  held/up on the strip, +0 key: {'e': 2}
+  held/up on the strip, +1 key: {'ė': 2}
+  held/up on the strip, +2 key: {'ē': 2}
+  held/up on the strip, +3 key: {'e': 2}
+
+## fixes on, strip hit test on, portrait
+  swipes ended during held fr: 0
+  held/in place: {'e': 2}
+  held/lower on the key: {'e': 2}
+  held/two rows lower: {'e': 2}
+  held/up on the strip, -2 key: {'é': 2}
+  held/up on the strip, -1 key: {'è': 2}
+  held/up on the strip, +0 key: {'è': 2}
+  held/up on the strip, +1 key: {'ê': 2}
+  held/up on the strip, +2 key: {'ë': 2}
+  held/up on the strip, +3 key: {'ę': 2}
+
+## swipe off, landscape
+  swipes ended during corpus fr: 0
+  swipes ended during roll fr: 0
+  swipes ended during sweep fr: 0
+  swipes ended during held fr: 0
+  swipes ended during apostrophe fr: 0
+  swipes ended during corpus en: 0
+  corpus fr taps: 801 keys, 0 doubled, 0 lost, 0 sentences wrong
+  corpus fr roll: 801 keys, 303 doubled, 3 lost, 20 sentences wrong
+  corpus en taps: 766 keys, 0 doubled, 0 lost, 0 sentences wrong
+  corpus en roll: 766 keys, 414 doubled, 1 lost, 20 sentences wrong
+  r and t: 21 px, 0 not one letter   [-20..-2] r  [+0..+20] t
+  f and g: 21 px, 0 not one letter   [-20..-2] f  [+0..+20] g
+  c and v: 21 px, 0 not one letter   [-20..-2] c  [+0..+20] v
+  r over f: 21 px, 0 not one letter   [-20..-2] r  [+0..+20] f
+  f over x: 21 px, 0 not one letter   [-20..-2] f  [+0..+20] x
+  roll/ert: {'errt': 4}
+  roll/er: {'er': 4}
+  roll/une tres belle terre: {'unne ttrress bbeelle tteerre': 1, 'unee ttreess bbeellee tterrre': 1, 'unne ttreess beellee tteerrre': 1, 'unne ttreess beellee tteerre': 1}
+  held/in place: {'e': 2}
+  held/lower on the key: {'ë': 2}
+  held/two rows lower: {'ë': 2}
+  held/up on the strip, -2 key: {'é': 2}
+  held/up on the strip, -1 key: {'è': 2}
+  held/up on the strip, +0 key: {'ë': 2}
+  held/up on the strip, +1 key: {'ė': 2}
+  held/up on the strip, +2 key: {'e': 2}
+  held/up on the strip, +3 key: {'e': 2}
+  apostrophe/c then the border: {'c⏎': 3}
+  apostrophe/l then the border: {'l⏎': 3}
+  apostrophe/qu then the border: {'qu⏎': 3}
+  apostrophe/jusqu then the border: {'jusqu⏎': 3}
+  apostrophe/bonjour then the border: {'bonjour⏎': 3}
+  apostrophe/x then the border: {'x⏎': 3}
+  apostrophe/c then the middle of Return: {'c⏎': 3}
+  apostrophe/bonjour then the middle of Return: {'bonjour⏎': 3}
+
+## swipe off, portrait
+  swipes ended during corpus fr: 0
+  swipes ended during roll fr: 0
+  swipes ended during sweep fr: 0
+  swipes ended during held fr: 0
+  swipes ended during apostrophe fr: 0
+  swipes ended during corpus en: 0
+  corpus fr taps: 801 keys, 0 doubled, 2 lost, 2 sentences wrong
+  corpus fr roll: 801 keys, 389 doubled, 9 lost, 20 sentences wrong
+  corpus en taps: 766 keys, 0 doubled, 0 lost, 0 sentences wrong
+  corpus en roll: 766 keys, 448 doubled, 0 lost, 20 sentences wrong
+  r and t: 21 px, 0 not one letter   [-20..+0] r  [+2..+20] t
+  f and g: 21 px, 0 not one letter   [-20..+0] f  [+2..+20] g
+  c and v: 21 px, 0 not one letter   [-20..+0] c  [+2..+20] v
+  r over f: 21 px, 0 not one letter   [-20..-2] r  [+0..+20] f
+  f over x: 21 px, 0 not one letter   [-20..-2] f  [+0..+20] x
+  roll/ert: {'ert': 1, 'errt': 3}
+  roll/er: {'er': 4}
+  roll/une tres belle terre: {'unnee ttrreess bbeellee tteerre': 1, 'unnee ttrress bbeellle tteerre': 1, 'unnee ttrees bbeellee teerre': 1, 'unnee ttrreess bbeellle tteerrre': 1}
+  held/in place: {'e': 2}
+  held/lower on the key: {'ë': 2}
+  held/two rows lower: {'ë': 2}
+  held/up on the strip, -2 key: {'é': 2}
+  held/up on the strip, -1 key: {'è': 2}
+  held/up on the strip, +0 key: {'ë': 2}
+  held/up on the strip, +1 key: {'ė': 2}
+  held/up on the strip, +2 key: {'ē': 2}
+  held/up on the strip, +3 key: {'e': 2}
+  apostrophe/c then the border: {'c⏎': 3}
+  apostrophe/l then the border: {'l⏎': 3}
+  apostrophe/qu then the border: {'qu⏎': 3}
+  apostrophe/jusqu then the border: {'jusqu⏎': 3}
+  apostrophe/bonjour then the border: {'bonjour⏎': 3}
+  apostrophe/x then the border: {'x⏎': 3}
+  apostrophe/c then the middle of Return: {'c⏎': 3}
+  apostrophe/bonjour then the middle of Return: {'bonjour⏎': 3}
+
+## swipe on, landscape
+  swipes ended during corpus fr: 0
+  swipes ended during roll fr: 0
+  swipes ended during sweep fr: 0
+  swipes ended during held fr: 0
+  swipes ended during apostrophe fr: 0
+  swipes ended during merci fr: 16
+  swipes ended during corpus en: 0
+  corpus fr taps: 801 keys, 0 doubled, 0 lost, 0 sentences wrong
+  corpus fr roll: 801 keys, 343 doubled, 1 lost, 20 sentences wrong
+  corpus en taps: 766 keys, 0 doubled, 1 lost, 1 sentences wrong
+  corpus en roll: 766 keys, 408 doubled, 0 lost, 20 sentences wrong
+  r and t: 21 px, 0 not one letter   [-20..-2] r  [+0..+20] t
+  f and g: 21 px, 0 not one letter   [-20..-2] f  [+0..+20] g
+  c and v: 21 px, 0 not one letter   [-20..-2] c  [+0..+20] v
+  r over f: 21 px, 0 not one letter   [-20..-2] r  [+0..+20] f
+  f over x: 21 px, 0 not one letter   [-20..-2] f  [+0..+20] x
+  roll/ert: {'errt': 3, 'ert': 1}
+  roll/er: {'er': 4}
+  roll/une tres belle terre: {'unne ttrees bbeelle tterrre': 1, 'unee ttress bbelle tterrre': 1, 'unee ttrees bbelle tteerre': 1, 'unne ttrees bbelllee tterre': 1}
+  held/in place: {'e': 2}
+  held/lower on the key: {'ë': 2}
+  held/two rows lower: {'ë': 2}
+  held/up on the strip, -2 key: {'e': 2}
+  held/up on the strip, -1 key: {'é': 2}
+  held/up on the strip, +0 key: {'ë': 2}
+  held/up on the strip, +1 key: {'e': 2}
+  held/up on the strip, +2 key: {'e': 2}
+  held/up on the strip, +3 key: {'e': 2}
+  apostrophe/c then the border: {'c⏎': 3}
+  apostrophe/l then the border: {'l⏎': 3}
+  apostrophe/qu then the border: {'qu⏎': 3}
+  apostrophe/jusqu then the border: {'jusqu⏎': 3}
+  apostrophe/bonjour then the border: {'bonjour⏎': 3}
+  apostrophe/x then the border: {'x⏎': 3}
+  apostrophe/c then the middle of Return: {'c⏎': 3}
+  apostrophe/bonjour then the middle of Return: {'bonjour⏎': 3}
+  merci/fast: {'merci': 8}
+  merci/120 Hz: {'merci': 8}
+
+## swipe on, portrait
+  swipes ended during corpus fr: 0
+  swipes ended during roll fr: 0
+  swipes ended during sweep fr: 0
+  swipes ended during held fr: 0
+  swipes ended during apostrophe fr: 0
+  swipes ended during merci fr: 16
+  swipes ended during corpus en: 0
+  corpus fr taps: 801 keys, 0 doubled, 1 lost, 1 sentences wrong
+  corpus fr roll: 801 keys, 439 doubled, 2 lost, 20 sentences wrong
+  corpus en taps: 766 keys, 0 doubled, 0 lost, 0 sentences wrong
+  corpus en roll: 766 keys, 512 doubled, 3 lost, 20 sentences wrong
+  r and t: 21 px, 0 not one letter   [-20..+0] r  [+2..+20] t
+  f and g: 21 px, 0 not one letter   [-20..+0] f  [+2..+20] g
+  c and v: 21 px, 0 not one letter   [-20..+0] c  [+2..+20] v
+  r over f: 21 px, 0 not one letter   [-20..-2] r  [+0..+20] f
+  f over x: 21 px, 0 not one letter   [-20..-2] f  [+0..+20] x
+  roll/ert: {'ert': 1, 'errt': 3}
+  roll/er: {'er': 4}
+  roll/une tres belle terre: {'unnee ttrees bbeelllee tterrre': 1, 'unnee ttreess bbeellee teerrre': 1, 'unnee ttreess bbeelllee teerrre': 1, 'unnee trreess bbeellle tteerrre': 1}
+  held/in place: {'e': 2}
+  held/lower on the key: {'ë': 2}
+  held/two rows lower: {'ë': 2}
+  held/up on the strip, -2 key: {'é': 2}
+  held/up on the strip, -1 key: {'è': 2}
+  held/up on the strip, +0 key: {'ë': 2}
+  held/up on the strip, +1 key: {'ė': 2}
+  held/up on the strip, +2 key: {'ē': 2}
+  held/up on the strip, +3 key: {'e': 2}
+  apostrophe/c then the border: {'c⏎': 3}
+  apostrophe/l then the border: {'l⏎': 3}
+  apostrophe/qu then the border: {'qu⏎': 3}
+  apostrophe/jusqu then the border: {'jusqu⏎': 3}
+  apostrophe/bonjour then the border: {'bonjour⏎': 3}
+  apostrophe/x then the border: {'x⏎': 3}
+  apostrophe/c then the middle of Return: {'c⏎': 3}
+  apostrophe/bonjour then the middle of Return: {'bonjour⏎': 3}
+  merci/fast: {'merci': 8}
+  merci/120 Hz: {'merci': 8}
+
+# pr
+
+## again, swipe off, landscape
+  swipes ended during corpus en: 0
+  corpus en taps: 766 keys, 0 doubled, 0 lost, 0 sentences wrong
+  corpus en roll: 766 keys, 0 doubled, 0 lost, 0 sentences wrong
+
+## again, swipe on, landscape
+  swipes ended during corpus en: 0
+  corpus en taps: 766 keys, 0 doubled, 0 lost, 0 sentences wrong
+  corpus en roll: 766 keys, 0 doubled, 0 lost, 0 sentences wrong
+
+## doubles, portrait
+  swipes ended during doubles fr: 0
+  doubles/nous avons reserve une table pour quatre personnes: {'nous avons reserve une table pour quatre personnes': 5, 'nous avons reserve une table pour quatre persones': 1}
+  doubles/le medecin peut me recevoir lundi en fin de journee: {'le medecin peut me recevoir lundi en fin de journe': 3, 'le medecin peut me recevoir lundi en fin de journee': 3}
+
+## fixes on, strip hit test on, landscape
+  swipes ended during held fr: 0
+  held/in place: {'e': 2}
+  held/lower on the key: {'e': 2}
+  held/two rows lower: {'e': 2}
+  held/up on the strip, -2 key: {'é': 2}
+  held/up on the strip, -1 key: {'è': 2}
+  held/up on the strip, +0 key: {'e': 2}
+  held/up on the strip, +1 key: {'ė': 2}
+  held/up on the strip, +2 key: {'ē': 2}
+  held/up on the strip, +3 key: {'e': 2}
+
+## fixes on, strip hit test on, portrait
+  swipes ended during held fr: 0
+  held/in place: {'e': 2}
+  held/lower on the key: {'e': 2}
+  held/two rows lower: {'e': 2}
+  held/up on the strip, -2 key: {'é': 2}
+  held/up on the strip, -1 key: {'è': 2}
+  held/up on the strip, +0 key: {'è': 2}
+  held/up on the strip, +1 key: {'ê': 2}
+  held/up on the strip, +2 key: {'ë': 2}
+  held/up on the strip, +3 key: {'ę': 2}
+
+## swipe off, landscape
+  swipes ended during corpus fr: 0
+  swipes ended during roll fr: 0
+  swipes ended during sweep fr: 0
+  swipes ended during held fr: 0
+  swipes ended during apostrophe fr: 0
+  swipes ended during corpus en: 0
+  corpus fr taps: 801 keys, 0 doubled, 0 lost, 0 sentences wrong
+  corpus fr roll: 801 keys, 0 doubled, 0 lost, 0 sentences wrong
+  corpus en taps: 766 keys, 0 doubled, 137 lost, 20 sentences wrong
+  corpus en roll: 766 keys, 0 doubled, 137 lost, 20 sentences wrong
+  r and t: 41 px, 0 not one letter   [-20..-2] r  [-1..+20] t
+  f and g: 41 px, 0 not one letter   [-20..-2] f  [-1..+20] g
+  c and v: 41 px, 0 not one letter   [-20..-2] c  [-1..+20] v
+  r over f: 41 px, 0 not one letter   [-20..-1] r  [+0..+20] f
+  f over x: 41 px, 0 not one letter   [-20..-2] f  [-1..+20] x
+  roll/ert: {'ert': 4}
+  roll/er: {'er': 4}
+  roll/une tres belle terre: {'une tres belle terre': 4}
+  held/in place: {'e': 2}
+  held/lower on the key: {'e': 2}
+  held/two rows lower: {'e': 2}
+  held/up on the strip, -2 key: {'é': 2}
+  held/up on the strip, -1 key: {'è': 2}
+  held/up on the strip, +0 key: {'e': 2}
+  held/up on the strip, +1 key: {'ė': 2}
+  held/up on the strip, +2 key: {'e': 2}
+  held/up on the strip, +3 key: {'e': 2}
+  apostrophe/c then the border: {"c'": 3}
+  apostrophe/l then the border: {"l'": 3}
+  apostrophe/qu then the border: {"qu'": 3}
+  apostrophe/jusqu then the border: {"jusqu'": 3}
+  apostrophe/bonjour then the border: {'bonjour⏎': 3}
+  apostrophe/x then the border: {'x⏎': 3}
+  apostrophe/c then the middle of Return: {'c⏎': 3}
+  apostrophe/bonjour then the middle of Return: {'bonjour⏎': 3}
+
+## swipe off, portrait
+  swipes ended during corpus fr: 0
+  swipes ended during roll fr: 0
+  swipes ended during sweep fr: 0
+  swipes ended during held fr: 0
+  swipes ended during apostrophe fr: 0
+  swipes ended during corpus en: 0
+  corpus fr taps: 801 keys, 0 doubled, 1 lost, 1 sentences wrong
+  corpus fr roll: 801 keys, 0 doubled, 3 lost, 3 sentences wrong
+  corpus en taps: 766 keys, 0 doubled, 0 lost, 0 sentences wrong
+  corpus en roll: 766 keys, 0 doubled, 0 lost, 0 sentences wrong
+  r and t: 41 px, 0 not one letter   [-20..+1] r  [+2..+20] t
+  f and g: 41 px, 0 not one letter   [-20..+1] f  [+2..+20] g
+  c and v: 41 px, 0 not one letter   [-20..+1] c  [+2..+20] v
+  r over f: 41 px, 0 not one letter   [-20..-1] r  [+0..+20] f
+  f over x: 41 px, 0 not one letter   [-20..-1] f  [+0..+20] x
+  roll/ert: {'ert': 4}
+  roll/er: {'er': 4}
+  roll/une tres belle terre: {'une tres belle terre': 4}
+  held/in place: {'e': 2}
+  held/lower on the key: {'e': 2}
+  held/two rows lower: {'e': 2}
+  held/up on the strip, -2 key: {'é': 2}
+  held/up on the strip, -1 key: {'è': 2}
+  held/up on the strip, +0 key: {'ë': 2}
+  held/up on the strip, +1 key: {'ė': 2}
+  held/up on the strip, +2 key: {'ē': 2}
+  held/up on the strip, +3 key: {'e': 2}
+  apostrophe/c then the border: {"c'": 3}
+  apostrophe/l then the border: {"l'": 3}
+  apostrophe/qu then the border: {"qu'": 3}
+  apostrophe/jusqu then the border: {"jusqu'": 3}
+  apostrophe/bonjour then the border: {'bonjour⏎': 3}
+  apostrophe/x then the border: {'x⏎': 3}
+  apostrophe/c then the middle of Return: {'c⏎': 3}
+  apostrophe/bonjour then the middle of Return: {'bonjour⏎': 3}
+
+## swipe on, landscape
+  swipes ended during corpus fr: 0
+  swipes ended during roll fr: 0
+  swipes ended during sweep fr: 0
+  swipes ended during held fr: 0
+  swipes ended during apostrophe fr: 0
+  swipes ended during merci fr: 16
+  swipes ended during corpus en: 0
+  corpus fr taps: 801 keys, 0 doubled, 0 lost, 0 sentences wrong
+  corpus fr roll: 801 keys, 0 doubled, 0 lost, 0 sentences wrong
+  corpus en taps: 766 keys, 0 doubled, 137 lost, 20 sentences wrong
+  corpus en roll: 766 keys, 0 doubled, 137 lost, 20 sentences wrong
+  r and t: 41 px, 0 not one letter   [-20..-2] r  [-1..+20] t
+  f and g: 41 px, 0 not one letter   [-20..-2] f  [-1..+20] g
+  c and v: 41 px, 0 not one letter   [-20..-2] c  [-1..+20] v
+  r over f: 41 px, 0 not one letter   [-20..-1] r  [+0..+20] f
+  f over x: 41 px, 0 not one letter   [-20..-2] f  [-1..+20] x
+  roll/ert: {'ert': 4}
+  roll/er: {'er': 4}
+  roll/une tres belle terre: {'une tres belle terre': 4}
+  held/in place: {'e': 2}
+  held/lower on the key: {'e': 2}
+  held/two rows lower: {'e': 2}
+  held/up on the strip, -2 key: {'e': 2}
+  held/up on the strip, -1 key: {'é': 2}
+  held/up on the strip, +0 key: {'e': 2}
+  held/up on the strip, +1 key: {'e': 2}
+  held/up on the strip, +2 key: {'e': 2}
+  held/up on the strip, +3 key: {'e': 2}
+  apostrophe/c then the border: {"c'": 3}
+  apostrophe/l then the border: {"l'": 3}
+  apostrophe/qu then the border: {"qu'": 3}
+  apostrophe/jusqu then the border: {"jusqu'": 3}
+  apostrophe/bonjour then the border: {'bonjour⏎': 3}
+  apostrophe/x then the border: {'x⏎': 3}
+  apostrophe/c then the middle of Return: {'c⏎': 3}
+  apostrophe/bonjour then the middle of Return: {'bonjour⏎': 3}
+  merci/fast: {'merci': 8}
+  merci/120 Hz: {'merci': 8}
+
+## swipe on, portrait
+  swipes ended during corpus fr: 0
+  swipes ended during roll fr: 0
+  swipes ended during sweep fr: 0
+  swipes ended during held fr: 0
+  swipes ended during apostrophe fr: 0
+  swipes ended during merci fr: 16
+  swipes ended during corpus en: 0
+  corpus fr taps: 801 keys, 0 doubled, 2 lost, 2 sentences wrong
+  corpus fr roll: 801 keys, 0 doubled, 2 lost, 2 sentences wrong
+  corpus en taps: 766 keys, 0 doubled, 0 lost, 0 sentences wrong
+  corpus en roll: 766 keys, 0 doubled, 0 lost, 0 sentences wrong
+  r and t: 41 px, 0 not one letter   [-20..+1] r  [+2..+20] t
+  f and g: 41 px, 0 not one letter   [-20..+1] f  [+2..+20] g
+  c and v: 41 px, 0 not one letter   [-20..+1] c  [+2..+20] v
+  r over f: 41 px, 0 not one letter   [-20..-1] r  [+0..+20] f
+  f over x: 41 px, 0 not one letter   [-20..-1] f  [+0..+20] x
+  roll/ert: {'ert': 4}
+  roll/er: {'er': 4}
+  roll/une tres belle terre: {'une tres belle terre': 4}
+  held/in place: {'e': 2}
+  held/lower on the key: {'e': 2}
+  held/two rows lower: {'e': 2}
+  held/up on the strip, -2 key: {'è': 2}
+  held/up on the strip, -1 key: {'ê': 2}
+  held/up on the strip, +0 key: {'ë': 2}
+  held/up on the strip, +1 key: {'ę': 2}
+  held/up on the strip, +2 key: {'ė': 2}
+  held/up on the strip, +3 key: {'ē': 2}
+  apostrophe/c then the border: {"c'": 3}
+  apostrophe/l then the border: {"l'": 3}
+  apostrophe/qu then the border: {"qu'": 3}
+  apostrophe/jusqu then the border: {"jusqu'": 3}
+  apostrophe/bonjour then the border: {'bonjour⏎': 3}
+  apostrophe/x then the border: {'x⏎': 3}
+  apostrophe/c then the middle of Return: {'c⏎': 3}
+  apostrophe/bonjour then the middle of Return: {'bonjour⏎': 3}
+  merci/fast: {'merci': 8}
+  merci/120 Hz: {'merci': 8}
+
+## upgrade 1, develop with the setting at false, portrait
+  swipes ended during roll fr: 0
+  roll/ert: {'errt': 4}
+  roll/er: {'er': 4}
+  roll/une tres belle terre: {'unne ttrees beellee tterre': 1, 'unne ttrress beellee tterrre': 1, 'unne ttrres bbeellee tteerre': 1, 'unne ttress bbeellee tterre': 1}
+
+## upgrade 2, the PR installed over it, portrait
+  swipes ended during roll fr: 0
+  roll/ert: {'ert': 4}
+  roll/er: {'er': 4}
+  roll/une tres belle terre: {'une tres belle terre': 4}

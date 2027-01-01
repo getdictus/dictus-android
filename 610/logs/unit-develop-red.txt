@@ -1,0 +1,17 @@
+28 tests completed, 14 failed
+BUILD FAILED in 40s
+DefaultTypingFixesTest > a debug build that never wrote the old switch FAILED
+DefaultTypingFixesTest > a debug build with the old switch off FAILED
+DefaultTypingFixesTest > a release that never wrote the old switch FAILED
+DefaultTypingFixesTest > a release with the old switch off FAILED
+DefaultTypingFixesTest > a release with the old switch on FAILED
+HeldLetterReleaseTest > a letter held past its accents and released lower on its key is typed FAILED
+HeldLetterReleaseTest > a letter held past its accents and released two rows lower is typed FAILED
+> Task :ime:testDebugUnitTest FAILED
+TwoThumbCorpusTest > landscape, swipe typing off, the bench corpus is typed as meant FAILED
+TwoThumbCorpusTest > landscape, swipe typing on, the bench corpus is typed as meant FAILED
+TwoThumbCorpusTest > portrait, swipe typing off, the bench corpus is typed as meant FAILED
+TwoThumbCorpusTest > portrait, swipe typing on, the bench corpus is typed as meant FAILED
+TwoThumbRollTest > an overlapping roll types each letter once FAILED
+TwoThumbRollTest > the first thumb trembling while the second is down types each letter once FAILED
+TwoThumbRollTest > three overlapping fingers type each letter once FAILED
