@@ -510,8 +510,11 @@ class DictusImeService : LifecycleInputMethodService() {
     private val _suggestionCapsulesEnabled = MutableStateFlow(false)
     // iOS light keyboard colors (#498): off unless its debug switch is on in a debuggable build.
     private val _lightKeyboardIosColors = MutableStateFlow(false)
+    // Empty with a selection or in a field without suggestions (address, password): Return is then Return.
     private val apostropheReturnTaps = ApostropheReturnTaps {
-        currentInputConnection?.getTextBeforeCursor(APOSTROPHE_RETURN_CONTEXT, 0) ?: ""
+        ImeServicePrivacyPolicy.readEditorContextIfEligible(isCurrentEditorSuggestionEligible && isEditorSelectionCollapsed, "") {
+            currentInputConnection?.getTextBeforeCursor(APOSTROPHE_RETURN_CONTEXT, 0) ?: ""
+        }
     }
 
     // One-tap Paste (#420): off unless its setting is on. Only markers and a time are kept, in
