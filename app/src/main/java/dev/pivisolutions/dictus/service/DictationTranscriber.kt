@@ -2,6 +2,7 @@ package dev.pivisolutions.dictus.service
 
 import dev.pivisolutions.dictus.core.logging.DictationTrace
 import dev.pivisolutions.dictus.core.logging.PrivacySafeLog
+import dev.pivisolutions.dictus.core.numbers.SpokenNumbers
 import dev.pivisolutions.dictus.core.preferences.TranscriptionLanguage
 import dev.pivisolutions.dictus.core.service.DictationSource
 import dev.pivisolutions.dictus.core.service.TranscriptionOutcome
@@ -134,18 +135,21 @@ internal class DictationTranscriber(
                 return TranscriptionOutcome.Failed
             }
 
-            // Drop non-speech tags (#161), apply the vocabulary (#203), remove hesitation sounds
-            // (#582), convert spoken punctuation cues and French spacing (#569), then post-process
-            // (trim + trailing punctuation/space). The debug log keeps the engine's own text, as
-            // iOS keeps `engineRaw` beside the corrected one.
+            // Drop non-speech tags (#161), apply the vocabulary (#203), write spoken numbers in digits
+            // (#574), remove hesitation sounds (#582), convert spoken punctuation cues and French
+            // spacing (#569), then post-process (trim + trailing punctuation/space). The debug log
+            // keeps the engine's own text, as iOS keeps `engineRaw` beside the corrected one.
             val vocabulary = correctVocabulary(NonSpeechMarkers.spokenText(transcript.text))
             val language = if (honoursLanguage(providerId) && dictation.sttLanguage != TranscriptionLanguage.AUTO) {
                 dictation.sttLanguage
             } else {
                 TranscriptLanguage.of(vocabulary.text) ?: dictation.keyboardLanguage
             }
-            val spokenText = HesitationSounds.removed(vocabulary.text, language, vocabulary.writtenRanges)
-            val punctuatedText = SpokenPunctuation.apply(spokenText, dictation.sttLanguage)
+            val numbers = SpokenNumbers.outcome(vocabulary.text, language, vocabulary.writtenRanges)
+            Timber.i(PrivacySafeLog.spokenNumbers(language, before = vocabulary.text, after = numbers.text))
+            val spoken = HesitationSounds.outcome(numbers.text, language, numbers.protected, numbers.written)
+            val punctuatedText =
+                SpokenPunctuation.apply(spoken.text, dictation.sttLanguage, numbers = spoken.numbers, said = vocabulary.text)
             val processedText = TextPostProcessor.process(punctuatedText)
             Timber.d("%s, t+=%dms", PrivacySafeLog.transcriptionProcessed(transcript.text, processedText), DictationTrace.elapsedMs())
             val timings = Timings(
@@ -169,7 +173,9 @@ internal class DictationTranscriber(
             )
             if (outcome is TranscriptionOutcome.Transcribed) {
                 lastTranscription.save(outcome.text)
-                recordInTally(outcome.text, samples.size)
+                // The text before the number pass, as iOS: « mille soixante-cinq » is as many words
+                // dictated whatever the transcript writes.
+                recordInTally(vocabulary.text, samples.size)
             }
             if (outcome == TranscriptionOutcome.NoWordsDetected) {
                 Timber.i("confirmAndTranscribe: no words detected, nothing saved")
