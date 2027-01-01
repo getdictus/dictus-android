@@ -1,0 +1,72 @@
+before, 429817a6	text	c	0	text=c' action=false reads=5
+before, 429817a6	text	c	1	text=c' action=false reads=5
+before, 429817a6	text	c	2	text=c' action=false reads=5
+before, 429817a6	text	l	0	text=l' action=false reads=5
+before, 429817a6	text	l	1	text=l' action=false reads=5
+before, 429817a6	text	l	2	text=l' action=false reads=5
+before, 429817a6	text	qu	0	text=qu' action=false reads=5
+before, 429817a6	text	qu	1	text=qu' action=false reads=5
+before, 429817a6	text	qu	2	text=qu' action=false reads=5
+before, 429817a6	text	c[hat]	0	text=chat action=false reads=1
+before, 429817a6	text	c[hat]	1	text=chat action=false reads=1
+before, 429817a6	text	c[hat]	2	text=chat action=false reads=1
+before, 429817a6	text	l[hat]	0	text=lhat action=false reads=1
+before, 429817a6	text	l[hat]	1	text=lhat action=false reads=1
+before, 429817a6	text	l[hat]	2	text=lhat action=false reads=1
+before, 429817a6	text	qu[hat]	0	text=quhat action=false reads=1
+before, 429817a6	text	qu[hat]	1	text=quhat action=false reads=1
+before, 429817a6	text	qu[hat]	2	text=quhat action=false reads=1
+before, 429817a6	uri	c	0	text=c' action=false reads=1
+before, 429817a6	uri	c	1	text=c' action=false reads=1
+before, 429817a6	uri	c	2	text=c' action=false reads=1
+before, 429817a6	uri	l	0	text=l' action=false reads=1
+before, 429817a6	uri	l	1	text=l' action=false reads=1
+before, 429817a6	uri	l	2	text=l' action=false reads=1
+before, 429817a6	uri	qu	0	text=qu' action=false reads=1
+before, 429817a6	uri	qu	1	text=qu' action=false reads=1
+before, 429817a6	uri	qu	2	text=qu' action=false reads=1
+before, 429817a6	password	c	0	text=c' action=false reads=1
+before, 429817a6	password	c	1	text=c' action=false reads=1
+before, 429817a6	password	c	2	text=c' action=false reads=1
+before, 429817a6	password	l	0	text=l' action=false reads=1
+before, 429817a6	password	l	1	text=l' action=false reads=1
+before, 429817a6	password	l	2	text=l' action=false reads=1
+before, 429817a6	password	qu	0	text=qu' action=false reads=1
+before, 429817a6	password	qu	1	text=qu' action=false reads=1
+before, 429817a6	password	qu	2	text=qu' action=false reads=1
+after, this fix	text	c	0	text=c' action=false reads=5
+after, this fix	text	c	1	text=c' action=false reads=5
+after, this fix	text	c	2	text=c' action=false reads=5
+after, this fix	text	l	0	text=l' action=false reads=5
+after, this fix	text	l	1	text=l' action=false reads=5
+after, this fix	text	l	2	text=l' action=false reads=5
+after, this fix	text	qu	0	text=qu' action=false reads=5
+after, this fix	text	qu	1	text=qu' action=false reads=5
+after, this fix	text	qu	2	text=qu' action=false reads=5
+after, this fix	text	c[hat]	0	text=c⏎ action=false reads=2
+after, this fix	text	c[hat]	1	text=c⏎ action=false reads=2
+after, this fix	text	c[hat]	2	text=c⏎ action=false reads=2
+after, this fix	text	l[hat]	0	text=l⏎ action=false reads=2
+after, this fix	text	l[hat]	1	text=l⏎ action=false reads=2
+after, this fix	text	l[hat]	2	text=l⏎ action=false reads=2
+after, this fix	text	qu[hat]	0	text=qu⏎ action=false reads=2
+after, this fix	text	qu[hat]	1	text=qu⏎ action=false reads=2
+after, this fix	text	qu[hat]	2	text=qu⏎ action=false reads=2
+after, this fix	uri	c	0	text=c action=true reads=0
+after, this fix	uri	c	1	text=c action=true reads=0
+after, this fix	uri	c	2	text=c action=true reads=0
+after, this fix	uri	l	0	text=l action=true reads=0
+after, this fix	uri	l	1	text=l action=true reads=0
+after, this fix	uri	l	2	text=l action=true reads=0
+after, this fix	uri	qu	0	text=qu action=true reads=0
+after, this fix	uri	qu	1	text=qu action=true reads=0
+after, this fix	uri	qu	2	text=qu action=true reads=0
+after, this fix	password	c	0	text=c action=true reads=0
+after, this fix	password	c	1	text=c action=true reads=0
+after, this fix	password	c	2	text=c action=true reads=0
+after, this fix	password	l	0	text=l action=true reads=0
+after, this fix	password	l	1	text=l action=true reads=0
+after, this fix	password	l	2	text=l action=true reads=0
+after, this fix	password	qu	0	text=qu action=true reads=0
+after, this fix	password	qu	1	text=qu action=true reads=0
+after, this fix	password	qu	2	text=qu action=true reads=0

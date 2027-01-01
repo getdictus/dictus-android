@@ -10,3 +10,10 @@ Measured on an emulator (Android 15, 1080 x 2280), not on a real phone. `develop
 - In the held-letter section, the accent strip sometimes sits one key further for the same slide, on both versions. At the ends of the strip the slide types the letter.
 - `unit/`: the unit test corpus on both versions. `logs/`: the sessions, and the test runs.
 - `tools/`: the injector, the field and the script. `REPO` and `WORK` stand for local folders.
+
+## Return's border with text selected, or in an address or password field
+
+Added after the review, in `return-border/`: `429817a6` (same keyboard code as `7c7983f8`) beside `6bc3f509`, portrait, swipe typing off, three taps per case.
+
+- `return-border.tsv`: version, field, text (`[hat]` is selected), try, then the field's text, whether its action ran, and how many times the keyboard read the text before the cursor during the tap.
+- `unit.txt`: the four new tests, 3 of 4 red on `7c7983f8`, then green.

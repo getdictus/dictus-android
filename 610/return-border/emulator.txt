@@ -1,0 +1,31 @@
+[   16s] installed before, 429817a6
+[   23s] drawn keys against labels fr portrait worst 1.4 px
+[   30s] before, 429817a6 | text | c | 0 | text=c' action=false reads=5
+[   35s] before, 429817a6 | text | l | 0 | text=l' action=false reads=5
+[   39s] before, 429817a6 | text | qu | 0 | text=qu' action=false reads=5
+[   44s] before, 429817a6 | text | c[hat] | 0 | text=chat action=false reads=1
+[   49s] before, 429817a6 | text | l[hat] | 0 | text=lhat action=false reads=1
+[   53s] before, 429817a6 | text | qu[hat] | 0 | text=quhat action=false reads=1
+[   58s] before, 429817a6 | uri | c | 0 | text=c' action=false reads=1
+[   62s] before, 429817a6 | uri | l | 0 | text=l' action=false reads=1
+[   67s] before, 429817a6 | uri | qu | 0 | text=qu' action=false reads=1
+[   72s] before, 429817a6 | password | c | 0 | text=c' action=false reads=1
+[   76s] before, 429817a6 | password | l | 0 | text=l' action=false reads=1
+[   81s] before, 429817a6 | password | qu | 0 | text=qu' action=false reads=1
+[   85s] installed after, this fix
+[   96s] after, this fix | text | c | 0 | text=c' action=false reads=5
+[  100s] after, this fix | text | l | 0 | text=l' action=false reads=5
+[  105s] after, this fix | text | qu | 0 | text=qu' action=false reads=5
+[  110s] after, this fix | text | c[hat] | 0 | text=c⏎ action=false reads=2
+[  114s] after, this fix | text | l[hat] | 0 | text=l⏎ action=false reads=2
+[  119s] after, this fix | text | qu[hat] | 0 | text=qu⏎ action=false reads=2
+[  123s] after, this fix | uri | c | 0 | text=c action=true reads=0
+[  128s] after, this fix | uri | l | 0 | text=l action=true reads=0
+[  133s] after, this fix | uri | qu | 0 | text=qu action=true reads=0
+[  137s] after, this fix | password | c | 0 | text=c action=true reads=0
+[  142s] after, this fix | password | l | 0 | text=l action=true reads=0
+[  146s] after, this fix | password | qu | 0 | text=qu action=true reads=0
+[  149s] crashes none
+[  149s] ALL DONE
+[  149s] restoring
+[  152s] restored: settings True size True density True prefs True apk True
