@@ -585,12 +585,13 @@ fun KeyButton(
     } else if (key.type == KeyType.SPACE) {
         Modifier.pointerInput(Unit) {
             coroutineScope {
-                while (isActive) {
-                    awaitPointerEventScope {
+                // One scope for every gesture, as the letters below (#609).
+                awaitPointerEventScope {
+                    while (isActive) {
                         val down = awaitPointerEvent()
-                        if (down.type != PointerEventType.Press) return@awaitPointerEventScope
+                        if (down.type != PointerEventType.Press) continue
                         val pointer = down.changes.firstOrNull { it.pressed && !it.previousPressed }
-                            ?: return@awaitPointerEventScope
+                            ?: continue
 
                         var latestPositionX = pointer.position.x
                         var latestPositionY = pointer.position.y
@@ -670,16 +671,19 @@ fun KeyButton(
         // changes accentChars (é becomes É), and restarting here dropped the letter (#423).
         Modifier.pointerInput(key.type) {
             coroutineScope {
-                while (isActive) {
-                    awaitPointerEventScope {
+                // One scope for every gesture: events that arrive outside a scope are dropped. A scope per
+                // gesture lost the second e of « journee » when its finger-down came before the handler
+                // had resumed (#609). Not awaitEachGesture, which waits for every finger to lift.
+                awaitPointerEventScope {
+                    while (isActive) {
                         // Wait for finger down
                         val down = awaitPointerEvent()
-                        if (down.type != PointerEventType.Press) return@awaitPointerEventScope
+                        if (down.type != PointerEventType.Press) continue
                         // Another finger landing reaches this key as a Press too, while its own
                         // finger is still down from a gesture that already typed: starting again
                         // there would type « errt » for an overlapping roll on e, r, t (#443).
                         val landing = down.changes.firstOrNull { it.changedToDown() }
-                            ?: return@awaitPointerEventScope
+                            ?: continue
 
                         val supportsAccentPopup =
                             (key.type == KeyType.CHARACTER || key.type == KeyType.ACCENT_ADAPTIVE) &&
