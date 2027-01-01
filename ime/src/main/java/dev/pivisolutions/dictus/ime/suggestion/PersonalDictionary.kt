@@ -75,14 +75,17 @@ class PersonalDictionary(
             prefs[PreferenceKeys.PERSONAL_DICTIONARY]?.mapTo(mutableSetOf(), ::canonicalWord).orEmpty()
 
         /**
-         * How many times a word had been deleted, and the dictionary reset, when a write was asked
-         * for. A write whose stamp has changed since is older than a deletion, and must not bring
-         * the word back.
+         * How many times a word had been deleted, and the dictionary reset, when it was typed or
+         * kept. A count or a write whose stamp has changed since is older than a deletion: the count
+         * starts over, and the write must not bring the word back.
          *
          * WHY shared by the process: the deletion comes from Settings, which holds no
          * [PersonalDictionary], and the keyboard may hold more than one. Both run in one process.
          */
         private data class Stamp(val deletions: Int, val resets: Int)
+
+        /** The stamp of a word nothing has touched in this process. */
+        private val UNTOUCHED = Stamp(deletions = 0, resets = 0)
 
         private val deletions = ConcurrentHashMap<String, Int>()
         private val resets = AtomicInteger()
@@ -92,7 +95,10 @@ class PersonalDictionary(
 
     // In-memory counter — reset on IME process restart (acceptable per spec).
     // Key is lowercased word to normalize casing.
-    private val typeCount = mutableMapOf<String, Int>()
+    private val typeCount = mutableMapOf<String, Count>()
+
+    /** [times] typed since [stamp]. */
+    private data class Count(val times: Int, val stamp: Stamp)
 
     /**
      * Set of words the user has typed at least [LEARN_THRESHOLD] times.
@@ -101,15 +107,12 @@ class PersonalDictionary(
      */
     private val _learnedWords = MutableStateFlow<Set<String>>(emptySet())
 
-    // Words learned in memory whose DataStore write has not completed yet, with the stamp of that
-    // write. All callers and the collector run on the IME main scope, so a plain map is enough.
-    private val pendingWrites = mutableMapOf<String, Stamp>()
+    // Words this dictionary was asked to keep, with the stamp of that moment. All callers and the
+    // collector run on the IME main scope, so a plain map is enough.
+    private val kept = mutableMapOf<String, Stamp>()
 
     // The learned words the store last emitted.
     private var persisted = emptySet<String>()
-
-    // The resets this dictionary has started its counts over for.
-    private var resetsSeen = resets.get()
 
     /** Thread-safe snapshot stream; StateFlow safely publishes collector updates to IO readers. */
     val learnedWords: StateFlow<Set<String>> = _learnedWords.asStateFlow()
@@ -122,27 +125,18 @@ class PersonalDictionary(
         scope.launch {
             dataStore.data.collect { prefs ->
                 // DataStore is the source of truth, so a deletion or a reset from Settings shows here.
-                // No entry at all is a reset, also when this dictionary missed the call.
                 persisted = storedWords(prefs)
-                publish(persisted, isReset = PreferenceKeys.PERSONAL_DICTIONARY !in prefs)
+                publish()
             }
         }
     }
 
     /**
-     * Makes [words] the learned words, plus those whose write is still pending, so that an
+     * The learned words: those on disk, plus those kept here and not deleted since, so that an
      * explicit rejection is not corrected again before it reaches disk.
-     *
-     * A word that disappeared starts its count over, or typing it once more would learn it again.
-     * A deletion does so for its word alone, a reset for every word, learned or not.
      */
-    private fun publish(words: Set<String>, isReset: Boolean) {
-        val next = words + pendingWrites.filter { (word, stamp) -> stamp == stamp(word) }.keys
-        val gone = _learnedWords.value - next
-        val resetsNow = resets.get()
-        if (resetsNow != resetsSeen || (isReset && gone.isNotEmpty())) typeCount.clear() else typeCount -= gone
-        resetsSeen = resetsNow
-        _learnedWords.value = next
+    private fun publish() {
+        _learnedWords.value = persisted + kept.filter { (word, stamp) -> stamp == stamp(word) }.keys
     }
 
     /**
@@ -154,9 +148,12 @@ class PersonalDictionary(
     fun recordWordTyped(word: String) {
         val canonical = canonicalWord(word)
         if (canonical.isEmpty()) return
-        val count = (typeCount[canonical] ?: 0) + 1
-        typeCount[canonical] = count
-        if (count >= LEARN_THRESHOLD) learnWord(canonical)
+        // A count from before a deletion of the word, or a reset, starts over. Checked here and not
+        // when the store changes: that comes later, or never when the reset had nothing to remove.
+        val stamp = stamp(canonical)
+        val before = typeCount[canonical]?.takeIf { it.stamp == stamp }?.times ?: 0
+        typeCount[canonical] = Count(before + 1, stamp)
+        if (before + 1 >= LEARN_THRESHOLD) learnWord(canonical)
     }
 
     /**
@@ -170,28 +167,20 @@ class PersonalDictionary(
         val canonical = canonicalWord(word)
         if (canonical.isEmpty()) return
         val stamp = stamp(canonical)
-        val pending = pendingWrites[canonical]
-        // Learned already, unless only by a write that a deletion has cancelled since.
-        if (canonical in _learnedWords.value && (pending == null || pending == stamp)) return
-        _learnedWords.value += canonical
-        pendingWrites[canonical] = stamp
+        // Learned already, and not deleted since: until a deletion reaches the store, the word still
+        // shows as learned, and keeping it then must be written again after the deletion.
+        if (canonical in _learnedWords.value && (kept[canonical] ?: UNTOUCHED) == stamp) return
+        kept[canonical] = stamp
+        publish()
         scope.launch {
-            try {
-                dataStore.edit { prefs ->
-                    if (stamp == stamp(canonical)) {
-                        prefs[PreferenceKeys.PERSONAL_DICTIONARY] =
-                            (prefs[PreferenceKeys.PERSONAL_DICTIONARY] ?: emptySet()) + canonical
-                    }
-                }
-            } finally {
-                if (pendingWrites[canonical] == stamp) {
-                    pendingWrites -= canonical
-                    // Cancelled before it changed the store: no emission will say so.
-                    if (stamp != stamp(canonical) && canonical !in persisted) {
-                        publish(_learnedWords.value - canonical, isReset = false)
-                    }
+            dataStore.edit { prefs ->
+                if (stamp == stamp(canonical)) {
+                    prefs[PreferenceKeys.PERSONAL_DICTIONARY] =
+                        (prefs[PreferenceKeys.PERSONAL_DICTIONARY] ?: emptySet()) + canonical
                 }
             }
+            // Deleted before the write ran: the store may not have changed, and will not say so.
+            if (stamp != stamp(canonical)) publish()
         }
     }
 

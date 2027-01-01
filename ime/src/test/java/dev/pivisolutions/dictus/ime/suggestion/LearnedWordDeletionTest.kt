@@ -239,6 +239,104 @@ class LearnedWordDeletionTest {
         assertTrue(stored().isNullOrEmpty())
         assertTrue(keyboard.learnedWords.value.isEmpty())
     }
+
+    // Typed or kept while the deletion is on its way (review of #608)
+
+    @Test
+    fun `one use during the deletion does not learn the word again`() = runTest(dispatcher) {
+        val keyboard = PersonalDictionary(store, scope)
+        keyboard.type("maeche", 2)
+        store.holdCommits = true
+        val deletion = launch { PersonalDictionary.forget(store, "maeche") }
+        keyboard.type("maeche", 1)
+
+        store.releaseAll()
+        deletion.join()
+
+        assertEquals(emptySet<String>(), stored())
+        assertFalse(keyboard.isLearned("maeche"))
+    }
+
+    @Test
+    fun `one use during the deletion does not learn the word again, its first write still in flight`() = runTest(dispatcher) {
+        store("grokbot")
+        val keyboard = PersonalDictionary(store, scope)
+        store.holdCommits = true
+        keyboard.type("maeche", 2)
+        val deletion = launch { PersonalDictionary.forget(store, "maeche") }
+        keyboard.type("maeche", 1)
+
+        store.releaseAll()
+        deletion.join()
+
+        assertEquals(setOf("grokbot"), stored())
+        assertEquals(setOf("grokbot"), keyboard.learnedWords.value)
+        keyboard.type("maeche", 1)
+        store.releaseAll()
+        assertTrue("typed twice since the deletion", keyboard.isLearned("maeche"))
+    }
+
+    @Test
+    fun `a word on disk kept during its deletion stays learned`() = runTest(dispatcher) {
+        store("maeche", "grokbot")
+        val keyboard = PersonalDictionary(store, scope)
+        store.holdCommits = true
+        val deletion = launch { PersonalDictionary.forget(store, "maeche") }
+        keyboard.learnWord("maeche")
+
+        store.releaseAll()
+        deletion.join()
+
+        assertEquals(setOf("maeche", "grokbot"), stored())
+        assertTrue(keyboard.isLearned("maeche"))
+        assertTrue(PersonalDictionary(store, scope).isLearned("maeche"))
+    }
+
+    @Test
+    fun `a word on disk kept during the reset stays learned, alone`() = runTest(dispatcher) {
+        store("maeche", "grokbot")
+        val keyboard = PersonalDictionary(store, scope)
+        store.holdCommits = true
+        val reset = launch { PersonalDictionary.clear(store) }
+        keyboard.learnWord("maeche")
+
+        store.releaseAll()
+        reset.join()
+
+        assertEquals(setOf("maeche"), stored())
+        assertEquals(setOf("maeche"), keyboard.learnedWords.value)
+    }
+
+    @Test
+    fun `a word kept during its deletion and deleted again is gone`() = runTest(dispatcher) {
+        store("maeche", "grokbot")
+        val keyboard = PersonalDictionary(store, scope)
+        store.holdCommits = true
+        val first = launch { PersonalDictionary.forget(store, "maeche") }
+        keyboard.learnWord("maeche")
+        val second = launch { PersonalDictionary.forget(store, "maeche") }
+
+        store.releaseAll()
+        first.join()
+        second.join()
+
+        assertEquals(setOf("grokbot"), stored())
+        assertEquals(setOf("grokbot"), keyboard.learnedWords.value)
+    }
+
+    @Test
+    fun `a reset with nothing learned starts the counts over`() = runTest(dispatcher) {
+        val keyboard = PersonalDictionary(store, scope)
+        keyboard.type("maeche", 1)
+
+        PersonalDictionary.clear(store)
+        keyboard.type("maeche", 1)
+
+        assertFalse(keyboard.isLearned("maeche"))
+        assertNull(stored())
+        keyboard.type("maeche", 1)
+        assertTrue(keyboard.isLearned("maeche"))
+    }
 }
 
 /**
@@ -267,6 +365,9 @@ private class HeldDataStore : DataStore<Preferences> {
     fun releaseCommit(index: Int) {
         commits[index].complete(Unit)
     }
+
+    /** Lets every held write commit, in the order they were asked for, as the real store does. */
+    fun releaseAll() = commits.toList().forEach { it.complete(Unit) }
 
     fun releaseReturn() = returns.forEach { it.complete(Unit) }
 }
