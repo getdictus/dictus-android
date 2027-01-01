@@ -100,6 +100,19 @@
         <item quantity="one">Forget %d learned word</item>
         <item quantity="other">Forget %d learned words</item>
     </plurals>
+    <!-- Learned words screen (#564), iOS Localizable.xcstrings at 1577e239 -->
+    <string name="settings_show_learned_words">Show learned words</string>
+    <string name="learned_words_title">Learned words</string>
+    <string name="learned_words_edit">Edit</string>
+    <string name="learned_words_done">Done</string>
+    <string name="learned_words_doubtful">Worth a look</string>
+    <string name="learned_words_doubtful_footer">Each of these words is very close to a common word. If you kept one by mistake, delete it: autocorrect will fix it again.</string>
+    <string name="learned_words_others">Other words</string>
+    <string name="learned_words_near">Close to “%1$s”</string>
+    <string name="learned_words_delete">Delete</string>
+    <string name="learned_words_delete_cd">Delete “%1$s”</string>
+    <string name="learned_words_empty">No learned words</string>
+    <string name="learned_words_empty_message">When you keep a word the keyboard didn’t know, it appears here.</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_version">Version</string>
     <string name="settings_debug_logs">Debug Logs</string>

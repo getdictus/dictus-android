@@ -101,6 +101,7 @@ fun SettingsScreen(
     onNavigateToLicences: () -> Unit = {},
     onNavigateToDebugLogs: () -> Unit = {},
     onNavigateToSoundSettings: () -> Unit = {},
+    onNavigateToLearnedWords: () -> Unit = {},
     onNavigateToTranscriptionDebug: () -> Unit = {},
     onNavigateToFeedback: () -> Unit = {},
     whatsNewRowVisible: Boolean = false,
@@ -326,6 +327,11 @@ fun SettingsScreen(
                 label = stringResource(R.string.settings_text_replacements),
                 checked = textReplacementsEnabled,
                 onToggle = { viewModel.toggleTextReplacements() },
+            )
+            SettingDivider()
+            SettingNavRow(
+                label = stringResource(R.string.settings_show_learned_words),
+                onClick = onNavigateToLearnedWords,
             )
             SettingDivider()
             SettingActionRow(

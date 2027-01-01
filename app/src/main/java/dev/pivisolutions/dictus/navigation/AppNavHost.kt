@@ -62,6 +62,7 @@ import dev.pivisolutions.dictus.feedback.FeedbackScreen
 import dev.pivisolutions.dictus.history.HistoryClearViewModel
 import dev.pivisolutions.dictus.history.HistoryRoute
 import dev.pivisolutions.dictus.history.HistoryViewModel
+import dev.pivisolutions.dictus.learnedwords.LearnedWordsRoute
 import dev.pivisolutions.dictus.models.ModelsScreen
 import dev.pivisolutions.dictus.onboarding.OnboardingDownloadNotice
 import dev.pivisolutions.dictus.onboarding.OnboardingKeyboardSetupScreen
@@ -400,6 +401,7 @@ private fun MainTabsScreen(
         currentRoute != AppDestination.FeedbackLog.route &&
         currentRoute != AppDestination.TranscriptionDebug.route &&
         currentRoute != AppDestination.SoundSettings.route &&
+        currentRoute != AppDestination.LearnedWords.route &&
         currentRoute != AppDestination.Vocabulary.route &&
         currentRoute != AppDestination.VocabularySuggestions.route &&
         currentRoute != AppDestination.VoiceNoteSettings.route &&
@@ -546,6 +548,9 @@ private fun MainTabsScreen(
                         onNavigateToSoundSettings = {
                             navController.navigate(AppDestination.SoundSettings.route)
                         },
+                        onNavigateToLearnedWords = {
+                            navController.navigate(AppDestination.LearnedWords.route) { launchSingleTop = true }
+                        },
                         onNavigateToTranscriptionDebug = {
                             navController.navigate(AppDestination.TranscriptionDebug.route)
                         },
@@ -625,6 +630,9 @@ private fun MainTabsScreen(
                     soundType = soundType,
                     onBack = { navController.popBackStack() },
                 )
+            }
+            composable(AppDestination.LearnedWords.route) {
+                LearnedWordsRoute(onBack = { navController.popBackStack() })
             }
             composable(AppDestination.Vocabulary.route) {
                 VocabularyRoute(
