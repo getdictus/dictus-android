@@ -30,5 +30,6 @@ Clips from the internal test voices are left out: 4 dictations, none with a numb
 In run 1 the engine wrote the digits itself, so only run 2 shows the conversion.
 
 `before-en.png`: the English result before. `after-en.png`: the same clip on acad3471, run 2.
+This capture was made on acad3471, not on the later head c05a4dc6, whose changes do not touch the rules this sentence uses.
 
 `bench.txt`: time of the pass on the emulator's Android runtime, run by `NumbersBench.java`.
