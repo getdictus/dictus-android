@@ -1,0 +1,74 @@
+== 1. Dictus stopped, old data in place | device 2027-01-01_18:23:39 | pid none
+journal: 2
+   2026-12-24T17:23:38Z (8.0 days) <KBD> OLD-8-DAYS | Phrase inventée, vieille de huit jours.
+   2026-12-31T17:23:38Z (1.0 days) <KBD> YESTERDAY | Phrase inventée hier.
+voice note queue: 2
+   7583d7fe failed TRANSCRIPTION_FAILED shared 1.0 days ago, audio 7583d7fe
+   0f3ac652 failed TRANSCRIPTION_FAILED shared 8.0 days ago, audio 0f3ac652
+audio files: 2
+   0f3ac652 115350 bytes
+   7583d7fe 115350 bytes
+exported copies: 2
+   1865 2027-01-01 16:23 dictus-polish-debug-20270101-182320-old.json
+   1865 2027-01-01 18:23 dictus-polish-debug-20270101-182320.json
+history rows: 1
+texts kept for the keyboard: 1
+temporary files: 0
+
+OK   before: both old and both recent ones are there, with two audio files
+
+== 2. the process has started again, nothing touched | device 2027-01-01_18:23:49 | pid 4511
+journal: 1
+   2026-12-31T17:23:38Z (1.0 days) <KBD> YESTERDAY | Phrase inventée hier.
+voice note queue: 1
+   7583d7fe failed TRANSCRIPTION_FAILED shared 1.0 days ago, audio 7583d7fe
+audio files: 1
+   7583d7fe 115350 bytes
+exported copies: 1
+   1865 2027-01-01 18:23 dictus-polish-debug-20270101-182320.json
+history rows: 1
+texts kept for the keyboard: 1
+temporary files: 0
+
+OK   the two old ones are gone, audio included; the two recent ones are there
+
+OK   the copy exported 2 h ago is gone, the recent copy stays
+
+== 3. after « Effacer l'historique » in Réglages | device 2027-01-01_18:24:20 | pid 4511
+journal: 0
+voice note queue: 0
+audio files: 0
+exported copies: 0
+history rows: 0
+texts kept for the keyboard: 0
+temporary files: 0
+
+OK   history, journal, exported copy, failed note, audio and keyboard text are gone
+
+OK   the « Effacer l'historique » row is off: a tap on it asks nothing
+
+== 4. after another process start | device 2027-01-01_18:24:29 | pid 4887
+journal: 0
+voice note queue: 0
+audio files: 0
+exported copies: 0
+history rows: 0
+texts kept for the keyboard: 0
+temporary files: 0
+
+OK   still nothing after a restart
+
+== 5. after one dictation | device 2027-01-01_18:25:08 | pid 5171
+journal: 1
+   2027-01-01T17:25:03Z (0.0 days) <APP> ABCEB718-9 | Bonjour, sociète un test de victé.
+voice note queue: 0
+audio files: 0
+exported copies: 0
+history rows: 1
+texts kept for the keyboard: 0
+temporary files: 0
+
+OK   the dictation is in the journal and in the history
+
+OK   no crash of Dictus (0 lines)
+
