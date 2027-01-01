@@ -27,7 +27,9 @@ echo "$(session_token) $run" > "$DICTUS_SESSION_PTR"
 report "$run" "launch commit=$(git -C "$REPO_ROOT" rev-parse HEAD) branch=$(git -C "$REPO_ROOT" branch --show-current)"
 
 if [ "$build" = 1 ]; then
-  (cd "$REPO_ROOT" && tools/init-submodules.sh >/dev/null && ./gradlew assembleLibreDebug) > "$run/build.log" 2>&1 \
+  # Only the build runs under the machine lock: it is free again before the install.
+  echo "building, once the machine lock is free (log: $run/build.log)"
+  (cd "$REPO_ROOT" && tools/init-submodules.sh >/dev/null && scripts/heavy.sh ./gradlew assembleLibreDebug) > "$run/build.log" 2>&1 \
     || { echo "error: build failed, see $run/build.log"; exit 1; }
 fi
 [ -f "$DICTUS_APK" ] || { echo "error: no APK at $DICTUS_APK"; exit 1; }

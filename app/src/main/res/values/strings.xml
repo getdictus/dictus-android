@@ -208,6 +208,7 @@
     <string name="licences_back_cd">Back</string>
     <!-- What's new after an update (#442) -->
     <string name="settings_whats_new">What\'s new</string>
+    <string name="whats_new_more">More in this version</string>
     <string name="whats_new_continue">Continue</string>
     <string name="whats_new_back_cd">Back</string>
     <string name="licences_frequencywords_notice">CC BY-SA 4.0\n\nThe French keyboard’s everyday words (kiffer, chelou, relou, wesh…) are taken from the 2018 French list of FrequencyWords (OpenSubtitles 2018, revision 525f9b56). Dictus kept only those words, dropped the counts and lowercased them. This adapted list is shared under the same licence.\n\nhttps://creativecommons.org/licenses/by-sa/4.0/</string>
@@ -347,6 +348,11 @@
     <string name="home_active_model">Active model</string>
     <string name="home_no_model_title">Download a model to get started</string>
     <string name="home_no_model_body">Go to the Models tab to download your first transcription model.</string>
+    <string name="home_failed_voice_notes_title">Voice note not transcribed</string>
+    <string name="home_failed_voice_notes_retry">Try again</string>
+    <string name="home_failed_voice_notes_delete">Delete</string>
+    <string name="home_failed_voice_notes_delete_title">Delete this recording?</string>
+    <string name="home_failed_voice_notes_caption">Kept on this device for 7 days, then deleted. If it fails again, try another model.</string>
     <string name="home_last_transcription">Last transcription</string>
     <string name="home_copy_cd">Copy</string>
     <string name="home_new_dictation">New dictation</string>
@@ -379,7 +385,7 @@
     <string name="history_no_results_body">No transcription contains \u201c%1$s\u201d.</string>
     <string name="history_clear">Clear history</string>
     <string name="history_clear_title">Clear history?</string>
-    <string name="history_clear_body">Every transcription saved on this device will be deleted. This cannot be undone.</string>
+    <string name="history_clear_body">Every transcription saved on this device and the voice notes whose transcription failed will be deleted. This cannot be undone.</string>
     <string name="history_clear_confirm">Delete all</string>
     <string name="history_switch_off_footer">History is off: new dictations are not saved. Those already saved are kept.</string>
 

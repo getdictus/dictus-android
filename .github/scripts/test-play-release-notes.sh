@@ -7,6 +7,7 @@ readonly notes="$script_dir/play-release-notes.sh"
 repo="$(mktemp -d)"
 trap 'rm -rf "${repo:?}"' EXIT
 cd "$repo"
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 git init -q
 git -c user.name=t -c user.email=t@t commit -q --allow-empty -m "Merge pull request"
 
@@ -47,5 +48,28 @@ tag v1.0.1 "[fr-FR]
 ok"
 assert_note v1.0.1 fr-FR "Dictus 1.0.1 : améliorations et corrections. Détails : https://github.com/getdictus/dictus-android/releases/tag/v1.0.1"
 assert_note v1.0.1 en-US ok
+
+# A version with a ReleaseNotes folder sends its highlights, whatever the tag says; so does its beta.
+mkdir -p ReleaseNotes/4.0.0
+printf 'Nouveautés de la 4.0.0\n\n## Highlights\n\nUn\nPremier point.\n\nDeux\nSecond point.\n\n## All changes\n\nTrois\nPas ici.\n' > ReleaseNotes/4.0.0/fr.txt
+printf "What's new in 4.0.0\n\n## Highlights\n\nOne\nFirst point.\n\n## All changes\n\nThree\nNot here.\n" > ReleaseNotes/4.0.0/en.txt
+tag v4.0.0 $'[fr-FR]\nLe tag.\n[en-US]\nThe tag.'
+git tag v4.0.0-beta.1
+for tag in v4.0.0 v4.0.0-beta.1; do
+    assert_note "$tag" fr-FR $'Nouveautés de la 4.0.0\n• Un : Premier point.\n• Deux : Second point.'
+    assert_note "$tag" en-US $'What\'s new in 4.0.0\n• One: First point.'
+done
+
+# The app trims every line, so CRLF and trailing spaces give the same note.
+printf 'Nouveautés de la 4.0.0 \r\n\r\n## Highlights \r\n\r\nUn \r\nPremier point. \r\n \r\nDeux\r\nSecond point.\r\n\r\n## All changes\r\n\r\nTrois\r\nPas ici.\r\n' > ReleaseNotes/4.0.0/fr.txt
+assert_note v4.0.0 fr-FR $'Nouveautés de la 4.0.0\n• Un : Premier point.\n• Deux : Second point.'
+
+# A highlight's title may start with "## ": only a marker alone in its paragraph opens a section.
+printf 'T\n\n## Highlights\n\nUn\nPremier.\n\n## Titres\nDeuxième.\n\n## All changes\nTroisième.\n\n## All changes\n\nA\nPas ici.\n' > ReleaseNotes/4.0.0/fr.txt
+assert_note v4.0.0 fr-FR $'T\n• Un : Premier.\n• ## Titres : Deuxième.\n• ## All changes : Troisième.'
+
+# Highlights over 500 characters fall back too.
+printf 'T\n\n## Highlights\n\nUn\n%s\n\n## All changes\n\nA\nB.\n' "$fits" > ReleaseNotes/4.0.0/fr.txt
+assert_note v4.0.0 fr-FR "Dictus 4.0.0 : améliorations et corrections. Détails : https://github.com/getdictus/dictus-android/releases/tag/v4.0.0"
 
 printf 'play-release-notes tests passed\n'

@@ -38,4 +38,13 @@ object PrivacySafeLog {
     fun vocabularyApplied(enabled: Boolean, entries: Int, replacements: Int, text: String): String =
         "vocabularyApplied: enabled=${if (enabled) "yes" else "no"} entries=$entries " +
             "replacements=$replacements chars=${text.length}"
+
+    /**
+     * One line per spoken-number pass (#574), always written, with the fields of iOS's
+     * `SpokenNumbers` probe: whether the text changed and in which language it was read, never the
+     * text.
+     */
+    fun spokenNumbers(language: String, before: String, after: String): String =
+        "SpokenNumbers: action=${if (after == before) "unchanged" else "converted"} lang=$language " +
+            "chars=${before.length}->${after.length}"
 }

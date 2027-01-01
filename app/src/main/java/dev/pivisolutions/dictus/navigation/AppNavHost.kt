@@ -52,6 +52,7 @@ import dev.pivisolutions.dictus.R
 import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import dev.pivisolutions.dictus.core.service.DictationController
 import androidx.compose.material3.MaterialTheme
+import dev.pivisolutions.dictus.home.FailedVoiceNotesCard
 import dev.pivisolutions.dictus.home.HomeScreen
 import dev.pivisolutions.dictus.core.premium.HistoryAvailability
 import dev.pivisolutions.dictus.core.premium.HistoryEntryPoint
@@ -375,15 +376,11 @@ private fun MainTabsScreen(
             historyClearViewModel.consumeFailure()
         }
     }
-    // What's new after an update, and the notes of Settings' « Nouveautés » row (#442). Both need
-    // the debug switch: off, the view model reads and writes nothing.
+    // What's new after an update, and the notes of Settings' « Nouveautés » row (#442).
     val whatsNewViewModel: WhatsNewViewModel = hiltViewModel(activityViewModelOwner)
-    val whatsNewVisible by whatsNewViewModel.visible.collectAsState()
     val whatsNewSheet by whatsNewViewModel.sheet.collectAsState()
     val language = LocalConfiguration.current.locales[0].language
-    val releaseNotes = remember(whatsNewVisible, language) {
-        if (whatsNewVisible) whatsNewViewModel.notes(language) else null
-    }
+    val releaseNotes = remember(language) { whatsNewViewModel.notes(language) }
 
     ActiveDictationRedirect(
         dictationController = dictationController,
@@ -476,6 +473,7 @@ private fun MainTabsScreen(
                             navController.navigate(AppDestination.History.route) { launchSingleTop = true }
                         },
                         installState = modelInstaller::state,
+                        failedVoiceNotesCard = { FailedVoiceNotesCard() },
                         historyEnabled = proState.historyEntryPoint == HistoryEntryPoint.OPEN,
                         proCard = proState.homeCard,
                         onOpenProHub = { navController.navigate(AppDestination.ProHub.route) { launchSingleTop = true } },
@@ -601,7 +599,7 @@ private fun MainTabsScreen(
                 if (notes != null) {
                     ReleaseNotesScreen(notes = notes, onBack = { navController.popBackStack() })
                 } else {
-                    // The debug switch went off under the screen: nothing left to show.
+                    // A back stack restored on a version without notes: nothing to show.
                     LaunchedEffect(Unit) { navController.popBackStack() }
                 }
             }

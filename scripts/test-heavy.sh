@@ -5,7 +5,7 @@
 set -u
 SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 HEAVY="$(dirname "$SELF")/heavy.sh"
-groups="pass_through exclusion time_limit memory_low deadline nested detached no_gap false_markers daemons signals terminal no_flock own_folder"
+groups="pass_through exclusion time_limit memory_low grace grace_killed deadline holder_named nested detached no_gap false_markers daemons signals terminal no_flock own_folder"
 
 if [ $# -eq 0 ]; then
   T="$(mktemp -d)" || exit 73; trap 'rm -rf "${T:?}"' EXIT
@@ -68,6 +68,7 @@ time_limit() {
   check "message: holder and memory" 2 "$(grep -c -e 'held by: .*(pid' -e 'available: 8000 MB, needed: 4096' err)"
   HEAVY_WAIT_SECS=0 "$HEAVY" touch ran 2>/dev/null; check "0 s tries once" 75 $?
   # A leading zero is not octal.
+  rm -f err   # it says "waiting" already
   HEAVY_WAIT_SECS=010 HEAVY_MIN_FREE_MB=010 "$HEAVY" true 2> err & local h=$!
   until_true grep -q waiting err; check "010 is 10 s" 1 "$(grep -c 'at most 10 s' err)"
   HEAVY_WAIT_SECS=08 HEAVY_MIN_FREE_MB=08 "$HEAVY" true 2>/dev/null; check "08 waits" 0 $?
@@ -97,13 +98,87 @@ memory_low() {
   free; check "lock free while waiting for memory" 0 $?
   check "not run while memory is low" no "$(exists enough)"
   memory 8000; wait $!; check "runs once memory is back" yes "$(exists enough)"
-  # Memory falls while queued on the lock: once it gets the lock it must let go of it.
+  # Memory falls while queued on the lock, no grace: once it gets the lock it must let go of it.
   flock "$L" bash -c 'touch full; sleep 1.5' & until_true test -e full
-  "$HEAVY" touch late 2> err & local h=$!
+  HEAVY_MEM_GRACE_SECS=0 "$HEAVY" touch late 2> err & local h=$!
   until_true grep -q 'waiting for the lock' err; memory 1000; until_true grep -q 'waiting for memory' err
   free; check "lock let go when memory fell meanwhile" 0 $?
   check "and not run" no "$(exists late)"
   memory 8000; wait $h; check "then runs" yes "$(exists late)"
+}
+
+# Memory is short when the lock comes: start "$HEAVY" "$@" (pid in h) and wait until it says so.
+# A background job empties err only once it runs: without rm, the wait may read the last round's text.
+short_with_lock() {
+  memory 8000; rm -f full err
+  flock "$L" bash -c 'touch full; until [ -e go ]; do sleep 0.05; done; rm go' & until_true test -e full
+  # Started clean: bash starts a background job with INT ignored.
+  ( trap - INT; exec "$HEAVY" "$@" ) 2> err & h=$!
+  until_true grep -q 'waiting for the lock' err; memory 1000; touch go
+  until_true grep -q 'keeping the lock' err
+}
+
+grace() {
+  local h began
+  HEAVY_MEM_GRACE_SECS=1m "$HEAVY" true 2>/dev/null; check "bad setting" 64 $?
+  short_with_lock bash -c 'flock -n "$0" true || touch ran_under_lock' "$L"
+  check "says why it keeps the lock, 60 s cut to the time left" 1 "$(grep -cE 'got the lock, but only 1000 MB available, 4096 needed: keeping the lock for at most ([1-9]|10) s' err)"
+  free; check "the lock is kept" 1 $?
+  check "and says since when" 1 "$(HEAVY_WAIT_SECS=0 HEAVY_MIN_FREE_MB=0 "$HEAVY" true 2>&1 | grep -cE 'held by: bash \(pid [0-9]+, in [^,]+, since 20')"
+  check "not run while memory is low" no "$(exists ran_under_lock)"
+  memory 8000; wait $h; check "memory back in time: runs, under the lock" "0 yes" "$? $(exists ran_under_lock)"
+  check "never given back" 0 "$(grep -c -e 'giving the lock back' -e 'waiting for memory' err)"
+  # Not back within the grace: as before, out of the lock, then in the queue again.
+  HEAVY_MEM_GRACE_SECS=1 short_with_lock touch late
+  until_true grep -q 'waiting for memory' err; free; check "not back: lock given back" 0 $?
+  check "and says so" 1 "$(grep -c 'still only 1000 MB available: giving the lock back' err)"
+  check "not run" no "$(exists late)"
+  flock "$L" bash -c 'touch again; sleep 1' & until_true test -e again
+  memory 8000; wait $h; check "queues again, then runs" "0 yes" "$? $(exists late)"
+  # The longest wait is shorter than the grace.
+  began=$SECONDS; HEAVY_WAIT_SECS=2 short_with_lock touch never
+  wait $h; check "the longest wait ends the grace" "75 no yes" "$? $(exists never) $([ $((SECONDS - began)) -le 4 ] && echo yes)"
+  free; check "lock free after it" 0 $?
+  # 0 s: one try, no grace. The memory falls between the look at it and the lock.
+  mkdir drops; printf '#!/bin/bash\necho "MemAvailable: 1024 kB" > "%s"\nexec "%s" "$@"\n' "$HEAVY_MEMINFO_FILE" "$(command -v flock)" > drops/flock; chmod +x drops/flock
+  memory 8000; HEAVY_WAIT_SECS=0 PATH="$T/drops:$PATH" "$HEAVY" touch never 2> err
+  check "0 s: no grace" "75 no 0" "$? $(exists never) $(grep -c 'keeping the lock' err)"
+  # The lock file is replaced during the grace: the lock is void, it needs the new one.
+  short_with_lock touch replaced
+  : > new; mv new "$L"; flock "$L" bash -c 'touch new_held; sleep 3; touch new_done' & until_true test -e new_held
+  memory 8000; wait $h; check "file replaced meanwhile: waits for the new lock" "0 yes" "$? $(exists new_done)"
+}
+
+# The sleep of the grace must not keep the lock of a heavy.sh that is gone.
+grace_killed() {
+  local sig code h
+  for sig in KILL:137 TERM:143 INT:130 HUP:129; do
+    code="${sig#*:}" sig="${sig%:*}"
+    short_with_lock touch ran; sleep 0.2
+    kill -$sig $h; wait $h 2>/dev/null; check "$sig during the grace" $code $?
+    free; check "$sig: lock free at once" 0 $?
+  done
+  check "nothing run" no "$(exists ran)"
+}
+
+# Who holds the lock and since when, never a full command line.
+holder_named() {
+  local before after line
+  who() { HEAVY_WAIT_SECS=0 "$HEAVY" true 2>&1 | grep 'held by: '; }
+  before="$(date '+%F %H:%M')"
+  "$HEAVY" bash -c 'touch in; until [ -e out ]; do sleep 0.1; done' a-secret & until_true test -e in
+  after="$(date '+%F %H:%M')"; line="$(who)"
+  check "a heavy.sh: name, folder, time" yes "$(grep -qE "held by: bash \\(pid [0-9]+, in $PWD, since ($before|$after)\\)" <<<"$line" && echo yes || echo "$line")"
+  check "no arguments" 0 "$(grep -c a-secret <<<"$line")"
+  touch out; wait
+  # A plain flock writes nothing, and what heavy.sh left in the file is not about it.
+  flock -o "$L" bash -c 'touch in2; until [ -e out2 ]; do sleep 0.1; done' a-secret & until_true test -e in2
+  line="$(who)"
+  check "a plain flock: at least" yes "$(grep -qE "held by: flock \\(pid [0-9]+, in $PWD, since at least 20[-0-9]+ [0-9:]+, when that process started" <<<"$line" && echo yes || echo "$line")"
+  check "no arguments either" 0 "$(grep -c a-secret <<<"$line")"
+  memory 1000; HEAVY_WAIT_SECS=1 "$HEAVY" true 2> err
+  check "named while waiting for memory too" 1 "$(grep -c 'waiting for memory.*lock held by flock (pid' err)"
+  touch out2; wait
 }
 
 nested() {
@@ -153,7 +228,7 @@ S
   until_true grep -q late order; check "a call after the holder's end queues" "other late" "$(paste -sd' ' order)"
 
   # A signal ends the wait for a detached call; that call goes on.
-  rm -f guest order
+  rm -f guest order err
   "$HEAVY" ./leave guest 1 2> err & local h=$!
   until_true grep -q 'keeping the lock' err; kill -TERM $h; wait $h; check "TERM while keeping the lock" 143 $?
   until_true grep -q 'guest-' order; check "the detached call goes on" "guest+ guest-" "$(paste -sd' ' order)"
@@ -179,7 +254,7 @@ false_markers() {
   check "the marker looks as expected" yes "$([[ "$stale" =~ ^[0-9]+:[0-9]+$ ]] && echo yes || echo no)"
   me="$$:$(sed 's/.*) //' /proc/$$/stat | cut -d' ' -f20)"
   touch other
-  flock "$L" bash -c 'touch taken; sleep 5' & until_true test -e taken
+  flock "$L" bash -c 'touch taken; until [ -e done ]; do sleep 0.1; done' & until_true test -e taken
   for marker in "$stale" "$me" 1 x : "1:"; do
     HEAVY_LOCK_HOLDER="$marker" HEAVY_WAIT_SECS=0 "$HEAVY" true 2>/dev/null
     check "false marker '${marker//[0-9]/N}' is no pass" 75 $?
@@ -188,7 +263,7 @@ false_markers() {
   check "holding another lock is no pass" 75 $?
   # An open descriptor that never got the lock is no pass either.
   ( exec 9>"$L"; HEAVY_WAIT_SECS=0 "$HEAVY" true 2>/dev/null ); check "descriptor open but not locked" 75 $?
-  wait
+  touch done; wait
 }
 
 daemons() {

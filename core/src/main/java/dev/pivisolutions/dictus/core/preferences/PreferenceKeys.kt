@@ -135,9 +135,8 @@ object PreferenceKeys {
 
     /**
      * Bilingual autocorrect (#433), iOS `SharedKeys.keyboardBilingualAutocorrect`: a French or English
-     * keyboard also corrects and suggests in the other language. On when unset, as on iOS, but read
-     * only while [DEBUG_BILINGUAL_SETTING_VISIBLE] is on. Read and written through
-     * `BilingualAutocorrectSetting`.
+     * keyboard also corrects and suggests in the other language. On when unset, as on iOS. Read and
+     * written through `BilingualAutocorrectSetting`.
      */
     val KEYBOARD_BILINGUAL_AUTOCORRECT = booleanPreferencesKey("keyboard_bilingual_autocorrect")
 
@@ -212,32 +211,6 @@ object PreferenceKeys {
     val DEBUG_SYSTEM_SPELLCHECKER = booleanPreferencesKey("debug_system_spellchecker")
 
     /**
-     * Bilingual autocorrect from iOS 2.1 (#433), parts 1 to 4: a French keyboard also reads the
-     * English dictionary and an English keyboard the French one. Space keeps a word of that language
-     * rather than correcting it (`call` is no `camp`, `Its` starting a sentence no `Ils`), and takes
-     * its fix of a typo the keyboard's language cannot fix (`teh` → `the`) or, after words of that
-     * language, of one both fix (`see you tomorrow jusge` → `judge`). Once the words typed lean to the
-     * other language (two clearly English words in a row from a fresh window, more after a long run in
-     * one language), that language corrects and suggests until the words lean back. A possessive the
-     * next word shows as a contraction is written so (`its raining` → `it's raining`), and the spatial
-     * decoder reads a word in the window's language, never splitting one the other language has. Read in
-     * debuggable builds only, shown in no settings screen, set with
-     * `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
-     *
-     * Since part 5 an alias of [KEYBOARD_BILINGUAL_AUTOCORRECT] turned on, for the bench and earlier
-     * proofs: on, the check acts whatever the settings switch says, with the same partner rule.
-     */
-    val DEBUG_BILINGUAL_AUTOCORRECT = booleanPreferencesKey("debug_bilingual_autocorrect")
-
-    /**
-     * Shows the « Correction bilingue » switch in Settings › Keyboard and lets
-     * [KEYBOARD_BILINGUAL_AUTOCORRECT] act, on by default (#433, part 5), until Pierre has tested it on
-     * his phone. Read in debuggable builds only, set with `tools/keyboard-bench/dictus_prefs.py`. Off
-     * when unset: no switch, and the check off unless [DEBUG_BILINGUAL_AUTOCORRECT] is on.
-     */
-    val DEBUG_BILINGUAL_SETTING_VISIBLE = booleanPreferencesKey("debug_bilingual_setting_visible")
-
-    /**
      * The suggestion bar of iOS 2.1 (#434): the word Space writes in a neutral capsule rather than
      * in bold, the undo chip a blue capsule. Display only. Read in debuggable builds only, shown in
      * no settings screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
@@ -278,14 +251,6 @@ object PreferenceKeys {
     val DEBUG_NUMBER_ROW_VISIBLE = booleanPreferencesKey("debug_number_row_visible")
 
     /**
-     * What's new (#442) until Pierre has tried it on his phone: the sheet after an update and the
-     * « Nouveautés » row of Réglages. Off: neither shows, and [LAST_VERSION_SEEN] is never read or
-     * written, so the real first showing stays intact. Read in debuggable builds only, set with
-     * `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
-     */
-    val DEBUG_WHATS_NEW_VISIBLE = booleanPreferencesKey("debug_whats_new_visible")
-
-    /**
      * The colors of the iOS light keyboard (#498) until Pierre has tried them on his phone: in the
      * light theme, every key white, special keys included, on a darker board (1.28:1 between a key
      * and the board, 1.09:1 off). Display only; the dark theme and the app's screens never change.
@@ -293,15 +258,6 @@ object PreferenceKeys {
      * `tools/keyboard-bench/dictus_prefs.py`. Off when unset.
      */
     val DEBUG_LIGHT_KEYBOARD_IOS_COLORS = booleanPreferencesKey("debug_light_keyboard_ios_colors")
-
-    /**
-     * Other apps' audio lowered while a dictation records (#25), as iOS `.duckOthers` does: transient
-     * audio focus that allows ducking, taken when the capture starts and abandoned when it stops or is
-     * cancelled. A player that pauses rather than ducks resumes then. Read in debuggable builds only,
-     * shown in no settings screen, set with `tools/keyboard-bench/dictus_prefs.py`. Off when unset:
-     * music keeps its volume, as before.
-     */
-    val DEBUG_DICTATION_AUDIO_FOCUS = booleanPreferencesKey("debug_dictation_audio_focus")
 
     /**
      * Phone calls during a dictation (#523), as iOS does: a start is refused while a call holds the

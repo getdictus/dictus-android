@@ -1,5 +1,7 @@
 package dev.pivisolutions.dictus.core.whisper
 
+import dev.pivisolutions.dictus.core.numbers.SpokenNumberSentence
+import dev.pivisolutions.dictus.core.numbers.SpokenNumbers
 import dev.pivisolutions.dictus.core.vocabulary.VocabularyReplacer
 
 /**
@@ -64,13 +66,25 @@ object HesitationSounds {
      * @param protecting ranges of [text] to leave as written, in ascending order: what the custom
      *   vocabulary wrote ([VocabularyReplacer.Outcome.writtenRanges]).
      */
-    fun removed(text: String, languageCode: String, protecting: List<IntRange> = emptyList()): String {
+    fun removed(text: String, languageCode: String, protecting: List<IntRange> = emptyList()): String =
+        outcome(text, languageCode, protecting).text
+
+    /** @param numbers the numbers that [SpokenNumbers] wrote, where they are in [text]. */
+    data class Outcome(val text: String, val numbers: List<SpokenNumbers.Written>)
+
+    /** [removed], and where the [numbers] that [SpokenNumbers] wrote in [text] are after it. */
+    fun outcome(
+        text: String,
+        languageCode: String,
+        protecting: List<IntRange> = emptyList(),
+        numbers: List<SpokenNumbers.Written> = emptyList(),
+    ): Outcome {
         val sounds = when (languageCode.lowercase().take(2)) {
             "fr" -> FRENCH_SOUNDS
             "en" -> ENGLISH_SOUNDS
-            else -> return text
+            else -> return Outcome(text, numbers)
         }
-        val sentence = Sentence.of(text, protecting)
+        val sentence = SpokenNumberSentence.of(text, protecting, keepsSpansWhole = true)
         val words = sentence.words
         // gaps[i] comes before word i, gaps[i + 1] after it.
         val gaps = words.map { it.gapBefore } + sentence.trailing
@@ -83,11 +97,12 @@ object HesitationSounds {
                 !isQuoted(gaps[index], gaps[index + 1]) &&
                 (word.lowercase() !in SHORT_FORMS || isPause(index, words, gaps))
         }
-        if (true !in isSound) return text
+        if (true !in isSound) return Outcome(text, numbers)
 
         val output = StringBuilder()
         var gap = gaps[0]
         var capitalizesNext = false
+        val movedNumbers = ArrayList<SpokenNumbers.Written>()
         for (index in words.indices) {
             val word = words[index].text
             val after = gaps[index + 1]
@@ -102,91 +117,28 @@ object HesitationSounds {
             } else {
                 val takesCapital = capitalizesNext && word == word.lowercase() && !words[index].isProtected &&
                     isPlainWord(word, before = gap, after = after, isLast = index == words.lastIndex)
-                output.append(gap).append(if (takesCapital) capitalized(word) else word)
+                output.append(gap)
+                // A written number starts on a word, and nothing inside it changes.
+                numbers.getOrNull(movedNumbers.size)?.takeIf { it.range.first == words[index].start }?.let { number ->
+                    val length = number.range.last - number.range.first
+                    movedNumbers += number.copy(range = output.length..output.length + length)
+                }
+                output.append(if (takesCapital) capitalized(word) else word)
                 capitalizesNext = false
                 gap = after
             }
         }
         // Nothing but sounds and punctuation is silence; an emoji beside them is not.
-        if (output.isEmpty() && gap.all { isSeparator(it) || it in QUOTES }) return ""
+        if (output.isEmpty() && gap.all { isSeparator(it) || it in QUOTES }) return Outcome("", emptyList())
         output.append(gap)
         // A sound that ended the text leaves its full stop or its quote, never a comma or a space.
-        return if (isSound.last()) output.replace(LOOSE_END, "") else output.toString()
+        val result = if (isSound.last()) output.replace(LOOSE_END, "") else output.toString()
+        return Outcome(result, movedNumbers)
     }
 
     private fun capitalized(word: String): String {
         val first = VocabularyReplacer.graphemes(word).first()
         return first.uppercase() + word.substring(first.length)
-    }
-
-    // --- The words ---
-
-    private class Word(
-        val text: String,
-        /** The characters between the previous word (or the start) and this one. */
-        val gapBefore: String,
-        val isProtected: Boolean,
-    )
-
-    /**
-     * A text cut into words and the separators between them, so the characters around a removed
-     * word come back exactly as they were. Port of iOS `SpokenNumberSentence`, `keepsSpansWhole`.
-     */
-    private class Sentence(val words: List<Word>, val trailing: String) {
-
-        private enum class Kind { LETTERS, DIGITS, SYMBOL, PROTECTED }
-
-        companion object {
-            /**
-             * A word is a run of letters, a run of digits, one of the symbols a unit is written
-             * with (€, $, %, °), or a whole range of [protecting], its symbols and spaces included
-             * ("@alice"). Everything else is separator.
-             */
-            fun of(text: String, protecting: List<IntRange>): Sentence {
-                val words = ArrayList<Word>()
-                val gap = StringBuilder()
-                val current = StringBuilder()
-                var currentKind: Kind? = null
-
-                fun flush() {
-                    if (current.isEmpty()) return
-                    words += Word(current.toString(), gap.toString(), currentKind == Kind.PROTECTED)
-                    gap.clear()
-                    current.clear()
-                    currentKind = null
-                }
-
-                var offset = 0
-                var nextRange = 0
-                for (character in VocabularyReplacer.graphemes(text)) {
-                    while (nextRange < protecting.size && protecting[nextRange].last < offset) {
-                        flush()
-                        nextRange++
-                    }
-                    val isProtected = nextRange < protecting.size && offset in protecting[nextRange]
-                    val kind = if (isProtected) Kind.PROTECTED else kindOf(character)
-                    if (kind != currentKind || kind == Kind.SYMBOL) flush()
-                    if (kind == null) {
-                        gap.append(character)
-                    } else {
-                        current.append(character)
-                        currentKind = kind
-                    }
-                    offset += character.length
-                }
-                flush()
-                return Sentence(words, trailing = gap.toString())
-            }
-
-            private fun kindOf(character: String): Kind? = when {
-                Character.isAlphabetic(character.codePointAt(0)) -> Kind.LETTERS
-                VocabularyReplacer.isWordCharacter(character) -> Kind.DIGITS
-                character in SYMBOLS -> Kind.SYMBOL
-                else -> null
-            }
-
-            private val SYMBOLS = setOf("€", "$", "%", "°")
-        }
     }
 
     // --- Is it a sound? ---
@@ -224,7 +176,7 @@ object HesitationSounds {
      * semicolon or a full stop, it has a mark of its own, and no unit is listed beside it.
      * "Hm, yes" and "five, mm, maybe six", but not "in mm.", "mm is the unit" or "cm, mm, km".
      */
-    private fun isPause(index: Int, words: List<Word>, gaps: List<String>): Boolean {
+    private fun isPause(index: Int, words: List<SpokenNumberSentence.Word>, gaps: List<String>): Boolean {
         // The "m" of "I'm" is not a metre.
         fun isUnit(index: Int) = words.getOrNull(index)
             ?.let { it.text.lowercase() in OTHER_UNITS && it.gapBefore != "'" && it.gapBefore != "’" } == true

@@ -5,11 +5,11 @@ import dev.pivisolutions.dictus.ime.input.DeleteWordSwipe
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.MaterialTheme
 import dev.pivisolutions.dictus.ime.model.KeyDefinition
 import dev.pivisolutions.dictus.ime.model.KeyboardLayer
@@ -79,12 +79,11 @@ fun KeyboardView(
         modifier = modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
-            .padding(vertical = GRID_VERTICAL_PADDING)
             .then(swipeTrailModifier()),
     ) {
-        // A page with fewer rows than the grid (123 and #+= under the number row) stretches them to
-        // fill it, as iOS, and takes its own key margin (#552); a page that changes neither keeps
-        // the sizing it was given, the same object.
+        // A page with another row count than the letters (123 and #+= under the number row) takes
+        // its own sizing; a page that changes nothing keeps the one it was given, the same object.
+        val cells = sizing.rowCells(rows.size, LocalDensity.current)
         CompositionLocalProvider(LocalKeyboardSizing provides sizing.forPage(rows.size)) {
             rows.forEachIndexed { rowIndex, rowKeys ->
                 KeyRow(
@@ -104,8 +103,7 @@ fun KeyboardView(
                     onTrackpadMoveRows = onTrackpadMoveRows,
                     frenchAdaptiveKeyState = frenchAdaptiveKeyState,
                     onFrenchAdaptiveVariant = onFrenchAdaptiveVariant,
-                    rowIndex = rowIndex,
-                    rowCount = rows.size,
+                    cell = cells[rowIndex],
                     returnKeyRole = returnKeyStyle.role,
                     onSwipedWord = onSwipedWord,
                 )

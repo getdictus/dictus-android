@@ -89,14 +89,6 @@ object WhatsNew {
     fun notesVersion(versionName: String): String =
         Regex("""^\d+(\.\d+)*""").find(versionName)?.value ?: "0"
 
-    /**
-     * Whether What's new exists in this build (#442): the debug switch
-     * [PreferenceKeys.DEBUG_WHATS_NEW_VISIBLE], in a debuggable build. Off, nothing below may be
-     * called: no sheet, no row, and no key written.
-     */
-    fun visible(prefs: Preferences, debuggable: Boolean): Boolean =
-        debuggable && prefs[PreferenceKeys.DEBUG_WHATS_NEW_VISIBLE] == true
-
     // --- Persistence ---
 
     /** Whether What's new is due for this install, read from the preferences. */

@@ -246,10 +246,8 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `the bilingual switch is hidden until its debug switch shows it, then on by default`() = testScope.runTest {
-        assertEquals(null, viewModel.bilingualRow.value)
-
-        fakeDataStore.edit { it[PreferenceKeys.DEBUG_BILINGUAL_SETTING_VISIBLE] = true }
+    fun `the bilingual switch shows on by default on a French keyboard, and a tap turns it off`() = testScope.runTest {
+        fakeDataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "fr" }
         advanceUntilIdle()
 
         assertEquals(BilingualRowState(offered = true, checked = true), viewModel.bilingualRow.value)
@@ -261,10 +259,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `on an English keyboard the bilingual switch shows off until turned on, which chooses French`() = testScope.runTest {
-        fakeDataStore.edit {
-            it[PreferenceKeys.DEBUG_BILINGUAL_SETTING_VISIBLE] = true
-            it[PreferenceKeys.KEYBOARD_LANGUAGE] = "en"
-        }
+        fakeDataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "en" }
         advanceUntilIdle()
         assertEquals(BilingualRowState(offered = true, checked = false), viewModel.bilingualRow.value)
 
@@ -277,10 +272,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `on a Spanish keyboard the bilingual switch is off, disabled, and keeps the stored choice`() = testScope.runTest {
-        fakeDataStore.edit {
-            it[PreferenceKeys.DEBUG_BILINGUAL_SETTING_VISIBLE] = true
-            it[PreferenceKeys.KEYBOARD_LANGUAGE] = "es"
-        }
+        fakeDataStore.edit { it[PreferenceKeys.KEYBOARD_LANGUAGE] = "es" }
         advanceUntilIdle()
         assertEquals(BilingualRowState(offered = false, checked = false), viewModel.bilingualRow.value)
 

@@ -199,8 +199,7 @@ fun KeyboardScreen(
                     onSelectLayout = onSelectPanelLayout,
                 )
             } else {
-                // Four rows of LocalKeyboardSizing's height, five with the number row (#135), plus
-                // the grid's 2 + 2 dp (#127).
+                // LocalKeyboardSizing's key area (#127), which the rows' cells tile (#557).
                 KeyboardView(
                     layer = currentLayer,
                     isShifted = isShifted,

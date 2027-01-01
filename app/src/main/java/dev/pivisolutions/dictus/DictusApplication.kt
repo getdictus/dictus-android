@@ -9,6 +9,7 @@ import dev.pivisolutions.dictus.core.preferences.PreferenceKeys
 import dev.pivisolutions.dictus.core.premium.ProFeature
 import dev.pivisolutions.dictus.core.premium.ProFeatureSwitches
 import dev.pivisolutions.dictus.core.premium.ProStatus
+import dev.pivisolutions.dictus.core.voicenotes.VoiceNoteQueueStore
 import dev.pivisolutions.dictus.debug.TranscriptionDebugStore
 import dev.pivisolutions.dictus.ime.haptics.HapticHelper
 import dev.pivisolutions.dictus.ime.language.KeyboardLayoutPreference
@@ -47,6 +48,9 @@ class DictusApplication : Application() {
 
     @Inject
     lateinit var voiceNoteProcessor: VoiceNoteProcessor
+
+    @Inject
+    lateinit var voiceNoteQueue: VoiceNoteQueueStore
 
     @Inject
     lateinit var keyboardVoiceNoteReceipts: KeyboardVoiceNoteReceipts
@@ -93,6 +97,9 @@ class DictusApplication : Application() {
         scope.launch {
             proFeatureSwitches.isAvailable(ProFeature.VOICE_NOTES).distinctUntilChanged().filter { it }.collect { voiceNoteProcessor.kick() }
         }
+        // A failed voice note keeps its audio 7 days (#598): checked now and at every change of the
+        // queue. MainActivity adds the returns to the app.
+        scope.launch { voiceNoteQueue.queue.collect { voiceNoteQueue.dropExpired() } }
         // What the keyboard showed or inserted becomes « read » in the history (#428).
         scope.launch { keyboardVoiceNoteReceipts.run() }
     }

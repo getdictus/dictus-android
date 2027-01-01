@@ -209,6 +209,7 @@
     <string name="licences_back_cd">Retour</string>
     <!-- What's new after an update (#442) -->
     <string name="settings_whats_new">Nouveautés</string>
+    <string name="whats_new_more">Plus dans cette version</string>
     <string name="whats_new_continue">Continuer</string>
     <string name="whats_new_back_cd">Retour</string>
     <string name="licences_frequencywords_notice">CC BY-SA 4.0\n\nLes mots familiers du clavier français (kiffer, chelou, relou, wesh…) viennent de la liste française 2018 de FrequencyWords (OpenSubtitles 2018, révision 525f9b56). Dictus n’a gardé que ces mots, sans les fréquences, en minuscules. Cette liste adaptée est partagée sous la même licence.\n\nhttps://creativecommons.org/licenses/by-sa/4.0/</string>
@@ -351,6 +352,11 @@
     <string name="home_active_model">Mod\u00e8le actif</string>
     <string name="home_no_model_title">T\u00e9l\u00e9charger un mod\u00e8le pour commencer</string>
     <string name="home_no_model_body">Allez dans l\u2019onglet Mod\u00e8les pour t\u00e9l\u00e9charger votre premier mod\u00e8le de transcription.</string>
+    <string name="home_failed_voice_notes_title">Message vocal non transcrit</string>
+    <string name="home_failed_voice_notes_retry">R\u00e9essayer</string>
+    <string name="home_failed_voice_notes_delete">Supprimer</string>
+    <string name="home_failed_voice_notes_delete_title">Supprimer cet enregistrement\u00a0?</string>
+    <string name="home_failed_voice_notes_caption">Gard\u00e9 sur cet appareil pendant 7 jours, puis supprim\u00e9. Si la transcription \u00e9choue encore, essayez un autre mod\u00e8le.</string>
     <string name="home_last_transcription">Derni\u00e8re transcription</string>
     <string name="home_copy_cd">Copier</string>
     <string name="home_new_dictation">Nouvelle dict\u00e9e</string>
@@ -383,7 +389,7 @@
     <string name="history_no_results_body">Aucune transcription ne contient \u00ab\u00a0%1$s\u00a0\u00bb.</string>
     <string name="history_clear">Effacer l\u2019historique</string>
     <string name="history_clear_title">Effacer l\u2019historique\u00a0?</string>
-    <string name="history_clear_body">Toutes les transcriptions enregistr\u00e9es sur cet appareil seront supprim\u00e9es. Cette action est irr\u00e9versible.</string>
+    <string name="history_clear_body">Toutes les transcriptions enregistr\u00e9es sur cet appareil et les messages vocaux dont la transcription a \u00e9chou\u00e9 seront supprim\u00e9s. Cette action est irr\u00e9versible.</string>
     <string name="history_clear_confirm">Tout supprimer</string>
     <string name="history_switch_off_footer">L’historique est désactivé : les nouvelles dictées ne sont plus enregistrées. Celles déjà enregistrées sont conservées.</string>
 

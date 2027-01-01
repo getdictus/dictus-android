@@ -66,4 +66,22 @@ class VoiceNoteQueueTest {
     fun `an unknown failure name reads as the retryable one`() {
         assertEquals(VoiceNoteFailure.TRANSCRIPTION_FAILED, VoiceNoteFailure.fromName("somethingNew"))
     }
+
+    @Test
+    fun `the 7 days take a failed note only, to the millisecond`() {
+        val week = VoiceNoteQueue.FAILED_LIFETIME_MILLIS
+        val failed = VoiceNoteState.Failed(VoiceNoteFailure.TRANSCRIPTION_FAILED)
+        val expired = note(1_000, failed)
+        val justInTime = note(1_001, failed)
+        val others = listOf(
+            note(1, VoiceNoteState.Waiting),
+            note(2, VoiceNoteState.Transcribing(0.5)),
+            note(3, VoiceNoteState.Done),
+            note(4).copy(retriedAfter = VoiceNoteFailure.TRANSCRIPTION_FAILED),
+        )
+        val queue = VoiceNoteQueue().add(others + expired + justInTime)
+
+        val kept = queue.withoutExpired(now = 1_000 + week).notes
+        assertEquals(queue.notes.filter { it.id != expired.id }, kept)
+    }
 }

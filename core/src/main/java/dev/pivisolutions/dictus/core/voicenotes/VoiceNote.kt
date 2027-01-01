@@ -36,6 +36,8 @@ sealed interface VoiceNoteState {
  * summary (#627), which Android has no engine for.
  *
  * @param audioFileName the copy in the app's storage, dropped once the note no longer needs it.
+ * @param retriedAfter the failure « Réessayer » put the note back from, until that new try ends;
+ *   null for a note on its first try. « Effacer l'historique » tells the two apart by it (#598).
  */
 data class VoiceNote(
     val id: UUID = UUID.randomUUID(),
@@ -45,7 +47,19 @@ data class VoiceNote(
     val durationSeconds: Int? = null,
     val state: VoiceNoteState = VoiceNoteState.Waiting,
     val transcript: String? = null,
-)
+    val retriedAfter: VoiceNoteFailure? = null,
+) {
+    /** Failed, its audio still here for another try: Home's card shows it, 7 days at most (#598). */
+    val isFailedWithAudio: Boolean get() = state is VoiceNoteState.Failed && audioFileName != null
+
+    /**
+     * What « Effacer l'historique » takes besides the history's own notes (#598): a failed note
+     * with its audio, the same note while « Réessayer » runs, and a finished text the history did
+     * not take. A note on its first try stays, as does one waiting for Pro to come back.
+     */
+    val goesWithHistory: Boolean
+        get() = isFailedWithAudio || state == VoiceNoteState.Done || (!state.isFinished && retriedAfter != null)
+}
 
 /**
  * The notes, newest first, and every move between states. Port of iOS `VoiceNoteQueue`: a value,
@@ -77,13 +91,14 @@ data class VoiceNoteQueue(val notes: List<VoiceNote> = emptyList()) {
 
     /** The transcript is in: the audio is no longer needed. */
     fun complete(id: UUID, transcript: String): VoiceNoteQueue =
-        update(id) { it.copy(state = VoiceNoteState.Done, transcript = transcript, audioFileName = null) }.trimFinished()
+        update(id) { it.copy(state = VoiceNoteState.Done, transcript = transcript, audioFileName = null, retriedAfter = null) }.trimFinished()
 
     /** A failure keeps the audio only when a retry could use it. */
     fun fail(id: UUID, failure: VoiceNoteFailure): VoiceNoteQueue = update(id) {
         it.copy(
             state = VoiceNoteState.Failed(failure),
             audioFileName = if (failure.isRetryable) it.audioFileName else null,
+            retriedAfter = null,
         )
     }.trimFinished()
 
@@ -91,11 +106,18 @@ data class VoiceNoteQueue(val notes: List<VoiceNote> = emptyList()) {
     fun retry(id: UUID): VoiceNoteQueue = update(id) {
         val state = it.state
         if (state is VoiceNoteState.Failed && state.failure.isRetryable && it.audioFileName != null) {
-            it.copy(state = VoiceNoteState.Waiting)
+            it.copy(state = VoiceNoteState.Waiting, retriedAfter = state.failure)
         } else {
             it
         }
     }
+
+    /**
+     * Without the failed notes shared [FAILED_LIFETIME_MILLIS] ago or more (#598). Never a note
+     * waiting or being transcribed, a retry included: if that new try fails, it goes then.
+     */
+    fun withoutExpired(now: Long): VoiceNoteQueue =
+        copy(notes = notes.filterNot { it.isFailedWithAudio && now - it.receivedAt >= FAILED_LIFETIME_MILLIS })
 
     /** Keeps the [MAX_FINISHED] newest finished notes; pending ones are never dropped. */
     internal fun trimFinished(): VoiceNoteQueue {
@@ -106,6 +128,9 @@ data class VoiceNoteQueue(val notes: List<VoiceNote> = emptyList()) {
     companion object {
         /** iOS keeps the same number of results when History does not take them. */
         const val MAX_FINISHED = 20
+
+        /** How long a failed note keeps its audio, from the share, as iOS keeps a failed dictation's (#598). */
+        const val FAILED_LIFETIME_MILLIS = 7 * 24 * 3_600_000L
 
         private fun sorted(notes: List<VoiceNote>) = notes.sortedByDescending { it.receivedAt }
     }

@@ -66,7 +66,7 @@ class KeyPopupSizeUiTest {
         pressE(rowHeightDp = null)
         val (width, height) = previewBubbleSizeDp()
         assertEquals(48f, height, 1f)
-        assertEquals(heldKeyWidthDp() + 4f + 24f, width, 1f)
+        assertEquals(heldKeyWidthDp() + 6f + 24f, width, 1f)
     }
 
     @Test fun `preview bubble grows with a taller row`() {
