@@ -1,6 +1,7 @@
 # #606: spoken numbers in digits
 
-Emulator, API 35, 2026-12-31. Before = develop 467da754, after = the branch. Synthesized voice.
+Emulator, API 35, 2026-12-31. Synthesized voice. before = develop 467da754, after = branch at 933a3ce1,
+after (acad3471) = branch with the review fixes, run on 2027-01-01.
 Clips from the internal test voices are left out: 4 dictations, none with a number to convert.
 
 | Build | Model and language | Said | Engine text | Result | Log |
@@ -23,7 +24,11 @@ Clips from the internal test voices are left out: 4 dictations, none with a numb
 | after | Tiny, fr | There are three hundred chairs and twenty people in the room. | Les rires 300 chers et 20 bibles dans le rume. | Les rires 300 chers et 20 bibles dans le rume. | SpokenNumbers: action=unchanged lang=fr chars=47->47 |
 | after | Tiny, fr | We counted one thousand sixty five people in the room this morning. | Nous comptes 1,665 people dans le monde, ce morning. | Nous comptes 1,665 people dans le monde, ce morning. | SpokenNumbers: action=unchanged lang=fr chars=53->53 |
 | after | Tiny, fr | The bag costs five dollars and we have fifteen tickets. | Le man caste 5 dollars, et nous avons 15 tickets. | Le man caste 5 dollars, et nous avons 15 tickets. | SpokenNumbers: action=unchanged lang=fr chars=50->50 |
+| after (acad3471), run 1 | Tiny, en | There are three hundred chairs and twenty people in the room. | There are 300 chairs and 20 people in the room. | There are 300 chairs and 20 people in the room. | SpokenNumbers: action=unchanged lang=en chars=48->48 |
+| after (acad3471), run 2 | Tiny, en | There are three hundred chairs and twenty people in the room. | There are three hundred chairs and twenty people in the room. | There are 300 chairs and 20 people in the room. | SpokenNumbers: action=converted lang=en chars=62->48 |
 
-`before-en.png`: the English result before. The one after was overwritten by a later run; its text above was read from the screen.
+In run 1 the engine wrote the digits itself, so only run 2 shows the conversion.
+
+`before-en.png`: the English result before. `after-en.png`: the same clip on acad3471, run 2.
 
 `bench.txt`: time of the pass on the emulator's Android runtime, run by `NumbersBench.java`.
