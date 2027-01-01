@@ -115,8 +115,8 @@ internal class SpokenNumberParser(
     }
 
     /**
-     * What may follow a tens word: a unit (« vingt-trois »), « et un » (« vingt et un »), and in
-     * French after 60 and 80 a teen (« soixante-dix-huit », « quatre-vingt-onze »).
+     * What may follow a tens word: a unit (« vingt-trois »), « et un » (« vingt et un »,
+     * « nonante et un »), and in French after 60 and 80 a teen (« soixante-dix-huit », « quatre-vingt-onze »).
      */
     private fun tensFollowers(tens: Long, index: Int, limit: Int): Read {
         if (index >= limit) return Read(tens, index)
@@ -129,7 +129,8 @@ internal class SpokenNumberParser(
             }
             if (tens == 60L && afterJoiner == "onze") return Read(71, index + 2)
         }
-        if (isFrench && tens in 20..60 && (afterJoiner == "un" || afterJoiner == "une")) {
+        // Not after « quatre-vingt ». The regional tens are Android only: iOS writes « 90 et un euros ».
+        if (isFrench && lexicon.tens[words[index - 1]] == tens && (afterJoiner == "un" || afterJoiner == "une")) {
             return Read(tens + 1, index + 2)
         }
         val unit = lexicon.units[next]

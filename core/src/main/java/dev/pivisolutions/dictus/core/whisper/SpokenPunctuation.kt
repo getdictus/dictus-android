@@ -235,15 +235,18 @@ object SpokenPunctuation {
      * @param numbers what [SpokenNumbers] wrote in [text] (#574). A cue beside one is judged by the
      *   words the user said: a digit blocks a cue, so « fini virgule vingt personnes » would lose
      *   its comma for having become « 20 personnes ».
+     * @param said the text before [SpokenNumbers]. Where a number was written, "auto" reads the
+     *   language there: « soixante et onze » has a French word, « 71 » has none.
      */
     fun apply(
         text: String,
         language: String,
         translateToEnglish: Boolean = false,
         numbers: List<SpokenNumbers.Written> = emptyList(),
+        said: String = text,
     ): String {
         val words = asSpoken(tokenize(text), numbers)
-        val resolved = resolve(language, translateToEnglish, words)
+        val resolved = resolve(language, translateToEnglish, if (numbers.isEmpty()) words else tokenize(said))
         if (resolved.rules.isEmpty() && !resolved.applyFrenchSpacing) {
             return text
         }

@@ -451,6 +451,25 @@ class DictationTranscriberTest {
         assertEquals("version 23 period. ", spoken("version twenty three period", fixed("en")))
     }
 
+    /** « et » is the only French word here, and the number pass takes it. */
+    @Test
+    fun `automatic punctuation reads the language before the numbers are written`() = runTest {
+        for (keyboard in listOf("fr", "en")) {
+            assertEquals("71. ", spoken("soixante et onze, euh, point", automatic(keyboard)))
+            assertEquals("71. ", spoken("soixante et onze, euh, point", automatic(keyboard), "parakeet"))
+        }
+    }
+
+    @Test
+    fun `punctuation is as before with a chosen language or with no number written`() = runTest {
+        assertEquals("71. ", spoken("soixante et onze, euh, point", fixed("fr")))
+        assertEquals("version 23 period. ", spoken("version twenty three period", fixed("en")))
+        // No French word: « point » is not read as a sign, with or without a number.
+        assertEquals("Demain, point. ", spoken("Demain, euh, point", automatic("fr")))
+        assertEquals("23, point. ", spoken("vingt-trois, euh, point", automatic("fr")))
+        assertEquals("J'arrive. ", spoken("J'arrive, euh, point", automatic("fr")))
+    }
+
     @Test
     fun `a partial take is written in digits too`() = runTest {
         val outcome = transcriber(

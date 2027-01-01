@@ -153,7 +153,7 @@ internal class SpokenNumberRules(private val sentence: SpokenNumberSentence, lan
         if (!isFrench) return words[end - 1].key in lexicon.hundreds && value in 1..99
         // « cent vingt » ends in 20, but « quatre-vingt » ends in 80.
         val tens = lexicon.tens[words[end - 1].key]?.takeIf { last.value % 100 == it } ?: return false
-        return (tens in 20..60 && value == 1L) || (tens == 60L && value == 11L)
+        return value == 1L || (tens == 60L && value == 11L)
     }
 
     /**
@@ -400,6 +400,14 @@ internal class SpokenNumberRules(private val sentence: SpokenNumberSentence, lan
         }
     }
 
+    /**
+     * Android only (iOS writes "2020-dollar bills" and "3:30-page reports"): whether a hyphen ties
+     * the number that stops at [end] to a word that is not a number. It counts that word, so it is
+     * neither the end of a year nor the minutes of a time.
+     */
+    private fun isTiedToNextWord(end: Int): Boolean =
+        end < words.size && words[end].gapBefore == "-" && !lexicon.isNumberWord(words[end].key)
+
     // --- Dates ---
 
     /**
@@ -470,6 +478,7 @@ internal class SpokenNumberRules(private val sentence: SpokenNumberSentence, lan
         val century = pieces[position]
         val rest = pieces[position + 1]
         if (century.value !in 19..20 || century.wordCount != 1 || rest.value !in 10..99) return null
+        if (isTiedToNextWord(rest.end)) return null
         return Rewrite(rest.end, "${century.value * 100 + rest.value}")
     }
 
@@ -484,6 +493,7 @@ internal class SpokenNumberRules(private val sentence: SpokenNumberSentence, lan
         val hour = pieces[position]
         val minutes = pieces[position + 1]
         if (hour.value !in 1..12 || hour.wordCount != 1 || minutes.value !in 10..59) return null
+        if (isTiedToNextWord(minutes.end)) return null
         val hasPrefix = position == 0 && hour.start > 0 && words[hour.start - 1].key in lexicon.timePrefixes
         val hasSuffix = position + 1 == pieces.lastIndex && isMeridiem(minutes.end)
         return if (hasPrefix || hasSuffix) Rewrite(minutes.end, "${hour.value}:${twoDigits(minutes.value)}") else null

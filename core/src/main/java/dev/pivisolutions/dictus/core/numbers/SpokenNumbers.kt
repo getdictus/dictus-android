@@ -6,9 +6,14 @@ package dev.pivisolutions.dictus.core.numbers
  * English only.
  *
  * Port of iOS `SpokenNumbers` (dictus-ios #1068, #1328). Same output for the same input, but for
- * two texts that iOS damages and Android keeps in words, marked "Android only" in
- * [SpokenNumberRules]: a compound ordinal ("twenty-first", « vingt-deuxième ») and "May one ask".
- * Change any other rule there first.
+ * the texts below, which iOS damages. The code marks each one "Android only"; change any other rule
+ * on iOS first.
+ * - A compound ordinal stays in words: "twenty-first", « vingt-deuxième ».
+ * - "May one ask" stays in words.
+ * - « millions » and « milliards » alone stay in words: « des millions de personnes ».
+ * - A number that a hyphen ties to the next word ends neither a year nor a time: "twenty
+ *   twenty-dollar bills", "from three thirty-page reports".
+ * - « nonante et un » is 91, and so on for « septante », « huitante » and « octante ».
  *
  * A run of number words ("span") is read as one or more cardinals ([SpokenNumberParser]). A
  * cardinal is written in digits only when one of these holds:

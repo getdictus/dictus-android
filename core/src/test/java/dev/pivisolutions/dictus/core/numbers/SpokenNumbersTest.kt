@@ -600,6 +600,60 @@ class SpokenNumbersTest {
         assertEnglish("June one", "June 1")
     }
 
+    /** iOS writes « des 1 millions de personnes ». */
+    @Test
+    fun `a plural scale word alone stays in words`() {
+        for (text in listOf("des millions de personnes", "des milliards d'euros", "il y a des millions d'étoiles", "quelques milliards")) {
+            assertFrench(text, text)
+        }
+    }
+
+    /** iOS writes "2020-dollar bills". */
+    @Test
+    fun `a number that a hyphen ties to the next word is not the end of a year`() {
+        assertEnglish("I have twenty twenty-dollar bills.", "I have 20 20-dollar bills.")
+        assertEnglish("nineteen fifteen-minute calls", "19 15-minute calls")
+    }
+
+    /** iOS writes "3:30-page reports". */
+    @Test
+    fun `a number that a hyphen ties to the next word is not the minutes of a time`() {
+        assertEnglish("Extract data from three thirty-page reports.", "Extract data from three 30-page reports.")
+        assertEnglish("at two fifteen-minute calls", "at two 15-minute calls")
+    }
+
+    /** iOS writes « 90 et un euros ». */
+    @Test
+    fun `the regional tens take « et un » too`() {
+        assertFrench("nonante et un euros", "91 euros")
+        assertFrench("septante et un euros", "71 euros")
+        assertFrench("huitante et un euros", "81 euros")
+        assertFrench("octante et un euros", "81 euros")
+        assertFrench("nonante et une personnes", "91 personnes")
+        assertFrench("nonante-et-un euros", "91 euros")
+        assertFrench("cent nonante et un euros", "191 euros")
+        // The engine wrote the end in digits: kept as written, as « vingt et 1 ».
+        for (tens in listOf("septante", "huitante", "octante", "nonante")) assertFrench("$tens et 1 euros", "$tens et 1 euros")
+    }
+
+    /** What the four rules above leave alone: the same results as iOS, ordinals aside. */
+    @Test
+    fun `scales, years, times and tens around those rules are as before`() {
+        assertFrench("trois millions", "3 millions")
+        assertFrench("trois millions de personnes", "3 millions de personnes")
+        assertFrench("deux milliards d'euros", "2 milliards d'euros")
+        assertFrench("2,5 millions", "2,5 millions")
+        assertFrench("deux virgule cinq millions de personnes", "2,5 millions de personnes")
+        assertEnglish("back in nineteen eighty-four", "back in 1984")
+        assertEnglish("in twenty twenty-six, then", "in 2026, then")
+        assertEnglish("May twenty-first twenty twenty-six", "May 21, 2026")
+        assertEnglish("from three thirty", "from 3:30")
+        assertEnglish("at two thirty-five", "at 2:35")
+        assertEnglish("Three thirty-page reports", "Three 30-page reports")
+        assertFrench("quatre-vingt et un euros", "80 et un euros")
+        assertFrench("la nonante et unième fois", "la nonante et unième fois")
+    }
+
     @Test
     fun `the largest amounts keep their value`() {
         assertFrench("neuf cent quatre-vingt-dix-neuf milliards", "999 milliards")

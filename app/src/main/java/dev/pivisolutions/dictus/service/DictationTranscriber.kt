@@ -148,7 +148,8 @@ internal class DictationTranscriber(
             val numbers = SpokenNumbers.outcome(vocabulary.text, language, vocabulary.writtenRanges)
             Timber.i(PrivacySafeLog.spokenNumbers(language, before = vocabulary.text, after = numbers.text))
             val spoken = HesitationSounds.outcome(numbers.text, language, numbers.protected, numbers.written)
-            val punctuatedText = SpokenPunctuation.apply(spoken.text, dictation.sttLanguage, numbers = spoken.numbers)
+            val punctuatedText =
+                SpokenPunctuation.apply(spoken.text, dictation.sttLanguage, numbers = spoken.numbers, said = vocabulary.text)
             val processedText = TextPostProcessor.process(punctuatedText)
             Timber.d("%s, t+=%dms", PrivacySafeLog.transcriptionProcessed(transcript.text, processedText), DictationTrace.elapsedMs())
             val timings = Timings(

@@ -93,7 +93,8 @@ internal class SpokenNumberLexicon(
             decimalMark = "virgule",
             decimalSeparator = ",",
             thousandsSeparator = " ",
-            neverAlone = setOf("un", "une", "mille", "million", "milliard"),
+            // The plurals are Android only: iOS writes « des 1 millions de personnes ».
+            neverAlone = setOf("un", "une", "mille", "million", "millions", "milliard", "milliards"),
             unitWords = setOf(
                 "euro", "euros", "€", "centime", "centimes", "dollar", "dollars", "\$", "livre", "livres",
                 "franc", "francs", "ans", "kilo", "kilos", "kg", "gramme", "grammes", "g", "litre", "litres",
