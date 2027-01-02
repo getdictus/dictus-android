@@ -75,14 +75,14 @@ class OneFingerOneLetterUiTest {
     @Test
     fun `portrait, swipe typing off, one finger between two letters types the nearest`() {
         setKeyboard(swipe = false)
-        assertOneLetterAcross("r" to "t", "r" to "f")
+        assertOneLetterAcross("r" to "t", "f" to "g", "c" to "v", "r" to "f", "f" to "x")
     }
 
     @Test
     @Config(qualifiers = LANDSCAPE)
     fun `landscape, swipe typing off, one finger between two letters types the nearest`() {
         setKeyboard(swipe = false)
-        assertOneLetterAcross("r" to "t", "r" to "f")
+        assertOneLetterAcross("r" to "t", "f" to "g", "c" to "v", "r" to "f", "f" to "x")
     }
 
     @Test

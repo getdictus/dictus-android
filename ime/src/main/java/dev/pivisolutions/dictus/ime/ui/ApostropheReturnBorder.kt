@@ -65,7 +65,7 @@ internal object ApostropheReturnBorder {
  * registers itself while it shows the apostrophe; Return asks [redirect] on each tap.
  *
  * WHY through a composition local: Return's gesture only knows its own key, and the text before
- * the cursor lives in the service. Null when the switch is off: Return then types Return.
+ * the cursor lives in the service.
  */
 class ApostropheReturnTaps(private val textBeforeCursor: () -> CharSequence) {
     private var apostrophe: Registered? = null
@@ -104,5 +104,5 @@ class ApostropheReturnTaps(private val textBeforeCursor: () -> CharSequence) {
     }
 }
 
-/** Null outside the keyboard and while the #443 switch is off. */
+/** Null outside the keyboard service, which alone reads the text before the cursor: Return is then Return. */
 val LocalApostropheReturnTaps = staticCompositionLocalOf<ApostropheReturnTaps?> { null }

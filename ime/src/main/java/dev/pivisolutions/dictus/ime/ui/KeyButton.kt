@@ -208,16 +208,6 @@ internal const val SPACE_TRACKPAD_HOLD_MS = 350L
  */
 internal val SPACE_TRACKPAD_HOLD_SLOP = 10.dp
 
-/**
- * Two letter-key fixes from iOS 2.1 (#443), on together with [LocalApostropheReturnTaps]:
- * - a letter key's gesture starts only when its own finger lands, as the space bar's does. Off, a
- *   key whose letter another finger's lift already typed, still held, restarts on the next
- *   finger's landing and types its letter again: « errt » for an overlapping roll on e, r, t;
- * - a held letter whose accents opened picks none while the finger stays on its own key, so the
- *   letter is typed. Off, a drift of 8 dp picks the accent above the finger: « ë » for a held « e ».
- */
-val LocalIosTypingFixes = staticCompositionLocalOf { false }
-
 internal val KeyPressedSemantics = SemanticsPropertyKey<Boolean>("KeyPressed")
 internal var SemanticsPropertyReceiver.keyPressed by KeyPressedSemantics
 
@@ -470,7 +460,6 @@ fun KeyButton(
     val currentOnSwipedWord = rememberUpdatedState(onSwipedWord)
     val currentOutput = rememberUpdatedState(key.output)
     val currentDisplayLabel = rememberUpdatedState(displayLabel)
-    val currentIosTypingFixes = rememberUpdatedState(LocalIosTypingFixes.current)
     val currentAccentStripHitTest = rememberUpdatedState(LocalAccentStripHitTest.current)
     // Return asks the apostrophe above it whether a tap at their border is its (#443).
     val apostropheReturnTaps = LocalApostropheReturnTaps.current
@@ -596,12 +585,13 @@ fun KeyButton(
     } else if (key.type == KeyType.SPACE) {
         Modifier.pointerInput(Unit) {
             coroutineScope {
-                while (isActive) {
-                    awaitPointerEventScope {
+                // One scope for every gesture, as the letters below (#609).
+                awaitPointerEventScope {
+                    while (isActive) {
                         val down = awaitPointerEvent()
-                        if (down.type != PointerEventType.Press) return@awaitPointerEventScope
+                        if (down.type != PointerEventType.Press) continue
                         val pointer = down.changes.firstOrNull { it.pressed && !it.previousPressed }
-                            ?: return@awaitPointerEventScope
+                            ?: continue
 
                         var latestPositionX = pointer.position.x
                         var latestPositionY = pointer.position.y
@@ -681,16 +671,19 @@ fun KeyButton(
         // changes accentChars (é becomes É), and restarting here dropped the letter (#423).
         Modifier.pointerInput(key.type) {
             coroutineScope {
-                while (isActive) {
-                    awaitPointerEventScope {
+                // One scope for every gesture: events that arrive outside a scope are dropped. A scope per
+                // gesture lost the second e of « journee » when its finger-down came before the handler
+                // had resumed (#609). Not awaitEachGesture, which waits for every finger to lift.
+                awaitPointerEventScope {
+                    while (isActive) {
                         // Wait for finger down
                         val down = awaitPointerEvent()
-                        if (down.type != PointerEventType.Press) return@awaitPointerEventScope
+                        if (down.type != PointerEventType.Press) continue
                         // Another finger landing reaches this key as a Press too, while its own
-                        // finger is still down from a gesture that already typed (#443).
-                        val iosTypingFixes = currentIosTypingFixes.value
+                        // finger is still down from a gesture that already typed: starting again
+                        // there would type « errt » for an overlapping roll on e, r, t (#443).
                         val landing = down.changes.firstOrNull { it.changedToDown() }
-                        if (iosTypingFixes && landing == null) return@awaitPointerEventScope
+                            ?: continue
 
                         val supportsAccentPopup =
                             (key.type == KeyType.CHARACTER || key.type == KeyType.ACCENT_ADAPTIVE) &&
@@ -698,7 +691,7 @@ fun KeyButton(
                         // The key as drawn at touch-down is what a tap types, as iOS's activeKey:
                         // a case flip during the press does not change the letter.
                         val onPressAtDown = currentOnPress.value
-                        val downPosition = (if (iosTypingFixes) landing else down.changes.firstOrNull())?.position ?: Offset.Zero
+                        val downPosition = landing.position
                         var accentTrackingActive = false
                         var released = false
 
@@ -723,11 +716,10 @@ fun KeyButton(
                         val areaOffset = Offset(touchArea.left.toFloat(), touchArea.top.toFloat())
                         val swipe = currentSwipeTyping.value
                         val stroke = swipe?.let {
-                            val downChange = if (iosTypingFixes) landing else down.changes.firstOrNull()
                             it.begin(
                                 currentOutput.value,
                                 placement.inWindow(downPosition - areaOffset),
-                                downChange?.uptimeMillis ?: 0L,
+                                landing.uptimeMillis,
                                 currentSwipeTrail.value,
                                 shifted = currentShift.value.first,
                                 capsLock = currentShift.value.second,
@@ -751,7 +743,8 @@ fun KeyButton(
                                     }
                                     // Still on its own key, level with it or lower, the finger has
                                     // picked no accent: the held letter is typed, as iOS (#443).
-                                    val onOwnKey = iosTypingFixes && position.y >= 0f &&
+                                    // Without this, a drift of 8 dp on a held « e » types « ë ».
+                                    val onOwnKey = position.y >= 0f &&
                                         position.x >= 0f && position.x < size.width
                                     highlightedAccentIndex = if (accentTrackingActive && !onOwnKey) {
                                         if (currentAccentStripHitTest.value) {

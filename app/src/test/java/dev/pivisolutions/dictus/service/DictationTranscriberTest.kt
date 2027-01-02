@@ -331,6 +331,20 @@ class DictationTranscriberTest {
         assertEquals("Euh, mille soixante cinq euros chez Dictus", tallied.single().first.trim())
     }
 
+    @Test
+    fun `a number before first-class is written in digits, a compound ordinal is not`() = runTest {
+        assertEquals("We bought 20 first-class tickets. ", spoken("We bought twenty first-class tickets.", fixed("en")))
+        assertEquals("She finished twenty-first. ", spoken("She finished twenty-first.", fixed("en")))
+        assertEquals("She finished twenty first. ", spoken("She finished twenty first.", fixed("en")))
+    }
+
+    @Test
+    fun `May one is a date unless it opens a question`() = runTest {
+        assertEquals("The meeting is scheduled for May 1. ", spoken("The meeting is scheduled for May one.", fixed("en")))
+        assertEquals("May 1 is a holiday. ", spoken("May one is a holiday.", fixed("en")))
+        assertEquals("Thanks. May one ask why? ", spoken("Thanks. May one ask why?", fixed("en")))
+    }
+
     /** The numbers go before the hesitation sounds, as iOS: after them, this would be « 23 euros ». */
     @Test
     fun `the numbers are read before the hesitation sounds go`() = runTest {

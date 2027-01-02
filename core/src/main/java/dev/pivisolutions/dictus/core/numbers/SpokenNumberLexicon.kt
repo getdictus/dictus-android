@@ -56,8 +56,8 @@ internal class SpokenNumberLexicon(
     val dayOrdinals: Map<String, Long>,
     /** English words before "two thirty" that make it a clock time. */
     val timePrefixes: Set<String>,
-    /** English words before a month that make "May one" a date and not a question. */
-    val datePrefixes: Set<String>,
+    /** English words after "May one" that make it a date at the start of a sentence too: "May one is a holiday". */
+    val mayOneDateFollowers: Set<String>,
     /** Ordinals that can end a compound one: "twenty-first", « deux cent cinquantième ». */
     val ordinals: Map<String, Long>,
 ) {
@@ -132,7 +132,7 @@ internal class SpokenNumberLexicon(
             firstOfMonth = "premier",
             dayOrdinals = emptyMap(),
             timePrefixes = emptySet(),
-            datePrefixes = emptySet(),
+            mayOneDateFollowers = emptySet(),
             // Not « premier », which counts what follows: « les vingt premiers clients ».
             ordinals = mapOf(
                 "unième" to 1L, "deuxième" to 2L, "troisième" to 3L, "quatrième" to 4L, "cinquième" to 5L, "sixième" to 6L,
@@ -193,7 +193,7 @@ internal class SpokenNumberLexicon(
             firstOfMonth = null,
             dayOrdinals = ENGLISH_DAYS,
             timePrefixes = setOf("at", "to", "by", "around", "until", "till", "from", "before", "after", "since"),
-            datePrefixes = setOf("on", "by", "until", "till", "from", "to", "before", "after", "since", "around"),
+            mayOneDateFollowers = setOf("to", "through", "until", "till", "and", "is", "was", "will"),
             ordinals = ENGLISH_DAYS + mapOf(
                 "fortieth" to 40L, "fiftieth" to 50L, "sixtieth" to 60L, "seventieth" to 70L, "eightieth" to 80L,
                 "ninetieth" to 90L, "hundredth" to 100L, "thousandth" to 1_000L, "millionth" to 1_000_000L,
