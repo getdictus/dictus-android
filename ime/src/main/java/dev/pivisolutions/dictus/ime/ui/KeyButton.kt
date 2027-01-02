@@ -258,6 +258,12 @@ private suspend fun AwaitPointerEventScope.followDeleteGesture(
     }
 }
 
+/** The key's label as drawn with or without shift: only a letter changes. */
+private fun KeyDefinition.labelIn(shifted: Boolean): String = when (type) {
+    KeyType.CHARACTER -> if (shifted) label.uppercase() else label.lowercase()
+    else -> label
+}
+
 /**
  * Renders a single keyboard key with appropriate styling and gesture handling.
  *
@@ -305,12 +311,13 @@ fun KeyButton(
     val density = LocalDensity.current
     var isPressed by remember { mutableStateOf(false) }
     // The preview shows the key as it was at touch-down, like the letter a tap types (#423).
-    var previewLabel by remember { mutableStateOf("") }
+    var preview by remember { mutableStateOf(key to isShifted) }
     // The finger down on this letter and the case it types (#614). The accents keep that case while
     // the finger is down, whatever becomes of shift.
     val letterShift = LocalLetterShift.current
     var heldLetter by remember { mutableStateOf<LetterShift.Landing?>(null) }
     val heldShifted = heldLetter?.shifted
+    val previewLabel = preview.first.labelIn(heldShifted ?: preview.second)
     val shownAccents = if (heldShifted != null && accentsIn != null) accentsIn(heldShifted) else accentChars
     var keyWidthPx by remember { mutableStateOf(0) }
     var keyHeightPx by remember { mutableStateOf(0) }
@@ -436,11 +443,7 @@ fun KeyButton(
     val shiftOnGlyph = dictusColors.shiftOnGlyph.takeIf { key.type == KeyType.SHIFT }
     val backgroundColor = pressedKeyBackground(releasedBackgroundColor, dictusColors, isPressed)
 
-    fun labelIn(shifted: Boolean) = when (key.type) {
-        KeyType.CHARACTER -> if (shifted) key.label.uppercase() else key.label.lowercase()
-        else -> key.label
-    }
-    val displayLabel = labelIn(isShifted)
+    val displayLabel = key.labelIn(isShifted)
 
     val fontSize = when (key.type) {
         KeyType.CHARACTER, KeyType.SHIFT, KeyType.DELETE, KeyType.RETURN,
@@ -470,8 +473,7 @@ fun KeyButton(
     val currentShift = rememberUpdatedState(isShifted to isCapsLock)
     val currentOnSwipedWord = rememberUpdatedState(onSwipedWord)
     val currentOutput = rememberUpdatedState(key.output)
-    val currentDisplayLabel = rememberUpdatedState(displayLabel)
-    val currentLabelIn = rememberUpdatedState(::labelIn)
+    val currentKey = rememberUpdatedState(key)
     val currentAccentStripHitTest = rememberUpdatedState(LocalAccentStripHitTest.current)
     // Return asks the apostrophe above it whether a tap at their border is its (#443).
     val apostropheReturnTaps = LocalApostropheReturnTaps.current
@@ -715,7 +717,7 @@ fun KeyButton(
                         var accentTrackingActive = false
                         var released = false
 
-                        previewLabel = letter?.let { currentLabelIn.value(it.shifted) } ?: currentDisplayLabel.value
+                        preview = currentKey.value to currentShift.value.first
                         isPressed = true
                         showAccentPopup = false
                         highlightedAccentIndex = null
@@ -933,7 +935,7 @@ fun KeyButton(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = heldShifted?.let(::labelIn) ?: previewLabel,
+                            text = previewLabel,
                             color = keyLabelColor,
                             fontSize = 28.sp,
                             fontWeight = FontWeight.Medium,

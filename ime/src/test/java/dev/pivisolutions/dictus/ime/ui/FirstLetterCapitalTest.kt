@@ -55,7 +55,7 @@ class FirstLetterCapitalTest {
         scenario = ActivityScenario.launch(ComponentActivity::class.java)
         // Frames by the clock. Otherwise they come without end, and no time passes, while a preview is
         // up: Compose's Popup asks for one after the other.
-        ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(FRAME_MS))
         ShadowChoreographer.setPaused(true)
         scenario.onActivity { activity ->
             composeView = ComposeView(activity).apply {
@@ -262,7 +262,7 @@ class FirstLetterCapitalTest {
     }
 
     private fun turnSwipesOn() {
-        val inline = Executor { }
+        val inline = Executor { it.run() }
         swipes = SwipeTyping(
             openModel = { TypingModel.file(File("src/main/assets/spatial/$it.hextm"), it) },
             background = inline,
@@ -292,7 +292,7 @@ class FirstLetterCapitalTest {
     private fun swipeNoWord(finger: Int, letter: String) {
         val ends = listOf(centre("a"), centre("p"))
         down(finger, centre(letter))
-        for (sweep in 1..12) {
+        for (sweep in 1..40) {
             idle(millis = 15)
             move(finger, ends[sweep % 2])
         }
@@ -392,5 +392,12 @@ class FirstLetterCapitalTest {
         event.recycle()
     }
 
-    private fun idle(millis: Long = 100) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(millis))
+    /** In steps of one frame: in a single one the clock jumps, and one frame at most is drawn. */
+    private fun idle(millis: Long = 112) = repeat((millis / FRAME_MS).toInt().coerceAtLeast(1)) {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(FRAME_MS))
+    }
+
+    private companion object {
+        const val FRAME_MS = 16L
+    }
 }
