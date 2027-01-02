@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import dev.pivisolutions.dictus.core.theme.DictusTheme
@@ -17,7 +19,8 @@ import dev.pivisolutions.dictus.core.theme.ThemeMode
 import dev.pivisolutions.dictus.ime.model.KeyDefinition
 import dev.pivisolutions.dictus.ime.model.KeyboardLayer
 import dev.pivisolutions.dictus.ime.model.KeyType
-import dev.pivisolutions.dictus.ime.model.ShiftState
+import dev.pivisolutions.dictus.ime.model.LetterShift
+import dev.pivisolutions.dictus.ime.model.LocalLetterShift
 import dev.pivisolutions.dictus.ime.model.SymbolsRun
 import dev.pivisolutions.dictus.ime.input.AutocorrectUndoOffer
 import dev.pivisolutions.dictus.ime.input.AutoCapSignal
@@ -95,6 +98,8 @@ fun KeyboardScreen(
     onFrenchAdaptiveKey: () -> Unit = {},
     onFrenchAdaptiveVariant: (String) -> Unit = {},
     autoCapSignal: AutoCapSignal? = null,
+    // The service's last decision, before it is composed: a finger that lands first reads it (#614).
+    latestAutoCapSignal: () -> AutoCapSignal? = { autoCapSignal },
     // Bumped by the service each time the keyboard is hidden, so the next opening starts afresh.
     keyboardSession: Int = 0,
     returnKeyStyle: ReturnKeyStyle = ReturnKeyStyle.NEWLINE,
@@ -113,7 +118,9 @@ fun KeyboardScreen(
 ) {
     // Keyboard state — the keyboard always opens on letters (#288, no "open on 123" setting).
     var currentLayer by remember { mutableStateOf(KeyboardLayer.LETTERS) }
-    var shiftState by remember { mutableStateOf(ShiftState()) }
+    val currentLatestSignal = rememberUpdatedState(latestAutoCapSignal)
+    val letterShift = remember { LetterShift { currentLatestSignal.value() } }
+    val shiftState = letterShift.state
     // A space that ends a run of symbols returns to letters (#286).
     var symbolsRun by remember { mutableStateOf(SymbolsRun()) }
     val isShifted = shiftState.isShifted
@@ -129,9 +136,7 @@ fun KeyboardScreen(
 
     // The service re-evaluates autocapitalization after every editor change (#213). The effect
     // runs after the key handler, so a letter's one-shot unshift happens before the new decision.
-    LaunchedEffect(autoCapSignal) {
-        autoCapSignal?.let { shiftState = shiftState.afterAutoCapCheck(it.shouldCapitalize) }
-    }
+    LaunchedEffect(autoCapSignal) { letterShift.applySignal() }
 
     // Each opening (hide/show, field change) starts on letters, never on 123 or #+= (#291).
     LaunchedEffect(keyboardSession) {
@@ -200,82 +205,70 @@ fun KeyboardScreen(
                 )
             } else {
                 // LocalKeyboardSizing's key area (#127), which the rows' cells tile (#557).
-                KeyboardView(
-                    layer = currentLayer,
-                    isShifted = isShifted,
-                    isCapsLock = isCapsLock,
-                    layout = currentLayout,
-                    languageProfile = languageProfile,
-                    onDeleteWord = onDeleteWordBackward,
-                    onDeleteSwipeMove = onDeleteSwipeMove,
-                    onDeleteSwipeEnd = onDeleteSwipeEnd,
-                    onKeySound = onKeySound,
-                    labelsVisible = !isTrackpadActive,
-                    onTrackpadActiveChange = {
-                        isTrackpadActive = it
-                        onTrackpadActiveChange(it)
-                    },
-                    onTrackpadMove = onMoveCursor,
-                    onTrackpadMoveRows = onMoveCursorRows,
-                    frenchAdaptiveKeyState = frenchAdaptiveKeyState,
-                    returnKeyStyle = returnKeyStyle,
-                    onKeyPress = { key ->
-                        handleKeyPress(
-                            key = key,
-                            isShifted = isShifted,
-                            currentLayer = currentLayer,
-                            lastShiftTapTime = lastShiftTapTime,
-                            onCommitText = onCommitText,
-                            onDeleteBackward = onDeleteBackward,
-                            onSendReturn = onSendReturn,
-                            onEmojiToggle = onEmojiToggle,
-                            onFrenchAdaptiveKey = onFrenchAdaptiveKey,
-                            onShiftTapped = { isDoubleTap, tapTime ->
-                                shiftState = shiftState.afterShiftTap(isDoubleTap)
-                                lastShiftTapTime = tapTime
-                                Timber.d(
-                                    "Shift toggled: %s, CapsLock: %s",
-                                    shiftState.isShifted,
-                                    shiftState.isCapsLock,
-                                )
-                            },
-                            onLayerChanged = { layer ->
-                                symbolsRun = symbolsRun.afterLayerSwitch(currentLayer, layer, shiftState.isCapsLock)
-                                currentLayer = layer
-                                Timber.d("Layer switched to: %s", layer)
-                            },
-                            onAutoUnshift = {
-                                // Turn off shift after typing a character (unless caps lock)
-                                shiftState = shiftState.afterLetterTyped()
-                            },
-                            onCharacterTyped = {
-                                symbolsRun = symbolsRun.afterCharacterTyped(currentLayer)
-                            },
-                            onBeforeSpace = {
-                                symbolsRun.onSpace(currentLayer)?.let { ret ->
-                                    symbolsRun = ret.run
-                                    shiftState = ret.shiftState
-                                    currentLayer = KeyboardLayer.LETTERS
-                                    Timber.d("Space returned to letters after symbols")
-                                }
-                            },
-                        )
-                    },
-                    onAccentSelected = { accent ->
-                        onCommitText(accent)
-                        shiftState = shiftState.afterLetterTyped()
-                    },
-                    onFrenchAdaptiveVariant = { accent ->
-                        onFrenchAdaptiveVariant(accent)
-                        shiftState = shiftState.afterLetterTyped()
-                    },
-                    onSwipedWord = { readings ->
-                        onSwipedWord(readings, isShifted, isCapsLock)
-                        // Shift is one-shot, as after a typed letter.
-                        shiftState = shiftState.afterLetterTyped()
-                    },
-                    modifier = Modifier.height(LocalKeyboardSizing.current.keyAreaHeight),
-                )
+                CompositionLocalProvider(LocalLetterShift provides letterShift) {
+                    KeyboardView(
+                        layer = currentLayer,
+                        isShifted = isShifted,
+                        isCapsLock = isCapsLock,
+                        layout = currentLayout,
+                        languageProfile = languageProfile,
+                        onDeleteWord = onDeleteWordBackward,
+                        onDeleteSwipeMove = onDeleteSwipeMove,
+                        onDeleteSwipeEnd = onDeleteSwipeEnd,
+                        onKeySound = onKeySound,
+                        labelsVisible = !isTrackpadActive,
+                        onTrackpadActiveChange = {
+                            isTrackpadActive = it
+                            onTrackpadActiveChange(it)
+                        },
+                        onTrackpadMove = onMoveCursor,
+                        onTrackpadMoveRows = onMoveCursorRows,
+                        frenchAdaptiveKeyState = frenchAdaptiveKeyState,
+                        returnKeyStyle = returnKeyStyle,
+                        onKeyPress = { key ->
+                            handleKeyPress(
+                                key = key,
+                                isShifted = letterShift.typesCapital,
+                                currentLayer = currentLayer,
+                                lastShiftTapTime = lastShiftTapTime,
+                                onCommitText = onCommitText,
+                                onDeleteBackward = onDeleteBackward,
+                                onSendReturn = onSendReturn,
+                                onEmojiToggle = onEmojiToggle,
+                                onFrenchAdaptiveKey = onFrenchAdaptiveKey,
+                                onShiftTapped = { isDoubleTap, tapTime ->
+                                    letterShift.onShiftTap(isDoubleTap)
+                                    lastShiftTapTime = tapTime
+                                    Timber.d(
+                                        "Shift toggled: %s, CapsLock: %s",
+                                        letterShift.state.isShifted,
+                                        letterShift.state.isCapsLock,
+                                    )
+                                },
+                                onLayerChanged = { layer ->
+                                    symbolsRun = symbolsRun.afterLayerSwitch(currentLayer, layer, letterShift.state.isCapsLock)
+                                    currentLayer = layer
+                                    Timber.d("Layer switched to: %s", layer)
+                                },
+                                onCharacterTyped = {
+                                    symbolsRun = symbolsRun.afterCharacterTyped(currentLayer)
+                                },
+                                onBeforeSpace = {
+                                    symbolsRun.onSpace(currentLayer)?.let { ret ->
+                                        symbolsRun = ret.run
+                                        letterShift.restore(ret.shiftState)
+                                        currentLayer = KeyboardLayer.LETTERS
+                                        Timber.d("Space returned to letters after symbols")
+                                    }
+                                },
+                            )
+                        },
+                        onAccentSelected = onCommitText,
+                        onFrenchAdaptiveVariant = onFrenchAdaptiveVariant,
+                        onSwipedWord = { readings -> onSwipedWord(readings, letterShift.typesCapital, isCapsLock) },
+                        modifier = Modifier.height(LocalKeyboardSizing.current.keyAreaHeight),
+                    )
+                }
             }
         }
     }
@@ -299,7 +292,6 @@ private fun handleKeyPress(
     onFrenchAdaptiveKey: () -> Unit,
     onShiftTapped: (isDoubleTap: Boolean, tapTime: Long) -> Unit,
     onLayerChanged: (KeyboardLayer) -> Unit,
-    onAutoUnshift: () -> Unit,
     onCharacterTyped: () -> Unit,
     onBeforeSpace: () -> Unit,
 ) {
@@ -307,7 +299,6 @@ private fun handleKeyPress(
         KeyType.CHARACTER -> {
             val output = if (isShifted) key.output.uppercase() else key.output
             onCommitText(output)
-            onAutoUnshift()
             onCharacterTyped()
         }
         KeyType.SPACE -> {
@@ -345,7 +336,6 @@ private fun handleKeyPress(
         }
         KeyType.ACCENT_ADAPTIVE -> {
             onFrenchAdaptiveKey()
-            onAutoUnshift()
         }
         KeyType.KEYBOARD_SWITCH -> {
             // Handled by the service directly

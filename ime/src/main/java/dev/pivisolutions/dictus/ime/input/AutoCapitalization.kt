@@ -9,9 +9,10 @@ enum class AutoCapMode { NONE, SENTENCES, WORDS, CHARACTERS }
  * One autocapitalization decision sent from the service to the keyboard UI.
  *
  * [sequence] makes every decision a new value, so the same answer twice in a row (each letter
- * of a CAP_CHARACTERS field) still re-arms shift after the letter dropped it.
+ * of a CAP_CHARACTERS field) still re-arms shift after the letter dropped it. [everyLetter] says the
+ * field wants all its letters in capitals, not only the next one.
  */
-data class AutoCapSignal(val shouldCapitalize: Boolean, val sequence: Int)
+data class AutoCapSignal(val shouldCapitalize: Boolean, val sequence: Int, val everyLetter: Boolean = false)
 
 /**
  * Decides when the keyboard arms shift on its own (#213).

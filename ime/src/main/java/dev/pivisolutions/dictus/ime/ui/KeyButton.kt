@@ -76,6 +76,8 @@ import dev.pivisolutions.dictus.ime.input.TrackpadCursor
 import dev.pivisolutions.dictus.ime.input.TrackpadMotionAccumulator
 import dev.pivisolutions.dictus.ime.model.KeyDefinition
 import dev.pivisolutions.dictus.ime.model.KeyType
+import dev.pivisolutions.dictus.ime.model.LetterShift
+import dev.pivisolutions.dictus.ime.model.LocalLetterShift
 import dev.pivisolutions.dictus.ime.spatial.KeyPlacement
 import dev.pivisolutions.dictus.ime.spatial.LocalKeyTouches
 import dev.pivisolutions.dictus.ime.spatial.LocalSwipeTrail
@@ -256,6 +258,12 @@ private suspend fun AwaitPointerEventScope.followDeleteGesture(
     }
 }
 
+/** The key's label as drawn with or without shift: only a letter changes. */
+private fun KeyDefinition.labelIn(shifted: Boolean): String = when (type) {
+    KeyType.CHARACTER -> if (shifted) label.uppercase() else label.lowercase()
+    else -> label
+}
+
 /**
  * Renders a single keyboard key with appropriate styling and gesture handling.
  *
@@ -285,6 +293,7 @@ fun KeyButton(
     onDeleteSwipeMove: (DeleteSwipeMove) -> DeleteWordSwipe.Change? = { null },
     onDeleteSwipeEnd: () -> Unit = {},
     accentChars: List<String>? = null,
+    accentsIn: ((shifted: Boolean) -> List<String>?)? = null,
     onAccentSelected: ((String) -> Unit)? = null,
     onSound: (KeyType) -> Unit = {},
     labelsVisible: Boolean = true,
@@ -302,7 +311,14 @@ fun KeyButton(
     val density = LocalDensity.current
     var isPressed by remember { mutableStateOf(false) }
     // The preview shows the key as it was at touch-down, like the letter a tap types (#423).
-    var previewLabel by remember { mutableStateOf("") }
+    var preview by remember { mutableStateOf(key to isShifted) }
+    // The finger down on this letter and the case it types (#614). The accents keep that case while
+    // the finger is down, whatever becomes of shift.
+    val letterShift = LocalLetterShift.current
+    var heldLetter by remember { mutableStateOf<LetterShift.Landing?>(null) }
+    val heldShifted = heldLetter?.shifted
+    val previewLabel = preview.first.labelIn(heldShifted ?: preview.second)
+    val shownAccents = if (heldShifted != null && accentsIn != null) accentsIn(heldShifted) else accentChars
     var keyWidthPx by remember { mutableStateOf(0) }
     var keyHeightPx by remember { mutableStateOf(0) }
     var keyPositionXPx by remember { mutableStateOf(0f) }
@@ -339,9 +355,9 @@ fun KeyButton(
     val accentCellWidthPx = AccentPopupFit.optionWidth(
         cellWidth = with(density) { 44.dp.toPx() },
         availableWidth = (screenWidthPx - 2 * screenInsetPx - 2 * popupInsetPx).toFloat(),
-        count = accentChars?.size ?: 0,
+        count = shownAccents?.size ?: 0,
     ).toInt()
-    val accentStripWidthPx = (accentChars?.size ?: 0) * accentCellWidthPx + 2 * popupInsetPx
+    val accentStripWidthPx = (shownAccents?.size ?: 0) * accentCellWidthPx + 2 * popupInsetPx
     // As the strip lays out its cells: each length rounded on its own.
     val accentStripHeightPx = with(density) { popupOptionHeight.roundToPx() } + 2 * popupInsetPx
     val keyCell = cell ?: with(density) { KeyCell.even(rowHeight.roundToPx(), KEY_VERTICAL_MARGIN.roundToPx()) }
@@ -360,8 +376,8 @@ fun KeyButton(
     val selectionSlopPx = with(density) { 8.dp.toPx() }
 
     // Horizontal shift (px) the default accent hit test expects the strip to have moved by.
-    val accentShiftPx = remember(keyWidthPx, keyPositionXPx, accentChars, accentStripWidthPx, screenInsetPx) {
-        val accents = accentChars ?: return@remember 0
+    val accentShiftPx = remember(keyWidthPx, keyPositionXPx, shownAccents, accentStripWidthPx, screenInsetPx) {
+        val accents = shownAccents ?: return@remember 0
         if (accents.isEmpty() || keyWidthPx <= 0) return@remember 0
         val keyLeftPx = keyPositionXPx.roundToInt()
         keyPopupLeftPx(keyLeftPx, keyWidthPx, accentStripWidthPx, view.rootView.width, screenInsetPx) -
@@ -427,10 +443,7 @@ fun KeyButton(
     val shiftOnGlyph = dictusColors.shiftOnGlyph.takeIf { key.type == KeyType.SHIFT }
     val backgroundColor = pressedKeyBackground(releasedBackgroundColor, dictusColors, isPressed)
 
-    val displayLabel = when (key.type) {
-        KeyType.CHARACTER -> if (isShifted) key.label.uppercase() else key.label.lowercase()
-        else -> key.label
-    }
+    val displayLabel = key.labelIn(isShifted)
 
     val fontSize = when (key.type) {
         KeyType.CHARACTER, KeyType.SHIFT, KeyType.DELETE, KeyType.RETURN,
@@ -445,6 +458,7 @@ fun KeyButton(
     // callbacks even though the coroutine launched by pointerInput(Unit) is
     // long-lived and would otherwise capture stale references.
     val currentOnPress = rememberUpdatedState(onPress)
+    val currentLetterShift = rememberUpdatedState(letterShift)
     val currentOnDeleteWord = rememberUpdatedState(onDeleteWord)
     val currentOnDeleteSwipeMove = rememberUpdatedState(onDeleteSwipeMove)
     val currentOnDeleteSwipeEnd = rememberUpdatedState(onDeleteSwipeEnd)
@@ -459,7 +473,7 @@ fun KeyButton(
     val currentShift = rememberUpdatedState(isShifted to isCapsLock)
     val currentOnSwipedWord = rememberUpdatedState(onSwipedWord)
     val currentOutput = rememberUpdatedState(key.output)
-    val currentDisplayLabel = rememberUpdatedState(displayLabel)
+    val currentKey = rememberUpdatedState(key)
     val currentAccentStripHitTest = rememberUpdatedState(LocalAccentStripHitTest.current)
     // Return asks the apostrophe above it whether a tap at their border is its (#443).
     val apostropheReturnTaps = LocalApostropheReturnTaps.current
@@ -467,13 +481,15 @@ fun KeyButton(
     val currentRowPitchPx = rememberUpdatedState(keyCell.rowPitchPx.toFloat())
     if (apostropheReturnTaps != null && key.type == KeyType.ACCENT_ADAPTIVE && key.output == "'") {
         DisposableEffect(apostropheReturnTaps, touchArea) {
-            apostropheReturnTaps.register(placement, touchArea) { currentOnPress.value() }
+            apostropheReturnTaps.register(placement, touchArea) {
+                currentLetterShift.value?.type(landing = null) { currentOnPress.value() } ?: currentOnPress.value()
+            }
             onDispose { apostropheReturnTaps.unregister(placement) }
         }
     }
 
     fun resolveAccentIndex(pointerX: Float): Int? {
-        val accents = accentChars ?: return null
+        val accents = shownAccents ?: return null
         if (accents.isEmpty() || keyWidthPx <= 0) return null
 
         // #311 keeps this reading while `debug_accent_strip_hit_test` is off.
@@ -482,7 +498,7 @@ fun KeyButton(
     }
     // The letter gesture outlives a change of case (#423): it reads the accents and their
     // geometry as they are now, not as they were when it started.
-    val currentAccentChars = rememberUpdatedState(accentChars)
+    val currentAccentChars = rememberUpdatedState(shownAccents)
     val currentResolveAccentIndex = rememberUpdatedState(::resolveAccentIndex)
 
     // A letter touch that may become a swipe gets its touch's real samples only (#479): batched
@@ -689,13 +705,19 @@ fun KeyButton(
                             (key.type == KeyType.CHARACTER || key.type == KeyType.ACCENT_ADAPTIVE) &&
                                 !currentAccentChars.value.isNullOrEmpty()
                         // The key as drawn at touch-down is what a tap types, as iOS's activeKey:
-                        // a case flip during the press does not change the letter.
+                        // a case flip during the press does not change the letter. Its case is the one
+                        // shift has now, as the keys may not be redrawn yet (#614).
                         val onPressAtDown = currentOnPress.value
+                        val typesLetter = key.type == KeyType.CHARACTER || key.type == KeyType.ACCENT_ADAPTIVE
+                        val shift = currentLetterShift.value.takeIf { typesLetter }
+                        val letter = shift?.land()
+                        heldLetter = letter
+                        val type = { commit: () -> Unit -> shift?.type(letter, commit) ?: commit() }
                         val downPosition = landing.position
                         var accentTrackingActive = false
                         var released = false
 
-                        previewLabel = currentDisplayLabel.value
+                        preview = currentKey.value to currentShift.value.first
                         isPressed = true
                         showAccentPopup = false
                         highlightedAccentIndex = null
@@ -721,7 +743,7 @@ fun KeyButton(
                                 placement.inWindow(downPosition - areaOffset),
                                 landing.uptimeMillis,
                                 currentSwipeTrail.value,
-                                shifted = currentShift.value.first,
+                                shifted = letter?.shifted ?: currentShift.value.first,
                                 capsLock = currentShift.value.second,
                             )
                         }
@@ -790,17 +812,21 @@ fun KeyButton(
                             highlightedAccentIndex = null
                             accentStrip.width = 0f
                             longPressJob.cancel()
-                            if (!released) stroke?.cancel()
+                            heldLetter = null
+                            if (!released) {
+                                stroke?.cancel()
+                                letter?.let { shift.end(it) }
+                            }
                         }
 
                         val swipeEnd = if (swiping && swipe != null && stroke != null) swipe.end(stroke) else null
                         if (selectedAccent != null) {
-                            currentOnAccentSelected.value?.invoke(selectedAccent)
+                            type { currentOnAccentSelected.value?.invoke(selectedAccent) }
                         } else if (swipeEnd is SwipeTyping.End.Word) {
                             // One key tick for the word the lift types, as iOS: the touch-down gave
                             // the first, a slid tap and a swipe that read nothing get no second.
                             HapticHelper.performKeyHaptic(view)
-                            currentOnSwipedWord.value(swipeEnd.readings)
+                            type { currentOnSwipedWord.value(swipeEnd.readings) }
                         } else if (swipeEnd == null || swipeEnd == SwipeTyping.End.Tap) {
                             // downPosition is in the touch area's frame, placement in the drawn key's (#413).
                             currentKeyTouches.value?.touched(
@@ -810,8 +836,10 @@ fun KeyButton(
                             )
                             val apostrophe = currentApostropheReturnTaps.value
                                 ?.redirect(placement, touchArea, downPosition, currentRowPitchPx.value)
-                            (apostrophe ?: onPressAtDown)()
+                            apostrophe?.invoke() ?: type(onPressAtDown)
                         }
+                        // A swipe that read as nothing typed no letter.
+                        letter?.let { shift.end(it) }
                     }
                 }
             }
@@ -919,7 +947,7 @@ fun KeyButton(
             }
         }
 
-        if (showAccentPopup && !accentChars.isNullOrEmpty()) {
+        if (showAccentPopup && !shownAccents.isNullOrEmpty()) {
             // The strip's outline and its tail onto the key (#560), in a window that takes no
             // touch, as the preview's: a second finger on a key beside the held one reaches the
             // keyboard. Added first, it is drawn below the strip's own window, which takes the
@@ -949,7 +977,7 @@ fun KeyButton(
                         accentStrip.width = it.size.width.toFloat()
                         accentStrip.rtl = stripRtl
                     },
-                    accents = accentChars,
+                    accents = shownAccents,
                     cellWidth = with(density) { accentCellWidthPx.toDp() },
                     cellHeight = popupOptionHeight,
                     highlightedIndex = highlightedAccentIndex,
@@ -957,7 +985,8 @@ fun KeyButton(
                         showAccentPopup = false
                         isPressed = false
                         highlightedAccentIndex = null
-                        currentOnAccentSelected.value?.invoke(accent)
+                        val pick = { currentOnAccentSelected.value?.invoke(accent); Unit }
+                        letterShift?.type(heldLetter, pick) ?: pick()
                     },
                 )
             }

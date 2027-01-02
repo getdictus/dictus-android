@@ -85,20 +85,13 @@ fun KeyRow(
             } else {
                 key
             }
-            val displayChar = when (renderedKey.type) {
-                KeyType.CHARACTER -> {
-                    val baseChar = renderedKey.output.firstOrNull()
-                    if (baseChar != null) {
-                        if (isShifted) baseChar.uppercaseChar() else baseChar.lowercaseChar()
-                    } else {
-                        null
+            val accentsIn = { shifted: Boolean ->
+                val baseChar = renderedKey.output.firstOrNull().takeIf { renderedKey.type == KeyType.CHARACTER }
+                val displayChar = if (shifted) baseChar?.uppercaseChar() else baseChar?.lowercaseChar()
+                renderedKey.accents ?: displayChar?.let { character ->
+                    longPressAccents[character.lowercaseChar()]?.map { accent ->
+                        if (character.isUpperCase()) LongPressAccents.shifted(accent) else accent
                     }
-                }
-                else -> null
-            }
-            val accentChars = renderedKey.accents ?: displayChar?.let { character ->
-                longPressAccents[character.lowercaseChar()]?.map { accent ->
-                    if (character.isUpperCase()) LongPressAccents.shifted(accent) else accent
                 }
             }
 
@@ -110,7 +103,8 @@ fun KeyRow(
                 onDeleteWord = onDeleteWord,
                 onDeleteSwipeMove = onDeleteSwipeMove,
                 onDeleteSwipeEnd = onDeleteSwipeEnd,
-                accentChars = accentChars,
+                accentChars = accentsIn(isShifted),
+                accentsIn = accentsIn,
                 onAccentSelected = if (renderedKey.type == KeyType.ACCENT_ADAPTIVE) {
                     onFrenchAdaptiveVariant
                 } else {
