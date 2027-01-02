@@ -178,7 +178,7 @@ fun TranscriptionDebugScreen(
                             showMenu = false
                             scope.launch {
                                 try {
-                                    val file = viewModel.export(context.cacheDir)
+                                    val file = viewModel.export()
                                     val uri = FileProvider.getUriForFile(
                                         context,
                                         "${context.packageName}.fileprovider",
@@ -205,7 +205,7 @@ fun TranscriptionDebugScreen(
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.transcription_debug_clear), color = DictusColors.Destructive) },
-                        enabled = state.storedCount > 0,
+                        enabled = state.canClear,
                         onClick = {
                             showMenu = false
                             viewModel.clear()

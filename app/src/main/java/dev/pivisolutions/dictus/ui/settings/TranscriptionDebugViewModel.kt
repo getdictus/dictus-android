@@ -31,6 +31,7 @@ import javax.inject.Inject
  *
  * @property entries the most recent [RECENT_LIMIT] entries, newest first.
  * @property storedCount every entry of the 7-day window, which the export ships.
+ * @property canClear whether « Clear » has anything to delete, an exported copy without entries included.
  */
 @HiltViewModel
 class TranscriptionDebugViewModel @Inject constructor(
@@ -41,6 +42,7 @@ class TranscriptionDebugViewModel @Inject constructor(
     data class State(
         val entries: List<TranscriptionDebugEntry> = emptyList(),
         val storedCount: Int = 0,
+        val canClear: Boolean = false,
         val refreshing: Boolean = false,
     )
 
@@ -54,8 +56,14 @@ class TranscriptionDebugViewModel @Inject constructor(
     fun refresh() {
         _state.value = _state.value.copy(refreshing = true)
         viewModelScope.launch {
-            val all = withContext(Dispatchers.IO) { store.readAll() }
-            _state.value = State(entries = all.takeLast(RECENT_LIMIT).reversed(), storedCount = all.size)
+            _state.value = withContext(Dispatchers.IO) {
+                val all = store.readAll()
+                State(
+                    entries = all.takeLast(RECENT_LIMIT).reversed(),
+                    storedCount = all.size,
+                    canClear = store.hasStoredText(),
+                )
+            }
         }
     }
 
@@ -66,8 +74,8 @@ class TranscriptionDebugViewModel @Inject constructor(
         }
     }
 
-    /** Writes the export of the whole 7-day window into [directory] and returns the file. */
-    suspend fun export(directory: File): File = withContext(Dispatchers.IO) {
+    /** Writes the export of the whole 7-day window and returns the file, which [store] deletes later. */
+    suspend fun export(): File = withContext(Dispatchers.IO) {
         val prefs = dataStore.data.first()
         val activeModel = prefs[PreferenceKeys.ACTIVE_MODEL]
         val settings = TranscriptionDebugExporter.Settings(
@@ -87,9 +95,7 @@ class TranscriptionDebugViewModel @Inject constructor(
             appVersion = BuildConfig.VERSION_NAME,
             buildNumber = BuildConfig.VERSION_CODE.toString(),
         )
-        val now = System.currentTimeMillis()
-        val export = TranscriptionDebugExporter.makeExport(store.readAll(), device, settings, now)
-        TranscriptionDebugExporter.write(export, directory, now)
+        store.export { entries, nowMs -> TranscriptionDebugExporter.makeExport(entries, device, settings, nowMs) }
     }
 
     companion object {

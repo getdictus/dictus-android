@@ -29,7 +29,7 @@ class HistoryViewModelTest {
 
     @get:Rule val folder = TemporaryFolder()
     private val debugLog by lazy { File(folder.root, TranscriptionDebugStore.FILE_NAME) }
-    private val debugStore by lazy { TranscriptionDebugStore(debugLog) }
+    private val debugStore by lazy { TranscriptionDebugStore(debugLog, folder.root) }
 
     @Before fun setUp() = Dispatchers.setMain(dispatcher)
     @After fun tearDown() = Dispatchers.resetMain()
@@ -210,7 +210,7 @@ class HistoryViewModelTest {
         viewModel.confirmClear()
         advanceUntilIdle()
 
-        assertFalse(debugStore.hasEntries())
+        assertFalse(debugStore.hasStoredText())
     }
 
     @Test

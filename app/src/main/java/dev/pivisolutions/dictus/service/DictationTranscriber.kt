@@ -44,7 +44,8 @@ import kotlin.math.roundToInt
  * @param recordTally [DictationTally.record], words and audio seconds per day (#201), counted here
  *   for the same reason.
  * @param recordDebugEntry appends to the transcription debug log (#295), for the same reason: one
- *   entry per take the engine returned text for, words or not.
+ *   entry per take the engine returned text for, words or not. Waited for before the text is
+ *   delivered, see `TranscriptionDebugRecorder`.
  * @param correctVocabulary `CustomVocabulary.outcome` (#203): the user's spellings, written over
  *   the engine's variants. Here for the same reason again, as iOS calls it in its coordinator, on
  *   the engine's text before any other text pass.

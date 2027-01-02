@@ -39,6 +39,7 @@ import dev.pivisolutions.dictus.core.service.TranscriptionRetention
 import dev.pivisolutions.dictus.core.stats.DictationTally
 import dev.pivisolutions.dictus.core.vocabulary.CustomVocabulary
 import dev.pivisolutions.dictus.core.stt.SttProvider
+import dev.pivisolutions.dictus.debug.TranscriptionDebugRecorder
 import dev.pivisolutions.dictus.debug.TranscriptionDebugStore
 import dev.pivisolutions.dictus.model.ModelCatalog
 import dev.pivisolutions.dictus.core.premium.HistoryAvailability
@@ -71,7 +72,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 import dev.pivisolutions.dictus.asr.ParakeetProvider
 import dev.pivisolutions.dictus.model.AiProvider
 import dev.pivisolutions.dictus.model.ModelManager
@@ -158,15 +158,17 @@ class DictationService : Service(), DictationController {
             wakeLock = transcriptionWakeLock,
             lastTranscription = LastTranscriptionStore.instance,
             recordTally = DictationTally(dataStore)::record,
-            recordDebugEntry = { entry -> withContext(Dispatchers.IO) { transcriptionDebugStore.append(entry) } },
+            recordDebugEntry = transcriptionDebugRecorder::record,
             correctVocabulary = customVocabulary::outcome,
         )
     }
-    private val transcriptionDebugStore: TranscriptionDebugStore by lazy {
-        EntryPointAccessors.fromApplication(
+    private val transcriptionDebugRecorder by lazy {
+        val store = EntryPointAccessors.fromApplication(
             applicationContext,
             DictationServiceEntryPoint::class.java,
         ).transcriptionDebugStore()
+        // A scope of its own, never cancelled: a purge takes milliseconds and holds nothing of the service.
+        TranscriptionDebugRecorder(store, purgeScope = CoroutineScope(SupervisorJob()))
     }
     private val customVocabulary: CustomVocabulary by lazy {
         EntryPointAccessors.fromApplication(
@@ -884,7 +886,17 @@ class DictationService : Service(), DictationController {
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
         Timber.i("Transcription pipeline done, t+=%dms", DictationTrace.elapsedMs())
+        endTake()
+    }
+
+    /**
+     * The one end of every take kept for transcription, confirmed or not (#248), whatever its outcome:
+     * text, too short, failed or cancelled. It purges the debug log (#597), behind the text. A take
+     * discarded with ✕ does not come here.
+     */
+    private fun endTake() {
         DictationTrace.end()
+        transcriptionDebugRecorder.takeEnded()
     }
 
     /**
@@ -1021,7 +1033,7 @@ class DictationService : Service(), DictationController {
         // for the next start (#251).
         val keptTake = unconfirmedStop.stop(UnconfirmedStop.Reason.SERVICE_DESTROYED, cleanupScope) {
             _state.value = DictationState.Idle
-            DictationTrace.end()
+            endTake()
         } ?: unconfirmedJob
         // Cancelling the scope alone would leave a live AudioRecord unreleased.
         recorder.cancel()

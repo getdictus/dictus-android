@@ -61,7 +61,7 @@ class VoiceNoteDeletionTest {
         debugBuild = true,
     )
     private val keyboard by lazy { KeyboardVoiceNoteStore(otherFolder.newFolder("keyboard")) }
-    private val debugStore by lazy { TranscriptionDebugStore(File(otherFolder.root, TranscriptionDebugStore.FILE_NAME)) }
+    private val debugStore by lazy { TranscriptionDebugStore(File(otherFolder.root, TranscriptionDebugStore.FILE_NAME), otherFolder.root) }
 
     @Before fun setUp() = Dispatchers.setMain(dispatcher)
     @After fun tearDown() = Dispatchers.resetMain()
@@ -319,7 +319,7 @@ class VoiceNoteDeletionTest {
 
         assertEquals(HistoryFailure.DELETE, settings.failure.value)
         assertEquals(listOf(note.id.toString()), repository.rows.value.map { it.voiceNoteId })
-        assertTrue("the debug log was emptied", debugStore.hasEntries())
+        assertTrue("the debug log was emptied", debugStore.hasStoredText())
         settings.consumeFailure()
         assertNull(settings.failure.value)
     }
