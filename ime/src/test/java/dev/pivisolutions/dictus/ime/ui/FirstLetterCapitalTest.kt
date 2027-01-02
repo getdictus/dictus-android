@@ -32,6 +32,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowChoreographer
+import org.robolectric.shadows.ShadowSystemClock
 
 /**
  * The automatic capital of a field's first letter, on the whole [KeyboardScreen], with fingers as
@@ -44,6 +45,7 @@ class FirstLetterCapitalTest {
     private val committed = StringBuilder()
     private var signal by mutableStateOf(AutoCapSignal(shouldCapitalize = false, sequence = 0))
     private var allCapitals = false
+    private val previewsShifted = mutableListOf<Boolean>()
     private var swipes: SwipeTyping? by mutableStateOf(null)
     private lateinit var scenario: ActivityScenario<ComponentActivity>
     private lateinit var composeView: ComposeView
@@ -68,7 +70,10 @@ class FirstLetterCapitalTest {
                                 },
                                 onDeleteBackward = {},
                                 onSendReturn = {},
-                                onSwipedWord = { _, _, _ -> committed.append("<word>") },
+                                onSwipedWord = { _, shifted, _ ->
+                                    committed.append(if (shifted) "<Word>" else "<word>")
+                                    decide(shouldCapitalize = allCapitals)
+                                },
                                 autoCapSignal = signal,
                                 latestAutoCapSignal = { signal },
                             )
@@ -221,6 +226,41 @@ class FirstLetterCapitalTest {
         assertTyped("On")
     }
 
+    @Test
+    fun `a word swiped first takes the capital, and the next letter does not`() {
+        turnSwipesOn()
+        showCapitals()
+        swipeAWord(0)
+        up(0)
+        tap("o")
+        assertTyped("<Word>o")
+        assertEquals("the words shown during the swipe", setOf(true), previewsShifted.toSet())
+    }
+
+    @Test
+    fun `a word swiped right after the first letter takes no second capital`() {
+        turnSwipesOn()
+        showCapitals()
+        tap("b")
+        swipeAWord(0)
+        up(0)
+        assertTyped("B<word>")
+        assertEquals("the words shown during the swipe", setOf(false), previewsShifted.toSet())
+    }
+
+    @Test
+    fun `a word swiped while the first letter is held takes no second capital`() {
+        turnSwipesOn()
+        showCapitals()
+        down(0, centre("b"))
+        idle()
+        swipeAWord(1)
+        up(1)
+        up(0)
+        assertTyped("B<word>")
+        assertEquals("the words shown during the swipe", setOf(false), previewsShifted.toSet())
+    }
+
     private fun turnSwipesOn() {
         val inline = Executor { }
         swipes = SwipeTyping(
@@ -231,8 +271,21 @@ class FirstLetterCapitalTest {
             language = { "fr" }
             allowsSwipes = { true }
             contextBefore = { null }
+            onPreview = { _, shifted, _ -> previewsShifted += shifted }
         }
         idle()
+    }
+
+    /** m-e-r-c-i, and no frame drawn meanwhile: the clock moves, the main thread is busy. */
+    private fun swipeAWord(finger: Int) {
+        val path = "merci".map { centre(it.toString()) }
+        down(finger, path.first())
+        for (key in 1..path.lastIndex) {
+            for (step in 1..3) {
+                ShadowSystemClock.advanceBy(Duration.ofMillis(10))
+                move(finger, path[key - 1] + (path[key] - path[key - 1]) * (step / 3f))
+            }
+        }
     }
 
     /** Back and forth over a whole row, far longer a path than any word's: it reads as nothing. */
