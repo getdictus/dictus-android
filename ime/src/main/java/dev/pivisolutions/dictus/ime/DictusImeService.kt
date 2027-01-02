@@ -2014,6 +2014,7 @@ class DictusImeService : LifecycleInputMethodService() {
                         if (usesFrenchAdaptiveKey) handleFrenchAdaptiveVariant(variant)
                     },
                     autoCapSignal = autoCapSignal,
+                    latestAutoCapSignal = { _autoCapSignal.value },
                     keyboardSession = keyboardSession,
                     returnKeyStyle = returnKeyStyle,
                     onSwipedWord = { readings, shifted, capsLock -> commitSwipedWord(readings, shifted, capsLock) },
@@ -2742,7 +2743,8 @@ class DictusImeService : LifecycleInputMethodService() {
 
     private fun publishAutoCap(shouldCapitalize: Boolean) {
         val sequence = (_autoCapSignal.value?.sequence ?: 0) + 1
-        _autoCapSignal.value = AutoCapSignal(shouldCapitalize, sequence)
+        _autoCapSignal.value =
+            AutoCapSignal(shouldCapitalize, sequence, everyLetter = autoCapMode == AutoCapMode.CHARACTERS)
     }
 
     private fun refreshFrenchAdaptiveKeyState() {
