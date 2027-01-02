@@ -1,0 +1,19 @@
+  RED FirstLetterCapitalShownTest the accents of the second letter held are lower case 5.726 | java.lang.AssertionError: Failed to assert count of nodes.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Te
+  RED FirstLetterCapitalShownTest the preview shows the case that will be typed 0.332 | java.lang.AssertionError: Failed to assert count of nodes.
+Reason: Expected exactly '1' node but found '2' nodes that satisfy: (Text + Edita
+  RED FirstLetterCapitalShownTest the accents of a held capital stay capitals when shift drops 0.217 | java.lang.AssertionError: Failed to assert count of nodes.
+Reason: Expected exactly '1' node but could not find any node that satisfies: (Te
+  RED FirstLetterCapitalTest a tapped shift serves one letter, two thumbs or one 0.191 | org.junit.ComparisonFailure: expected:<B[o]nj> but was:<B[O]nj>
+  RED FirstLetterCapitalTest only the first letter is a capital when the second finger lands before the first lifts 0.132 | org.junit.ComparisonFailure: expected:<B[o]> but was:<B[O]>
+  RED FirstLetterCapitalTest only the first letter is a capital when the second finger lands before the keys are redrawn 0.122 | org.junit.ComparisonFailure: expected:<B[on]> but was:<B[ON]>
+  RED FirstLetterCapitalTest a word swiped right after the first letter takes no second capital 0.125 | org.junit.ComparisonFailure: expected:<B<[w]ord>> but was:<B<[W]ord>>
+  RED FirstLetterCapitalTest a word swiped first takes the capital, and the next letter does not 0.112 | org.junit.ComparisonFailure: expected:<<Word>[o]> but was:<<Word>[O]>
+  RED FirstLetterCapitalTest the first letter is a capital when the finger lands right after the field was emptied 0.088 | org.junit.ComparisonFailure: expected:<[B]> but was:<[b]>
+  RED FirstLetterCapitalTest a word swiped while the first letter is held takes no second capital 0.137 | org.junit.ComparisonFailure: expected:<B<[w]ord>> but was:<B<[W]ord>>
+  RED FirstLetterCapitalTest a late decision does not give the second letter a capital 0.107 | org.junit.ComparisonFailure: expected:<[Bon]> but was:<[boN]>
+  RED FirstLetterCapitalTest a touch cancelled under two fingers gives the capital to one letter only 0.157 | org.junit.ComparisonFailure: expected:<B[o]n> but was:<B[O]n>
+['results', 'unit-develop', '*.xml'] 22 tests 12 red
+  RED FirstLetterCapitalTest a word swiped right after the first letter takes no second capital 0.138 | org.junit.ComparisonFailure: expected:<B<[w]ord>> but was:<B<[W]ord>>
+  RED FirstLetterCapitalTest a word swiped while the first letter is held takes no second capital 0.154 | org.junit.ComparisonFailure: expected:<B<[w]ord>> but was:<B<[W]ord>>
+['results', 'unit-before-swipe-fix', '*.xml'] 16 tests 2 red
