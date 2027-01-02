@@ -38,9 +38,11 @@ class DictationServiceStartGuardTest {
         shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>())
             .grantPermissions(Manifest.permission.RECORD_AUDIO)
         // Silence at roughly the real pace, ending once stopped as a real AudioRecord does: the
-        // default shadow returns at once and keeps returning after stop(). The input ends after
-        // SHORT_TAKE_CHUNKS reads, so a take stays under the 500 ms minimum even with the
-        // 300 ms the stop keeps after the tap (#516), and no engine is needed.
+        // default shadow returns at once and keeps returning after stop(). After SHORT_TAKE_CHUNKS
+        // reads nothing more comes, so a take stays under the 500 ms minimum even with the
+        // 300 ms the stop keeps after the tap (#516), and no engine is needed. That read waits for
+        // the stop: an input that ends without one is a failed microphone (#525), and a slow
+        // machine could report it before the test's stop, which then gives Failed (#611).
         // The provider may be asked again on every read: the count is kept per recorder.
         val reads = java.util.Collections.synchronizedMap(java.util.IdentityHashMap<AudioRecord, Int>())
         ShadowAudioRecord.setSourceProvider { record ->
@@ -48,7 +50,10 @@ class DictationServiceStartGuardTest {
                 override fun readInFloatArray(audioData: FloatArray, offsetInFloats: Int, sizeInFloats: Int, isBlocking: Boolean): Int {
                     if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) return AudioRecord.ERROR_INVALID_OPERATION
                     val count = reads.merge(record, 1, Int::plus)!!
-                    if (count > SHORT_TAKE_CHUNKS) return AudioRecord.ERROR_INVALID_OPERATION
+                    if (count > SHORT_TAKE_CHUNKS) {
+                        while (record.recordingState == AudioRecord.RECORDSTATE_RECORDING) Thread.sleep(10)
+                        return AudioRecord.ERROR_INVALID_OPERATION
+                    }
                     Thread.sleep(10)
                     audioData.fill(0f, offsetInFloats, offsetInFloats + sizeInFloats)
                     return sizeInFloats
