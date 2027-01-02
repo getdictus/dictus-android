@@ -265,7 +265,7 @@ fun KeyboardScreen(
                         },
                         onAccentSelected = onCommitText,
                         onFrenchAdaptiveVariant = onFrenchAdaptiveVariant,
-                        onSwipedWord = { readings -> onSwipedWord(readings, isShifted, isCapsLock) },
+                        onSwipedWord = { readings -> onSwipedWord(readings, letterShift.typesCapital, isCapsLock) },
                         modifier = Modifier.height(LocalKeyboardSizing.current.keyAreaHeight),
                     )
                 }

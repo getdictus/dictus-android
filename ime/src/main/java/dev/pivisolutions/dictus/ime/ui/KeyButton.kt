@@ -741,7 +741,7 @@ fun KeyButton(
                                 placement.inWindow(downPosition - areaOffset),
                                 landing.uptimeMillis,
                                 currentSwipeTrail.value,
-                                shifted = currentShift.value.first,
+                                shifted = letter?.shifted ?: currentShift.value.first,
                                 capsLock = currentShift.value.second,
                             )
                         }
