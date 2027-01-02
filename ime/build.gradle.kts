@@ -45,6 +45,7 @@ tasks.withType<Test>().configureEach {
         "src/main/AndroidManifest.xml",
         fileTree("src/main/assets"),
         fileTree("src/main/res"),
+        rootProject.fileTree("trie/src/main/assets") { include("*_spellcheck.dict") },
         rootProject.fileTree("core/src/main/res") { include("values*/strings.xml") },
         rootProject.fileTree("tools/keyboard-bench/corpus"),
     ).withPathSensitivity(PathSensitivity.RELATIVE)

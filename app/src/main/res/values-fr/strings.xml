@@ -100,6 +100,19 @@
         <item quantity="one">Oublier %d mot appris</item>
         <item quantity="other">Oublier %d mots appris</item>
     </plurals>
+    <!-- Learned words screen (#564), iOS Localizable.xcstrings at 1577e239 -->
+    <string name="settings_show_learned_words">Voir les mots appris</string>
+    <string name="learned_words_title">Mots appris</string>
+    <string name="learned_words_edit">Modifier</string>
+    <string name="learned_words_done">OK</string>
+    <string name="learned_words_doubtful">À vérifier</string>
+    <string name="learned_words_doubtful_footer">Chacun de ces mots est très proche d’un mot courant. Si vous en avez gardé un par erreur, supprimez-le : la correction automatique le corrigera de nouveau.</string>
+    <string name="learned_words_others">Autres mots</string>
+    <string name="learned_words_near">Proche de « %1$s »</string>
+    <string name="learned_words_delete">Supprimer</string>
+    <string name="learned_words_delete_cd">Supprimer « %1$s »</string>
+    <string name="learned_words_empty">Aucun mot appris</string>
+    <string name="learned_words_empty_message">Quand vous gardez un mot que le clavier ne connaissait pas, il apparaît ici.</string>
     <string name="settings_theme">Th\u00e8me</string>
     <string name="settings_version">Version</string>
     <string name="settings_debug_logs">Debug Logs</string>

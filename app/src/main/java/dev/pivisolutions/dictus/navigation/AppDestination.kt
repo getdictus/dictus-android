@@ -67,6 +67,9 @@ sealed class AppDestination(val route: String) {
     /** The voice notes switch (#428, iOS `VoiceNoteSettingsView`), from the Dictus Pro hub. */
     data object VoiceNoteSettings : AppDestination("voice_note_settings")
 
+    /** « Mots appris » (#564), from Réglages › Clavier. */
+    data object LearnedWords : AppDestination("learned_words")
+
     /** Sound settings — volume slider, start/stop/cancel sound pickers. */
     data object SoundSettings : AppDestination("sound_settings")
 
