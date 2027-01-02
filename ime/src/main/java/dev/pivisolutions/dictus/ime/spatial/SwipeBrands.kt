@@ -1,7 +1,7 @@
-// The brand names a swipe reads in English and French (#432), iOS `SwipeBrandList.swift`
+// The brand names a swipe reads in each language (#432), iOS `SwipeBrandList.swift`
 // (getdictus/dictus-ios develop 48acfa2c, DictusCore/Sources/DictusCore/SpatialDecoder/SwipeBrandList.swift,
-// #1090), copied unchanged: iOS generated it against the same `en.hextm` and `fr.hextm` and the same
-// `CuratedNames` as Android's, so its per-language filters hold here.
+// #1090), copied unchanged: iOS generated it against the same `de.hextm`, `en.hextm`, `es.hextm` and
+// `fr.hextm` and the same `CuratedNames` as Android's, so its per-language filters hold here.
 //
 // Source: Wikidata, https://www.wikidata.org, under CC0 1.0
 // (https://creativecommons.org/publicdomain/zero/1.0/, https://www.wikidata.org/wiki/Wikidata:Licensing):
@@ -12,9 +12,9 @@
 // of 4 capitals or fewer; the first 100 by sitelinks, plus Samsung and Android. Per language, a name
 // is kept only where the language's swipe model lacks the word, its letters are on the keys and
 // `CuratedNames` does not already spell it; then iOS's rule v3 dropped a name that takes the first
-// reading of a common dictionary word on the swipe bench (en: SpaceX, Sony, Boeing, Honda, Mazda,
-// Flickr, Tata, Coursera; fr: Ford, Intel, PayPal, Barbie, Reuters, Kia, Android). Spanish and German
-// come with their models (#432's seventh part).
+// reading of a common dictionary word on the swipe bench (de: Nike, Gucci, Flickr, Lego; en: SpaceX,
+// Sony, Boeing, Honda, Mazda, Flickr, Tata, Coursera; es: Ford, Audi, Nokia, Pixar, Mac, Fiat, Rolex,
+// Android; fr: Ford, Intel, PayPal, Barbie, Reuters, Kia, Android).
 package dev.pivisolutions.dictus.ime.spatial
 
 /**
@@ -31,6 +31,16 @@ internal object SwipeBrands {
 
     /** Best known first. */
     private val byLanguage = mapOf(
+        "de" to listOf(
+            "Microsoft", "Toyota", "Nintendo", "Amazon", "SpaceX", "Sony", "Nokia", "Wikinews", "Adidas",
+            "Forbes", "Honda", "Wikispecies", "Intel", "OpenAI", "Huawei", "PayPal", "Pixar", "Yamaha",
+            "Mac", "eBay", "Myspace", "Turkish", "Xiaomi", "Adobe", "Lamborghini", "Nupedia", "Nvidia",
+            "Lenovo", "Suzuki", "Mazda", "GitHub", "Kia", "Billboard", "Panasonic", "Siemens", "United",
+            "Gazprom", "Motorola", "Oracle", "Hyundai", "Pfizer", "Shell", "Aeroflot", "Ryanair", "Toshiba",
+            "Yandex", "Uber", "American", "Baidu", "ExxonMobil", "Alibaba", "Mitsubishi", "Tata", "Cisco",
+            "Volkswagen", "Coursera", "Nikon", "Prada", "TotalEnergies", "WorldCat", "PepsiCo", "Rolex",
+            "Singapore", "SoundCloud", "Samsung",
+        ),
         "en" to listOf(
             "Microsoft", "Toyota", "Nintendo", "Audi", "Nokia", "Skype", "Wikinews", "Adidas", "Forbes",
             "Wikispecies", "Lufthansa", "OpenAI", "Ferrari", "Huawei", "PayPal", "Pixar", "Yamaha",
@@ -40,6 +50,17 @@ internal object SwipeBrands {
             "Baidu", "ExxonMobil", "Lego", "Alibaba", "Mitsubishi", "Volkswagen", "Malaysia", "Nikon",
             "Prada", "TotalEnergies", "WorldCat", "Bayer", "PepsiCo", "Rolex", "Singapore", "SoundCloud",
             "Samsung",
+        ),
+        "es" to listOf(
+            "Google", "Apple", "Microsoft", "Toyota", "Nintendo", "Amazon", "SpaceX", "Sony", "Skype",
+            "Wikinews", "Adidas", "Boeing", "Forbes", "Wikispecies", "Intel", "Lufthansa", "OpenAI",
+            "Ferrari", "Huawei", "PayPal", "Yamaha", "Barbie", "Nestlé", "Porsche", "eBay", "Nissan",
+            "Reuters", "Myspace", "Nike", "Turkish", "Xiaomi", "Lamborghini", "Nupedia", "Nvidia", "Lenovo",
+            "Suzuki", "Mazda", "GitHub", "Kia", "Billboard", "Panasonic", "Siemens", "United", "Gazprom",
+            "Motorola", "Oracle", "Alphabet", "Hyundai", "Pfizer", "Shell", "Aeroflot", "Gucci", "Ryanair",
+            "Toshiba", "Blogger", "Flickr", "Yandex", "Uber", "American", "Baidu", "ExxonMobil", "Alibaba",
+            "Mitsubishi", "Volkswagen", "Malaysia", "Coursera", "Jeep", "Nikon", "Prada", "TotalEnergies",
+            "Vogue", "WorldCat", "Bayer", "PepsiCo", "Singapore", "SoundCloud", "Samsung",
         ),
         "fr" to listOf(
             "Google", "Apple", "Microsoft", "Toyota", "Nintendo", "Amazon", "SpaceX", "Audi", "Sony",
