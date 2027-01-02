@@ -21,7 +21,7 @@ Defects 6 and 7 follow the rule of iOS onboarding: a page that is too tall scrol
 ### For the key grid issues (#557, #135)
 
 - Defect 5. A row is 40 dp high at least in landscape, so on a 336 dp high window the four rows, the bar and the navigation band leave 49 dp, less than the 56 dp a text field needs (`MIN_ROOM_ABOVE_KEYBOARD_DP`, #355). On `fold-ferme` the keyboard's log says Android did not ask for the fullscreen mode (« system default false »), so the fallback of #355 does not apply. `police` is just as tight, but Messages shows its field there, cut by a few dp at the bottom.
-- The number row (#135) is on `develop` behind a debug switch, off by default, and was not captured. It is drawn in portrait only (`KeyboardSizing.drawsNumberRow`), so it does not make defect 5 worse. In portrait it adds one row pitch, 43 to 56 dp on the phone profiles; the table below gives the room there is.
+- The number row (#135), a setting that is off by default, was not captured. It is drawn in portrait only (`KeyboardSizing.drawsNumberRow`), so it does not make defect 5 worse. In portrait it adds one row pitch, 43 to 56 dp on the phone profiles; the table below gives the room there is.
 - The uneven outer key gaps are #557 and are not repeated here.
 
 ### Seen, not ranked

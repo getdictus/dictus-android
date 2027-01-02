@@ -104,17 +104,9 @@ class SettingsViewModel @Inject constructor(
         .map { SwipeTypingSettings.settingVisible(it, BuildConfig.DEBUG) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    /**
-     * Whether Réglages › Clavier shows « Rangée de chiffres » (#135): only while the debug switch
-     * `debug_number_row_visible` is on, in a debug build ([NumberRowSetting.settingVisible]).
-     */
-    val numberRowSettingVisible: StateFlow<Boolean> = dataStore.data
-        .map { NumberRowSetting.settingVisible(it, BuildConfig.DEBUG) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
-
-    /** « Rangée de chiffres » as stored: off when unset, as on iOS. */
+    /** « Rangée de chiffres » (#135): off when unset, as on iOS. */
     val numberRowEnabled: StateFlow<Boolean> = dataStore.data
-        .map { NumberRowSetting.stored(it) }
+        .map { NumberRowSetting.isEnabled(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, NumberRowSetting.DEFAULT)
 
     /** « Saisie par glissement » as stored: on when unset, as on iOS. */
@@ -292,7 +284,7 @@ class SettingsViewModel @Inject constructor(
     fun toggleNumberRow() {
         viewModelScope.launch {
             dataStore.edit { prefs ->
-                prefs[PreferenceKeys.KEYBOARD_NUMBER_ROW] = !NumberRowSetting.stored(prefs)
+                prefs[PreferenceKeys.KEYBOARD_NUMBER_ROW] = !NumberRowSetting.isEnabled(prefs)
             }
         }
     }

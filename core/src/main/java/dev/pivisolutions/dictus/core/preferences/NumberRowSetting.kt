@@ -10,23 +10,11 @@ import androidx.datastore.preferences.core.Preferences
  *
  * This says whether the user asked for the row, not whether it is drawn: landscape never draws it,
  * as on iOS. That half lives with the geometry, in the keyboard's `KeyboardSizing`.
- *
- * WHY behind [PreferenceKeys.DEBUG_NUMBER_ROW_VISIBLE]: the row waits for Pierre to try it on his
- * phone. Until that switch is on, there is no row in Réglages and no row on the keyboard, whatever
- * [PreferenceKeys.KEYBOARD_NUMBER_ROW] holds. Release builds read neither.
  */
 object NumberRowSetting {
     /** iOS: `UserDefaults.bool` of a missing key, false. */
     const val DEFAULT = false
 
-    /** Whether Réglages › Clavier shows the switch, and it acts. Debuggable builds only. */
-    fun settingVisible(prefs: Preferences, debuggable: Boolean): Boolean =
-        debuggable && prefs[PreferenceKeys.DEBUG_NUMBER_ROW_VISIBLE] == true
-
-    /** The « Rangée de chiffres » switch as stored: off when unset. */
-    fun stored(prefs: Preferences): Boolean = prefs[PreferenceKeys.KEYBOARD_NUMBER_ROW] ?: DEFAULT
-
-    /** Whether the user asked for the row (iOS `NumberRowPreference.isEnabled`). */
-    fun isEnabled(prefs: Preferences, debuggable: Boolean): Boolean =
-        settingVisible(prefs, debuggable) && stored(prefs)
+    /** Whether the user asked for the row (iOS `NumberRowPreference.isEnabled`): off when unset. */
+    fun isEnabled(prefs: Preferences): Boolean = prefs[PreferenceKeys.KEYBOARD_NUMBER_ROW] ?: DEFAULT
 }

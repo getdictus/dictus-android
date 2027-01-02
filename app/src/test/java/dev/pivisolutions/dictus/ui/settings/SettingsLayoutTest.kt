@@ -2,6 +2,7 @@ package dev.pivisolutions.dictus.ui.settings
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -83,6 +84,26 @@ class SettingsLayoutTest {
         composeRule.onNodeWithText("Suggestions").performScrollTo().performClick()
         composeRule.waitForIdle()
         assertEquals(false, pref(PreferenceKeys.SUGGESTIONS_ENABLED))
+    }
+
+    /** #135: shown with nothing stored, off, right under the language as on iOS; its footer only while on. */
+    @Test
+    fun `the number row switch is under the keyboard language, off, with its footer only while on`() {
+        val footer = "La rangée de chiffres s’affiche uniquement en mode portrait."
+        val row = composeRule.onNodeWithTag("settings.keyboard.numberRow", useUnmergedTree = true)
+        val tops = listOf("Langue du clavier", "Rangée de chiffres", "Retour haptique").map { top(it) }
+        assertEquals(tops.sorted(), tops)
+        composeRule.onNodeWithText(footer).assertDoesNotExist()
+
+        row.performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertEquals(true, pref(PreferenceKeys.KEYBOARD_NUMBER_ROW))
+        composeRule.onNodeWithText(footer).assertExists()
+
+        row.performClick()
+        composeRule.waitForIdle()
+        assertEquals(false, pref(PreferenceKeys.KEYBOARD_NUMBER_ROW))
+        composeRule.onNodeWithText(footer).assertDoesNotExist()
     }
 
     // positionInRoot, not boundsInRoot: the latter is clipped to the screen, and the lower
